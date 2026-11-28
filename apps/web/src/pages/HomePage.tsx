@@ -99,9 +99,10 @@ function GameRow({
   const listRef = useRef<HTMLUListElement>(null);
   // Whether the row is at its start or its end, for the arrows.
   const [ends, setEnds] = useState({ start: true, end: true });
-  // A finger on the row shows the arrows for a moment (a pointer shows them by hovering, in CSS).
+  // A finger on the row shows its arrows until it touches somewhere else (a pointer shows them by
+  // hovering, in CSS).
   const [touched, setTouched] = useState(false);
-  const touchTimer = useRef<number | undefined>(undefined);
+  const sectionRef = useRef<HTMLElement>(null);
   const titleId = `row-${group.id}`;
 
   const measure = () => {
@@ -161,13 +162,15 @@ function GameRow({
     };
   }, []);
 
-  useEffect(() => () => window.clearTimeout(touchTimer.current), []);
-
-  const touch = () => {
-    setTouched(true);
-    window.clearTimeout(touchTimer.current);
-    touchTimer.current = window.setTimeout(() => setTouched(false), 2500);
-  };
+  // A touch anywhere outside the row puts its arrows away.
+  useEffect(() => {
+    if (!touched) return;
+    const away = (event: TouchEvent) => {
+      if (!sectionRef.current?.contains(event.target as Node)) setTouched(false);
+    };
+    document.addEventListener("touchstart", away, { capture: true, passive: true });
+    return () => document.removeEventListener("touchstart", away, { capture: true });
+  }, [touched]);
 
   /** Most of a screen along, either way, keeping a picture from the last view in sight. */
   const step = (direction: 1 | -1) => {
@@ -180,9 +183,10 @@ function GameRow({
     <section
       className="game-row"
       data-group={group.id}
+      ref={sectionRef}
       data-touched={touched || undefined}
       aria-labelledby={titleId}
-      onTouchStart={touch}
+      onTouchStart={() => setTouched(true)}
     >
       <h2 id={titleId} className="game-row-title">
         {group.name}
@@ -192,10 +196,7 @@ function GameRow({
           ref={listRef}
           className="game-row-cards"
           aria-label={`${group.name} games`}
-          onScroll={() => {
-            measure();
-            if (touched) touch();
-          }}
+          onScroll={measure}
         >
           {children}
         </ul>
