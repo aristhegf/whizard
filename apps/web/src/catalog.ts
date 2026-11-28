@@ -44,7 +44,9 @@ export const CATALOG: CatalogGame[] = [
     name: "Quiz",
     description: "Test your knowledge across fun topics",
     players: "1-20 players",
-    groups: ["quiz", "party"],
+    // On the Games page Quiz is a section, not a tile: its games are the quiz's topics (Bible,
+    // History, Music…). This entry still names and pictures quiz rooms.
+    groups: ["quiz"],
     art: "/art/games/quiz.webp",
     icon: "help",
     colors: ["#ff8c1a", "#4a1530"],

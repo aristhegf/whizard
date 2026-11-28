@@ -72,6 +72,9 @@ test("the Games page has a row for each kind of game, and the strip picks a kind
   const quiz = page.getByRole("list", { name: "Quiz games" });
   await expect(quiz.getByRole("button", { name: "Play Bible quiz" })).toBeVisible();
   await expect(quiz.getByRole("button", { name: "Play History quiz" })).toBeAttached();
+  // Quiz is the section, not a game of its own anywhere on the page.
+  await expect(page.getByRole("button", { name: "Play Quiz", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Play Quiz", exact: true })).toHaveCount(0);
   // It has more than fit: with a finger on it, an arrow slides it along.
   await page.getByRole("heading", { level: 2, name: "Quiz" }).dispatchEvent("touchstart");
   await page.getByRole("button", { name: "More Quiz games" }).click();

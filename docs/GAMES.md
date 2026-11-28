@@ -144,7 +144,7 @@ Each game has one primary category and may have at most one secondary category. 
 
 | Current catalogue game   | Primary category | Optional secondary category |
 | ------------------------ | ---------------- | --------------------------- |
-| Quiz                     | Quiz             | Party & Social              |
+| Quiz                     | Quiz             | —                           |
 | Jigsaw                   | Puzzles          | —                           |
 | Word Rush                | Word & Skill     | —                           |
 | Memory                   | Word & Skill     | Puzzles                     |
@@ -155,5 +155,7 @@ Each game has one primary category and may have at most one secondary category. 
 | Most Likely To           | Party & Social   | —                           |
 | How Well Do You Know Me? | Couples          | Party & Social              |
 | Impostor                 | Party & Social   | —                           |
+
+On the Games page, Quiz is a section rather than a tile: its tiles are the quiz's live topics (Bible, Quran, History, Music…), each starting a quiz room on that topic.
 
 Future game concepts should receive category assignments when they are actually implemented and added to the live catalogue.
