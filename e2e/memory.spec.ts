@@ -16,7 +16,7 @@ async function joinAs(page: Page, nickname: string) {
 /** Opens Memory from the games page and joins its new room. */
 async function openMemory(page: Page, nickname: string) {
   await page.goto("/games");
-  await page.getByRole("button", { name: "Play Memory" }).click();
+  await page.getByRole("button", { name: "Play Memory" }).first().click();
   await joinAs(page, nickname);
 }
 

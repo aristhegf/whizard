@@ -31,7 +31,10 @@ async function joinAs(page: Page, nickname: string) {
 /** Opens a room for a game from its card on the Games page. */
 async function openGame(page: Page, name: string, nickname = "Ada") {
   await page.goto("/games");
-  await page.getByRole("button", { name: `Play ${name}` }).click();
+  await page
+    .getByRole("button", { name: `Play ${name}` })
+    .first()
+    .click();
   await joinAs(page, nickname);
   await expect(page.getByRole("heading", { name })).toBeVisible();
 }

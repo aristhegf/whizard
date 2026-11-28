@@ -54,9 +54,9 @@ pnpm build           # production build (vite + Cloudflare plugin)
 
 **Taxonomy (category order fixed):** All, Quiz, Brain Games, Puzzles, Word & Skill, Party & Social, Couples. Each game has exactly one primary category and at most one secondary — never force a secondary. Do not add unimplemented concepts to the live catalogue (Mental Maths, Letter Rush, ThinkAlike and friends are ideas only). Aptitude Practice stays separate from casual Brain Games. Current assignments live in `apps/web/src/catalog.ts` and `docs/GAMES.md`.
 
-**Mobile Games page:** must stay one screen tall — no vertical page scrolling, and no scrolling inside the Game Categories sheet; all seven categories must fit without scroll; the sheet sits beneath (never covers) the visible game card; no giant Whiz mascot / featured Quiz hero card; the fixed bottom tab bar stays visible and never covers game content. Verify at 390x844 and 375x667, not just a tall viewport. On short screens prefer compact typography/spacing over scrolling or covering; if something genuinely cannot fit, report the measurements and propose a layout change instead of silently violating this.
+**Navigation (after CrazyGames, decided 2026-11-28):** no bottom tab bar and no top-bar links. A fixed top bar (menu button, logo, room-code box, account) stays at the top as the page scrolls, as a solid band the colour of the side strip. Everything else is in the side strip (`apps/web/src/ui/SidePanel.tsx`): a narrow column of icons down the left, under the top bar, on phones and computers alike. A real pointer's hover (or keyboard focus) widens it over the page with names, with no dimming or blur; a tap never leaves it widened. The menu button hides or shows it (remembered). It holds Games with the six kinds of game under it, Create a room, Leaderboard, Stats, Pricing, the account (or Sign in), Settings, About and Privacy; there is no footer.
 
-**Desktop:** keeps its own compact catalogue grid (four columns, two rows). Desktop and mobile layouts are intentionally separate — do not unify them blindly.
+**Games page:** a row of games per kind of game (in the taxonomy's order), each sliding sideways with arrows at either end that show only while there's more that way; a game of two kinds is in both rows. A kind picked in the strip (`/games?kind=puzzle`) shows just its games, wrapped, with a tag by the title to go back to all. The page scrolls vertically. Game cards keep one shape (5:4, the weather-card style from Uiverse, see `apps/web/src/styles/landscapeCard.css`) on every screen, only bigger or smaller. Verify at 390x844, 375x667 and 1440x900: no horizontal page overflow.
 
 **Visual direction:** premium playful identity — dark purple, luminous violet, warm yellow/orange actions, glossy game artwork, rounded cards. Game cards now follow the crowned neon-poster style from PR #64; judge it by the rendered result against the approved reference, not by reading the code.
 
@@ -64,7 +64,7 @@ pnpm build           # production build (vite + Cloudflare plugin)
 
 - Catalogue and taxonomy: `apps/web/src/catalog.ts`, `docs/GAMES.md`
 - Games page: `apps/web/src/pages/HomePage.tsx`
-- Page styles: `apps/web/src/styles/pages.css`; shared layout/tab bar: `apps/web/src/ui/Chrome.tsx`, `apps/web/src/styles/base.css`
+- Page styles: `apps/web/src/styles/pages.css`; shared layout, top bar and side strip: `apps/web/src/ui/Chrome.tsx`, `apps/web/src/ui/SidePanel.tsx`, `apps/web/src/styles/base.css`
 - Worker/game rooms: `apps/server/src/`, config `apps/server/wrangler.jsonc`
 - Architecture and product docs: `docs/ARCHITECTURE.md`, `docs/GAMES.md`, `docs/QUESTIONS.md`
 

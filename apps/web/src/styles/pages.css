@@ -340,11 +340,6 @@ button.topic-tile {
   text-shadow: 0 4px 0 rgb(40 10 90 / 70%);
 }
 
-.play-body {
-  display: grid;
-  gap: 18px;
-}
-
 @media (hover: hover) {
   .play-arrow:hover:not(:disabled) {
     border-color: rgb(200 170 255 / 80%);
@@ -401,12 +396,6 @@ button.topic-tile {
     grid-template-rows: auto minmax(0, 1fr);
     min-height: 0;
   }
-
-  .play-body {
-    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.55fr);
-    gap: 24px;
-    min-height: 0;
-  }
 }
 
 /* Short laptop screens: a smaller title, so the cards keep their room. */
@@ -446,11 +435,6 @@ button.topic-tile {
 
   .play-head {
     gap: 8px;
-  }
-
-  .play-body {
-    grid-template-rows: minmax(0, 1fr);
-    min-height: 0;
   }
 }
 
@@ -561,14 +545,8 @@ button.topic-tile {
 }
 
 @media (min-width: 1100px) {
-  .play-page.page.app-screen {
-    max-width: 1680px;
-  }
-
   .play-page .play {
-    grid-template-rows: auto minmax(0, 1fr);
     gap: 14px;
-    min-height: 0;
   }
 
   .play-page .play-head {
@@ -604,14 +582,6 @@ button.topic-tile {
     min-height: 210px;
     margin: calc(-1 * var(--toy-bleed-top)) 0 calc(-1 * var(--toy-bleed-bottom));
   }
-
-  .play-page .play-body {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr);
-    min-height: 0;
-    gap: 0;
-  }
 }
 
 @media (max-width: 1099px) {
@@ -638,44 +608,9 @@ button.topic-tile {
   }
 }
 
-/* The row of game cards, edge to edge of the page. */
-.play-mobile-shelf {
-  display: grid;
-  grid-template-rows: minmax(0, 1fr);
-  min-height: 0;
-  min-width: 0;
-  margin-inline: calc(-1 * var(--gutter));
-}
-
-.play-mobile-cards {
-  display: flex;
-  align-items: stretch;
-  gap: 12px;
-  min-height: 0;
-  margin: 0;
-  padding: 2px var(--gutter) 4px;
-  list-style: none;
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: var(--gutter);
-  scrollbar-width: none;
-}
-
-.play-mobile-cards::-webkit-scrollbar {
-  display: none;
-}
-
 @media (max-width: 1099px) {
   .play-page .play {
-    min-height: 0;
     gap: 12px;
-  }
-
-  .play-page .play-body {
-    min-width: 0;
-    overflow: visible;
   }
 
   .play-page .play-head {
@@ -696,27 +631,9 @@ button.topic-tile {
   }
 }
 
-/* Mobile Games screen: one compact card rail and a dedicated category picker. */
-.play-page {
-  /* The sheet and the card-area reservation share this height. */
-}
-
 @media (max-width: 1099px) {
-  .play-page.page.app-screen {
-    grid-template-rows: auto minmax(0, 1fr);
-    height: 100dvh;
-    min-height: 0;
-    padding-bottom: calc(8px + env(safe-area-inset-bottom));
-    /* Clipped top and bottom only: the top bar reaches left over the side strip's column. */
-    overflow-x: visible;
-    overflow-y: clip;
-  }
-
   .play-page .play {
-    grid-template-rows: auto minmax(0, 1fr);
     gap: 8px;
-    min-height: 0;
-    overflow: hidden;
   }
 
   .play-page .play-head {
@@ -743,13 +660,6 @@ button.topic-tile {
     margin: 0;
     font-size: 0.82rem;
     line-height: 1.25;
-  }
-
-  .play-page .play-body {
-    display: grid;
-    grid-template-rows: minmax(0, 1fr);
-    min-height: 0;
-    overflow: hidden;
   }
 }
 

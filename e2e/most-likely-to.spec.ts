@@ -17,7 +17,7 @@ async function joinAs(page: Page, nickname: string) {
 async function room(browser: Browser, anonymous: boolean): Promise<[Page, Page, Page]> {
   const ada = await newPlayer(browser);
   await ada.goto("/games");
-  await ada.getByRole("button", { name: "Play Most Likely To" }).click();
+  await ada.getByRole("button", { name: "Play Most Likely To" }).first().click();
   await joinAs(ada, "Ada");
   await openSettings(ada);
   await chooseSetting(ada, "Pack", "family");

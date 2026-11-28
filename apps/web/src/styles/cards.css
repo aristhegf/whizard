@@ -184,14 +184,6 @@
   }
 }
 
-/* Cards arrive one after another, once the page is ready to show. */
-@media (prefers-reduced-motion: no-preference) {
-  .page.reveal.is-ready .play-mobile-cards > .play-card {
-    animation: card-in 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-    animation-delay: calc(var(--i, 0) * 45ms);
-  }
-}
-
 @keyframes card-in {
   from {
     opacity: 0;
@@ -265,26 +257,6 @@ html[data-reduce-motion] .game-poster {
   top: var(--toy-bleed-top, 0px);
   height: calc(100% - var(--toy-bleed-top, 0px) - var(--toy-bleed-bottom, 0px));
   object-position: 80% 50%;
-}
-
-/* The row of games: cards at their own shape, as tall as the row, with arrows at either end of
-   the page. Room above and below for a card's lift and its shadow. */
-.play-mobile-cards {
-  padding-block: 6px 16px;
-}
-
-.play-shelf-track {
-  position: relative;
-  display: grid;
-  min-height: 0;
-}
-
-.play-shelf-track > .play-arrow {
-  position: absolute;
-  top: 50%;
-  z-index: 30;
-  translate: 0 -50%;
-  box-shadow: 0 8px 20px -6px rgb(5 2 25 / 80%);
 }
 
 .play-arrow-prev {

@@ -16,7 +16,7 @@ async function joinAs(page: Page, nickname: string) {
 /** Opens Reaction from the games page and joins its new room. */
 async function openReaction(page: Page, nickname: string) {
   await page.goto("/games");
-  await page.getByRole("button", { name: "Play Reaction" }).click();
+  await page.getByRole("button", { name: "Play Reaction" }).first().click();
   await joinAs(page, nickname);
 }
 

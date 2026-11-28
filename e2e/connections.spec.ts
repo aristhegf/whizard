@@ -65,7 +65,7 @@ test("one player finds the four groups, with a miss and a near miss on the way",
   page,
 }) => {
   await page.goto("/games");
-  await page.getByRole("button", { name: "Play Connections" }).click();
+  await page.getByRole("button", { name: "Play Connections" }).first().click();
   await joinAs(page, "Ada");
   await expect(page.getByRole("heading", { name: "Connections" })).toBeVisible();
   await openSettings(page);
@@ -114,7 +114,7 @@ test("two players race: the solver wins, and running out of mistakes shows the a
 }) => {
   const host = await newPlayer(browser);
   await host.goto("/games");
-  await host.getByRole("button", { name: "Play Connections" }).click();
+  await host.getByRole("button", { name: "Play Connections" }).first().click();
   await joinAs(host, "Ada");
 
   const guest = await newPlayer(browser);
@@ -154,7 +154,7 @@ test("two players race: the solver wins, and running out of mistakes shows the a
 /** Opens Connections from the games page and joins its new room. */
 async function openConnections(page: Page, nickname: string) {
   await page.goto("/games");
-  await page.getByRole("button", { name: "Play Connections" }).click();
+  await page.getByRole("button", { name: "Play Connections" }).first().click();
   await joinAs(page, nickname);
 }
 

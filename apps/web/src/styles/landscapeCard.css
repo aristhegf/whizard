@@ -19,9 +19,9 @@
   flex-direction: column;
   align-items: center;
   position: relative;
-  /* Always the original's shape, as tall as its row: never squeezed to fit. */
-  height: 100%;
-  aspect-ratio: 220 / 350;
+  /* One shape (5:4) everywhere, only bigger or smaller (--card-w, set where the cards go). */
+  width: var(--card-w, 280px);
+  height: calc(var(--card-w, 280px) * 0.8);
   /* Its own size decides what fits on it (see the end of this file). */
   container: wx-card / size;
   border-radius: 20px;
@@ -403,39 +403,6 @@
   outline-offset: 3px;
 }
 
-/* Where the cards go -----------------------------------------------------------------------------
-   Two rows of cards in columns, side by side, moving a column (two games) at a time; the next
-   column peeks in at the side. Every card is the same shape (5:4) on every screen, only bigger
-   or smaller: two rows fill the row's height, 12px clear above, below and between. */
-
-.play-shelf-track {
-  container-type: size;
-}
-
-.play-mobile-cards {
-  display: grid;
-  grid-auto-flow: column;
-  grid-template-rows: repeat(2, max-content);
-  align-content: center;
-  gap: 12px;
-  padding: 12px 16px;
-  scroll-padding-inline: 16px;
-}
-
-.play-mobile-cards {
-  grid-auto-columns: max-content;
-}
-
-.play-mobile-cards > .wx-card {
-  /* Two rows tall, but never so wide the next column can't peek in (16px margin, 12px gap and
-     56px of it). */
-  --card-h: min((100cqh - 24px - 12px) / 2, (100cqw - 16px - 12px - 56px) / 1.25);
-  width: calc(var(--card-h) * 1.25);
-  height: var(--card-h);
-  aspect-ratio: auto;
-  scroll-snap-align: start;
-}
-
 /* A small card: no line between the name and the rest, so both still fit the white part. */
 @container wx-card (max-height: 230px) {
   .wx-separator {
@@ -459,5 +426,116 @@
   .wx-card:hover,
   .wx-card:has(.wx-hit:active) {
     transform: none;
+  }
+}
+
+/* Where the cards go: the Games page's rows (HomePage's GameRow), after CrazyGames ------------
+   A row of cards for each kind of game under its name in the kind's colour, sliding sideways
+   with arrows at either end that show only while there's more that way. A kind on its own
+   (`is-all`) shows every card, in rows that wrap. */
+
+.game-rows {
+  display: grid;
+  gap: 26px;
+  min-width: 0;
+  padding-bottom: 12px;
+}
+
+.game-row {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  /* A phone shows a card and a good part of the next; a computer, a few at a time. */
+  --card-w: clamp(220px, 64vw, 300px);
+}
+
+.game-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.game-row-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: color-mix(in oklab, var(--chip) 75%, #fff);
+}
+
+.game-row-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .game-row-more:hover {
+    color: #fff;
+  }
+}
+
+/* The cards run edge to edge of the page, starting at its margin. */
+.game-row-track {
+  position: relative;
+  min-width: 0;
+  margin-inline: calc(-1 * var(--gutter));
+}
+
+.game-row-cards {
+  display: flex;
+  gap: 14px;
+  margin: 0;
+  padding: 6px var(--gutter) 10px;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--gutter);
+  scrollbar-width: none;
+}
+
+.game-row-cards::-webkit-scrollbar {
+  display: none;
+}
+
+.game-row-cards > .wx-card {
+  scroll-snap-align: start;
+}
+
+.game-row-track > .play-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 30;
+  translate: 0 -50%;
+  box-shadow: 0 8px 20px -6px rgb(5 2 25 / 80%);
+}
+
+.game-row-track > .play-arrow[hidden] {
+  display: none;
+}
+
+/* A kind on its own: every card at once. */
+.game-row.is-all .game-row-cards {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+
+@media (min-width: 1100px) {
+  .game-rows {
+    gap: 32px;
+  }
+
+  .game-row-title {
+    font-size: 1.5rem;
   }
 }

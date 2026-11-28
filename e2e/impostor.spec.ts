@@ -20,7 +20,7 @@ async function joinAs(page: Page, nickname: string) {
 async function startRoom(browser: Browser, clues: "typed" | "spoken"): Promise<Page[]> {
   const host = await newPlayer(browser);
   await host.goto("/games");
-  await host.getByRole("button", { name: "Play Impostor" }).click();
+  await host.getByRole("button", { name: "Play Impostor" }).first().click();
   await joinAs(host, NAMES[0]!);
   await openSettings(host);
   await chooseSetting(host, "Clues", clues);

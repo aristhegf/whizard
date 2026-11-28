@@ -26,7 +26,7 @@ test("three friends: the subject answers about themselves, the others guess, and
 }) => {
   const ada = await newPlayer(browser);
   await ada.goto("/games");
-  await ada.getByRole("button", { name: "Play How Well Do You Know Me?" }).click();
+  await ada.getByRole("button", { name: "Play How Well Do You Know Me?" }).first().click();
   await joinAs(ada, "Ada");
 
   // On your own there's nobody to guess, so the host is asked to invite someone.
