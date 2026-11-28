@@ -322,6 +322,152 @@
   }
 }
 
+/* The "All games" page: a section for each kind of game, each one row of pictures that slides
+   sideways when there are more than fit. As on CrazyGames, arrows show at either end while the
+   pointer (or a finger, or the keyboard) is on the row and there's more that way. A tile in a row
+   keeps the grid's size: about six across a computer, a little over two across a phone. */
+
+.game-rows {
+  display: grid;
+  gap: 22px;
+  min-width: 0;
+  padding: 4px 0 24px;
+}
+
+.game-row {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  container-type: inline-size;
+  --tile-w: 210px;
+}
+
+.game-row-title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: color-mix(in oklab, var(--chip, #fff) 75%, #fff);
+}
+
+/* The row runs to the edges of the page, its first picture at the page's margin. */
+.game-row-track {
+  position: relative;
+  min-width: 0;
+  margin-inline: calc(-1 * var(--gutter));
+}
+
+.game-row-cards {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  /* Room above for a picture to lift under the pointer. */
+  padding: 6px var(--gutter);
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--gutter);
+  scrollbar-width: none;
+}
+
+.game-row-cards::-webkit-scrollbar {
+  display: none;
+}
+
+.game-row-cards > .wx-card {
+  flex: none;
+  width: var(--tile-w);
+  scroll-snap-align: start;
+}
+
+/* The arrows: dark rounded squares with a light edge, over the ends of the row. */
+.game-row-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 56px;
+  padding: 0;
+  border: 1.5px solid rgb(255 255 255 / 55%);
+  border-radius: 14px;
+  background: rgb(8 4 24 / 82%);
+  color: #fff;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  translate: 0 -50%;
+  transition:
+    opacity 160ms ease,
+    background-color 160ms ease;
+}
+
+.game-row-arrow.is-prev {
+  left: max(6px, calc(var(--gutter) - 18px));
+}
+
+.game-row-arrow.is-next {
+  right: max(6px, calc(var(--gutter) - 18px));
+}
+
+.game-row-arrow[hidden] {
+  display: none;
+}
+
+.game-row[data-touched] .game-row-arrow,
+.game-row:has(:focus-visible) .game-row-arrow {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (hover: hover) {
+  .game-row:hover .game-row-arrow {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .game-row-arrow:hover {
+    background: rgb(30 18 70 / 92%);
+  }
+}
+
+.game-row-arrow:active {
+  scale: 0.94;
+}
+
+@media (max-width: 599px) {
+  .game-rows {
+    gap: 16px;
+  }
+
+  .game-row-cards {
+    gap: 10px;
+  }
+
+  /* Two pictures fit, and a third peeks in at the edge when there's more. */
+  .game-row {
+    --tile-w: calc((100cqw - 10px) / 2.2);
+  }
+
+  .game-row-title {
+    font-size: 1.1rem;
+  }
+
+  .game-row-arrow {
+    width: 38px;
+    height: 46px;
+    border-radius: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-row-arrow {
+    transition: none;
+  }
+}
+
 /* The name, over the bottom of the picture: shown under the pointer or the keyboard. */
 .wx-tile-name {
   position: absolute;

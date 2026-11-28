@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { CATALOG, GAME_GROUPS, isPlayable, type CatalogGame, type GameGroup } from "../catalog";
 import { linkTo, useSearchParam } from "../router";
 import { CardLandscape } from "../ui/CardLandscape";
@@ -9,9 +9,9 @@ import { LiveCount } from "../ui/LiveCount";
 import { useToast } from "../ui/toast";
 
 /**
- * The Games page, after CrazyGames' game lists: a big title over one dense grid of game pictures,
- * about six across on a computer and two on a phone. A kind picked in the side strip (`?kind=`)
- * shows just its games, under its name.
+ * The Games page, after CrazyGames: a big title, then a section for each kind of game, each one
+ * row of game pictures that slides sideways. A game of two kinds is in both. A kind picked in the
+ * side strip (`?kind=`) shows just its games, under its name, in a grid.
  */
 export function HomePage() {
   // The kind of game is picked in the side panel, as `?kind=` in the address.
@@ -21,12 +21,17 @@ export function HomePage() {
   const [hovered, setHovered] = useState<string | null>(null);
 
   // Playable games first, then the catalogue's own order.
-  const games = CATALOG.filter((g) => !picked || g.groups.includes(picked.id as GameGroup)).sort(
-    (a, b) => Number(isPlayable(b)) - Number(isPlayable(a)),
-  );
+  const gamesOf = (id: string) =>
+    CATALOG.filter((g) => g.groups.includes(id as GameGroup)).sort(
+      (a, b) => Number(isPlayable(b)) - Number(isPlayable(a)),
+    );
+  const sections = GAME_GROUPS.filter((g) => g.id !== "all")
+    .map((group) => ({ group, games: gamesOf(group.id) }))
+    .filter((section) => section.games.length > 0);
+  const pickedGames = picked ? gamesOf(picked.id) : [];
 
   // The room lights up in the colours of the game under the mouse, or of the first game.
-  const spotlight = hovered ?? games[0]?.id;
+  const spotlight = hovered ?? (picked ? pickedGames : sections[0]?.games)?.[0]?.id;
   const title = picked ? picked.name : "All games";
 
   return (
@@ -46,13 +51,162 @@ export function HomePage() {
             </a>
           )}
         </header>
-        <ul className="game-grid" aria-label={picked ? picked.name : "Games"}>
-          {games.map((game, i) => (
-            <GameCard key={game.id} game={game} index={i} onSpotlight={setHovered} />
-          ))}
-        </ul>
+        {picked ? (
+          <ul className="game-grid" aria-label={picked.name}>
+            {pickedGames.map((game, i) => (
+              <GameCard key={game.id} game={game} index={i} onSpotlight={setHovered} />
+            ))}
+          </ul>
+        ) : (
+          <div className="game-rows">
+            {sections.map(({ group, games }) => (
+              <GameRow key={group.id} group={group} games={games} onSpotlight={setHovered} />
+            ))}
+          </div>
+        )}
       </section>
     </TopLayout>
+  );
+}
+
+/**
+ * One kind of game: its name in its own colour, over one row of its game pictures that slides
+ * sideways when there are more than fit. As on CrazyGames, arrows show at either end while the
+ * pointer or a finger is on the row and there's more that way; and the first time the row comes
+ * into sight, it slides along by itself and back, to show that it moves.
+ */
+function GameRow({
+  group,
+  games,
+  onSpotlight,
+}: {
+  group: (typeof GAME_GROUPS)[number];
+  games: CatalogGame[];
+  onSpotlight: (game: string) => void;
+}) {
+  const listRef = useRef<HTMLUListElement>(null);
+  // Whether the row is at its start or its end, for the arrows.
+  const [ends, setEnds] = useState({ start: true, end: true });
+  // A finger on the row shows the arrows for a moment (a pointer shows them by hovering, in CSS).
+  const [touched, setTouched] = useState(false);
+  const touchTimer = useRef<number | undefined>(undefined);
+  const titleId = `row-${group.id}`;
+
+  const measure = () => {
+    const list = listRef.current;
+    if (!list) return;
+    setEnds({
+      // A few pixels' grace: snapping can leave the row a little off its very start or end.
+      start: list.scrollLeft <= 8,
+      end: list.scrollLeft + list.clientWidth >= list.scrollWidth - 8,
+    });
+  };
+
+  // A resized window changes how much of the row fits.
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const resized = new ResizeObserver(measure);
+    resized.observe(list);
+    return () => resized.disconnect();
+  }, []);
+
+  // The first time the row is in sight, if it has more than fits, it slides along and back.
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const still =
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      document.documentElement.hasAttribute("data-reduce-motion") ||
+      // Automated tests click the pictures; a row moving under them only gets in the way.
+      navigator.webdriver;
+    if (still) return;
+    let timer: number | undefined;
+    // Anyone reaching for the row stops the show at once.
+    const stop = () => {
+      window.clearTimeout(timer);
+      seen.disconnect();
+    };
+    const seen = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        seen.disconnect();
+        const more = list.scrollWidth - list.clientWidth;
+        if (more < 8 || list.scrollLeft > 8) return;
+        timer = window.setTimeout(() => {
+          list.scrollBy({ left: Math.min(more, list.clientWidth * 0.8), behavior: "smooth" });
+          timer = window.setTimeout(() => list.scrollTo({ left: 0, behavior: "smooth" }), 1100);
+        }, 500);
+      },
+      { threshold: 0.75 },
+    );
+    seen.observe(list);
+    const reach = ["pointerdown", "wheel", "touchstart", "keydown"] as const;
+    for (const type of reach) list.addEventListener(type, stop, { passive: true });
+    return () => {
+      stop();
+      for (const type of reach) list.removeEventListener(type, stop);
+    };
+  }, []);
+
+  useEffect(() => () => window.clearTimeout(touchTimer.current), []);
+
+  const touch = () => {
+    setTouched(true);
+    window.clearTimeout(touchTimer.current);
+    touchTimer.current = window.setTimeout(() => setTouched(false), 2500);
+  };
+
+  /** Most of a screen along, either way, keeping a picture from the last view in sight. */
+  const step = (direction: 1 | -1) => {
+    const list = listRef.current;
+    if (!list) return;
+    list.scrollBy({ left: direction * list.clientWidth * 0.8, behavior: "smooth" });
+  };
+
+  return (
+    <section
+      className="game-row"
+      data-group={group.id}
+      data-touched={touched || undefined}
+      aria-labelledby={titleId}
+      onTouchStart={touch}
+    >
+      <h2 id={titleId} className="game-row-title">
+        {group.name}
+      </h2>
+      <div className="game-row-track">
+        <ul
+          ref={listRef}
+          className="game-row-cards"
+          aria-label={`${group.name} games`}
+          onScroll={() => {
+            measure();
+            if (touched) touch();
+          }}
+        >
+          {games.map((game, i) => (
+            <GameCard key={game.id} game={game} index={i} onSpotlight={onSpotlight} />
+          ))}
+        </ul>
+        <button
+          className="game-row-arrow is-prev"
+          aria-label={`Previous ${group.name} games`}
+          hidden={ends.start}
+          onClick={() => step(-1)}
+        >
+          <Icon name="chevronLeft" size={24} stroke={2.6} />
+        </button>
+        <button
+          className="game-row-arrow is-next"
+          aria-label={`More ${group.name} games`}
+          hidden={ends.end}
+          onClick={() => step(1)}
+        >
+          <Icon name="chevronRight" size={24} stroke={2.6} />
+        </button>
+      </div>
+    </section>
   );
 }
 
