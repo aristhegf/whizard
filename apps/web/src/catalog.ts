@@ -19,11 +19,8 @@ export interface CatalogGame {
   name: string;
   description: string;
   players: string;
-  /**
-   * Categories for discovery. The first group is the primary category; an optional
-   * second group is a secondary category. Keep this list to at most two entries.
-   */
-  groups: [GameGroup] | [GameGroup, GameGroup];
+  /** The game's one category: a game is in exactly one, never two. */
+  groups: [GameGroup];
   art: string;
   /** The glyph on the card's badge. */
   icon: IconName;
@@ -44,7 +41,9 @@ export const CATALOG: CatalogGame[] = [
     name: "Quiz",
     description: "Test your knowledge across fun topics",
     players: "1-20 players",
-    groups: ["quiz", "party"],
+    // On the Games page Quiz is a section, not a tile: its games are the quiz's topics (Bible,
+    // History, Music…). This entry still names and pictures quiz rooms.
+    groups: ["quiz"],
     art: "/art/games/quiz.webp",
     icon: "help",
     colors: ["#ff8c1a", "#4a1530"],
@@ -78,7 +77,7 @@ export const CATALOG: CatalogGame[] = [
     name: "Memory",
     description: "Remember, match and win",
     players: "1-12 players",
-    groups: ["skill", "puzzle"],
+    groups: ["skill"],
     art: "/art/games/memory.webp",
     icon: "star",
     colors: ["#15b58c", "#0b2a3c"],
@@ -90,7 +89,7 @@ export const CATALOG: CatalogGame[] = [
     name: "Logic",
     description: "Crack the grid with clues and clear thinking",
     players: "1-20 players",
-    groups: ["puzzle", "brain"],
+    groups: ["brain"],
     art: "/art/games/logic.webp",
     icon: "grid",
     colors: ["#1aa6ff", "#0c1d5c"],
@@ -102,7 +101,7 @@ export const CATALOG: CatalogGame[] = [
     name: "Connections",
     description: "Find the four groups hiding in sixteen words",
     players: "1-20 players",
-    groups: ["puzzle", "brain"],
+    groups: ["brain"],
     art: "/art/games/connections.webp",
     icon: "link2",
     colors: ["#b05bff", "#2a0f5c"],
@@ -126,7 +125,7 @@ export const CATALOG: CatalogGame[] = [
     name: "Spot It",
     description: "Spot the odd one out before time runs out",
     players: "1-20 players",
-    groups: ["skill", "puzzle"],
+    groups: ["skill"],
     art: "/art/games/spot-it.webp",
     icon: "search",
     colors: ["#3ccc45", "#0d3230"],
@@ -150,7 +149,7 @@ export const CATALOG: CatalogGame[] = [
     name: "How Well Do You Know Me?",
     description: "Find out who really knows you",
     players: "2-20 players",
-    groups: ["couples", "party"],
+    groups: ["couples"],
     art: "/art/games/how-well.webp",
     icon: "heart",
     colors: ["#a347ff", "#2d0d5c"],

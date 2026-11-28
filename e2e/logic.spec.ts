@@ -80,7 +80,7 @@ async function start(page: Page, size: "4" | "6" | "9", button: RegExp) {
 
 test("one player cracks a grid, with a wrong number on the way", async ({ page }) => {
   await page.goto("/games");
-  await page.getByRole("button", { name: "Play Logic" }).click();
+  await page.getByRole("button", { name: "Play Logic" }).first().click();
   await joinAs(page, "Ada");
   await expect(page.getByRole("heading", { name: "Logic" })).toBeVisible();
   await start(page, "4", /play solo/i);
@@ -113,7 +113,7 @@ test("one player cracks a grid, with a wrong number on the way", async ({ page }
 test("two players race on the same grid, and the faster one wins", async ({ browser }) => {
   const host = await newPlayer(browser);
   await host.goto("/games");
-  await host.getByRole("button", { name: "Play Logic" }).click();
+  await host.getByRole("button", { name: "Play Logic" }).first().click();
   await joinAs(host, "Ada");
 
   const guest = await newPlayer(browser);
@@ -152,7 +152,7 @@ test("two players race on the same grid, and the faster one wins", async ({ brow
 /** Opens Logic from the games page and joins its new room. */
 async function openLogic(page: Page, nickname: string) {
   await page.goto("/games");
-  await page.getByRole("button", { name: "Play Logic" }).click();
+  await page.getByRole("button", { name: "Play Logic" }).first().click();
   await joinAs(page, nickname);
 }
 

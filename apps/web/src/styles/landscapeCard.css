@@ -1,0 +1,528 @@
+/* From Uiverse.io by KSAplay - https://uiverse.io/KSAplay/strong-donkey-70
+   MIT License, Copyright (c) KSAplay (Kenny)
+
+   The landscape of the "Minimalist Weather Card - Daytime" as Whizard's game tiles (HomePage's
+   GameCard, with the scene in CardLandscape). Classes are prefixed wx-. The scene keeps the
+   original's look; its sizes are in container units of the landscape, so the picture keeps its
+   shape at any size. The sky takes the game's colour, and the game's art rises from behind the
+   hills. */
+
+.wx-card {
+  --wx-sky-top: color-mix(in oklab, var(--c1, #e96594) 70%, #e96594);
+  --wx-hill-front: color-mix(in oklab, #b77873 82%, var(--c1, #b77873));
+  --wx-hill-back: color-mix(in oklab, #a16773 82%, var(--c1, #a16773));
+  --wx-tree: var(--wx-hill-front);
+  --wx-tree-far: var(--wx-hill-back);
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  /* A picture tile: one shape (16:10) everywhere, as wide as its column in the grid. */
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  /* Its own size decides what fits on it (see the end of this file). */
+  container: wx-card / size;
+  border-radius: 14px;
+  overflow: hidden;
+  background-color: white;
+  text-align: left;
+}
+
+/* The landscape, with everything in it placed by hand. ---------------------------------------- */
+
+.wx-landscape {
+  position: relative;
+  /* The whole tile is the picture. */
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+  container-type: size;
+}
+
+.wx-landscape > *,
+.wx-ocean > * {
+  position: absolute;
+}
+
+.wx-sky {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(0deg, rgb(247 225 87) 0%, var(--wx-sky-top) 100%);
+}
+
+.wx-sun {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* The original's 45px of a 220 by 245 scene: by width, or by height on a flatter card. */
+  width: min(20.45cqw, 18.37cqh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background-color: white;
+  bottom: 40%;
+  left: 23%;
+  filter: drop-shadow(0 0 10px white);
+}
+
+.wx-sun::after {
+  position: absolute;
+  content: "";
+  width: 118%;
+  height: 118%;
+  border-radius: 50%;
+  background-color: white;
+  opacity: 0.5;
+}
+
+.wx-sun::before {
+  position: absolute;
+  content: "";
+  width: 134%;
+  height: 134%;
+  border-radius: 50%;
+  background-color: white;
+  opacity: 0.1;
+}
+
+.wx-ocean {
+  overflow: hidden;
+  bottom: 0;
+  width: 100%;
+  height: 28%;
+  background: linear-gradient(0deg, rgb(241 192 125) 0%, rgb(247 218 150) 100%);
+}
+
+.wx-reflection {
+  background-color: white;
+  opacity: 0.5;
+  z-index: 1;
+}
+
+.wx-reflection:nth-child(1) {
+  width: 18.18cqw;
+  height: 10px;
+  clip-path: polygon(0% 0%, 100% 0%, 50% 20%);
+  top: 5%;
+  left: 32%;
+}
+
+.wx-reflection:nth-child(2) {
+  width: 36.36cqw;
+  height: 15px;
+  clip-path: polygon(0% 0%, 100% 0%, 60% 20%, 40% 20%);
+  top: 15%;
+  left: 39%;
+}
+
+.wx-reflection:nth-child(3) {
+  width: 27.27cqw;
+  height: 2px;
+  clip-path: polygon(0% 50%, 40% 0%, 60% 0%, 100% 50%, 60% 100%, 40% 100%);
+  top: 27%;
+  right: 15%;
+}
+
+.wx-reflection:nth-child(4) {
+  width: 31.82cqw;
+  height: 2px;
+  clip-path: polygon(0% 50%, 40% 0%, 60% 0%, 100% 50%, 60% 100%, 40% 100%);
+  top: 37%;
+  right: 28%;
+}
+
+.wx-reflection:nth-child(5) {
+  width: 31.82cqw;
+  height: 3px;
+  clip-path: polygon(0% 50%, 40% 0%, 60% 0%, 100% 50%, 60% 100%, 40% 100%);
+  top: 46%;
+  right: 8%;
+}
+
+.wx-hill-1 {
+  right: -25%;
+  bottom: 20%;
+  width: 68.18cqw;
+  height: 16.33cqh;
+  border-radius: 50%;
+  background-color: #e6b29d;
+}
+
+.wx-shadow-hill-1 {
+  right: -25%;
+  top: -30%;
+  width: 68.18cqw;
+  height: 16.33cqh;
+  border-radius: 50%;
+  background-color: #f1c7a0;
+}
+
+.wx-hill-2 {
+  right: -36%;
+  bottom: 10%;
+  width: 68.18cqw;
+  height: 32.65cqh;
+  border-radius: 50%;
+  background-color: #c29182;
+}
+
+.wx-shadow-hill-2 {
+  right: -36%;
+  top: -65%;
+  width: 68.18cqw;
+  height: 32.65cqh;
+  border-radius: 50%;
+  background-color: #e5bb96;
+}
+
+.wx-hill-3 {
+  left: -100%;
+  bottom: -28%;
+  width: 159.09cqw;
+  height: 61.22cqh;
+  border-radius: 50%;
+  background-color: var(--wx-hill-front);
+  z-index: 3;
+}
+
+.wx-hill-4 {
+  right: -100%;
+  bottom: -40%;
+  width: 159.09cqw;
+  height: 61.22cqh;
+  border-radius: 50%;
+  background-color: var(--wx-hill-back);
+  z-index: 3;
+}
+
+.wx-tree-1 {
+  bottom: 20%;
+  left: 3%;
+  width: 22.73cqw;
+  height: 28.57cqh;
+  z-index: 3;
+}
+
+.wx-tree-2 {
+  bottom: 14%;
+  left: 25%;
+  width: 22.73cqw;
+  height: 28.57cqh;
+  z-index: 3;
+}
+
+.wx-tree-3 {
+  bottom: 10%;
+  right: 1%;
+  width: 29.55cqw;
+  height: 32.65cqh;
+  z-index: 3;
+}
+
+.wx-landscape svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The game's art, rising from behind the front hills like a second sun. */
+.wx-art {
+  left: 50%;
+  bottom: 12%;
+  z-index: 2;
+  width: auto;
+  height: 62cqh;
+  max-width: 62cqw;
+  object-fit: contain;
+  translate: -38% 0;
+  filter: drop-shadow(0 6px 10px rgb(90 30 60 / 35%));
+}
+
+.wx-filter {
+  inset: 0;
+  background: linear-gradient(0deg, rgb(255 255 255 / 100%) 0%, rgb(255 255 255 / 0%) 40%);
+  z-index: 5;
+  opacity: 0.2;
+}
+
+/* The whole card plays: a link or button stretched over it. A press pushes the card in. */
+.wx-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.wx-hit[aria-busy="true"] {
+  cursor: progress;
+}
+
+.wx-card {
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (hover: hover) {
+  .wx-card:hover {
+    transform: translateY(-4px);
+  }
+}
+
+.wx-card:has(.wx-hit:active) {
+  transform: scale(0.98);
+}
+
+.wx-card.unavailable {
+  filter: saturate(0.6);
+}
+
+/* A keyboard on the card's button lights the whole card. */
+.wx-card:has(:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wx-card {
+    transition: none;
+  }
+
+  .wx-card:hover,
+  .wx-card:has(.wx-hit:active) {
+    transform: none;
+  }
+}
+
+/* Where the cards go: the Games page's grid, after CrazyGames' game lists -----------------------
+   One dense grid of game pictures, about six across on a computer, two on a phone. Under the
+   pointer a tile lifts and its name slides up over the picture. */
+
+.game-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  align-content: start;
+  gap: 14px;
+  margin: 0;
+  padding: 4px 0 24px;
+  list-style: none;
+}
+
+@media (max-width: 599px) {
+  .game-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .wx-card {
+    border-radius: 12px;
+  }
+}
+
+/* The "All games" page: a section for each kind of game, each one row of pictures that slides
+   sideways when there are more than fit. As on CrazyGames, arrows show at either end while the
+   pointer (or a finger, or the keyboard) is on the row and there's more that way. A tile in a row
+   keeps the grid's size: about six across a computer, a little over two across a phone. */
+
+.game-rows {
+  display: grid;
+  gap: 22px;
+  min-width: 0;
+  padding: 4px 0 24px;
+}
+
+.game-row {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  container-type: inline-size;
+  --tile-w: 210px;
+}
+
+.game-row-title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: color-mix(in oklab, var(--chip, #fff) 75%, #fff);
+}
+
+/* The row runs to the edges of the page, its first picture at the page's margin. */
+.game-row-track {
+  position: relative;
+  min-width: 0;
+  margin-inline: calc(-1 * var(--gutter));
+}
+
+.game-row-cards {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  /* Room above for a picture to lift under the pointer. */
+  padding: 6px var(--gutter);
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--gutter);
+  scrollbar-width: none;
+}
+
+.game-row-cards::-webkit-scrollbar {
+  display: none;
+}
+
+.game-row-cards > .wx-card {
+  flex: none;
+  width: var(--tile-w);
+  scroll-snap-align: start;
+}
+
+/* The arrows: dark rounded squares with a light edge, over the ends of the row. */
+.game-row-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 56px;
+  padding: 0;
+  border: 1.5px solid rgb(255 255 255 / 55%);
+  border-radius: 14px;
+  background: rgb(8 4 24 / 82%);
+  color: #fff;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  translate: 0 -50%;
+  transition:
+    opacity 160ms ease,
+    background-color 160ms ease;
+}
+
+.game-row-arrow.is-prev {
+  left: max(6px, calc(var(--gutter) - 18px));
+}
+
+.game-row-arrow.is-next {
+  right: max(6px, calc(var(--gutter) - 18px));
+}
+
+.game-row-arrow[hidden] {
+  display: none;
+}
+
+.game-row[data-touched] .game-row-arrow,
+.game-row:has(:focus-visible) .game-row-arrow {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (hover: hover) {
+  .game-row:hover .game-row-arrow {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .game-row-arrow:hover {
+    background: rgb(30 18 70 / 92%);
+  }
+}
+
+.game-row-arrow:active {
+  scale: 0.94;
+}
+
+@media (max-width: 599px) {
+  .game-rows {
+    gap: 16px;
+  }
+
+  .game-row-cards {
+    gap: 10px;
+  }
+
+  /* Two pictures fit, and a third peeks in at the edge when there's more. */
+  .game-row {
+    --tile-w: calc((100cqw - 10px) / 2.2);
+  }
+
+  .game-row-title {
+    font-size: 1.1rem;
+  }
+
+  .game-row-arrow {
+    width: 38px;
+    height: 46px;
+    border-radius: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-row-arrow {
+    transition: none;
+  }
+}
+
+/* The name, over the bottom of the picture: shown under the pointer or the keyboard. */
+.wx-tile-name {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 15;
+  padding: 22px 12px 10px;
+  background: linear-gradient(0deg, rgb(10 4 30 / 85%), transparent);
+  color: #fff;
+  font-family: var(--display);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.15;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 50%);
+  opacity: 0;
+  translate: 0 8px;
+  transition:
+    opacity 160ms ease,
+    translate 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .wx-card:hover .wx-tile-name {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.wx-card:has(:focus-visible) .wx-tile-name {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* The page's head: the big title, who's here, and the picked kind of game. */
+.play-page .play-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 12px 0 6px;
+}
+
+.play-page .play-title {
+  max-width: none;
+  margin: 0;
+  font-size: clamp(2rem, 4.2vw, 3.2rem);
+  line-height: 1;
+}
+
+.play-page .play-head .live-count {
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wx-tile-name {
+    transition: none;
+  }
+}

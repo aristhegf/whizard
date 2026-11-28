@@ -1,248 +1,226 @@
-import { useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { CATALOG, GAME_GROUPS, isPlayable, type CatalogGame, type GameGroup } from "../catalog";
-import { linkTo } from "../router";
-import { BottomSheet } from "../ui/BottomSheet";
+import { linkTo, useSearchParam } from "../router";
+import { isComingSoon } from "../topicTiles";
+import { artSrc, useTopics, type TopicInfo } from "../topics";
+import { CardLandscape } from "../ui/CardLandscape";
 import { createFailed, startRoom, TopLayout } from "../ui/Chrome";
-import { useMediaQuery } from "../ui/common";
 import { RoomGlow } from "../ui/RoomGlow";
 import { Icon } from "../ui/Icon";
 import { LiveCount } from "../ui/LiveCount";
-import { tilt } from "../ui/tilt";
-import { ToyScene } from "../ui/toys/ToyScene";
 import { useToast } from "../ui/toast";
 
-/** Eight cards fit the intended two-row desktop layout. */
-const PAGE_SIZE = 8;
-
-/** The home screen: what to play, all on one screen on laptops and computers. */
+/**
+ * The Games page, after CrazyGames: a big title, then a section for each kind of game, each one
+ * row of game pictures that slides sideways. A game of two kinds is in both. A kind picked in the
+ * side strip (`?kind=`) shows just its games, under its name, in a grid.
+ */
 export function HomePage() {
-  const [group, setGroup] = useState<GameGroup | "all">("all");
-  const [page, setPage] = useState(0);
-  // Phones show one featured game at a time; a kind of game opens its games in a sheet instead.
-  const [categoriesOpen, setCategoriesOpen] = useState(false);
-  const [mobileIndex, setMobileIndex] = useState(0);
-  // The game the room glows for: the one under the mouse on a computer.
+  // The kind of game is picked in the side panel, as `?kind=` in the address.
+  const kind = useSearchParam("kind");
+  const picked = GAME_GROUPS.find((g) => g.id === kind && g.id !== "all");
+  // The game the room glows for: the one under the mouse.
   const [hovered, setHovered] = useState<string | null>(null);
-  const shelfRef = useRef<HTMLUListElement>(null);
-  const paged = useMediaQuery("(min-width: 1100px)");
 
-  const games = CATALOG.filter((g) => group === "all" || g.groups.includes(group)).sort(
-    (a, b) => Number(isPlayable(b)) - Number(isPlayable(a)),
-  );
-  const pages = Math.max(1, Math.ceil(games.length / PAGE_SIZE));
-  const current = Math.min(page, pages - 1);
-  const shown = games.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE);
+  // Playable games first, then the catalogue's own order.
+  const gamesOf = (id: string) =>
+    CATALOG.filter((g) => g.groups.includes(id as GameGroup)).sort(
+      (a, b) => Number(isPlayable(b)) - Number(isPlayable(a)),
+    );
+  // The quiz's topics are games of their own in the Quiz section: Bible, Quran, History and the
+  // rest, each starting a quiz on it. Topics with no questions yet stay out.
+  const { topics, loading } = useTopics("public");
+  const quizTopics = topics.filter((topic) => !isComingSoon(topic, loading));
+  const tilesOf = (id: string): ReactNode[] =>
+    id === "quiz"
+      ? quizTopics.map((topic, i) => (
+          <TopicCard key={topic.id} topic={topic} index={i} onSpotlight={setHovered} />
+        ))
+      : gamesOf(id).map((game, i) => (
+          <GameCard key={game.id} game={game} index={i} onSpotlight={setHovered} />
+        ));
+  const sections = GAME_GROUPS.filter((g) => g.id !== "all")
+    .map((group) => ({ group, tiles: tilesOf(group.id) }))
+    .filter((section) => section.tiles.length > 0);
 
-  // The room lights up in the colours of the game in front of you: the card on a phone's screen,
-  // or the one under the mouse.
-  const spotlight = paged ? (hovered ?? shown[0]?.id) : games[mobileIndex]?.id;
-
-  const chooseGroup = (next: GameGroup | "all") => {
-    setGroup(next);
-    setHovered(null);
-    setPage(0);
-    setMobileIndex(0);
-    shelfRef.current?.scrollTo({ left: 0 });
-  };
-
-  const onShelfScroll = () => {
-    const shelf = shelfRef.current;
-    const card = shelf?.firstElementChild as HTMLElement | null;
-    if (!shelf || !card) return;
-    const gap = parseFloat(getComputedStyle(shelf).columnGap || "0");
-    setMobileIndex(Math.round(shelf.scrollLeft / (card.offsetWidth + gap)));
-  };
-
-  const goToGame = (index: number) => {
-    const shelf = shelfRef.current;
-    const card = shelf?.children[index] as HTMLElement | undefined;
-    if (!shelf || !card) return;
-    const gap = parseFloat(getComputedStyle(shelf).columnGap || "0");
-    shelf.scrollTo({ left: index * (card.offsetWidth + gap), behavior: "smooth" });
-  };
+  // The room lights up in the colours of the game under the mouse, or of the first game.
+  const spotlight = hovered ?? (picked ? gamesOf(picked.id)[0]?.id : sections[0]?.group.id);
+  const title = picked ? picked.name : "All games";
 
   return (
-    <TopLayout
-      active="home"
-      className={categoriesOpen ? "play-page is-picking" : "play-page"}
-      screen
-      reveal
-    >
+    <TopLayout active="home" className="play-page" reveal>
       <RoomGlow game={spotlight} />
       <section className="play" aria-labelledby="play-title">
-        <header className="play-head">
-          <LiveCount />
-          {/* Phones: three small toys drifting slowly behind the title, and no mascot. */}
-          {!paged && <ToyScene className="play-drift" layout="drift" />}
-          {paged && (
-            <ToyScene
-              className="play-hero-art"
-              mascot="/art/mascot/hero.webp"
-              layout="band"
-              width={866}
-              height={857}
-            />
-          )}
+        <header className="play-head" data-group={picked?.id}>
           <h1 id="play-title" className="poster play-title">
-            What do you want to <span className="gold-text">play?</span>
+            {title}
           </h1>
-          <p className="play-subtitle">Pick a game, invite your friends, and let the fun begin.</p>
-          <div className="play-chips" role="group" aria-label="Kinds of game">
-            {GAME_GROUPS.map((g) => (
-              <button
-                key={g.id}
-                data-group={g.id}
-                className={group === g.id ? "play-chip is-open" : "play-chip"}
-                aria-pressed={group === g.id}
-                onClick={() => chooseGroup(g.id)}
-              >
-                {g.icon && <Icon name={g.icon} size={20} />}
-                {g.name}
-              </button>
-            ))}
-          </div>
-          {!paged && (
-            <button
-              data-group={group}
-              className="play-mobile-categories"
-              aria-haspopup="dialog"
-              onClick={() => setCategoriesOpen(true)}
-            >
-              <Icon name="grid" size={16} />
-              <span className="sr-only">Categories</span>
-              <span>{GAME_GROUPS.find((g) => g.id === group)?.name ?? "All Games"}</span>
-              <Icon name="chevronDown" size={16} />
-            </button>
+          <LiveCount />
+          {/* A kind of game picked in the side panel: a way back to all of them. */}
+          {picked && (
+            <a className="play-kind" data-group={picked.id} {...linkTo("/games")}>
+              <Icon name="chevronLeft" size={14} stroke={2.6} />
+              <span>All games</span>
+            </a>
           )}
         </header>
-        {!paged && categoriesOpen && (
-          <CategorySheet
-            selected={group}
-            onSelect={(next) => {
-              chooseGroup(next);
-              setCategoriesOpen(false);
-            }}
-            onClose={() => setCategoriesOpen(false)}
-          />
+        {picked ? (
+          <ul className="game-grid" aria-label={picked.name}>
+            {tilesOf(picked.id)}
+          </ul>
+        ) : (
+          <div className="game-rows">
+            {sections.map(({ group, tiles }) => (
+              <GameRow key={group.id} group={group}>
+                {tiles}
+              </GameRow>
+            ))}
+          </div>
         )}
-
-        <div className="play-body">
-          {!paged && (
-            <div className="play-mobile-shelf">
-              <ul
-                ref={shelfRef}
-                className="play-mobile-cards"
-                aria-label="Games to play"
-                onScroll={onShelfScroll}
-              >
-                {games.map((game) => (
-                  <GameCard key={game.id} game={game} />
-                ))}
-              </ul>
-              {games.length > 1 && (
-                <div className="play-mobile-dots" role="group" aria-label="Game pages">
-                  {games.map((game, i) => (
-                    <button
-                      key={game.id}
-                      className={i === mobileIndex ? "on" : undefined}
-                      aria-label={`Show ${game.name}`}
-                      aria-current={i === mobileIndex}
-                      onClick={() => goToGame(i)}
-                    />
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-
-          {paged && (
-            <div className="play-shelf">
-              {shown.length === 0 ? (
-                <p className="muted play-empty">No other games of this kind yet.</p>
-              ) : (
-                <ul className="play-grid" aria-label="Games">
-                  {shown.map((g, i) => (
-                    <GameCard key={g.id} game={g} index={i} onSpotlight={setHovered} />
-                  ))}
-                </ul>
-              )}
-              {pages > 1 && (
-                <div className="play-pager">
-                  <button
-                    className="play-arrow"
-                    aria-label="Previous games"
-                    disabled={current === 0}
-                    onClick={() => setPage(current - 1)}
-                  >
-                    <Icon name="chevronLeft" size={24} stroke={2.6} />
-                  </button>
-                  <span className="play-dots" aria-label={`Page ${current + 1} of ${pages}`}>
-                    {Array.from({ length: pages }, (_, i) => (
-                      <span key={i} className={i === current ? "on" : undefined} />
-                    ))}
-                  </span>
-                  <button
-                    className="play-arrow"
-                    aria-label="More games"
-                    disabled={current === pages - 1}
-                    onClick={() => setPage(current + 1)}
-                  >
-                    <Icon name="chevronRight" size={24} stroke={2.6} />
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
       </section>
     </TopLayout>
   );
 }
 
-/** A kind of game's games, in a sheet from the bottom, one card at a time to swipe through. */
-function CategorySheet({
-  selected,
-  onSelect,
-  onClose,
+/**
+ * One kind of game: its name in its own colour, over one row of its game pictures that slides
+ * sideways when there are more than fit. As on CrazyGames, arrows show at either end while the
+ * pointer or a finger is on the row and there's more that way; and the first time the row comes
+ * into sight, it slides along by itself and back, to show that it moves.
+ */
+function GameRow({
+  group,
+  children,
 }: {
-  selected: GameGroup | "all";
-  onSelect: (group: GameGroup | "all") => void;
-  onClose: () => void;
+  group: (typeof GAME_GROUPS)[number];
+  /** Its tiles. */
+  children: ReactNode;
 }) {
+  const listRef = useRef<HTMLUListElement>(null);
+  // Whether the row is at its start or its end, for the arrows.
+  const [ends, setEnds] = useState({ start: true, end: true });
+  // A finger on the row shows the arrows for a moment (a pointer shows them by hovering, in CSS).
+  const [touched, setTouched] = useState(false);
+  const touchTimer = useRef<number | undefined>(undefined);
+  const titleId = `row-${group.id}`;
+
+  const measure = () => {
+    const list = listRef.current;
+    if (!list) return;
+    setEnds({
+      // A few pixels' grace: snapping can leave the row a little off its very start or end.
+      start: list.scrollLeft <= 8,
+      end: list.scrollLeft + list.clientWidth >= list.scrollWidth - 8,
+    });
+  };
+
+  // A resized window changes how much of the row fits.
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const resized = new ResizeObserver(measure);
+    resized.observe(list);
+    return () => resized.disconnect();
+  }, []);
+
+  // The first time the row is in sight, if it has more than fits, it slides along and back.
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const still =
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      document.documentElement.hasAttribute("data-reduce-motion") ||
+      // Automated tests click the pictures; a row moving under them only gets in the way.
+      navigator.webdriver;
+    if (still) return;
+    let timer: number | undefined;
+    // Anyone reaching for the row stops the show at once.
+    const stop = () => {
+      window.clearTimeout(timer);
+      seen.disconnect();
+    };
+    const seen = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        seen.disconnect();
+        const more = list.scrollWidth - list.clientWidth;
+        if (more < 8 || list.scrollLeft > 8) return;
+        timer = window.setTimeout(() => {
+          list.scrollBy({ left: Math.min(more, list.clientWidth * 0.8), behavior: "smooth" });
+          timer = window.setTimeout(() => list.scrollTo({ left: 0, behavior: "smooth" }), 1100);
+        }, 500);
+      },
+      { threshold: 0.75 },
+    );
+    seen.observe(list);
+    const reach = ["pointerdown", "wheel", "touchstart", "keydown"] as const;
+    for (const type of reach) list.addEventListener(type, stop, { passive: true });
+    return () => {
+      stop();
+      for (const type of reach) list.removeEventListener(type, stop);
+    };
+  }, []);
+
+  useEffect(() => () => window.clearTimeout(touchTimer.current), []);
+
+  const touch = () => {
+    setTouched(true);
+    window.clearTimeout(touchTimer.current);
+    touchTimer.current = window.setTimeout(() => setTouched(false), 2500);
+  };
+
+  /** Most of a screen along, either way, keeping a picture from the last view in sight. */
+  const step = (direction: 1 | -1) => {
+    const list = listRef.current;
+    if (!list) return;
+    list.scrollBy({ left: direction * list.clientWidth * 0.8, behavior: "smooth" });
+  };
+
   return (
-    <BottomSheet
-      labelledBy="category-sheet-title"
-      className="category-sheet"
-      onClose={onClose}
-      header={(close) => (
-        <div className="category-sheet-head">
-          <h2 id="category-sheet-title">Game Categories</h2>
-          <button className="game-sheet-close" aria-label="Close categories" onClick={close}>
-            <Icon name="close" size={20} stroke={2.4} />
-          </button>
-        </div>
-      )}
+    <section
+      className="game-row"
+      data-group={group.id}
+      data-touched={touched || undefined}
+      aria-labelledby={titleId}
+      onTouchStart={touch}
     >
-      <div className="category-options" role="group" aria-label="Game Categories">
-        {GAME_GROUPS.map((g) => (
-          <button
-            key={g.id}
-            data-group={g.id}
-            className="category-option"
-            aria-pressed={selected === g.id}
-            onClick={() => onSelect(g.id)}
-          >
-            {g.icon ? <Icon name={g.icon} size={20} /> : <Icon name="grid" size={20} />}
-            <span>{g.name === "All" ? "All Games" : g.name}</span>
-            {selected === g.id && <Icon name="check" size={18} />}
-          </button>
-        ))}
+      <h2 id={titleId} className="game-row-title">
+        {group.name}
+      </h2>
+      <div className="game-row-track">
+        <ul
+          ref={listRef}
+          className="game-row-cards"
+          aria-label={`${group.name} games`}
+          onScroll={() => {
+            measure();
+            if (touched) touch();
+          }}
+        >
+          {children}
+        </ul>
+        <button
+          className="game-row-arrow is-prev"
+          aria-label={`Previous ${group.name} games`}
+          hidden={ends.start}
+          onClick={() => step(-1)}
+        >
+          <Icon name="chevronLeft" size={24} stroke={2.6} />
+        </button>
+        <button
+          className="game-row-arrow is-next"
+          aria-label={`More ${group.name} games`}
+          hidden={ends.end}
+          onClick={() => step(1)}
+        >
+          <Icon name="chevronRight" size={24} stroke={2.6} />
+        </button>
       </div>
-    </BottomSheet>
+    </section>
   );
 }
 
-/** One game as a poster: its own colours, its art in a burst of light, its name big. */
+/** One game as a picture tile, in its own colours; the whole tile plays it. */
 function GameCard({
   game,
   index = 0,
@@ -262,15 +240,13 @@ function GameCard({
   } as CSSProperties;
   const label = `Play ${game.name}`;
 
-  const action = game.href ? (
-    <a className="play-btn" aria-label={label} {...linkTo(game.href)}>
-      Play
-      <Icon name="arrowRight" size={16} stroke={2.8} />
-    </a>
+  // The whole card plays: a link or a button stretched over it, named for screen readers.
+  const hit = game.href ? (
+    <a className="wx-hit" aria-label={label} {...linkTo(game.href)} />
   ) : game.starts ? (
     // Games without a page of their own open a room straight away.
     <button
-      className="play-btn"
+      className="wx-hit"
       aria-label={label}
       aria-busy={opening}
       disabled={opening}
@@ -281,36 +257,74 @@ function GameCard({
           toast.show({ title: createFailed(error), status: "error" });
         });
       }}
-    >
-      {opening ? "Opening…" : "Play"}
-      {!opening && <Icon name="arrowRight" size={16} stroke={2.8} />}
-    </button>
-  ) : (
-    <span className="play-btn soon">Coming soon</span>
-  );
-
+    />
+  ) : null;
+  // From Uiverse.io by KSAplay - https://uiverse.io/KSAplay/strong-donkey-70
+  // MIT License, Copyright (c) KSAplay (Kenny)
+  // The game's picture: the "Minimalist Weather Card"'s landscape, with the game's art rising
+  // from behind the hills. Its name slides up over it under the pointer, as on CrazyGames.
   return (
     <li
-      className={`game-poster play-card${isPlayable(game) ? "" : " unavailable"}`}
+      className={`wx-card play-card${isPlayable(game) ? "" : " unavailable"}`}
       style={style}
-      {...tilt}
       onPointerEnter={() => onSpotlight?.(game.id)}
       onFocus={() => onSpotlight?.(game.id)}
     >
-      <div className="play-card-stage" aria-hidden="true">
-        <img className="play-card-art" src={game.art} alt="" width={310} height={320} />
-      </div>
-      <div className="play-card-body">
-        <h3 className="play-card-name poster">{game.name}</h3>
-        <p className="play-card-desc">{game.description}</p>
-        <div className="play-card-foot">
-          <span className="players">
-            <Icon name="users" size={14} />
-            {game.players}
-          </span>
-          {action}
-        </div>
-      </div>
+      <CardLandscape art={game.art} />
+      <span className="wx-tile-name" aria-hidden="true">
+        {isPlayable(game) ? game.name : `${game.name} · Soon`}
+      </span>
+      {hit}
+    </li>
+  );
+}
+
+/**
+ * One of the quiz's topics as a game of its own, in the Quiz section: its picture in its own
+ * colours, and the whole tile starts a quiz on it.
+ */
+function TopicCard({
+  topic,
+  index = 0,
+  onSpotlight,
+}: {
+  topic: TopicInfo;
+  index?: number;
+  onSpotlight?: (game: string) => void;
+}) {
+  const toast = useToast();
+  const [opening, setOpening] = useState(false);
+  const style = {
+    "--c1": topic.colors[0],
+    "--c2": topic.colors[1],
+    "--i": index,
+  } as CSSProperties;
+  // From Uiverse.io by KSAplay - https://uiverse.io/KSAplay/strong-donkey-70
+  // MIT License, Copyright (c) KSAplay (Kenny)
+  return (
+    <li
+      className="wx-card play-card"
+      style={style}
+      onPointerEnter={() => onSpotlight?.("quiz")}
+      onFocus={() => onSpotlight?.("quiz")}
+    >
+      <CardLandscape art={artSrc(topic)} />
+      <span className="wx-tile-name" aria-hidden="true">
+        {topic.name}
+      </span>
+      <button
+        className="wx-hit"
+        aria-label={`Play ${topic.name} quiz`}
+        aria-busy={opening}
+        disabled={opening}
+        onClick={() => {
+          setOpening(true);
+          startRoom({ category: topic.id }).catch((error: unknown) => {
+            setOpening(false);
+            toast.show({ title: createFailed(error), status: "error" });
+          });
+        }}
+      />
     </li>
   );
 }
