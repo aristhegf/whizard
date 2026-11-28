@@ -30,9 +30,28 @@ export async function signUp(page: Page, username: string, name = "Ada") {
 }
 
 export function grantPro(username: string) {
-  execFileSync("node", ["scripts/set-pro.mjs", username, "grant"], {
+  setPro(username, "grant");
+}
+
+export function revokePro(username: string) {
+  setPro(username, "revoke");
+}
+
+function setPro(username: string, action: "grant" | "revoke") {
+  execFileSync("node", ["scripts/set-pro.mjs", username, action], {
     cwd: "apps/server",
     env: { ...process.env, STATS_LOCAL: "1" },
     stdio: "ignore",
   });
+}
+
+/**
+ * Signs up and makes the account Pro — making a bank of your own is Pro — then reloads so the
+ * page knows.
+ */
+export async function signUpPro(page: Page, username: string, name = "Ada") {
+  await signUp(page, username, name);
+  grantPro(username);
+  await page.reload();
+  await expect(page.getByText(`@${username}`)).toBeVisible();
 }
