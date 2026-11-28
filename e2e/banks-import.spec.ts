@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { grantPro, signUp, uniqueUsername, withPasskeys } from "./passkeys";
+import { revokePro, signUpPro, uniqueUsername, withPasskeys } from "./passkeys";
 
 test.describe.configure({ timeout: 90_000 });
 
@@ -43,25 +43,35 @@ async function correctAnswerOf(page: import("@playwright/test").Page, prompt: Re
 test("free accounts are prompted to upgrade when attempting document or CSV import", async ({
   page,
 }) => {
+  // A bank made while Pro, kept after Pro ran out.
   await withPasskeys(page);
-  await signUp(page, uniqueUsername());
-  await makeBank(page, "Free Bank");
+  const username = uniqueUsername();
+  await signUpPro(page, username);
+  const bankId = await makeBank(page, "Free Bank");
+  revokePro(username);
+  await page.reload();
 
-  await openImport(page);
+  // The sheet's import carries the crown and shows the Pro prompt.
+  await page.getByRole("button", { name: "More" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Import questions Pro" }).click();
+  const pro = page.getByRole("dialog", { name: "Make your own quizzes with Pro" });
+  await expect(pro).toBeVisible();
+  await expect(pro.getByRole("link", { name: "See Pro plans" })).toBeVisible();
+
+  // Picking a file on the import page, reached by its address, does the same.
+  await page.goto(`/banks/${bankId}?view=import`);
   await page.locator('input[type="file"]').setInputFiles({
     name: "questions.csv",
     mimeType: "text/csv",
     buffer: Buffer.from(KEYED_CSV),
   });
-  await expect(page.getByRole("dialog", { name: "Importing is a Pro feature" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "See Pro plans" })).toBeVisible();
+  await expect(pro).toBeVisible();
 });
 
 test("imports a keyed CSV, exports it, and re-imports the answers intact", async ({ page }) => {
   await withPasskeys(page);
   const username = uniqueUsername();
-  await signUp(page, username);
-  grantPro(username);
+  await signUpPro(page, username);
   await page.reload();
   const bankId = await makeBank(page, "CSV round trip");
 
@@ -123,8 +133,7 @@ test("imports a keyed CSV, exports it, and re-imports the answers intact", async
 test("answers key-less rows by hand when the AI isn’t configured", async ({ page }) => {
   await withPasskeys(page);
   const username = uniqueUsername();
-  await signUp(page, username);
-  grantPro(username);
+  await signUpPro(page, username);
   await page.reload();
   await makeBank(page, "CSV by hand");
 
@@ -165,8 +174,7 @@ test("answers key-less rows by hand when the AI isn’t configured", async ({ pa
 test("imports questions from a document with answer keys", async ({ page }) => {
   await withPasskeys(page);
   const username = uniqueUsername();
-  await signUp(page, username);
-  grantPro(username);
+  await signUpPro(page, username);
   await page.reload();
   await makeBank(page, "Doc Import Bank");
 

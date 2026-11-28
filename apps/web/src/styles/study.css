@@ -850,6 +850,12 @@ button.s-row {
   vertical-align: middle;
 }
 
+/* On a gold button the badge goes dark, so it still reads as a badge. */
+.s-btn.gold .s-pro {
+  background: rgb(20 10 40 / 18%);
+  color: inherit;
+}
+
 /* A small dialog in the study look: the Pro prompt. */
 .s-dialog {
   width: min(400px, calc(100vw - 32px));

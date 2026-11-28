@@ -79,6 +79,16 @@ export async function addUser(db: D1Database, id: string, name = id) {
     .run();
 }
 
+/** Makes a user Whizard Pro with no end date, as an admin grant would. */
+export async function grantPro(db: D1Database, id: string, now = Date.now()) {
+  await db
+    .prepare(
+      "INSERT INTO pro_memberships (user_id, since, until, source, updated_at) VALUES (?, ?, NULL, 'free', ?)",
+    )
+    .bind(id, now, now)
+    .run();
+}
+
 export async function makeFriends(db: D1Database, a: string, b: string, at = 0) {
   for (const [from, to] of [
     [a, b],

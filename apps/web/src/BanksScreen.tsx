@@ -116,6 +116,8 @@ export function BanksScreen() {
     new URLSearchParams(location.search).get("tab") === "community" ? "community" : "mine",
   );
   const user = account.status === "ready" ? account.user : null;
+  const locked = useLockedToFree();
+  const [showPro, setShowPro] = useState(false);
 
   if (making && user) {
     return (
@@ -130,12 +132,19 @@ export function BanksScreen() {
       <div className="study">
         <div className="study-head">
           <h1 className="study-title">Question banks</h1>
-          {user && (
-            <a className="s-btn gold" {...linkTo("/banks?new=1")}>
-              <Icon name="plus" size={18} stroke={2.4} />
-              New bank
-            </a>
-          )}
+          {user &&
+            (locked ? (
+              <button type="button" className="s-btn gold" onClick={() => setShowPro(true)}>
+                <Icon name="plus" size={18} stroke={2.4} />
+                New bank
+                <ProBadge />
+              </button>
+            ) : (
+              <a className="s-btn gold" {...linkTo("/banks?new=1")}>
+                <Icon name="plus" size={18} stroke={2.4} />
+                New bank
+              </a>
+            ))}
         </div>
 
         <div className="s-seg" role="group" aria-label="Which banks">
@@ -166,12 +175,15 @@ export function BanksScreen() {
           </>
         )}
       </div>
+      {showPro && <ProDialog onClose={() => setShowPro(false)} />}
     </TopLayout>
   );
 }
 
 function MyBanks() {
   const banks = useLoaded(fetchBanks);
+  const locked = useLockedToFree();
+  const [showPro, setShowPro] = useState(false);
   return (
     <>
       <ErrorLine error={banks.error} />
@@ -189,16 +201,25 @@ function MyBanks() {
         </ul>
       )}
       <div className="s-actions">
-        <a className="s-link" {...linkTo("/banks?new=1&import=1")}>
-          <Icon name="upload" size={18} />
-          Import a Word, CSV or text file
-        </a>
+        {locked ? (
+          <button type="button" className="s-link" onClick={() => setShowPro(true)}>
+            <Icon name="upload" size={18} />
+            Import a Word, CSV or text file
+            <ProBadge />
+          </button>
+        ) : (
+          <a className="s-link" {...linkTo("/banks?new=1&import=1")}>
+            <Icon name="upload" size={18} />
+            Import a Word, CSV or text file
+          </a>
+        )}
         {banks.data && banks.data.length > 0 && (
           <a className="s-link" href={allBanksExportHref} download>
             Export all as CSV
           </a>
         )}
       </div>
+      {showPro && <ProDialog onClose={() => setShowPro(false)} />}
     </>
   );
 }
@@ -271,18 +292,29 @@ function NewBank({ importAfter }: { importAfter: boolean }) {
   const [subject, setSubject] = useState("");
   const [error, setError] = useState<string | null>(null);
   const create = useAction(setError);
+  const locked = useLockedToFree();
+  const [showPro, setShowPro] = useState(false);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
     const trimmed = name.trim();
     if (!trimmed || create.busy) return;
+    if (locked) {
+      setShowPro(true);
+      return;
+    }
     void create.run(async () => {
-      const bank = await createBank({
-        name: trimmed,
-        exam: exam.trim() || null,
-        subject: subject.trim() || null,
-      });
-      navigate(`${bankPath(bank.id)}${importAfter ? "?view=import" : ""}`, { replace: true });
+      try {
+        const bank = await createBank({
+          name: trimmed,
+          exam: exam.trim() || null,
+          subject: subject.trim() || null,
+        });
+        navigate(`${bankPath(bank.id)}${importAfter ? "?view=import" : ""}`, { replace: true });
+      } catch (e) {
+        if (isProRequired(e)) setShowPro(true);
+        else throw e;
+      }
     });
   };
 
@@ -291,7 +323,15 @@ function NewBank({ importAfter }: { importAfter: boolean }) {
       <div className="study-top">
         <BackLink to="/banks">Banks</BackLink>
       </div>
-      <h1 className="study-title">{importAfter ? "Import into a new bank" : "New bank"}</h1>
+      <h1 className="study-title">
+        {importAfter ? "Import into a new bank" : "New bank"}
+        {locked && (
+          <>
+            {" "}
+            <ProBadge />
+          </>
+        )}
+      </h1>
       <form className="s-form" onSubmit={submit}>
         <Field label="Name">
           <input
@@ -333,6 +373,7 @@ function NewBank({ importAfter }: { importAfter: boolean }) {
           {create.busy ? "Creating…" : importAfter ? "Create and import" : "Create bank"}
         </button>
       </form>
+      {showPro && <ProDialog onClose={() => setShowPro(false)} />}
     </div>
   );
 }
@@ -501,6 +542,8 @@ function BankHome({
   const ask = useConfirm();
   const [practising, setPractising] = useState(false);
   const [forking, setForking] = useState(false);
+  const locked = useLockedToFree();
+  const [showPro, setShowPro] = useState(false);
   const [sheet, setSheet] = useState(false);
   /** What to do once the sheet has slid away, so a dialog never opens under it. */
   const afterSheet = useRef<(() => void) | null>(null);
@@ -555,6 +598,10 @@ function BankHome({
       navigate(`/account?next=${encodeURIComponent(bankPath(id))}`);
       return;
     }
+    if (locked) {
+      setShowPro(true);
+      return;
+    }
     if (forking) return;
     setForking(true);
     try {
@@ -563,8 +610,15 @@ function BankHome({
       navigate(bankPath(forked.id));
     } catch (e) {
       setForking(false);
-      toast.show({ title: errorText(e), status: "error" });
+      if (isProRequired(e)) setShowPro(true);
+      else toast.show({ title: errorText(e), status: "error" });
     }
+  };
+
+  /** Importing is Pro: a free owner gets the Pro prompt rather than the import page. */
+  const openImport = () => {
+    if (locked) setShowPro(true);
+    else onOpen("?view=import");
   };
 
   const togglePublic = () =>
@@ -694,6 +748,7 @@ function BankHome({
         >
           <Icon name="copy" size={18} />
           {forking ? "Copying…" : "Copy to my banks"}
+          {locked && <ProBadge />}
         </button>
       )}
 
@@ -729,9 +784,10 @@ function BankHome({
         <div>
           <p className="s-empty">No questions yet.</p>
           {isOwner && (
-            <button type="button" className="s-link" onClick={() => onOpen("?view=import")}>
+            <button type="button" className="s-link" onClick={openImport}>
               <Icon name="upload" size={18} />
               Import a Word, CSV or text file
+              {locked && <ProBadge />}
             </button>
           )}
         </div>
@@ -867,12 +923,14 @@ function BankHome({
               >
                 Edit details
               </button>
-              <button
-                type="button"
-                className="s-sheet-item"
-                onClick={choose(close, () => onOpen("?view=import"))}
-              >
+              <button type="button" className="s-sheet-item" onClick={choose(close, openImport)}>
                 Import questions
+                {locked && (
+                  <>
+                    {" "}
+                    <ProBadge />
+                  </>
+                )}
               </button>
               {count > 0 && (
                 <button
@@ -910,6 +968,12 @@ function BankHome({
                 onClick={choose(close, () => void fork())}
               >
                 Duplicate
+                {locked && (
+                  <>
+                    {" "}
+                    <ProBadge />
+                  </>
+                )}
               </button>
               <button
                 type="button"
@@ -923,6 +987,7 @@ function BankHome({
           )}
         </BottomSheet>
       )}
+      {showPro && <ProDialog onClose={() => setShowPro(false)} />}
     </div>
   );
 }
@@ -1288,16 +1353,7 @@ function AssignView({
 function ImportHeading() {
   const account = useAccount();
   const isPro = account.status === "ready" && Boolean(account.user?.isPro);
-  return (
-    <h1 className="study-title">
-      Import questions{" "}
-      {!isPro && (
-        <span className="s-pro">
-          <Icon name="crown" size={14} fill /> Pro
-        </span>
-      )}
-    </h1>
-  );
+  return <h1 className="study-title">Import questions {!isPro && <ProBadge />}</h1>;
 }
 
 const CSV_TEMPLATE =
@@ -1423,7 +1479,7 @@ function ImportPanel({ bankId, onDone }: { bankId: string; onDone: () => void })
           },
           (e: unknown) => {
             setFileBusy(false);
-            if (e instanceof ApiError && e.code === "pro_required") {
+            if (isProRequired(e)) {
               setShowPro(true);
             } else {
               setError(errorText(e));
@@ -1721,7 +1777,32 @@ function ImportPanel({ bankId, onDone }: { bankId: string; onDone: () => void })
   );
 }
 
-/** Importing is for Pro: where to get it, or carry on by hand. */
+// Pro --------------------------------------------------------------------------------------------
+
+/**
+ * A signed-in player without Pro. Making a bank of your own (new, or a copy of a community bank)
+ * and importing are Pro; everything they already own, and practising any bank, stays free.
+ */
+function useLockedToFree(): boolean {
+  const account = useAccount();
+  return account.status === "ready" && Boolean(account.user) && !account.user?.isPro;
+}
+
+/** The server's answer when an action needs Pro, the same for making banks and importing. */
+function isProRequired(e: unknown): boolean {
+  return e instanceof ApiError && e.code === "pro_required";
+}
+
+/** The small crown that marks a Pro action. */
+function ProBadge() {
+  return (
+    <span className="s-pro">
+      <Icon name="crown" size={14} fill /> Pro
+    </span>
+  );
+}
+
+/** Making your own quizzes is for Pro: where to get it. */
 function ProDialog({ onClose }: { onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -1740,10 +1821,11 @@ function ProDialog({ onClose }: { onClose: () => void }) {
         if (event.target === dialog.current) onClose();
       }}
     >
-      <h2 id="pro-title">Importing is a Pro feature</h2>
+      <h2 id="pro-title">Make your own quizzes with Pro</h2>
       <p>
-        Pro reads Word, CSV and text files straight into your bank. You can still add questions by
-        hand.
+        Subscribe to Whizard Pro to create your own quizzes and upload question papers. Playing
+        games, quiz topics and community banks stay free, and banks you already have stay yours to
+        edit and practise.
       </p>
       <div className="s-actions">
         <a className="s-btn gold big" {...linkTo("/pricing")}>
