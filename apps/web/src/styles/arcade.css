@@ -34,7 +34,7 @@
       transparent 70%
     ),
     radial-gradient(
-      60% 40% at 50% 100%,
+      60% 30% at 50% 60%,
       color-mix(in oklab, color-mix(in oklab, var(--glow) 40%, #2de2ff) 14%, transparent),
       transparent 70%
     );
