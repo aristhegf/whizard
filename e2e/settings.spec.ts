@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { accountMenu, createRoomFromMenu, openMenu } from "./menu";
+import { accountMenu, bottomBar, createRoomFromMenu, openMenu } from "./menu";
 import { signUp, uniqueUsername, withPasskeys } from "./passkeys";
 
 test("a guest can change sound and animations, and they're remembered", async ({ page }) => {
@@ -150,15 +150,16 @@ for (const viewport of [
       viewport.width,
     );
 
-    // The strip down the left has every kind of game.
+    // The menu beside the logo slides in with every kind of game.
     const panel = await openMenu(page);
     for (const kind of ["Quiz", "Brain Games", "Puzzles", "Word & Skill", "Party & Social"]) {
       await expect(panel.getByRole("link", { name: kind })).toBeVisible();
     }
     await expect(panel.getByRole("link", { name: "Couples" })).toBeAttached();
 
-    // Picking one shows just its games.
+    // Picking one shows just its games, and closes the menu.
     await panel.getByRole("link", { name: "Brain Games" }).click();
+    await expect(panel).toBeHidden();
     await expect(page).toHaveURL(/kind=brain$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Brain Games");
     await expect(page.getByRole("list", { name: "Brain Games" }).getByRole("listitem")).toHaveCount(
@@ -179,20 +180,45 @@ test("a quiz topic in the Quiz section starts a quiz on it", async ({ page }) =>
   await expect(page.getByText("Bible").first()).toBeVisible();
 });
 
-test("phones find Create, the leaderboard and stats in the menu, with no tabs at the bottom", async ({
+test("phones have a bar along the bottom, and the rest in the menu beside the logo", async ({
   page,
 }) => {
-  await page.goto("/");
-  await expect(page.getByRole("navigation", { name: "Sections" })).toHaveCount(0);
-  let panel = await openMenu(page);
-  await expect(panel.getByRole("button", { name: "Create a room" })).toBeVisible();
-  await expect(panel.getByRole("link", { name: "Leaderboard" })).toBeVisible();
-  await panel.getByRole("link", { name: "Games", exact: true }).click();
-  await expect(page).toHaveURL(/\/games$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("All games");
-  panel = await openMenu(page);
-  await panel.getByRole("link", { name: "Stats" }).click();
-  await expect(page).toHaveURL(/\/stats$/);
+  await page.goto("/games");
+  // No strip of icons down the left on a phone: the page has the whole width.
+  await expect(page.locator("#side-panel")).toBeHidden();
+  const bar = bottomBar(page);
+  for (const name of ["Games", "Create", "Leaderboard", "Sign in"]) {
+    await expect(bar.getByRole(name === "Create" ? "button" : "link", { name })).toBeVisible();
+  }
+  await expect(bar.getByRole("link", { name: "Games" })).toHaveAttribute("aria-current", "page");
+
+  // The menu has the rest, all named, but not what the bar has, nor Stats (that's for computers).
+  const panel = await openMenu(page);
+  await expect(page.getByRole("button", { name: "Close menu" })).toBeVisible();
+  for (const name of ["Puzzles", "Pricing", "About", "Privacy"]) {
+    await expect(panel.getByRole("link", { name })).toBeVisible();
+  }
+  await expect(panel.getByRole("button", { name: "Settings" })).toBeVisible();
+  for (const name of ["Stats", "Leaderboard", "Sign in"]) {
+    await expect(panel.getByRole("link", { name })).toHaveCount(0);
+  }
+  await expect(panel.getByRole("button", { name: "Create a room" })).toHaveCount(0);
+  // A tap outside it closes it; so does Escape.
+  await page.mouse.click(380, 400);
+  await expect(panel).toBeHidden();
+  await openMenu(page);
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+
+  // The bar's Leaderboard goes to the leaderboard; Create opens a room.
+  await bar.getByRole("link", { name: "Leaderboard" }).click();
+  await expect(page).toHaveURL(/\/stats#top-players-title$/);
+  await expect(bar.getByRole("link", { name: "Leaderboard" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await bar.getByRole("button", { name: "Create" }).click();
+  await expect(page).toHaveURL(/\/r\/[A-Z0-9]{6}$/);
 });
 
 test("signed-in players find their profile and friends in the menu", async ({ page }) => {
