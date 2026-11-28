@@ -68,6 +68,14 @@ test("the Games page has a row for each kind of game, and the strip picks a kind
     5,
   );
   await expect(page.getByRole("button", { name: "Play Logic" }).first()).toBeVisible();
+  // In the Quiz section, the quiz's topics are the games.
+  const quiz = page.getByRole("list", { name: "Quiz games" });
+  await expect(quiz.getByRole("button", { name: "Play Bible quiz" })).toBeVisible();
+  await expect(quiz.getByRole("button", { name: "Play History quiz" })).toBeAttached();
+  // It has more than fit: with a finger on it, an arrow slides it along.
+  await page.getByRole("heading", { level: 2, name: "Quiz" }).dispatchEvent("touchstart");
+  await page.getByRole("button", { name: "More Quiz games" }).click();
+  await expect.poll(() => quiz.evaluate((list) => list.scrollLeft)).toBeGreaterThan(100);
   // Every game in the catalogue is playable now.
   await expect(page.getByText("Soon", { exact: false })).toHaveCount(0);
 
@@ -154,6 +162,18 @@ for (const viewport of [
     );
   });
 }
+
+test("a quiz topic in the Quiz section starts a quiz on it", async ({ page }) => {
+  await page.goto("/games");
+  await page
+    .getByRole("list", { name: "Quiz games" })
+    .getByRole("button", { name: "Play Bible quiz" })
+    .click();
+  await expect(page).toHaveURL(/\/r\/[A-Z0-9]{6}$/);
+  await page.getByLabel("Choose a nickname").fill("Ada");
+  await page.getByRole("button", { name: "Join", exact: true }).click();
+  await expect(page.getByText("Bible").first()).toBeVisible();
+});
 
 test("phones find Create, the leaderboard and stats in the menu, with no tabs at the bottom", async ({
   page,

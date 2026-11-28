@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { CATALOG, GAME_GROUPS, isPlayable, type CatalogGame, type GameGroup } from "../catalog";
 import { linkTo, useSearchParam } from "../router";
+import { isComingSoon } from "../topicTiles";
+import { artSrc, useTopics, type TopicInfo } from "../topics";
 import { CardLandscape } from "../ui/CardLandscape";
 import { createFailed, startRoom, TopLayout } from "../ui/Chrome";
 import { RoomGlow } from "../ui/RoomGlow";
@@ -25,13 +27,24 @@ export function HomePage() {
     CATALOG.filter((g) => g.groups.includes(id as GameGroup)).sort(
       (a, b) => Number(isPlayable(b)) - Number(isPlayable(a)),
     );
+  // The quiz's topics are games of their own in the Quiz section: Bible, Quran, History and the
+  // rest, each starting a quiz on it. Topics with no questions yet stay out.
+  const { topics, loading } = useTopics("public");
+  const quizTopics = topics.filter((topic) => !isComingSoon(topic, loading));
+  const tilesOf = (id: string): ReactNode[] =>
+    id === "quiz"
+      ? quizTopics.map((topic, i) => (
+          <TopicCard key={topic.id} topic={topic} index={i} onSpotlight={setHovered} />
+        ))
+      : gamesOf(id).map((game, i) => (
+          <GameCard key={game.id} game={game} index={i} onSpotlight={setHovered} />
+        ));
   const sections = GAME_GROUPS.filter((g) => g.id !== "all")
-    .map((group) => ({ group, games: gamesOf(group.id) }))
-    .filter((section) => section.games.length > 0);
-  const pickedGames = picked ? gamesOf(picked.id) : [];
+    .map((group) => ({ group, tiles: tilesOf(group.id) }))
+    .filter((section) => section.tiles.length > 0);
 
   // The room lights up in the colours of the game under the mouse, or of the first game.
-  const spotlight = hovered ?? (picked ? pickedGames : sections[0]?.games)?.[0]?.id;
+  const spotlight = hovered ?? (picked ? gamesOf(picked.id)[0]?.id : sections[0]?.group.id);
   const title = picked ? picked.name : "All games";
 
   return (
@@ -53,14 +66,14 @@ export function HomePage() {
         </header>
         {picked ? (
           <ul className="game-grid" aria-label={picked.name}>
-            {pickedGames.map((game, i) => (
-              <GameCard key={game.id} game={game} index={i} onSpotlight={setHovered} />
-            ))}
+            {tilesOf(picked.id)}
           </ul>
         ) : (
           <div className="game-rows">
-            {sections.map(({ group, games }) => (
-              <GameRow key={group.id} group={group} games={games} onSpotlight={setHovered} />
+            {sections.map(({ group, tiles }) => (
+              <GameRow key={group.id} group={group}>
+                {tiles}
+              </GameRow>
             ))}
           </div>
         )}
@@ -77,12 +90,11 @@ export function HomePage() {
  */
 function GameRow({
   group,
-  games,
-  onSpotlight,
+  children,
 }: {
   group: (typeof GAME_GROUPS)[number];
-  games: CatalogGame[];
-  onSpotlight: (game: string) => void;
+  /** Its tiles. */
+  children: ReactNode;
 }) {
   const listRef = useRef<HTMLUListElement>(null);
   // Whether the row is at its start or its end, for the arrows.
@@ -185,9 +197,7 @@ function GameRow({
             if (touched) touch();
           }}
         >
-          {games.map((game, i) => (
-            <GameCard key={game.id} game={game} index={i} onSpotlight={onSpotlight} />
-          ))}
+          {children}
         </ul>
         <button
           className="game-row-arrow is-prev"
@@ -265,6 +275,56 @@ function GameCard({
         {isPlayable(game) ? game.name : `${game.name} · Soon`}
       </span>
       {hit}
+    </li>
+  );
+}
+
+/**
+ * One of the quiz's topics as a game of its own, in the Quiz section: its picture in its own
+ * colours, and the whole tile starts a quiz on it.
+ */
+function TopicCard({
+  topic,
+  index = 0,
+  onSpotlight,
+}: {
+  topic: TopicInfo;
+  index?: number;
+  onSpotlight?: (game: string) => void;
+}) {
+  const toast = useToast();
+  const [opening, setOpening] = useState(false);
+  const style = {
+    "--c1": topic.colors[0],
+    "--c2": topic.colors[1],
+    "--i": index,
+  } as CSSProperties;
+  // From Uiverse.io by KSAplay - https://uiverse.io/KSAplay/strong-donkey-70
+  // MIT License, Copyright (c) KSAplay (Kenny)
+  return (
+    <li
+      className="wx-card play-card"
+      style={style}
+      onPointerEnter={() => onSpotlight?.("quiz")}
+      onFocus={() => onSpotlight?.("quiz")}
+    >
+      <CardLandscape art={artSrc(topic)} />
+      <span className="wx-tile-name" aria-hidden="true">
+        {topic.name}
+      </span>
+      <button
+        className="wx-hit"
+        aria-label={`Play ${topic.name} quiz`}
+        aria-busy={opening}
+        disabled={opening}
+        onClick={() => {
+          setOpening(true);
+          startRoom({ category: topic.id }).catch((error: unknown) => {
+            setOpening(false);
+            toast.show({ title: createFailed(error), status: "error" });
+          });
+        }}
+      />
     </li>
   );
 }
