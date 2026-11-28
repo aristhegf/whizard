@@ -201,7 +201,7 @@ export function TopLayout({
   return (
     <>
       <SidePanel active={section} onCreate={create} creating={creating} />
-      {phone && <BottomBar active={section} onCreate={create} creating={creating} />}
+      {phone && <BottomBar active={section} />}
       <div
         ref={ref}
         className={`page${screen ? " app-screen" : ""}${reveal ? ` reveal${ready ? " is-ready" : ""}` : ""} ${className ?? ""}`}

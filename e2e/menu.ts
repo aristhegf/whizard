@@ -16,15 +16,9 @@ export async function openMenu(page: Page) {
 /** The bar along the bottom of a phone's screen. */
 export const bottomBar = (page: Page) => page.getByRole("navigation", { name: "Quick links" });
 
-/** Opens a new room: a phone's Create in the bottom bar, or the strip's "Create a room". */
+/** Opens a new room from the menu's "Create a room" (the strip on a computer, the slide-in menu on a phone). */
 export async function createRoomFromMenu(page: Page) {
-  const bar = bottomBar(page);
-  const panel = page.locator("#side-panel");
-  await expect(bar.or(panel).filter({ visible: true }).first()).toBeVisible();
-  if (await bar.isVisible()) {
-    await bar.getByRole("button", { name: "Create" }).click();
-    return;
-  }
+  const panel = await openMenu(page);
   await panel.getByRole("button", { name: "Create a room" }).click();
 }
 

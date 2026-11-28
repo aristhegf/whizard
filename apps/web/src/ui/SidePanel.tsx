@@ -1,7 +1,8 @@
-import { useEffect, useState, useSyncExternalStore, type MouseEvent } from "react";
+import { useEffect, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
 import { useAccount } from "../account";
 import { GAME_GROUPS } from "../catalog";
 import { linkTo, useSearchParam } from "../router";
+import { Avatar } from "./Avatar";
 import { useMediaQuery } from "./common";
 import { Icon, type IconName } from "./Icon";
 import { SettingsDialog } from "./SettingsDialog";
@@ -176,6 +177,19 @@ export function SidePanel({
       <span className="rail-label">Settings</span>
     </button>
   );
+  const create = (
+    <button
+      className="rail-item rail-create"
+      disabled={creating}
+      onClick={() => {
+        setDrawer(false);
+        onCreate();
+      }}
+    >
+      <Icon name="plusCircle" size={20} />
+      <span className="rail-label">{creating ? "Creating…" : "Create a room"}</span>
+    </button>
+  );
   const about = (
     <>
       {link("/about", "info", "About", active === "about")}
@@ -184,18 +198,19 @@ export function SidePanel({
     </>
   );
 
-  // A phone's menu leaves out what the bottom bar has (Games' page, Create, Leaderboard, Me), and
-  // Stats, which is for computers.
+  // A phone's menu leaves out what the bottom bar has (Dashboard, Games' page, Me) and Stats,
+  // which is for computers. A game starts its own room; Create a room opens one to pick in.
   const nav = phone ? (
     <nav className="rail-nav" aria-label="Main">
       {link("/games", "games", "Games", onGames && !kind)}
       {kinds}
+      {create}
       <hr />
+      {link("/stats#top-players-title", "trophy", "Leaderboard")}
       {link("/pricing", "wallet", "Pricing", active === "pricing")}
       {user && (
         <>
           {link("/friends", "users", "Friends", active === "friends")}
-          {link("/dashboard", "chart", "Study dashboard", active === "dashboard")}
           {link("/banks", "layers", "Question banks")}
         </>
       )}
@@ -208,20 +223,22 @@ export function SidePanel({
       {link("/games", "games", "Games", onGames && !kind)}
       {/* The kinds of game, under Games: each picks the games on the Games page. */}
       {kinds}
-      <button className="rail-item rail-create" disabled={creating} onClick={onCreate}>
-        <Icon name="plusCircle" size={20} />
-        <span className="rail-label">{creating ? "Creating…" : "Create a room"}</span>
-      </button>
+      {create}
       <hr />
       {link("/stats#top-players-title", "trophy", "Leaderboard")}
       {link("/stats", "chart", "Stats", active === "stats")}
       {link("/pricing", "wallet", "Pricing", active === "pricing")}
       <hr />
+      {link(
+        user ? "/dashboard" : "/account?next=/dashboard",
+        "layout",
+        "Dashboard",
+        active === "dashboard",
+      )}
       {user ? (
         <>
           {link("/account", "user", "My profile", active === "profile")}
           {link("/friends", "users", "Friends", active === "friends")}
-          {link("/dashboard", "chart", "Study dashboard", active === "dashboard")}
           {link("/banks", "layers", "Question banks")}
         </>
       ) : (
@@ -253,42 +270,39 @@ export function SidePanel({
 }
 
 /**
- * The bar along the bottom of a phone's screen, as on CrazyGames' phone site: Games, Create (a
- * gold coin), Leaderboard, and Me (or Sign in). Everything else is in the menu.
+ * The bar along the bottom of a phone's screen, as on CrazyGames' phone site: Dashboard, Games, and
+ * Sign in, which becomes the player's own avatar once they're signed in. A game starts a room
+ * itself, so there's no Create here; everything else is in the menu. Signed out, Dashboard leads
+ * to signing in first.
  */
-export function BottomBar({
-  active,
-  onCreate,
-  creating,
-}: {
-  active: PanelSection;
-  onCreate: () => void;
-  creating: boolean;
-}) {
+export function BottomBar({ active }: { active: PanelSection }) {
   const account = useAccount();
   const user = account.status === "ready" ? account.user : null;
-  const tab = (href: string, icon: IconName, label: string, current: boolean) => (
+  const tab = (href: string, icon: ReactNode, label: string, current: boolean) => (
     <a className="tab" aria-current={current ? "page" : undefined} {...linkTo(href)}>
-      <Icon name={icon} size={24} />
+      {icon}
       {label}
     </a>
   );
   return (
     <nav className="bottom-bar" aria-label="Quick links">
-      {tab("/games", "games", "Games", active === "games")}
-      <button
-        className="tab tab-create"
-        disabled={creating}
-        aria-busy={creating}
-        onClick={onCreate}
-      >
-        <span className="tab-coin" aria-hidden="true">
-          <Icon name="plus" size={22} stroke={3} />
-        </span>
-        Create
-      </button>
-      {tab("/stats#top-players-title", "trophy", "Leaderboard", active === "stats")}
-      {tab("/account", "user", user ? "Me" : "Sign in", active === "profile")}
+      {tab(
+        user ? "/dashboard" : "/account?next=/dashboard",
+        <Icon name="layout" size={24} />,
+        "Dashboard",
+        active === "dashboard",
+      )}
+      {tab("/games", <Icon name="games" size={24} />, "Games", active === "games")}
+      {user
+        ? tab(
+            "/account",
+            <span className="tab-face">
+              <Avatar id={user.avatar} name={user.username} size={26} />
+            </span>,
+            "Me",
+            active === "profile",
+          )
+        : tab("/account", <Icon name="user" size={24} />, "Sign in", active === "profile")}
     </nav>
   );
 }

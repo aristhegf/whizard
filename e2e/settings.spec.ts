@@ -187,22 +187,20 @@ test("phones have a bar along the bottom, and the rest in the menu beside the lo
   // No strip of icons down the left on a phone: the page has the whole width.
   await expect(page.locator("#side-panel")).toBeHidden();
   const bar = bottomBar(page);
-  for (const name of ["Games", "Create", "Leaderboard", "Sign in"]) {
-    await expect(bar.getByRole(name === "Create" ? "button" : "link", { name })).toBeVisible();
-  }
+  await expect(bar.getByRole("link")).toHaveText(["Dashboard", "Games", "Sign in"]);
   await expect(bar.getByRole("link", { name: "Games" })).toHaveAttribute("aria-current", "page");
 
   // The menu has the rest, all named, but not what the bar has, nor Stats (that's for computers).
   const panel = await openMenu(page);
   await expect(page.getByRole("button", { name: "Close menu" })).toBeVisible();
-  for (const name of ["Puzzles", "Pricing", "About", "Privacy"]) {
+  for (const name of ["Puzzles", "Leaderboard", "Pricing", "About", "Privacy"]) {
     await expect(panel.getByRole("link", { name })).toBeVisible();
   }
   await expect(panel.getByRole("button", { name: "Settings" })).toBeVisible();
-  for (const name of ["Stats", "Leaderboard", "Sign in"]) {
+  await expect(panel.getByRole("button", { name: "Create a room" })).toBeVisible();
+  for (const name of ["Stats", "Dashboard", "Sign in"]) {
     await expect(panel.getByRole("link", { name })).toHaveCount(0);
   }
-  await expect(panel.getByRole("button", { name: "Create a room" })).toHaveCount(0);
   // A tap outside it closes it; so does Escape.
   await page.mouse.click(380, 400);
   await expect(panel).toBeHidden();
@@ -210,15 +208,43 @@ test("phones have a bar along the bottom, and the rest in the menu beside the lo
   await page.keyboard.press("Escape");
   await expect(panel).toBeHidden();
 
-  // The bar's Leaderboard goes to the leaderboard; Create opens a room.
-  await bar.getByRole("link", { name: "Leaderboard" }).click();
-  await expect(page).toHaveURL(/\/stats#top-players-title$/);
-  await expect(bar.getByRole("link", { name: "Leaderboard" })).toHaveAttribute(
-    "aria-current",
-    "page",
-  );
-  await bar.getByRole("button", { name: "Create" }).click();
-  await expect(page).toHaveURL(/\/r\/[A-Z0-9]{6}$/);
+  // Signed out, Dashboard asks to sign in first, and comes back after.
+  await bar.getByRole("link", { name: "Dashboard" }).click();
+  await expect(page).toHaveURL(/\/account\?next=\/dashboard$/);
+});
+
+test("the dashboard: the player's record, friends and tools, Pro ones locked on the free plan", async ({
+  page,
+}) => {
+  await withPasskeys(page);
+  await signUp(page, uniqueUsername(), "Ada");
+  const bar = bottomBar(page);
+  // Signed in, the last tab is the player's own face.
+  await expect(bar.getByRole("link", { name: "Me" }).locator("img.avatar")).toBeVisible();
+  await bar.getByRole("link", { name: "Dashboard" }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ada");
+  await expect(page.getByText("Day streak")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Friends" })).toBeVisible();
+
+  // Free plan: creating a custom quiz asks to subscribe, and goes nowhere else.
+  await page.getByRole("button", { name: /Create a custom quiz/ }).click();
+  const pro = page.getByRole("dialog", { name: "Create a custom quiz with Pro" });
+  await expect(pro).toContainText("Subscribe to Pro to get access");
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await pro.getByRole("button", { name: "Not now" }).click();
+  await expect(pro).toBeHidden();
+  await page.getByRole("button", { name: /Upload a question paper/ }).click();
+  await page
+    .getByRole("dialog", { name: "Upload a question paper with Pro" })
+    .getByRole("link", { name: "Subscribe to Pro" })
+    .click();
+  await expect(page).toHaveURL(/\/pricing$/);
+
+  // What's free stays open.
+  await page.goto("/dashboard");
+  await page.getByRole("link", { name: /Quiz topics/ }).click();
+  await expect(page).toHaveURL(/\/games\?kind=quiz$/);
 });
 
 test("signed-in players find their profile and friends in the menu", async ({ page }) => {
