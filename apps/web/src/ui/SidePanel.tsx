@@ -1,7 +1,8 @@
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore, type MouseEvent } from "react";
 import { useAccount } from "../account";
 import { GAME_GROUPS } from "../catalog";
 import { linkTo, useSearchParam } from "../router";
+import { useMediaQuery } from "./common";
 import { Icon, type IconName } from "./Icon";
 import { SettingsDialog } from "./SettingsDialog";
 
@@ -11,7 +12,15 @@ import { SettingsDialog } from "./SettingsDialog";
  * page with every item's name; nothing behind it moves, dims or blurs. The button beside the logo
  * hides the strip altogether, and the page takes the room; pressed again, it comes back.
  * Remembered on this device.
+ *
+ * Phones, as on CrazyGames' phone site: no strip. A bar along the bottom has Games, Create,
+ * Leaderboard and Me (BottomBar), and the button beside the logo slides the rest in from the left
+ * as a menu with every name, over the page; a tap outside it, a link in it, or Escape closes it.
  */
+
+/** Phones get the bottom bar and the slide-in menu instead of the strip. */
+const PHONE = "(max-width: 799px)";
+export const usePhoneNav = () => useMediaQuery(PHONE);
 
 const STORAGE_KEY = "whizard.sidePanel";
 const listeners = new Set<() => void>();
@@ -38,14 +47,49 @@ export function setSidePanel(shown: boolean) {
   for (const listener of listeners) listener();
 }
 
+/** The phone's slide-in menu: open or not, not remembered. */
+let drawerOpen = false;
+const drawerListeners = new Set<() => void>();
+
+export function setDrawer(open: boolean) {
+  drawerOpen = open;
+  for (const listener of drawerListeners) listener();
+}
+
+function useDrawer(): boolean {
+  return useSyncExternalStore(
+    (listener) => {
+      drawerListeners.add(listener);
+      return () => drawerListeners.delete(listener);
+    },
+    () => drawerOpen,
+    () => false,
+  );
+}
+
 /** Whether the strip is showing, kept up to date. */
 export function useSidePanel(): boolean {
   return useSyncExternalStore(subscribe, isShown, () => true);
 }
 
-/** The button beside the logo: hides the strip, or brings it back. */
+/** The button beside the logo: hides the strip, or brings it back; on a phone, opens the menu. */
 export function MenuButton() {
   const shown = useSidePanel();
+  const phone = usePhoneNav();
+  const open = useDrawer();
+  if (phone) {
+    return (
+      <button
+        className="icon-btn menu-toggle"
+        aria-label={open ? "Close menu" : "Open menu"}
+        aria-expanded={open}
+        aria-controls="side-panel"
+        onClick={() => setDrawer(!open)}
+      >
+        <Icon name={open ? "close" : "menu"} size={24} />
+      </button>
+    );
+  }
   return (
     <button
       className="icon-btn menu-toggle"
@@ -73,71 +117,178 @@ export function SidePanel({
   creating: boolean;
 }) {
   const shown = useSidePanel();
+  const phone = usePhoneNav();
+  const open = useDrawer();
   const account = useAccount();
   const user = account.status === "ready" ? account.user : null;
   const kind = useSearchParam("kind");
   const [settingsOpen, setSettingsOpen] = useState(false);
 
-  const link = (href: string, icon: IconName, label: string, current = false, group?: string) => (
-    <a
-      className="rail-item"
-      data-group={group}
-      aria-current={current ? "page" : undefined}
-      {...linkTo(href)}
-    >
-      <Icon name={icon} size={20} />
-      <span className="rail-label">{label}</span>
-    </a>
-  );
+  // The phone's menu closes on Escape, and when the screen grows past a phone's.
+  useEffect(() => {
+    if (!phone) {
+      setDrawer(false);
+      return;
+    }
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setDrawer(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [phone, open]);
+
+  const link = (href: string, icon: IconName, label: string, current = false, group?: string) => {
+    const { onClick, ...rest } = linkTo(href);
+    return (
+      <a
+        className="rail-item"
+        data-group={group}
+        aria-current={current ? "page" : undefined}
+        {...rest}
+        onClick={(event: MouseEvent<HTMLAnchorElement>) => {
+          // Following a link closes the phone's menu.
+          setDrawer(false);
+          onClick(event);
+        }}
+      >
+        <Icon name={icon} size={20} />
+        <span className="rail-label">{label}</span>
+      </a>
+    );
+  };
 
   const onGames = active === "games";
+  const kinds = GAME_GROUPS.filter((g) => g.id !== "all").map((g) => (
+    <span key={g.id} className="rail-kind">
+      {link(`/games?kind=${g.id}`, g.icon ?? "grid", g.name, onGames && kind === g.id, g.id)}
+    </span>
+  ));
+  const settings = (
+    <button
+      className="rail-item"
+      onClick={() => {
+        setDrawer(false);
+        setSettingsOpen(true);
+      }}
+    >
+      <Icon name="settings" size={20} />
+      <span className="rail-label">Settings</span>
+    </button>
+  );
+  const about = (
+    <>
+      {link("/about", "info", "About", active === "about")}
+      {link("/privacy", "lock", "Privacy", active === "privacy")}
+      <p className="rail-label rail-copy">© {new Date().getFullYear()} Whizard</p>
+    </>
+  );
+
+  // A phone's menu leaves out what the bottom bar has (Games' page, Create, Leaderboard, Me), and
+  // Stats, which is for computers.
+  const nav = phone ? (
+    <nav className="rail-nav" aria-label="Main">
+      {link("/games", "games", "Games", onGames && !kind)}
+      {kinds}
+      <hr />
+      {link("/pricing", "wallet", "Pricing", active === "pricing")}
+      {user && (
+        <>
+          {link("/friends", "users", "Friends", active === "friends")}
+          {link("/dashboard", "chart", "Study dashboard", active === "dashboard")}
+          {link("/banks", "layers", "Question banks")}
+        </>
+      )}
+      {settings}
+      <hr />
+      {about}
+    </nav>
+  ) : (
+    <nav className="rail-nav" aria-label="Main">
+      {link("/games", "games", "Games", onGames && !kind)}
+      {/* The kinds of game, under Games: each picks the games on the Games page. */}
+      {kinds}
+      <button className="rail-item rail-create" disabled={creating} onClick={onCreate}>
+        <Icon name="plusCircle" size={20} />
+        <span className="rail-label">{creating ? "Creating…" : "Create a room"}</span>
+      </button>
+      <hr />
+      {link("/stats#top-players-title", "trophy", "Leaderboard")}
+      {link("/stats", "chart", "Stats", active === "stats")}
+      {link("/pricing", "wallet", "Pricing", active === "pricing")}
+      <hr />
+      {user ? (
+        <>
+          {link("/account", "user", "My profile", active === "profile")}
+          {link("/friends", "users", "Friends", active === "friends")}
+          {link("/dashboard", "chart", "Study dashboard", active === "dashboard")}
+          {link("/banks", "layers", "Question banks")}
+        </>
+      ) : (
+        link("/account", "user", "Sign in", active === "profile")
+      )}
+      {settings}
+      <hr />
+      {about}
+    </nav>
+  );
+
   return (
     <>
-      <aside id="side-panel" className="side-rail" hidden={!shown} aria-label="Menu">
-        <nav className="rail-nav" aria-label="Main">
-          {link("/games", "games", "Games", onGames && !kind)}
-          {/* The kinds of game, under Games: each picks the games on the Games page. */}
-          {GAME_GROUPS.filter((g) => g.id !== "all").map((g) => (
-            <span key={g.id} className="rail-kind">
-              {link(
-                `/games?kind=${g.id}`,
-                g.icon ?? "grid",
-                g.name,
-                onGames && kind === g.id,
-                g.id,
-              )}
-            </span>
-          ))}
-          <button className="rail-item rail-create" disabled={creating} onClick={onCreate}>
-            <Icon name="plusCircle" size={20} />
-            <span className="rail-label">{creating ? "Creating…" : "Create a room"}</span>
-          </button>
-          <hr />
-          {link("/stats#top-players-title", "trophy", "Leaderboard")}
-          {link("/stats", "chart", "Stats", active === "stats")}
-          {link("/pricing", "wallet", "Pricing", active === "pricing")}
-          <hr />
-          {user ? (
-            <>
-              {link("/account", "user", "My profile", active === "profile")}
-              {link("/friends", "users", "Friends", active === "friends")}
-              {link("/dashboard", "chart", "Study dashboard", active === "dashboard")}
-              {link("/banks", "layers", "Question banks")}
-            </>
-          ) : (
-            link("/account", "user", "Sign in", active === "profile")
-          )}
-          <button className="rail-item" onClick={() => setSettingsOpen(true)}>
-            <Icon name="settings" size={20} />
-            <span className="rail-label">Settings</span>
-          </button>
-          <hr />
-          {link("/about", "info", "About", active === "about")}
-          {link("/privacy", "lock", "Privacy", active === "privacy")}
-          <p className="rail-label rail-copy">© {new Date().getFullYear()} Whizard</p>
-        </nav>
+      {phone && open && (
+        // A tap outside the menu closes it; the page behind doesn't blur.
+        <div className="drawer-scrim" aria-hidden="true" onClick={() => setDrawer(false)} />
+      )}
+      <aside
+        id="side-panel"
+        className={`side-rail${phone ? " is-drawer" : ""}`}
+        hidden={phone ? !open : !shown}
+        aria-label="Menu"
+      >
+        {nav}
       </aside>
       {settingsOpen && <SettingsDialog onClose={() => setSettingsOpen(false)} />}
     </>
+  );
+}
+
+/**
+ * The bar along the bottom of a phone's screen, as on CrazyGames' phone site: Games, Create (a
+ * gold coin), Leaderboard, and Me (or Sign in). Everything else is in the menu.
+ */
+export function BottomBar({
+  active,
+  onCreate,
+  creating,
+}: {
+  active: PanelSection;
+  onCreate: () => void;
+  creating: boolean;
+}) {
+  const account = useAccount();
+  const user = account.status === "ready" ? account.user : null;
+  const tab = (href: string, icon: IconName, label: string, current: boolean) => (
+    <a className="tab" aria-current={current ? "page" : undefined} {...linkTo(href)}>
+      <Icon name={icon} size={24} />
+      {label}
+    </a>
+  );
+  return (
+    <nav className="bottom-bar" aria-label="Quick links">
+      {tab("/games", "games", "Games", active === "games")}
+      <button
+        className="tab tab-create"
+        disabled={creating}
+        aria-busy={creating}
+        onClick={onCreate}
+      >
+        <span className="tab-coin" aria-hidden="true">
+          <Icon name="plus" size={22} stroke={3} />
+        </span>
+        Create
+      </button>
+      {tab("/stats#top-players-title", "trophy", "Leaderboard", active === "stats")}
+      {tab("/account", "user", user ? "Me" : "Sign in", active === "profile")}
+    </nav>
   );
 }
