@@ -140,21 +140,21 @@ New games are added one at a time. These are planned concepts, not necessarily p
 
 The catalogue has seven discovery views in this order: **All**, **Quiz**, **Brain Games**, **Puzzles**, **Word & Skill**, **Party & Social**, and **Couples**.
 
-Each game has one primary category and may have at most one secondary category. The primary category reflects the game's main purpose; the secondary category is optional and should only be used when it meaningfully improves discovery. A game can appear in multiple category views, but it remains one catalogue entry with one canonical ID and implementation. The All view includes every implemented catalogue game exactly once.
+Each game is in exactly one category, never two (decided 2026-11-28). The All view includes every implemented catalogue game exactly once.
 
-| Current catalogue game   | Primary category | Optional secondary category |
-| ------------------------ | ---------------- | --------------------------- |
-| Quiz                     | Quiz             | —                           |
-| Jigsaw                   | Puzzles          | —                           |
-| Word Rush                | Word & Skill     | —                           |
-| Memory                   | Word & Skill     | Puzzles                     |
-| Logic                    | Puzzles          | Brain Games                 |
-| Connections              | Puzzles          | Brain Games                 |
-| Reaction                 | Word & Skill     | —                           |
-| Spot It                  | Word & Skill     | Puzzles                     |
-| Most Likely To           | Party & Social   | —                           |
-| How Well Do You Know Me? | Couples          | Party & Social              |
-| Impostor                 | Party & Social   | —                           |
+| Current catalogue game   | Category       |
+| ------------------------ | -------------- |
+| Quiz                     | Quiz           |
+| Jigsaw                   | Puzzles        |
+| Word Rush                | Word & Skill   |
+| Memory                   | Word & Skill   |
+| Logic                    | Brain Games    |
+| Connections              | Brain Games    |
+| Reaction                 | Word & Skill   |
+| Spot It                  | Word & Skill   |
+| Most Likely To           | Party & Social |
+| How Well Do You Know Me? | Couples        |
+| Impostor                 | Party & Social |
 
 On the Games page, Quiz is a section rather than a tile: its tiles are the quiz's live topics (Bible, Quran, History, Music…), each starting a quiz room on that topic.
 

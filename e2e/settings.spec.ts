@@ -59,15 +59,16 @@ test("the Games page has a row for each kind of game, and the strip picks a kind
     "page",
   );
 
-  // A section for each kind of game, each one row of game pictures; a game of two kinds is in
-  // both rows.
+  // A section for each kind of game, each one row of game pictures; every game is in just one.
   for (const kind of ["Quiz", "Brain Games", "Puzzles", "Word & Skill", "Party & Social"]) {
     await expect(page.getByRole("heading", { level: 2, name: kind })).toBeVisible();
   }
+  await expect(page.getByRole("list", { name: "Brain Games games" })).toContainText("Logic");
   await expect(page.getByRole("list", { name: "Puzzles games" }).getByRole("listitem")).toHaveCount(
-    5,
+    1,
   );
-  await expect(page.getByRole("button", { name: "Play Logic" }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Play Logic" })).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "Play Memory" })).toHaveCount(1);
   // In the Quiz section, the quiz's topics are the games.
   const quiz = page.getByRole("list", { name: "Quiz games" });
   await expect(quiz.getByRole("button", { name: "Play Bible quiz" })).toBeVisible();
@@ -137,14 +138,14 @@ for (const viewport of [
     ).toBeVisible();
 
     // A row with more games than fit slides sideways; a finger on it shows the arrows.
-    const puzzles = page.getByRole("list", { name: "Puzzles games" });
-    const more = page.getByRole("button", { name: "More Puzzles games" });
+    const skill = page.getByRole("list", { name: "Word & Skill games" });
+    const more = page.getByRole("button", { name: "More Word & Skill games" });
     await expect(more).toHaveCSS("opacity", "0");
-    await page.getByRole("heading", { level: 2, name: "Puzzles" }).dispatchEvent("touchstart");
+    await page.getByRole("heading", { level: 2, name: "Word & Skill" }).dispatchEvent("touchstart");
     await expect(more).toHaveCSS("opacity", "1");
     await more.click();
-    await expect.poll(() => puzzles.evaluate((list) => list.scrollLeft)).toBeGreaterThan(100);
-    await expect(page.getByRole("button", { name: "Previous Puzzles games" })).toBeVisible();
+    await expect.poll(() => skill.evaluate((list) => list.scrollLeft)).toBeGreaterThan(100);
+    await expect(page.getByRole("button", { name: "Previous Word & Skill games" })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       viewport.width,
     );
