@@ -1,12 +1,11 @@
 /* From Uiverse.io by KSAplay - https://uiverse.io/KSAplay/strong-donkey-70
    MIT License, Copyright (c) KSAplay (Kenny)
 
-   The "Minimalist Weather Card - Daytime" as Whizard's game card (HomePage's GameCard, with the
-   scene in CardLandscape). Classes are prefixed wx-. The scene keeps the original's look; its
-   sizes are in container units of the landscape, so the picture keeps its shape at any card
-   size. The sky takes the game's colour, and the game's art rises from behind the hills. On
-   Whizard's dark page the card has no shadow (the white panel sets it apart), and the grey text
-   is a shade darker, to read well. */
+   The landscape of the "Minimalist Weather Card - Daytime" as Whizard's game tiles (HomePage's
+   GameCard, with the scene in CardLandscape). Classes are prefixed wx-. The scene keeps the
+   original's look; its sizes are in container units of the landscape, so the picture keeps its
+   shape at any size. The sky takes the game's colour, and the game's art rises from behind the
+   hills. */
 
 .wx-card {
   --wx-sky-top: color-mix(in oklab, var(--c1, #e96594) 70%, #e96594);
@@ -19,12 +18,12 @@
   flex-direction: column;
   align-items: center;
   position: relative;
-  /* One shape (5:4) everywhere, only bigger or smaller (--card-w, set where the cards go). */
-  width: var(--card-w, 280px);
-  height: calc(var(--card-w, 280px) * 0.8);
+  /* A picture tile: one shape (16:10) everywhere, as wide as its column in the grid. */
+  width: 100%;
+  aspect-ratio: 16 / 10;
   /* Its own size decides what fits on it (see the end of this file). */
   container: wx-card / size;
-  border-radius: 20px;
+  border-radius: 14px;
   overflow: hidden;
   background-color: white;
   text-align: left;
@@ -34,8 +33,8 @@
 
 .wx-landscape {
   position: relative;
-  /* The original's split, at every size: 70 picture, 30 white. */
-  flex: 0 0 70%;
+  /* The whole tile is the picture. */
+  flex: 1 1 auto;
   width: 100%;
   min-height: 0;
   overflow: hidden;
@@ -247,115 +246,6 @@
   opacity: 0.2;
 }
 
-/* What kind of game it is, over the sky. ------------------------------------- */
-
-.wx-info {
-  display: flex;
-  align-items: flex-start;
-  justify-content: flex-start;
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 100%;
-  padding: 15px 16px 0;
-  gap: 8px;
-  color: white;
-  text-align: center;
-  text-shadow: 0 1px 6px rgb(120 40 60 / 35%);
-  z-index: 10;
-}
-
-.wx-left {
-  display: grid;
-  justify-items: center;
-  flex: none;
-  max-width: 34%;
-  font-size: 11pt;
-  font-weight: 600;
-}
-
-.wx-left p {
-  margin: 0;
-}
-
-.wx-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.wx-icon svg {
-  width: 40px;
-  height: 40px;
-  filter: drop-shadow(0 1px 4px rgb(120 40 60 / 30%));
-}
-
-/* The rows on white. ---------------------------------------------------------------------------- */
-
-.wx-content {
-  display: flex;
-  flex: 0 0 30%;
-  min-height: 0;
-  overflow: hidden;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-}
-
-.wx-forecast {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-evenly;
-  /* Spacing in units of the card, so the rows scale with it. */
-  gap: 3cqh;
-  width: 100%;
-  height: 100%;
-  padding: 3cqh 6cqw;
-}
-
-.wx-forecast > div:not(.wx-separator) {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-  color: #5f6f80;
-  font-size: clamp(10px, 4cqw, 15px);
-}
-
-.wx-forecast p {
-  margin: 0;
-}
-
-/* The name, in the first row. */
-.wx-name {
-  margin: 0;
-  min-width: 0;
-  overflow: hidden;
-  color: #2a2f45;
-  font-family: var(--body);
-  font-size: clamp(13px, 5.5cqw, 20px);
-  font-weight: 700;
-  line-height: 1.2;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* What it is, then how many play at the end of the row. */
-.wx-desc {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.wx-players {
-  flex: none;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
 /* The whole card plays: a link or button stretched over it. A press pushes the card in. */
 .wx-hit {
   position: absolute;
@@ -386,13 +276,6 @@
   transform: scale(0.98);
 }
 
-.wx-separator {
-  width: 100%;
-  height: 2px;
-  background-color: rgb(233 233 233);
-  border-radius: 1px;
-}
-
 .wx-card.unavailable {
   filter: saturate(0.6);
 }
@@ -401,21 +284,6 @@
 .wx-card:has(:focus-visible) {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
-}
-
-/* A small card: no line between the name and the rest, so both still fit the white part. */
-@container wx-card (max-height: 230px) {
-  .wx-separator {
-    display: none;
-  }
-}
-
-/* A very small card: the picture and the name only. */
-@container wx-card (max-height: 150px) {
-  .wx-separator,
-  .wx-forecast > div:has(.wx-desc) {
-    display: none;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -429,113 +297,86 @@
   }
 }
 
-/* Where the cards go: the Games page's rows (HomePage's GameRow), after CrazyGames ------------
-   A row of cards for each kind of game under its name in the kind's colour, sliding sideways
-   with arrows at either end that show only while there's more that way. A kind on its own
-   (`is-all`) shows every card, in rows that wrap. */
+/* Where the cards go: the Games page's grid, after CrazyGames' game lists -----------------------
+   One dense grid of game pictures, about six across on a computer, two on a phone. Under the
+   pointer a tile lifts and its name slides up over the picture. */
 
-.game-rows {
+.game-grid {
   display: grid;
-  gap: 26px;
-  min-width: 0;
-  padding-bottom: 12px;
-}
-
-.game-row {
-  display: grid;
-  gap: 8px;
-  min-width: 0;
-  /* A phone shows a card and a good part of the next; a computer, a few at a time. */
-  --card-w: clamp(220px, 64vw, 300px);
-}
-
-.game-row-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.game-row-title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  align-content: start;
+  gap: 14px;
   margin: 0;
-  font-family: var(--display);
-  font-size: 1.35rem;
-  font-weight: 800;
-  color: color-mix(in oklab, var(--chip) 75%, #fff);
+  padding: 4px 0 24px;
+  list-style: none;
 }
 
-.game-row-more {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 36px;
-  color: var(--muted);
-  font-size: 0.9rem;
-  font-weight: 700;
-  text-decoration: none;
+@media (max-width: 599px) {
+  .game-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .wx-card {
+    border-radius: 12px;
+  }
+}
+
+/* The name, over the bottom of the picture: shown under the pointer or the keyboard. */
+.wx-tile-name {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 15;
+  padding: 22px 12px 10px;
+  background: linear-gradient(0deg, rgb(10 4 30 / 85%), transparent);
+  color: #fff;
+  font-family: var(--display);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.15;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 50%);
+  opacity: 0;
+  translate: 0 8px;
+  transition:
+    opacity 160ms ease,
+    translate 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
 }
 
 @media (hover: hover) {
-  .game-row-more:hover {
-    color: #fff;
+  .wx-card:hover .wx-tile-name {
+    opacity: 1;
+    translate: 0 0;
   }
 }
 
-/* The cards run edge to edge of the page, starting at its margin. */
-.game-row-track {
-  position: relative;
-  min-width: 0;
-  margin-inline: calc(-1 * var(--gutter));
+.wx-card:has(:focus-visible) .wx-tile-name {
+  opacity: 1;
+  translate: 0 0;
 }
 
-.game-row-cards {
+/* The page's head: the big title, who's here, and the picked kind of game. */
+.play-page .play-head {
   display: flex;
-  gap: 14px;
-  margin: 0;
-  padding: 6px var(--gutter) 10px;
-  list-style: none;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x proximity;
-  scroll-padding-inline: var(--gutter);
-  scrollbar-width: none;
-}
-
-.game-row-cards::-webkit-scrollbar {
-  display: none;
-}
-
-.game-row-cards > .wx-card {
-  scroll-snap-align: start;
-}
-
-.game-row-track > .play-arrow {
-  position: absolute;
-  top: 50%;
-  z-index: 30;
-  translate: 0 -50%;
-  box-shadow: 0 8px 20px -6px rgb(5 2 25 / 80%);
-}
-
-.game-row-track > .play-arrow[hidden] {
-  display: none;
-}
-
-/* A kind on its own: every card at once. */
-.game-row.is-all .game-row-cards {
   flex-wrap: wrap;
-  overflow: visible;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 12px 0 6px;
 }
 
-@media (min-width: 1100px) {
-  .game-rows {
-    gap: 32px;
-  }
+.play-page .play-title {
+  max-width: none;
+  margin: 0;
+  font-size: clamp(2rem, 4.2vw, 3.2rem);
+  line-height: 1;
+}
 
-  .game-row-title {
-    font-size: 1.5rem;
+.play-page .play-head .live-count {
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wx-tile-name {
+    transition: none;
   }
 }

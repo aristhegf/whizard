@@ -38,14 +38,14 @@ test("a guest can change sound and animations, and they're remembered", async ({
   await expect(page.locator("html")).not.toHaveAttribute("data-reduce-motion");
 });
 
-test("the Games page has a row for each kind of game, each moving sideways", async ({ page }) => {
+test("the Games page is one grid of every game, and the strip picks a kind", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   // Guests land on the page that introduces Whizard; the games are one click away.
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Games are better together");
   await page.getByRole("link", { name: "See all games" }).click();
   await expect(page).toHaveURL(/\/games$/);
-  await expect(page.getByRole("heading", { name: "What do you want to play?" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("All games");
 
   // The top bar, the same on every page; everything else is in the strip down the left, with
   // the games and their kinds first.
@@ -57,34 +57,22 @@ test("the Games page has a row for each kind of game, each moving sideways", asy
     "page",
   );
 
-  // A row for each kind of game, in the strip's order; a game of two kinds is in both.
-  const rows = page.locator(".game-row h2");
-  await expect(rows).toHaveText([
-    "Quiz",
-    "Brain Games",
-    "Puzzles",
-    "Word & Skill",
-    "Party & Social",
-    "Couples",
-  ]);
-  const puzzles = page.getByRole("list", { name: "Puzzles games" }).getByRole("listitem");
-  await expect(puzzles).toHaveCount(5);
-  // A row wider than the screen has an arrow onward; once moved, one back too.
-  const previous = page.getByRole("button", { name: "Previous Puzzles games" });
-  await expect(previous).toBeHidden();
-  await page.getByRole("button", { name: "More Puzzles games" }).click();
-  await expect(previous).toBeVisible();
+  // One grid of every game, each a picture tile that plays it.
+  const games = page.getByRole("list", { name: "Games" }).getByRole("listitem");
+  await expect(games).toHaveCount(11);
+  await expect(page.getByRole("button", { name: "Play Logic" })).toBeVisible();
   // Every game in the catalogue is playable now.
-  const party = page.getByRole("list", { name: "Party & Social games" }).getByRole("listitem");
-  await expect(party.filter({ hasText: "Most Likely To" })).not.toContainText("Soon");
+  await expect(games.filter({ hasText: "Most Likely To" })).not.toContainText("Soon");
 
-  // The kinds of game, under Games in the panel, narrow it down to one row, all at once.
+  // The kinds of game, under Games in the strip, narrow it down, with a way back.
   await panel.getByRole("link", { name: "Couples" }).click();
   await expect(page).toHaveURL(/\/games\?kind=couples$/);
-  await expect(rows).toHaveText(["Couples"]);
-  const couples = page.getByRole("list", { name: "Couples games" }).getByRole("listitem");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Couples");
+  const couples = page.getByRole("list", { name: "Couples" }).getByRole("listitem");
   await expect(couples).toHaveCount(1);
   await expect(couples).toContainText("How Well Do You Know Me?");
+  await page.getByRole("link", { name: "All games" }).click();
+  await expect(games).toHaveCount(11);
 
   // The menu under the avatar has Sign in and Settings.
   await page.getByRole("button", { name: "Menu", exact: true }).click();
@@ -115,19 +103,19 @@ for (const viewport of [
   { width: 390, height: 844 },
   { width: 375, height: 667 },
 ]) {
-  test(`mobile Games page at ${viewport.width}x${viewport.height}: rows of games, and the strip picks a kind`, async ({
+  test(`mobile Games page at ${viewport.width}x${viewport.height}: a grid of games, and the strip picks a kind`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport);
     await page.goto("/games");
 
-    await expect(page.getByRole("heading", { name: "What do you want to play?" })).toBeVisible();
-    // Nothing runs off the side of the screen; the rows slide sideways inside it.
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("All games");
+    // Nothing runs off the side of the screen.
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       viewport.width,
     );
     await expect(
-      page.getByRole("list", { name: "Quiz games" }).getByRole("listitem").first(),
+      page.getByRole("list", { name: "Games" }).getByRole("listitem").first(),
     ).toBeVisible();
 
     // The strip down the left has every kind of game.
@@ -140,8 +128,10 @@ for (const viewport of [
     // Picking one shows just its games.
     await panel.getByRole("link", { name: "Brain Games" }).click();
     await expect(page).toHaveURL(/kind=brain$/);
-    await expect(page.getByRole("link", { name: /Brain Games.*show all games/ })).toBeVisible();
-    await expect(page.locator(".game-row h2")).toHaveText(["Brain Games"]);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Brain Games");
+    await expect(page.getByRole("list", { name: "Brain Games" }).getByRole("listitem")).toHaveCount(
+      2,
+    );
   });
 }
 
@@ -155,7 +145,7 @@ test("phones find Create, the leaderboard and stats in the menu, with no tabs at
   await expect(panel.getByRole("link", { name: "Leaderboard" })).toBeVisible();
   await panel.getByRole("link", { name: "Games", exact: true }).click();
   await expect(page).toHaveURL(/\/games$/);
-  await expect(page.getByRole("heading", { name: "What do you want to play?" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("All games");
   panel = await openMenu(page);
   await panel.getByRole("link", { name: "Stats" }).click();
   await expect(page).toHaveURL(/\/stats$/);
