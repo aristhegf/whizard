@@ -15,7 +15,8 @@
 
   .builder-stage {
     position: sticky;
-    top: calc(env(safe-area-inset-top, 0px) + 16px);
+    /* Under the top bar, which stays at the top of the screen. */
+    top: calc(env(safe-area-inset-top, 0px) + var(--bar-h, 0px) + 16px);
   }
 }
 

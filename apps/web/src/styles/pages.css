@@ -563,7 +563,6 @@ button.topic-tile {
 @media (min-width: 1100px) {
   .play-page.page.app-screen {
     max-width: 1680px;
-    padding-top: 12px;
   }
 
   .play-page .play {

@@ -101,6 +101,8 @@
 }
 
 html {
+  /* Jumps to a heading land below the top bar, which stays at the top of the screen. */
+  scroll-padding-top: calc(var(--bar-h, 0px) + 12px);
   scroll-padding-bottom: 7rem;
   background: var(--bg-deep);
 }
@@ -1435,9 +1437,10 @@ html[data-reduce-motion] *::after {
 /* A friend's ping, along the top of whichever page is open. */
 .ping-bar {
   position: fixed;
-  top: calc(12px + env(safe-area-inset-top));
+  /* Just under the top bar, which stays at the top of the screen. */
+  top: calc(var(--bar-h, 0px) + 8px + env(safe-area-inset-top));
   left: 50%;
-  z-index: 36;
+  z-index: 50;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -1704,14 +1707,28 @@ html[data-reduce-motion] *::after {
   }
 }
 
-.side-rail:focus-within {
+/* The keyboard in it widens it too; a tap's focus doesn't, so a phone's strip stays narrow. */
+.side-rail:has(:focus-visible) {
   width: var(--rail-open-w);
 }
 
-/* The top bar stays over the strip's first stretch. */
+/* The top bar stays at the top of the screen as the page scrolls, as on CrazyGames: a solid band
+   the full width of the screen, the same colour as the strip, the bar's own buttons over it. */
 .topnav {
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 45;
+}
+
+html[data-rail] body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 44;
+  height: calc(var(--bar-h) + env(safe-area-inset-top));
+  background: var(--bg-deep);
+  box-shadow: 0 1px 0 var(--line);
+  pointer-events: none;
 }
 
 .rail-nav {
@@ -1729,8 +1746,13 @@ html[data-reduce-motion] *::after {
   transition: width 150ms ease-in-out;
 }
 
-.side-rail:hover .rail-nav hr,
-.side-rail:focus-within .rail-nav hr {
+@media (hover: hover) {
+  .side-rail:hover .rail-nav hr {
+    width: 100%;
+  }
+}
+
+.side-rail:has(:focus-visible) .rail-nav hr {
   width: 100%;
 }
 
@@ -1763,8 +1785,13 @@ html[data-reduce-motion] *::after {
   transition: opacity 120ms ease;
 }
 
-.side-rail:hover .rail-label,
-.side-rail:focus-within .rail-label {
+@media (hover: hover) {
+  .side-rail:hover .rail-label {
+    opacity: 1;
+  }
+}
+
+.side-rail:has(:focus-visible) .rail-label {
   opacity: 1;
 }
 
