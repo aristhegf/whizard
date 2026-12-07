@@ -1508,6 +1508,35 @@ button.s-row {
   line-height: 1.15;
 }
 
+.dash-fav {
+  position: relative;
+}
+
+.dash-unfav {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 35%);
+  color: #ff5c8a;
+  cursor: pointer;
+}
+
+.dash-unfav:hover {
+  background: rgb(0 0 0 / 55%);
+}
+
+.dash-empty {
+  margin: 0;
+  color: var(--muted);
+}
+
 .dash-game-sub {
   color: var(--muted);
   font-size: 0.75rem;
