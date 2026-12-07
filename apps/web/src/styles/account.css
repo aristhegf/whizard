@@ -259,3 +259,82 @@ fieldset {
   border: 1.5px solid rgb(139 92 246 / 40%);
   box-shadow: var(--shadow);
 }
+
+/* Sign in with Google ------------------------------------------------------------------------ */
+
+/* Google's dark-theme button: the G on a white disc, so its colours read on the purple. */
+.btn-google .google-g {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-left: -8px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.btn-small.btn-google .google-g {
+  width: 24px;
+  height: 24px;
+  margin-left: -6px;
+}
+
+/* Right after a passkey sign-up, on the profile: link Google as a second way in. */
+.google-nudge {
+  display: grid;
+  gap: 8px;
+  padding: 16px 18px;
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  border: 1.5px solid var(--line-strong);
+}
+
+.google-nudge h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.google-nudge p {
+  margin: 0;
+}
+
+.google-nudge-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 4px;
+}
+
+.pref-name.pref-google {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.pref-google > span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pref-google small {
+  overflow-wrap: anywhere;
+}
+
+.pref-google .google-g {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+/* Above the profile, the full width of the page (which spaces it from the profile). */
+.profile-page .google-nudge {
+  width: 100%;
+}

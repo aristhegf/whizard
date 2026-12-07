@@ -117,6 +117,18 @@ jobs:
           curl -fsS --retry 5 --retry-delay 3 --retry-all-errors "$url/" | grep -q "<title>Whizard</title>"
           curl -fsS --retry 3 --retry-delay 3 --retry-all-errors "$url/api/health" | grep -q '"ok":true'
           echo "Preview live at $url"
+      # The worker was just recreated, so its secrets are given again each time.
+      - name: Give the preview its Google sign-in secret
+        if: steps.credentials.outputs.ready
+        working-directory: apps/web
+        env:
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+        run: |
+          if [ -z "$GOOGLE_CLIENT_SECRET" ]; then
+            echo "::notice::No GOOGLE_CLIENT_SECRET repository secret, so Sign in with Google stays hidden."
+            exit 0
+          fi
+          printf '%s' "$GOOGLE_CLIENT_SECRET" | pnpm exec wrangler secret put GOOGLE_CLIENT_SECRET --name whizard-pr-preview
       - name: Comment the preview URL on the PR
         if: steps.credentials.outputs.ready && steps.upload.outputs.url != ''
         uses: actions/github-script@v8
@@ -201,6 +213,18 @@ jobs:
           pnpm run deploy 2>&1 | tee deploy.log
           url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -1)
           echo "url=$url" >> "$GITHUB_OUTPUT"
+      # Secrets outlive deploys; this keeps the worker's copy the same as the GitHub secret.
+      - name: Give the worker its Google sign-in secret
+        if: steps.credentials.outputs.ready
+        working-directory: apps/web
+        env:
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+        run: |
+          if [ -z "$GOOGLE_CLIENT_SECRET" ]; then
+            echo "::notice::No GOOGLE_CLIENT_SECRET repository secret, so Sign in with Google stays hidden."
+            exit 0
+          fi
+          printf '%s' "$GOOGLE_CLIENT_SECRET" | pnpm exec wrangler secret put GOOGLE_CLIENT_SECRET
       - name: Smoke test the live site
         if: steps.credentials.outputs.ready
         env:

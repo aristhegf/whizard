@@ -176,6 +176,13 @@ export interface AccountPasskey {
   lastUsedAt: number | null;
 }
 
+/** The Google account linked to a Whizard account, as a way to sign in. */
+export interface GoogleLink {
+  /** Shown so the player knows which Google account it is. Never used to find the account. */
+  email: string | null;
+  linkedAt: number;
+}
+
 export const signUpRequestSchema = z.object({
   username: z.string().max(40),
   displayName: z.string().max(100),
