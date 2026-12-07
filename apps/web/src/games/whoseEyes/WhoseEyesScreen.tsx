@@ -357,9 +357,13 @@ function Reveal(props: Props & { stage: RevealStage }) {
             <span className="eyes-name display">{stage.name}</span>
             <span className="eyes-credit">
               Photo:{" "}
-              <a href={credit.source} target="_blank" rel="noopener noreferrer">
-                {credit.author}
-              </a>
+              {credit.source ? (
+                <a href={credit.source} target="_blank" rel="noopener noreferrer">
+                  {credit.author}
+                </a>
+              ) : (
+                credit.author
+              )}
               ,{" "}
               {credit.licenseUrl ? (
                 <a href={credit.licenseUrl} target="_blank" rel="noopener noreferrer license">

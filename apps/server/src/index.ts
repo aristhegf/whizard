@@ -1,3 +1,4 @@
+import { addWhoseEyes, deleteWhoseEyes, getWhoseEyesPicture, listWhoseEyes } from "./whoseEyes";
 import {
   DEFAULT_QUIZ_SETTINGS,
   gameModule,
@@ -309,6 +310,7 @@ const ROUTES: [Method, RegExp, Handler][] = [
   ["GET", /^\/api\/health$/, health],
   ["GET", /^\/api\/quiz\/categories$/, quizCategories],
   ["GET", /^\/api\/topics\/([^/]+)\/art$/, getTopicArt],
+  ["GET", /^\/api\/whose-eyes\/pictures\/([^/]+)$/, getWhoseEyesPicture],
   ["POST", /^\/api\/rooms$/, createRoom],
   ["GET", /^\/api\/rooms\/([^/]+)$/, roomStatus],
   ["GET", /^\/api\/rooms\/([^/]+)\/ws$/, roomSocket],
@@ -347,6 +349,9 @@ const ROUTES: [Method, RegExp, Handler][] = [
   ["PATCH", /^\/api\/admin\/topics\/([^/]+)$/, updateTopic],
   ["DELETE", /^\/api\/admin\/topics\/([^/]+)$/, deleteTopic],
   ["GET", /^\/api\/admin\/games$/, getAdminGames],
+  ["GET", /^\/api\/admin\/whose-eyes$/, listWhoseEyes],
+  ["POST", /^\/api\/admin\/whose-eyes$/, addWhoseEyes],
+  ["DELETE", /^\/api\/admin\/whose-eyes\/([^/]+)$/, deleteWhoseEyes],
   ["GET", /^\/api\/admin\/payments$/, getAdminPayments],
   ["POST", /^\/api\/admin\/payments$/, recordPayment],
   ["POST", /^\/api\/admin\/pro$/, giveProFree],

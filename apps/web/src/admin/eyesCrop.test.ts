@@ -1,0 +1,67 @@
+import { describe, expect, it } from "vitest";
+import {
+  EYES_ASPECT,
+  MIN_EYES_WIDTH,
+  PHOTO_ASPECT,
+  clampBox,
+  eyesBoxAt,
+  initialEyesBox,
+  photoBoxFor,
+  type Box,
+} from "./eyesCrop";
+
+const inside = (box: Box, width: number, height: number) =>
+  box.x >= 0 &&
+  box.y >= 0 &&
+  box.x + box.width <= width + 1e-9 &&
+  box.y + box.height <= height + 1e-9;
+
+describe("eyes crop", () => {
+  it("starts on a strip across the upper middle of a portrait", () => {
+    const box = initialEyesBox(1000, 1250);
+    expect(box.width).toBe(500);
+    expect(box.width / box.height).toBeCloseTo(EYES_ASPECT);
+    expect(box.x + box.width / 2).toBe(500);
+    expect(box.y + box.height / 2).toBeCloseTo(475);
+  });
+
+  it("keeps the strip inside the picture, moving it rather than shrinking it", () => {
+    const box = eyesBoxAt(980, 10, 300, 1000, 800);
+    expect(box.width).toBe(300);
+    expect(inside(box, 1000, 800)).toBe(true);
+  });
+
+  it("never makes the strip smaller than the minimum or bigger than the picture", () => {
+    expect(eyesBoxAt(500, 500, 10, 1000, 1000).width).toBe(MIN_EYES_WIDTH);
+    const wide = eyesBoxAt(500, 100, 5000, 1000, 200);
+    expect(wide.width).toBeCloseTo(200 * EYES_ASPECT);
+    expect(inside(wide, 1000, 200)).toBe(true);
+  });
+
+  it("frames the photo around the eyes, 4:5 and inside the picture", () => {
+    const eyes = initialEyesBox(1200, 1500);
+    const photo = photoBoxFor(eyes, 1200, 1500);
+    expect(photo.width / photo.height).toBeCloseTo(PHOTO_ASPECT);
+    expect(inside(photo, 1200, 1500)).toBe(true);
+    // The eyes sit inside it, in the upper half.
+    expect(photo.x).toBeLessThanOrEqual(eyes.x);
+    expect(photo.x + photo.width).toBeGreaterThanOrEqual(eyes.x + eyes.width);
+    expect(eyes.y + eyes.height / 2 - photo.y).toBeCloseTo(photo.height * 0.4);
+  });
+
+  it("fits the photo to a wide, short picture", () => {
+    const eyes = eyesBoxAt(800, 200, 400, 1600, 500);
+    const photo = photoBoxFor(eyes, 1600, 500);
+    expect(photo.height).toBeCloseTo(500);
+    expect(inside(photo, 1600, 500)).toBe(true);
+  });
+
+  it("clamps a box that hangs off the picture", () => {
+    expect(clampBox({ x: -50, y: 900, width: 200, height: 200 }, 1000, 1000)).toEqual({
+      x: 0,
+      y: 800,
+      width: 200,
+      height: 200,
+    });
+  });
+});
