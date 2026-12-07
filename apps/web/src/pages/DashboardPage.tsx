@@ -3,11 +3,14 @@ import type { MatchRecord, PlayerBank, PlayerStats } from "@whizard/protocol";
 import { fetchMatches, fetchStats, useAccount } from "../account";
 import { createRoom } from "../api";
 import { fetchBanks } from "../banks";
-import { CATALOG } from "../catalog";
+import { CATALOG, isPlayable } from "../catalog";
+import { useFavourites } from "../favourites";
 import { gameInfo } from "../matchInfo";
 import { linkTo, navigate, playerPath, roomPath } from "../router";
 import { fetchFriends } from "../social";
 import { getAllBankMistakes } from "../storage";
+import { isComingSoon } from "../topicTiles";
+import { artSrc, useTopics } from "../topics";
 import { Avatar } from "../ui/Avatar";
 import { createFailed, startRoom, TopLayout } from "../ui/Chrome";
 import { useLoaded } from "../ui/common";
@@ -139,6 +142,8 @@ export function DashboardPage() {
 
         <Record stats={stats} mistakes={totalMistakes} />
 
+        <FavouriteGames />
+
         <TopGames stats={stats} />
 
         <FriendsRow />
@@ -251,6 +256,113 @@ function Record({ stats, mistakes }: { stats: PlayerStats | null; mistakes: numb
         <dd>{mistakes}</dd>
       </div>
     </dl>
+  );
+}
+
+/** One favourite as the Dashboard shows it: a catalogue game or a quiz topic, ready to play. */
+interface Favourite {
+  id: string;
+  name: string;
+  art: string;
+  kind: string;
+  href: string | null;
+  play: () => Promise<void>;
+}
+
+/**
+ * The games and quiz topics the player hearted on the Games page, newest first, each a tap from a
+ * new room, with the heart to take it off. Ones that are no longer playable are left out.
+ */
+function FavouriteGames() {
+  const toast = useToast();
+  const { ids, loading, toggle } = useFavourites();
+  const topics = useTopics("public");
+  const favourites: Favourite[] = [];
+  for (const id of ids) {
+    if (id.startsWith("quiz:")) {
+      const topic = topics.topics.find((t) => t.id === id.slice(5));
+      if (!topic || isComingSoon(topic, topics.loading)) continue;
+      favourites.push({
+        id,
+        name: topic.name,
+        art: artSrc(topic),
+        kind: "Quiz",
+        href: null,
+        play: () => startRoom({ category: topic.id }),
+      });
+    } else {
+      const game = CATALOG.find((c) => c.id === id);
+      if (!game || !isPlayable(game)) continue;
+      favourites.push({
+        id,
+        name: game.name,
+        art: game.art,
+        kind: "Game",
+        href: game.href,
+        play: () => startRoom(undefined, game.starts),
+      });
+    }
+  }
+  const busy = loading || (topics.loading && ids.some((id) => id.startsWith("quiz:")));
+  return (
+    <section className="dash-section" aria-labelledby="favourites-title">
+      <h2 className="study-h2" id="favourites-title">
+        Your favourites
+      </h2>
+      {!busy && favourites.length === 0 ? (
+        <p className="dash-empty">
+          Tap the heart on any game to keep it here. <a {...linkTo("/games")}>Find games</a>
+        </p>
+      ) : (
+        <ul className="dash-games" aria-busy={busy} aria-label="Your favourite games">
+          {favourites.map((f) => {
+            const body = (
+              <>
+                <img src={f.art} alt="" width={56} height={56} loading="lazy" />
+                <span className="dash-game-name">{f.name}</span>
+                <span className="dash-game-sub">{f.kind}</span>
+              </>
+            );
+            return (
+              <li key={f.id} className="dash-fav">
+                {f.href ? (
+                  <a className="dash-game" {...linkTo(f.href)} aria-label={`Play ${f.name}`}>
+                    {body}
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    className="dash-game"
+                    aria-label={`Play ${f.name}`}
+                    onClick={() =>
+                      void f
+                        .play()
+                        .catch((error: unknown) =>
+                          toast.show({ title: createFailed(error), status: "error" }),
+                        )
+                    }
+                  >
+                    {body}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="dash-unfav"
+                  aria-label={`Remove ${f.name} from favourites`}
+                  onClick={() =>
+                    void toggle(f.id).catch(() =>
+                      toast.show({ title: "Couldn't remove that just now.", status: "error" }),
+                    )
+                  }
+                >
+                  <Icon name="heart" size={14} stroke={2.4} fill />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
   );
 }
 
