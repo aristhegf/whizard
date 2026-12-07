@@ -9,6 +9,8 @@ import {
   type ImpostorWord,
   type HowWellPack,
   type HowWellQuestion,
+  type WhoseEyesPerson,
+  type WhoseEyesTopic,
   jigsawContentId,
   pickJigsawPicture,
   seededRng,
@@ -40,18 +42,21 @@ import howWellFamily from "./howWell/family.json";
 import howWellFriendGroup from "./howWell/friend-group.json";
 import impostorFile from "./impostor/words.json";
 import mostLikelyToFile from "./prompts/most-likely-to.json";
+import whoseEyesFile from "./whoseEyes/people.json";
 import {
   storedConnectionsSchema,
   storedHowWellSchema,
   storedImpostorCategorySchema,
   storedMostLikelyToPromptSchema,
   storedQuestionSchema,
+  storedWhoseEyesSchema,
   storedWordSchema,
   type StoredConnections,
   type StoredHowWell,
   type StoredImpostorWord,
   type StoredMostLikelyToPrompt,
   type StoredQuestion,
+  type StoredWhoseEyes,
   type StoredWord,
 } from "./schema";
 import wordFile from "./words/words.json";
@@ -115,6 +120,21 @@ export const HOW_WELL_FILES: Record<HowWellPack, unknown> = {
 export const HOW_WELL_QUESTIONS: readonly StoredHowWell[] = Object.values(HOW_WELL_FILES).flatMap(
   (file) => z.array(storedHowWellSchema).parse(file),
 );
+
+/** Where Whose Eyes? pictures are served from: the web app's public folder. */
+export const WHOSE_EYES_ART_PATH = "/art/whose-eyes/";
+
+/** The famous people for Whose Eyes?, every topic in one file. */
+export const WHOSE_EYES_STORED: readonly StoredWhoseEyes[] = z
+  .array(storedWhoseEyesSchema)
+  .parse(whoseEyesFile);
+
+export const WHOSE_EYES_PEOPLE: readonly WhoseEyesPerson[] = WHOSE_EYES_STORED.map((p) => ({
+  ...p,
+  id: `whose-eyes-${p.id}`,
+  eyes: WHOSE_EYES_ART_PATH + p.eyes,
+  photo: WHOSE_EYES_ART_PATH + p.photo,
+}));
 
 export type QuestionCounts = Partial<Record<QuizCategory, Record<QuizDifficulty, number>>>;
 
@@ -356,6 +376,22 @@ export function drawHowWell(
   return shuffled(leastUsed(pool, rng, options).slice(0, count), rng);
 }
 
+/**
+ * Whose Eyes?' famous people, one a round from the topic, never the same one twice in a game,
+ * the least seen first as with questions.
+ */
+export function drawWhoseEyes(
+  topic: WhoseEyesTopic,
+  count: number,
+  seed: number,
+  options: DrawOptions = {},
+  people: readonly WhoseEyesPerson[] = WHOSE_EYES_PEOPLE,
+): WhoseEyesPerson[] {
+  const rng = seededRng(seed);
+  const pool = people.filter((p) => p.topic === topic);
+  return shuffled(leastUsed(pool, rng, options).slice(0, count), rng);
+}
+
 /** `questions` is the bank to draw from: the one that ships, or it with admin edits applied. */
 export function drawContent(
   request: ContentRequest,
@@ -380,5 +416,7 @@ export function drawContent(
       return drawImpostorWords(request.pack, request.count, seed, options);
     case "how-well-questions":
       return drawHowWell(request.pack, request.count, seed, options);
+    case "whose-eyes-people":
+      return drawWhoseEyes(request.topic, request.count, seed, options);
   }
 }

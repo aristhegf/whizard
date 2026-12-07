@@ -20,6 +20,7 @@ import {
   type MostLikelyToView,
   type QuizSettings,
   type ReactionView,
+  type WhoseEyesView,
   type SpotItView,
   type WordRushView,
 } from "@whizard/game-core";
@@ -94,6 +95,12 @@ import { QuizScreen } from "./games/quiz/QuizScreen";
 import { QuizSettingsRows, parseQuizSettings } from "./games/quiz/QuizSettingsPanel";
 import { TopicOptions } from "./games/quiz/TopicPicker";
 import { ReactionScreen } from "./games/reaction/ReactionScreen";
+import { WhoseEyesScreen } from "./games/whoseEyes/WhoseEyesScreen";
+import {
+  WhoseEyesSettingsRows,
+  parseWhoseEyesSettings,
+  whoseEyesSummary,
+} from "./games/whoseEyes/WhoseEyesSettingsRows";
 import { ReactionSettingsRows, parseReactionSettings } from "./games/reaction/ReactionSettingsRows";
 import { RoundsEliminationScreen } from "./games/rounds/RoundsEliminationScreen";
 import { RoundsScreen } from "./games/rounds/RoundsScreen";
@@ -160,7 +167,8 @@ export function RoomScreen({ code }: { code: string }) {
         | MemoryView
         | MostLikelyToView
         | ImpostorView
-        | HowWellView)
+        | HowWellView
+        | WhoseEyesView)
     : null;
   // Leaving mid-game can't be undone, so it asks first while you're still playing: in a
   // jigsaw until you finish, in Elimination only while you're still in it.
@@ -181,7 +189,7 @@ export function RoomScreen({ code }: { code: string }) {
       midGame = view.stage.kind !== "done" && view.stage.kind !== "watching";
     } else if (view.game === "most-likely-to") {
       midGame = view.stage.kind !== "done" && view.status !== "watching";
-    } else if (view.game === "how-well") {
+    } else if (view.game === "how-well" || view.game === "whose-eyes") {
       midGame = view.stage.kind !== "done";
     } else {
       const stage = view.stage.kind;
@@ -273,6 +281,8 @@ export function RoomScreen({ code }: { code: string }) {
           <ImpostorScreen {...gameProps} view={view} />
         ) : view?.game === "how-well" ? (
           <HowWellScreen {...gameProps} view={view} />
+        ) : view?.game === "whose-eyes" ? (
+          <WhoseEyesScreen {...gameProps} view={view} />
         ) : view && view.game !== "quiz" && "mode" in view ? (
           <RoundsEliminationScreen {...gameProps} view={view} />
         ) : view && view.game !== "quiz" ? (
@@ -590,6 +600,7 @@ function settingsSummary({
   mostLikelyTo,
   impostor,
   howWell,
+  whoseEyes,
 }: {
   gameId: string;
   settings: ReturnType<typeof parseQuizSettings> | null;
@@ -602,6 +613,7 @@ function settingsSummary({
   mostLikelyTo: ReturnType<typeof parseMostLikelyToSettings> | null;
   impostor: ReturnType<typeof parseImpostorSettings> | null;
   howWell: ReturnType<typeof parseHowWellSettings> | null;
+  whoseEyes: ReturnType<typeof parseWhoseEyesSettings> | null;
 }): string | null {
   // The jigsaw's own line is written with dots, for the pages that list it; here it's a list.
   if (jigsaw) return levelSummary(jigsaw).replaceAll(" · ", ", ");
@@ -631,6 +643,7 @@ function settingsSummary({
   }
   if (impostor) return impostorSummary(impostor);
   if (howWell) return howWellSummary(howWell);
+  if (whoseEyes) return whoseEyesSummary(whoseEyes);
   if (rounds) {
     const each =
       rounds.mode === "elimination"
@@ -693,6 +706,7 @@ function Lobby({
     gameId === "most-likely-to" ? parseMostLikelyToSettings(room.game.settings) : null;
   const impostor = gameId === "impostor" ? parseImpostorSettings(room.game.settings) : null;
   const howWell = gameId === "how-well" ? parseHowWellSettings(room.game.settings) : null;
+  const whoseEyes = gameId === "whose-eyes" ? parseWhoseEyesSettings(room.game.settings) : null;
   const connected = room.players.filter((p) => p.connected);
   const alone = connected.length <= 1;
   const elimination =
@@ -762,6 +776,7 @@ function Lobby({
     mostLikelyTo,
     impostor,
     howWell,
+    whoseEyes,
   });
   const kind = GAME_GROUPS.find((g) => g.id === game?.groups[0]);
 
@@ -922,6 +937,13 @@ function Lobby({
       {howWell && (
         <HowWellSettingsRows
           settings={howWell}
+          editable={canEdit}
+          onChange={(next) => client.configure(next)}
+        />
+      )}
+      {whoseEyes && (
+        <WhoseEyesSettingsRows
+          settings={whoseEyes}
           editable={canEdit}
           onChange={(next) => client.configure(next)}
         />

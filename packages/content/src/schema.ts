@@ -6,6 +6,7 @@ import {
   LEVELS,
   MOST_LIKELY_TO_PACK_IDS,
   QUIZ_DIFFICULTIES,
+  WHOSE_EYES_TOPIC_IDS,
   WORD_LEVELS,
   topicIdSchema,
   type ImpostorCategory,
@@ -147,3 +148,21 @@ export const storedHowWellSchema = z
   });
 
 export type StoredHowWell = z.infer<typeof storedHowWellSchema>;
+
+/** A famous person for Whose Eyes?, as stored: the pictures by file name in /art/whose-eyes/. */
+export const storedWhoseEyesSchema = z.object({
+  id: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)+$/),
+  topic: z.enum(WHOSE_EYES_TOPIC_IDS),
+  name: z.string().min(1).max(60),
+  answers: z.array(z.string().min(1).max(60)).min(1),
+  eyes: z.string().regex(/^[0-9a-f]{16}\.webp$/),
+  photo: z.string().regex(/^[0-9a-f]{16}\.webp$/),
+  credit: z.object({
+    author: z.string().min(1).max(200),
+    license: z.string().min(1).max(60),
+    licenseUrl: z.union([z.literal(""), z.url()]),
+    source: z.url(),
+  }),
+});
+
+export type StoredWhoseEyes = z.infer<typeof storedWhoseEyesSchema>;

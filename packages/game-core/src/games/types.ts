@@ -5,6 +5,7 @@ import type { HowWellContentRequest } from "./howWell/settings";
 import type { JigsawContentRequest } from "./jigsaw/settings";
 import type { MostLikelyToContentRequest } from "./mostLikelyTo/settings";
 import type { QuizContentRequest } from "./quiz/settings";
+import type { WhoseEyesContentRequest } from "./whoseEyes/settings";
 import type { WordsContentRequest } from "./wordRush/settings";
 
 export interface GamePlayer {
@@ -20,7 +21,8 @@ export type ContentRequest =
   | ConnectionsContentRequest
   | MostLikelyToContentRequest
   | ImpostorContentRequest
-  | HowWellContentRequest;
+  | HowWellContentRequest
+  | WhoseEyesContentRequest;
 
 /** How a finished game went, for match history. The same shape for every game. */
 export interface GameSummary {

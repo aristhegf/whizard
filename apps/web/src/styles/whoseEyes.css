@@ -1,0 +1,267 @@
+/* Whose Eyes?: a strip of a famous person's eyes, a name to type, then the whole photo. */
+
+/* The get-ready: an eye where other games show a face. */
+.eyes-intro-mark {
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, var(--game-c1, var(--accent)), transparent 70%);
+  color: #fff;
+  box-shadow: 0 0 40px rgb(255 181 44 / 35%);
+}
+
+.eyes-ask {
+  margin: 4px 0 12px;
+  text-align: center;
+}
+
+.eyes-topic {
+  display: block;
+  margin-top: 4px;
+  color: var(--dim);
+  font: 600 0.9rem var(--body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* The eyes, wide and glowing in the game's colours: the whole puzzle, so as big as fits. */
+.eyes-frame {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 6px;
+  border-radius: 22px;
+  background: linear-gradient(120deg, var(--game-c1, var(--accent)), var(--game-c2, #3d1a6e));
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 12%),
+    0 18px 48px rgb(0 0 0 / 45%),
+    0 0 60px color-mix(in srgb, var(--game-c1, var(--accent)) 35%, transparent);
+  animation: eyes-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.eyes-strip {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 10 / 3;
+  object-fit: cover;
+  border-radius: 16px;
+  background: var(--night-tile);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+@keyframes eyes-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+    filter: blur(8px);
+  }
+}
+
+/* The name field and Go, under the eyes. */
+.eyes-send {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  max-width: 560px;
+  margin: 16px auto 0;
+}
+
+.eyes-send.shake {
+  animation: eyes-shake 360ms ease-in-out;
+}
+
+@keyframes eyes-shake {
+  20%,
+  60% {
+    transform: translateX(-8px);
+  }
+  40%,
+  80% {
+    transform: translateX(8px);
+  }
+}
+
+.eyes-input {
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+  height: 56px;
+  box-sizing: border-box;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--night-tile);
+  box-shadow: inset 0 0 0 2px var(--accent);
+  color: var(--text);
+  font: 600 1.1rem var(--body);
+}
+
+.eyes-input::placeholder {
+  color: var(--dim);
+}
+
+.eyes-input:focus-visible {
+  outline: none;
+  box-shadow:
+    inset 0 0 0 2px var(--accent),
+    0 0 0 4px rgb(139 61 255 / 35%);
+}
+
+.eyes-send .eyes-go {
+  flex: none;
+  min-height: 56px;
+  padding: 0 28px;
+}
+
+.eyes-tries {
+  justify-content: center;
+  margin-top: 10px;
+}
+
+/* Your wrong names, struck through, so you don't type them again. */
+.eyes-misses {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.eyes-misses li {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgb(255 90 110 / 14%);
+  color: var(--dim);
+  font-size: 0.9rem;
+  text-decoration: line-through;
+}
+
+.eyes-main .play-verdict {
+  margin: 16px auto 0;
+}
+
+/* Who has got it, along the bottom: green rings for those who have, faded while still trying. */
+.eyes-solvers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: auto 0 0;
+  padding: 8px 0 0;
+  list-style: none;
+}
+
+.eyes-solvers .avatar {
+  box-shadow: none;
+  transition: opacity 200ms ease;
+}
+
+.eyes-solvers .waiting .avatar {
+  opacity: 0.35;
+}
+
+.eyes-solvers .out .avatar {
+  opacity: 0.2;
+  filter: grayscale(1);
+}
+
+/* The reveal ---------------------------------------------------------------------------- */
+
+.eyes-clock-space {
+  visibility: hidden;
+}
+
+.eyes-toast {
+  display: flex;
+  justify-content: center;
+}
+
+.eyes-toast .play-verdict {
+  margin: 0 auto 10px;
+}
+
+/* The whole photo with the name over its foot, as on the show. */
+.eyes-photo-card {
+  position: relative;
+  width: min(100%, 300px, 38dvh);
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 22px;
+  box-shadow:
+    0 0 0 4px var(--game-c1, var(--accent)),
+    0 18px 48px rgb(0 0 0 / 45%);
+  animation: eyes-in 480ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.eyes-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+
+.eyes-photo-card figcaption {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  gap: 2px;
+  padding: 40px 14px 10px;
+  background: linear-gradient(transparent, rgb(10 4 30 / 92%) 55%);
+  text-align: center;
+}
+
+.eyes-name {
+  color: #fff;
+  font-size: clamp(1.4rem, 6vw, 1.9rem);
+  line-height: 1.1;
+}
+
+.eyes-credit {
+  color: rgb(255 255 255 / 60%);
+  font-size: 0.68rem;
+  line-height: 1.3;
+}
+
+.eyes-credit a {
+  color: inherit;
+}
+
+/* Who got it, fastest first. */
+.eyes-got {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.eyes-got li {
+  display: flex;
+  gap: 8px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgb(46 213 140 / 16%);
+  font-size: 0.9rem;
+}
+
+.eyes-got-time {
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eyes-frame,
+  .eyes-photo-card,
+  .eyes-send.shake {
+    animation: none;
+  }
+}

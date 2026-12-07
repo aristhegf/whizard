@@ -1,0 +1,95 @@
+import { WHOSE_EYES_TOPICS, nameMatches } from "@whizard/game-core";
+import { describe, expect, it } from "vitest";
+import { WHOSE_EYES_PEOPLE, WHOSE_EYES_STORED, drawContent, drawWhoseEyes } from "./index";
+
+/** Enough for the longest game (15 rounds) with some to spare. */
+const MIN_PER_TOPIC = 20;
+// Node is named at run time so the package's type check (no Node types) doesn't look for it.
+const fsModule = "node:fs";
+const { existsSync, readdirSync, statSync } = (await import(fsModule)) as {
+  existsSync(path: URL): boolean;
+  readdirSync(path: URL): string[];
+  statSync(path: URL): { size: number };
+};
+const ART = new URL("../../../apps/web/public/art/whose-eyes/", import.meta.url);
+const art = (file: string) => new URL(file, ART);
+
+describe("whose eyes people", () => {
+  it("has at least twenty people in every topic", () => {
+    for (const { id } of WHOSE_EYES_TOPICS) {
+      expect(WHOSE_EYES_PEOPLE.filter((p) => p.topic === id).length, id).toBeGreaterThanOrEqual(
+        MIN_PER_TOPIC,
+      );
+    }
+  });
+
+  it("gives everyone a unique id and their own two pictures", () => {
+    const ids = WHOSE_EYES_STORED.map((p) => p.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    const files = WHOSE_EYES_STORED.flatMap((p) => [p.eyes, p.photo]);
+    expect(new Set(files).size).toBe(files.length);
+  });
+
+  it("names each person only once across topics", () => {
+    const names = WHOSE_EYES_STORED.map((p) => p.name.toLowerCase());
+    expect(new Set(names).size).toBe(names.length);
+  });
+
+  it("ships every picture it names, small enough to load quickly, and no others", () => {
+    const named = new Set(WHOSE_EYES_STORED.flatMap((p) => [p.eyes, p.photo]));
+    for (const file of named) {
+      expect(existsSync(art(file)), file).toBe(true);
+      expect(statSync(art(file)).size, file).toBeLessThan(150 * 1024);
+    }
+    const shipped = readdirSync(ART).filter((f) => f.endsWith(".webp"));
+    expect(shipped.filter((f) => !named.has(f))).toEqual([]);
+  });
+
+  it("accepts each person's own names", () => {
+    for (const person of WHOSE_EYES_PEOPLE) {
+      expect(person.answers[0], person.id).toBe(person.name);
+      for (const answer of person.answers) {
+        expect(nameMatches(answer, person.answers), answer).toBe(true);
+      }
+    }
+  });
+
+  it("never takes one person's name for another's in the same topic", () => {
+    for (const person of WHOSE_EYES_PEOPLE) {
+      for (const other of WHOSE_EYES_PEOPLE) {
+        if (other === person || other.topic !== person.topic) continue;
+        for (const answer of person.answers) {
+          expect(nameMatches(answer, other.answers), `${answer} → ${other.name}`).toBe(false);
+        }
+      }
+    }
+  });
+
+  it("credits every photo", () => {
+    for (const person of WHOSE_EYES_PEOPLE) {
+      expect(person.credit.source, person.id).toMatch(/^https:\/\/commons\.wikimedia\.org\//);
+      expect(person.credit.license, person.id).toMatch(/^(CC|Public domain|PD)/i);
+      expect(person.credit.license, person.id).not.toMatch(/\bNC\b|\bND\b/);
+    }
+  });
+
+  it("draws one topic's people, all different, the same for the same seed", () => {
+    const drawn = drawWhoseEyes("nollywood", 10, 42);
+    expect(drawn).toHaveLength(10);
+    expect(new Set(drawn.map((p) => p.id)).size).toBe(10);
+    expect(drawn.every((p) => p.topic === "nollywood")).toBe(true);
+    expect(drawWhoseEyes("nollywood", 10, 42)).toEqual(drawn);
+    expect(drawContent({ kind: "whose-eyes-people", topic: "nollywood", count: 10 }, 42)).toEqual(
+      drawn,
+    );
+  });
+
+  it("puts people the players haven't seen first", () => {
+    const pool = WHOSE_EYES_PEOPLE.filter((p) => p.topic === "football");
+    const seen = new Map(
+      pool.slice(0, pool.length - 5).map((p) => [p.id, { players: 1, lastSeenAt: 1 }]),
+    );
+    const drawn = drawWhoseEyes("football", 5, 7, { seen });
+    expect(drawn.every((p) => !seen.has(p.id))).toBe(true);
+  });
+});

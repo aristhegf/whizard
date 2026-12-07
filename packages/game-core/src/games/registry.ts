@@ -8,6 +8,7 @@ import { mostLikelyToGame } from "./mostLikelyTo/mostLikelyTo";
 import { quizGame } from "./quiz/quiz";
 import { reactionGame } from "./reaction/reaction";
 import { spotItGame } from "./spotIt/spotIt";
+import { whoseEyesGame } from "./whoseEyes/whoseEyes";
 import { wordRushGame } from "./wordRush/wordRush";
 import type { GameModule } from "./types";
 
@@ -25,6 +26,7 @@ export const GAMES = {
   "most-likely-to": mostLikelyToGame as unknown as AnyGameModule,
   impostor: impostorGame as unknown as AnyGameModule,
   "how-well": howWellGame as unknown as AnyGameModule,
+  "whose-eyes": whoseEyesGame as unknown as AnyGameModule,
 } as const;
 
 export type GameId = keyof typeof GAMES;
