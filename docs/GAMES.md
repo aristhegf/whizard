@@ -2,6 +2,8 @@
 
 Every game runs in the same room: one room code, the same lobby, the same live results. The host picks the game in the lobby. Games that work alone can be played solo: start with nobody else in the room. See [ARCHITECTURE.md](ARCHITECTURE.md#how-games-plug-in) for how a game plugs in.
 
+**Favourites:** signed-in players can heart any tile on the Games page, a game (`logic`) or a quiz topic (`quiz:bible`); they're kept with the account (`/api/favourites`, up to 100) and read anywhere through `useFavourites()` in `apps/web/src/favourites.ts`.
+
 ## Playable now
 
 ### 🧠 Quiz

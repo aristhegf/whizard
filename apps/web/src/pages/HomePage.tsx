@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { topicFavouriteId } from "@whizard/protocol";
 import { CATALOG, GAME_GROUPS, isPlayable, type CatalogGame, type GameGroup } from "../catalog";
-import { linkTo, useSearchParam } from "../router";
+import { useAccount } from "../account";
+import { useFavourites } from "../favourites";
+import { linkTo, navigate, useSearchParam } from "../router";
 import { isComingSoon } from "../topicTiles";
 import { artSrc, useTopics, type TopicInfo } from "../topics";
 import { CardLandscape } from "../ui/CardLandscape";
@@ -8,6 +11,7 @@ import { createFailed, startRoom, TopLayout } from "../ui/Chrome";
 import { RoomGlow } from "../ui/RoomGlow";
 import { Icon } from "../ui/Icon";
 import { LiveCount } from "../ui/LiveCount";
+import { errorText } from "../ui/common";
 import { useToast } from "../ui/toast";
 
 /**
@@ -276,6 +280,7 @@ function GameCard({
         {isPlayable(game) ? game.name : `${game.name} · Soon`}
       </span>
       {hit}
+      <FavouriteButton id={game.id} name={game.name} />
     </li>
   );
 }
@@ -326,6 +331,42 @@ function TopicCard({
           });
         }}
       />
+      <FavouriteButton id={topicFavouriteId(topic.id)} name={topic.name} />
     </li>
+  );
+}
+
+/**
+ * The heart in a tile's top-right corner: marks the game as a favourite. Its own button, above the
+ * tile's play button, so pressing it never starts the game. A guest is asked to sign in.
+ */
+function FavouriteButton({ id, name }: { id: string; name: string }) {
+  const toast = useToast();
+  const account = useAccount();
+  const { isFavourite, toggle } = useFavourites();
+  const on = isFavourite(id);
+  return (
+    <button
+      type="button"
+      className="wx-fav"
+      aria-pressed={on}
+      aria-label={on ? `Remove ${name} from favourites` : `Add ${name} to favourites`}
+      onClick={() => {
+        if (account.status !== "ready" || !account.user) {
+          toast.show({
+            title: "Sign in to save favourites",
+            description: "Your favourite games are kept with your account.",
+            status: "info",
+            action: { label: "Sign in", onClick: () => navigate("/account") },
+          });
+          return;
+        }
+        toggle(id).catch((error: unknown) => {
+          toast.show({ title: errorText(error), status: "error" });
+        });
+      }}
+    >
+      <Icon name="heart" size={16} stroke={2.4} fill={on} />
+    </button>
   );
 }

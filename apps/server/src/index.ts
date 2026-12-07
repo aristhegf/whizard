@@ -41,6 +41,7 @@ import {
   updateFriend,
   updateGroup,
 } from "./friends";
+import { addFavourite, getFavourites, removeFavourite } from "./favourites";
 import {
   HttpError,
   isSameOrigin,
@@ -381,6 +382,9 @@ const ROUTES: [Method, RegExp, Handler][] = [
   ["PATCH", /^\/api\/friends\/([^/]+)$/, updateFriend],
   ["DELETE", /^\/api\/friends\/([^/]+)$/, removeFriend],
   ["POST", /^\/api\/friends\/([^/]+)\/ping$/, pingFriend],
+  ["GET", /^\/api\/favourites$/, getFavourites],
+  ["PUT", /^\/api\/favourites\/([^/]+)$/, addFavourite],
+  ["DELETE", /^\/api\/favourites\/([^/]+)$/, removeFavourite],
   ["GET", /^\/api\/pings$/, getPings],
   ["GET", /^\/api\/push\/key$/, getPushKey],
   ["POST", /^\/api\/push\/subscriptions$/, addSubscription],

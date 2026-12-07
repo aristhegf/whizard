@@ -501,6 +501,88 @@
   translate: 0 0;
 }
 
+/* The heart in the top-right corner: its own button, above the tile's play button. On a
+   computer it shows under the pointer or the keyboard, and stays once the game is a favourite;
+   on a touch screen it's always there, small. */
+.wx-fav {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 25;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(10 4 30 / 55%);
+  color: #fff;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  backdrop-filter: blur(4px);
+  transition:
+    opacity 160ms ease,
+    transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 160ms ease;
+}
+
+/* A bigger target than it looks, for fingers. */
+.wx-fav::before {
+  position: absolute;
+  inset: -6px;
+  content: "";
+}
+
+.wx-fav[aria-pressed="true"] {
+  color: #ff5c8a;
+}
+
+.wx-fav:active {
+  transform: scale(0.88);
+}
+
+.wx-fav:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .wx-fav {
+    opacity: 0;
+  }
+
+  .wx-card:hover .wx-fav,
+  .wx-card:has(:focus-visible) .wx-fav,
+  .wx-fav[aria-pressed="true"] {
+    opacity: 1;
+  }
+
+  .wx-fav:hover {
+    transform: scale(1.1);
+  }
+}
+
+@media (hover: none) {
+  .wx-fav {
+    top: 5px;
+    right: 5px;
+    width: 26px;
+    height: 26px;
+  }
+
+  .wx-fav svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wx-fav {
+    transition: none;
+  }
+}
+
 /* The page's head: the big title, who's here, and the picked kind of game. */
 .play-page .play-head {
   display: flex;

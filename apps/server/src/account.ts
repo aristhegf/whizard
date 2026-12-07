@@ -271,6 +271,13 @@ export async function exportMe(context: RequestContext): Promise<Response> {
         .bind(user.id)
         .all()
     ).results,
+    favouriteGames: (
+      await context.env.DB.prepare(
+        "SELECT game_id, created_at FROM favourite_games WHERE user_id = ? ORDER BY created_at DESC",
+      )
+        .bind(user.id)
+        .all<{ game_id: string; created_at: number }>()
+    ).results.map((r) => ({ game: r.game_id, addedAt: new Date(r.created_at).toISOString() })),
     daysPlayed: (
       await context.env.DB.prepare("SELECT day FROM player_days WHERE viewer = ? ORDER BY day")
         .bind(`u:${user.id}`)
