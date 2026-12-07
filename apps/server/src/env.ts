@@ -13,6 +13,12 @@ export interface Env {
   JOIN_LIMIT: RateLimit;
   /** Bank and question writes: create, rename, add, edit, delete. */
   BANK_LIMIT: RateLimit;
+  /** Google sign-in starts and callbacks. */
+  AUTH_LIMIT?: RateLimit;
+  /** The OAuth client for Sign in with Google. Without both, the Google button is hidden. */
+  GOOGLE_CLIENT_ID?: string;
+  /** A Worker secret (wrangler secret put GOOGLE_CLIENT_SECRET), never in git. */
+  GOOGLE_CLIENT_SECRET?: string;
   /** Google Gemini, for answering key-less CSV imports. Absent when not configured. */
   GEMINI_API_KEY?: string;
   /** Which Gemini model answers imports; defaults to a current Flash model. */

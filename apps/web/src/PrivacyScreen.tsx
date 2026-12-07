@@ -43,6 +43,12 @@ export function PrivacyScreen() {
               in. Whizard never sees your fingerprint, face or PIN.
             </li>
             <li>
+              If you sign in with Google or link a Google account: Google’s ID for that account and
+              its email address, shown in your settings so you know which one is linked. Whizard
+              gets only your name and email from Google, never your password, and uses them only to
+              sign you in. Unlinking Google, or deleting your account, removes them.
+            </li>
+            <li>
               A sign-in cookie, which lasts up to 60 days. It’s used only to keep you signed in.
             </li>
             <li>
@@ -123,9 +129,9 @@ export function PrivacyScreen() {
           <h2>Your choices</h2>
           <p>
             On your account page you can download everything stored about you, or delete your
-            account. Deleting removes your account, passkeys, sign-ins and settings straight away.
-            Your rows in other players’ game history are kept as “Former player”, with nothing that
-            links back to you.
+            account. Deleting removes your account, passkeys, linked Google account, sign-ins and
+            settings straight away. Your rows in other players’ game history are kept as “Former
+            player”, with nothing that links back to you.
           </p>
 
           <h2>Where it’s stored</h2>
