@@ -213,7 +213,8 @@ jobs:
           pnpm run deploy 2>&1 | tee deploy.log
           url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -1)
           echo "url=$url" >> "$GITHUB_OUTPUT"
-      # Secrets outlive deploys; this keeps the worker's copy the same as the GitHub secret.
+      # Secrets outlive deploys; this keeps the worker’s copy the same as the GitHub secret. The
+      # worker is named here: wrangler secret put doesn’t read the name from the built config.
       - name: Give the worker its Google sign-in secret
         if: steps.credentials.outputs.ready
         working-directory: apps/web
