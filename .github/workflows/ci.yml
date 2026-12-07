@@ -213,7 +213,8 @@ jobs:
           pnpm run deploy 2>&1 | tee deploy.log
           url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -1)
           echo "url=$url" >> "$GITHUB_OUTPUT"
-      # Secrets outlive deploys; this keeps the worker's copy the same as the GitHub secret.
+      # Secrets outlive deploys; this keeps the worker’s copy the same as the GitHub secret. The
+      # worker is named here: wrangler secret put doesn’t read the name from the built config.
       - name: Give the worker its Google sign-in secret
         if: steps.credentials.outputs.ready
         working-directory: apps/web
@@ -224,7 +225,7 @@ jobs:
             echo "::notice::No GOOGLE_CLIENT_SECRET repository secret, so Sign in with Google stays hidden."
             exit 0
           fi
-          printf '%s' "$GOOGLE_CLIENT_SECRET" | pnpm exec wrangler secret put GOOGLE_CLIENT_SECRET
+          printf '%s' "$GOOGLE_CLIENT_SECRET" | pnpm exec wrangler secret put GOOGLE_CLIENT_SECRET --name whizard
       - name: Smoke test the live site
         if: steps.credentials.outputs.ready
         env:
