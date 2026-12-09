@@ -56,7 +56,7 @@ test("free accounts are prompted to upgrade when attempting document or CSV impo
   await page.getByRole("dialog").getByRole("button", { name: "Import questions Pro" }).click();
   const pro = page.getByRole("dialog", { name: "Make your own quizzes with Pro" });
   await expect(pro).toBeVisible();
-  await expect(pro.getByRole("link", { name: "See Pro plans" })).toBeVisible();
+  await expect(pro.getByRole("link", { name: "Subscribe to Pro" })).toBeVisible();
 
   // Picking a file on the import page, reached by its address, does the same.
   await page.goto(`/banks/${bankId}?view=import`);

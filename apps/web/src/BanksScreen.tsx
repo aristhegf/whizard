@@ -54,6 +54,7 @@ import { getBankMistakes } from "./storage";
 import { CbtExamScreen } from "./games/quiz/CbtExamScreen";
 import { BottomSheet } from "./ui/BottomSheet";
 import { TopLayout } from "./ui/Chrome";
+import { ProDialog as ProGateDialog } from "./ui/ProGate";
 import { errorText, useAction, useLoaded } from "./ui/common";
 import { useConfirm } from "./ui/ConfirmDialog";
 import { Loading } from "./ui/Loading";
@@ -1802,40 +1803,14 @@ function ProBadge() {
   );
 }
 
-/** Making your own quizzes is for Pro: where to get it. */
+/** Making your own quizzes is for Pro: the shared subscribe prompt, saying what Pro adds here. */
 function ProDialog({ onClose }: { onClose: () => void }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    dialog.current?.showModal();
-  }, []);
   return (
-    <dialog
-      ref={dialog}
-      className="s-dialog"
-      aria-labelledby="pro-title"
-      onCancel={(event) => {
-        event.preventDefault();
-        onClose();
-      }}
-      onClick={(event) => {
-        if (event.target === dialog.current) onClose();
-      }}
-    >
-      <h2 id="pro-title">Make your own quizzes with Pro</h2>
-      <p>
-        Subscribe to Whizard Pro to create your own quizzes and upload question papers. Playing
-        games, quiz topics and community banks stay free, and banks you already have stay yours to
-        edit and practise.
-      </p>
-      <div className="s-actions">
-        <a className="s-btn gold big" {...linkTo("/pricing")}>
-          See Pro plans
-        </a>
-        <button type="button" className="s-btn" onClick={onClose}>
-          Not now
-        </button>
-      </div>
-    </dialog>
+    <ProGateDialog title="Make your own quizzes with Pro" onClose={onClose}>
+      Subscribe to Whizard Pro to create your own quizzes and upload question papers. Playing games,
+      quiz topics and community banks stay free, and banks you already have stay yours to edit and
+      practise.
+    </ProGateDialog>
   );
 }
 

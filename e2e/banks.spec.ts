@@ -145,7 +145,7 @@ test("a free account is offered Pro instead of a new bank, and makes none", asyn
   const pro = page.getByRole("dialog", { name: "Make your own quizzes with Pro" });
   await expect(pro).toBeVisible();
   await expect(pro).toContainText("create your own quizzes and upload question papers");
-  await expect(pro.getByRole("link", { name: "See Pro plans" })).toHaveAttribute(
+  await expect(pro.getByRole("link", { name: "Subscribe to Pro" })).toHaveAttribute(
     "href",
     "/pricing",
   );
