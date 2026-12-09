@@ -1528,15 +1528,25 @@ html[data-reduce-motion] *::after {
   box-shadow: var(--shadow);
 }
 
+/* Toasts show their whole message: the stack's own styles cut the title to one line and the
+   description to two, which hid most of a longer error on a phone. These beat its utilities. */
 .toast-title {
+  overflow: visible;
   font-family: var(--body);
   font-weight: 800;
   font-size: 0.95rem;
   color: var(--text);
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .toast-description {
+  display: block;
+  overflow: visible;
   color: var(--muted);
+  -webkit-line-clamp: unset;
+  overflow-wrap: anywhere;
 }
 
 .loading {
