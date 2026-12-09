@@ -136,7 +136,7 @@ test("an admin adds a famous person from a photo, and takes them out again", asy
   await expect(page.locator(".eyes-admin-row .status-pill").first()).toHaveText("Starter");
 
   // Football, so the games above, on other topics, never draw this test's person.
-  await page.getByLabel("Topic", { exact: true }).selectOption("football");
+  await page.getByRole("combobox", { name: "Topic" }).selectOption("football");
   await page.locator('input[type="file"]').setInputFiles("e2e/fixtures/photo.jpg");
   await expect(page.locator(".eyes-crop-frame img")).toBeVisible();
   // Drag the box a little: the previews follow.

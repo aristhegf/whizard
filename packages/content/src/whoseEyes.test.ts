@@ -1,9 +1,9 @@
-import { WHOSE_EYES_TOPICS, nameMatches } from "@whizard/game-core";
+import { WHOSE_EYES_ROUNDS, WHOSE_EYES_TOPICS, nameMatches } from "@whizard/game-core";
 import { describe, expect, it } from "vitest";
 import { WHOSE_EYES_PEOPLE, WHOSE_EYES_STORED, drawContent, drawWhoseEyes } from "./index";
 
-/** Enough for the longest game (15 rounds) with some to spare. */
-const MIN_PER_TOPIC = 20;
+/** Enough for the longest game without a repeat. Admins add more from the admin pages. */
+const MIN_PER_TOPIC = Math.max(...WHOSE_EYES_ROUNDS);
 // Node is named at run time so the package's type check (no Node types) doesn't look for it.
 const fsModule = "node:fs";
 const { existsSync, readdirSync, statSync } = (await import(fsModule)) as {
@@ -15,7 +15,7 @@ const ART = new URL("../../../apps/web/public/art/whose-eyes/", import.meta.url)
 const art = (file: string) => new URL(file, ART);
 
 describe("whose eyes people", () => {
-  it("has at least twenty people in every topic", () => {
+  it("has enough people in every topic for the longest game", () => {
     for (const { id } of WHOSE_EYES_TOPICS) {
       expect(WHOSE_EYES_PEOPLE.filter((p) => p.topic === id).length, id).toBeGreaterThanOrEqual(
         MIN_PER_TOPIC,

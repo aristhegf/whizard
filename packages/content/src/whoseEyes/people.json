@@ -1,5 +1,271 @@
 [
   {
+    "id": "music-asake",
+    "topic": "nigerian-music",
+    "name": "Asake",
+    "answers": ["Asake", "Ahmed Ololade", "Ahmed Ololade Asake", "Mr Money"],
+    "eyes": "21cc2a336cee4925.webp",
+    "photo": "f8fe59739d903a1d.webp",
+    "credit": {
+      "author": "Mensah Memories",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Asake_performing_in_a_Toronto_concert_(2024)_(2).png"
+    }
+  },
+  {
+    "id": "music-bella-shmurda",
+    "topic": "nigerian-music",
+    "name": "Bella Shmurda",
+    "answers": ["Bella Shmurda", "Bella", "Akinbiyi Abiola Ahmed"],
+    "eyes": "88e479dbb4b76a7c.webp",
+    "photo": "4cece583fb4e0ded.webp",
+    "credit": {
+      "author": "Laude London",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Bella_Shmurda_-_Conscious_Nigerian_Street_Singer_-_34.jpg"
+    }
+  },
+  {
+    "id": "music-darey",
+    "topic": "nigerian-music",
+    "name": "Darey",
+    "answers": ["Darey", "Darey Art Alade", "Dare Art Alade", "Oladare Art Alade", "Dare Alade"],
+    "eyes": "ee9f2ec0def14121.webp",
+    "photo": "6836436e6d5b80db.webp",
+    "credit": {
+      "author": "Kelechi Amadi-Obi",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Darey_Portrait_8825.jpg"
+    }
+  },
+  {
+    "id": "music-falz",
+    "topic": "nigerian-music",
+    "name": "Falz",
+    "answers": ["Falz", "Falz the Bahd Guy", "Folarin Falana", "Folarin"],
+    "eyes": "6d61d410da6f3a3e.webp",
+    "photo": "a89ef22ac0ab2c36.webp",
+    "credit": {
+      "author": "NdaniTV",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Falz.png"
+    }
+  },
+  {
+    "id": "music-femi-kuti",
+    "topic": "nigerian-music",
+    "name": "Femi Kuti",
+    "answers": ["Femi Kuti", "Femi Anikulapo-Kuti", "Olufela Olufemi Anikulapo-Kuti", "Femi"],
+    "eyes": "e9e3e73c24ed144f.webp",
+    "photo": "929c9b0a9cd4e0ab.webp",
+    "credit": {
+      "author": "Sylvain lasco",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Femi_Kuti.jpg"
+    }
+  },
+  {
+    "id": "music-fireboy-dml",
+    "topic": "nigerian-music",
+    "name": "Fireboy DML",
+    "answers": ["Fireboy DML", "Fireboy", "Adedamola Adefolahan"],
+    "eyes": "fd5c2031f9d916da.webp",
+    "photo": "8fff1b2e11b96120.webp",
+    "credit": {
+      "author": "Wazobia Max TV",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Fireboy_DML.png"
+    }
+  },
+  {
+    "id": "music-joeboy",
+    "topic": "nigerian-music",
+    "name": "Joeboy",
+    "answers": ["Joeboy", "Joe Boy", "Joseph Akinwale Akinfenwa-Donus", "Joseph Akinfenwa-Donus"],
+    "eyes": "dca1d3ba4ceeb81f.webp",
+    "photo": "05d9c8fc947013ac.webp",
+    "credit": {
+      "author": "Ayomide7",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Joeboy_(new).jpg"
+    }
+  },
+  {
+    "id": "music-johnny-drille",
+    "topic": "nigerian-music",
+    "name": "Johnny Drille",
+    "answers": ["Johnny Drille", "John Ighodaro", "Johnny"],
+    "eyes": "c86ecf099e3658d2.webp",
+    "photo": "14fcb5507ce46df3.webp",
+    "credit": {
+      "author": "NdaniTV",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Johnny_Drille.jpg"
+    }
+  },
+  {
+    "id": "music-mayorkun",
+    "topic": "nigerian-music",
+    "name": "Mayorkun",
+    "answers": ["Mayorkun", "Adewale Mayowa Emmanuel", "Mayor of Lagos"],
+    "eyes": "020e1471eafcf9da.webp",
+    "photo": "cd06eda4612e0d85.webp",
+    "credit": {
+      "author": "Wazobia Max TV",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Mayorkun.png"
+    }
+  },
+  {
+    "id": "music-niniola",
+    "topic": "nigerian-music",
+    "name": "Niniola",
+    "answers": ["Niniola", "Niniola Apata"],
+    "eyes": "fd890a02404a876b.webp",
+    "photo": "936e571c59196b51.webp",
+    "credit": {
+      "author": "NdaniTV",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Niniola_on_The_Juice_in_2019_on_NdaniTV_with_Bolanle.png"
+    }
+  },
+  {
+    "id": "music-olamide",
+    "topic": "nigerian-music",
+    "name": "Olamide",
+    "answers": ["Olamide", "Olamide Adedeji", "Olamide Gbenga Adedeji", "Baddo", "Badoo"],
+    "eyes": "0af715010aea220a.webp",
+    "photo": "4e80c5744d73ba73.webp",
+    "credit": {
+      "author": "Emily Nkanga",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Olamide_Live_In_Concert.jpg"
+    }
+  },
+  {
+    "id": "music-omah-lay",
+    "topic": "nigerian-music",
+    "name": "Omah Lay",
+    "answers": ["Omah Lay", "Stanley Omah Didia", "Omah"],
+    "eyes": "a020ec8274eb6d25.webp",
+    "photo": "9951b78832e0c9e4.webp",
+    "credit": {
+      "author": "Bestcreamreview",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Omah_Lay_in_2022.jpg"
+    }
+  },
+  {
+    "id": "music-simi",
+    "topic": "nigerian-music",
+    "name": "Simi",
+    "answers": ["Simi", "Simisola Ogunleye", "Simisola Bolatito Ogunleye", "Simisola"],
+    "eyes": "690ed88957a30433.webp",
+    "photo": "26d2b27ff25fe27a.webp",
+    "credit": {
+      "author": "Ndanitv",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Simi_singer_from_Nigeria_born_1988_at_NdaniTV_session.png"
+    }
+  },
+  {
+    "id": "music-sound-sultan",
+    "topic": "nigerian-music",
+    "name": "Sound Sultan",
+    "answers": ["Sound Sultan", "Olanrewaju Fasasi", "Lanre Fasasi", "Naija Ninja"],
+    "eyes": "4a3ed3cbecca289b.webp",
+    "photo": "75095dac3c18651c.webp",
+    "credit": {
+      "author": "NdaniTV",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Sound_Sultan_(cropped).png"
+    }
+  },
+  {
+    "id": "music-tekno",
+    "topic": "nigerian-music",
+    "name": "Tekno",
+    "answers": ["Tekno", "Augustine Miles Kelechi", "Tekno Miles", "Alhaji Tekno"],
+    "eyes": "2768ec18cb11057f.webp",
+    "photo": "8c89e5da284e940e.webp",
+    "credit": {
+      "author": "MediaMOF",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Tekno_live_performance_03.jpg"
+    }
+  },
+  {
+    "id": "music-tems",
+    "topic": "nigerian-music",
+    "name": "Tems",
+    "answers": ["Tems", "Temilade Openiyi"],
+    "eyes": "5ed87704465a4875.webp",
+    "photo": "6be2fd933e387bd7.webp",
+    "credit": {
+      "author": "NdaniTV",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Tems_on_NdaniTV_Sessions_-cropped.png"
+    }
+  },
+  {
+    "id": "music-tiwa-savage",
+    "topic": "nigerian-music",
+    "name": "Tiwa Savage",
+    "answers": ["Tiwa Savage", "Tiwa", "Tiwatope Savage", "Tiwatope Omolara Savage"],
+    "eyes": "ca613ea03e6bb05d.webp",
+    "photo": "504e343b858419c1.webp",
+    "credit": {
+      "author": "TCD Photography",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Tiwa_Savage%27s_studio_portrait.jpg"
+    }
+  },
+  {
+    "id": "music-waje",
+    "topic": "nigerian-music",
+    "name": "Waje",
+    "answers": ["Waje", "Aituaje Iruobe", "Aituaje Vivian Iruobe"],
+    "eyes": "5ec8dcc12d7bc99a.webp",
+    "photo": "7bab58f0c010fff4.webp",
+    "credit": {
+      "author": "NdaniTV",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Waje_live_for_NdaniTV_Dec_2018.png"
+    }
+  },
+  {
+    "id": "music-yemi-alade",
+    "topic": "nigerian-music",
+    "name": "Yemi Alade",
+    "answers": ["Yemi Alade", "Yemi", "Yemi Eberechi Alade", "Mama Africa"],
+    "eyes": "92ac71727a8cd2b0.webp",
+    "photo": "4973b53fcc9572dc.webp",
+    "credit": {
+      "author": "TaiAli",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Yemi_Alade_studio_portrait.jpg"
+    }
+  },
+  {
     "id": "politics-ahmadu-bello",
     "topic": "nigerian-politics",
     "name": "Ahmadu Bello",
@@ -394,6 +660,320 @@
       "license": "Public domain",
       "licenseUrl": "",
       "source": "https://commons.wikimedia.org/wiki/File:Gen._Yakubu_Gowon_GCFR_(cropped).jpg"
+    }
+  },
+  {
+    "id": "nollywood-adesua-etomi",
+    "topic": "nollywood",
+    "name": "Adesua Etomi",
+    "answers": [
+      "Adesua Etomi",
+      "Adesua Etomi-Wellington",
+      "Adesua Etomi Wellington",
+      "Adesua",
+      "Etomi"
+    ],
+    "eyes": "a7810a4826b76ecb.webp",
+    "photo": "1994e863515cc7ee.webp",
+    "credit": {
+      "author": "Msjazzyfed",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Adesua_Etomi.jpg"
+    }
+  },
+  {
+    "id": "nollywood-alex-ekubo",
+    "topic": "nollywood",
+    "name": "Alex Ekubo",
+    "answers": ["Alex Ekubo", "Alexx Ekubo", "Alexx", "Ekubo"],
+    "eyes": "92ff7eb693efbbf0.webp",
+    "photo": "fbabf0bedfa9d1c8.webp",
+    "credit": {
+      "author": "IrokoTV",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Alexx_EKubo_cropped.png"
+    }
+  },
+  {
+    "id": "nollywood-bimbo-ademoye",
+    "topic": "nollywood",
+    "name": "Bimbo Ademoye",
+    "answers": ["Bimbo Ademoye", "Abimbola Ademoye", "Ademoye"],
+    "eyes": "7cf15e0ddaa11734.webp",
+    "photo": "e9fd275bbc3664cf.webp",
+    "credit": {
+      "author": "Danielle G. Campbell",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Odunlade_Adekola_and_Bimbo_Ademoye_at_the_2026_Toronto_International_Film_Festival.jpg"
+    }
+  },
+  {
+    "id": "nollywood-bimbo-akintola",
+    "topic": "nollywood",
+    "name": "Bimbo Akintola",
+    "answers": ["Bimbo Akintola", "Abimbola Akintola", "Akintola"],
+    "eyes": "3c8cf85675ca5acf.webp",
+    "photo": "827557002b1f6cca.webp",
+    "credit": {
+      "author": "iOpenEye",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Bimbo_Akintola.png"
+    }
+  },
+  {
+    "id": "nollywood-chinedu-ikedieze",
+    "topic": "nollywood",
+    "name": "Chinedu Ikedieze",
+    "answers": ["Chinedu Ikedieze", "Aki", "Chinedu", "Ikedieze"],
+    "eyes": "e30e326422efa4df.webp",
+    "photo": "2c2910197aaabf8d.webp",
+    "credit": {
+      "author": "Kaizenify",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Chinedu_Ikedieze_at_AMA_Award_31.jpg"
+    }
+  },
+  {
+    "id": "nollywood-eniola-badmus",
+    "topic": "nollywood",
+    "name": "Eniola Badmus",
+    "answers": ["Eniola Badmus", "Eniola", "Badmus", "Gbogbo Bigz"],
+    "eyes": "e19f452999b57419.webp",
+    "photo": "d9cb54c68166e6f4.webp",
+    "credit": {
+      "author": "irokotv | NOLLYWOOD",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Eniola_Badmus.jpg"
+    }
+  },
+  {
+    "id": "nollywood-genevieve-nnaji",
+    "topic": "nollywood",
+    "name": "Genevieve Nnaji",
+    "answers": ["Genevieve Nnaji", "Genevieve", "Nnaji", "Genny"],
+    "eyes": "9355d53745b19161.webp",
+    "photo": "77ab00b0332d74d0.webp",
+    "credit": {
+      "author": "irokotv",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Genevieve_Nnaji_in_Weekend_Getaway.png"
+    }
+  },
+  {
+    "id": "nollywood-ireti-doyle",
+    "topic": "nollywood",
+    "name": "Ireti Doyle",
+    "answers": ["Ireti Doyle", "Iretiola Doyle", "Ireti"],
+    "eyes": "e95fabda06434a49.webp",
+    "photo": "c4500af019c38695.webp",
+    "credit": {
+      "author": "Msjazzyfed",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Iretiola_Doyle.jpg"
+    }
+  },
+  {
+    "id": "nollywood-jide-kosoko",
+    "topic": "nollywood",
+    "name": "Jide Kosoko",
+    "answers": ["Jide Kosoko", "Babajide Kosoko", "Kosoko"],
+    "eyes": "322e160cba357252.webp",
+    "photo": "d2e9e1497e3ebf91.webp",
+    "credit": {
+      "author": "Kaizenify",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Jide_kosoko_at_2020_AMVCA_03.jpg"
+    }
+  },
+  {
+    "id": "nollywood-lateef-adedimeji",
+    "topic": "nollywood",
+    "name": "Lateef Adedimeji",
+    "answers": ["Lateef Adedimeji", "Lateef", "Adedimeji", "Lateef Adedimeji Adekunle"],
+    "eyes": "03bcd5cc9bb6d167.webp",
+    "photo": "f31be572d27a4f6a.webp",
+    "credit": {
+      "author": "Kaizenify",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Lateef_Adedimeji_at_AMA_Award_21.jpg"
+    }
+  },
+  {
+    "id": "nollywood-mercy-aigbe",
+    "topic": "nollywood",
+    "name": "Mercy Aigbe",
+    "answers": ["Mercy Aigbe", "Mercy Aigbe-Gentry", "Aigbe"],
+    "eyes": "fbd2ad04cc4dae66.webp",
+    "photo": "b368ab3670c7b408.webp",
+    "credit": {
+      "author": "Danielle G. Campbell",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Odunlade_Adekola_and_Mercy_Aigbe_at_the_2026_Toronto_International_Film_Festival.jpg"
+    }
+  },
+  {
+    "id": "nollywood-nancy-isime",
+    "topic": "nollywood",
+    "name": "Nancy Isime",
+    "answers": ["Nancy Isime", "Nancy", "Isime"],
+    "eyes": "7a814660a84f4083.webp",
+    "photo": "e16fea87aa65679e.webp",
+    "credit": {
+      "author": "Kaizenify",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Nancy_Isime_at_AMVCA_2020_24_(cropped).jpg"
+    }
+  },
+  {
+    "id": "nollywood-nse-ikpe-etim",
+    "topic": "nollywood",
+    "name": "Nse Ikpe-Etim",
+    "answers": ["Nse Ikpe-Etim", "Nse Ikpe Etim", "Nse"],
+    "eyes": "a92666fee756eda1.webp",
+    "photo": "9bf9582b7f0e718d.webp",
+    "credit": {
+      "author": "Matthisvalerie",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Nse_Ikpe-Etim_in_2016.jpg"
+    }
+  },
+  {
+    "id": "nollywood-odunlade-adekola",
+    "topic": "nollywood",
+    "name": "Odunlade Adekola",
+    "answers": ["Odunlade Adekola", "Odunlade", "Adekola"],
+    "eyes": "041b38766cdfd667.webp",
+    "photo": "e3875d73b3183f54.webp",
+    "credit": {
+      "author": "Danielle G. Campbell",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Odunlade_Adekola_at_the_2026_Toronto_International_Film_Festival.jpg"
+    }
+  },
+  {
+    "id": "nollywood-omotola-jalade-ekeinde",
+    "topic": "nollywood",
+    "name": "Omotola Jalade-Ekeinde",
+    "answers": [
+      "Omotola Jalade-Ekeinde",
+      "Omotola",
+      "Omotola Jalade Ekeinde",
+      "Omotola Ekeinde",
+      "Omotola Jalade",
+      "Omosexy",
+      "Omo Sexy"
+    ],
+    "eyes": "fa25d54492e59ba8.webp",
+    "photo": "b16a0eab7106cead.webp",
+    "credit": {
+      "author": "World Economic Forum",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Omotola_Jalade_Ekeinde_WEF_2015.png"
+    }
+  },
+  {
+    "id": "nollywood-richard-mofe-damijo",
+    "topic": "nollywood",
+    "name": "Richard Mofe-Damijo",
+    "answers": ["Richard Mofe-Damijo", "RMD", "Richard Mofe Damijo", "Mofe-Damijo", "Mofe Damijo"],
+    "eyes": "bb2bacbd1dfabce6.webp",
+    "photo": "535c1246fc7dadff.webp",
+    "credit": {
+      "author": "One7One TV",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Richard_Mofe-Damijo.png"
+    }
+  },
+  {
+    "id": "nollywood-rita-dominic",
+    "topic": "nollywood",
+    "name": "Rita Dominic",
+    "answers": ["Rita Dominic", "Rita", "Rita Dominic Waturuocha", "Rita Waturuocha"],
+    "eyes": "76e1ebcf95fdec45.webp",
+    "photo": "ce097c567665332c.webp",
+    "credit": {
+      "author": "Niyi Tabiti",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Ritadominic.jpg"
+    }
+  },
+  {
+    "id": "nollywood-timini-egbuson",
+    "topic": "nollywood",
+    "name": "Timini Egbuson",
+    "answers": ["Timini Egbuson", "Timini", "Egbuson"],
+    "eyes": "d3a48777a37687a7.webp",
+    "photo": "d866d1db316c7552.webp",
+    "credit": {
+      "author": "Goldieiyamu",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Timini_Portrait.jpg"
+    }
+  },
+  {
+    "id": "nollywood-tonto-dikeh",
+    "topic": "nollywood",
+    "name": "Tonto Dikeh",
+    "answers": ["Tonto Dikeh", "Tonto", "Tonto Charity Dikeh", "King Tonto", "Dikeh"],
+    "eyes": "a737fc8935a7df06.webp",
+    "photo": "2f158811ab9d116b.webp",
+    "credit": {
+      "author": "KING TONTO DIKEH",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Tonto_Dikeh_cropped.png"
+    }
+  },
+  {
+    "id": "nollywood-toyin-abraham",
+    "topic": "nollywood",
+    "name": "Toyin Abraham",
+    "answers": [
+      "Toyin Abraham",
+      "Toyin",
+      "Toyin Aimakhu",
+      "Toyin Abraham Ajeyemi",
+      "Olutoyin Aimakhu"
+    ],
+    "eyes": "b845d523c3e4f5d0.webp",
+    "photo": "1cb71a625517b179.webp",
+    "credit": {
+      "author": "Kaizenify",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Toyin_Abraham_at_AMVCA_2020.jpg"
+    }
+  },
+  {
+    "id": "nollywood-yul-edochie",
+    "topic": "nollywood",
+    "name": "Yul Edochie",
+    "answers": ["Yul Edochie", "Yul", "Edochie"],
+    "eyes": "ae1ef19c3213c604.webp",
+    "photo": "f3ed9dfd9cb53ba2.webp",
+    "credit": {
+      "author": "DoctorNigeria",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Yul_Edochie_Portrait.jpeg"
     }
   },
   {

@@ -286,7 +286,7 @@ export function WhoseEyes() {
           title="Whose Eyes? People"
           subtitle={`${formatNumber(inTopic.length)} in this topic. The starter set ships with the site and can’t be removed here.`}
         />
-        <div className="chips eyes-admin-tabs" role="group" aria-label="Topic">
+        <div className="chips eyes-admin-tabs" role="group" aria-label="Show topic">
           {topics.map((t) => (
             <button
               key={t.id}
