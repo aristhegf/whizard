@@ -1,1 +1,724 @@
-[]
+[
+  {
+    "id": "politics-ahmadu-bello",
+    "topic": "nigerian-politics",
+    "name": "Ahmadu Bello",
+    "answers": ["Ahmadu Bello", "Sardauna", "Sardauna of Sokoto", "Ahmadu Bello Sardauna"],
+    "eyes": "0cf58c6ad70b3b15.webp",
+    "photo": "212edf428dd970b4.webp",
+    "credit": {
+      "author": "Drum Magazine photographer",
+      "license": "Public domain",
+      "licenseUrl": "",
+      "source": "https://commons.wikimedia.org/wiki/File:Portrait_of_Ahmadu_Bello.png"
+    }
+  },
+  {
+    "id": "politics-aisha-buhari",
+    "topic": "nigerian-politics",
+    "name": "Aisha Buhari",
+    "answers": ["Aisha Buhari", "Aisha Muhammadu Buhari", "Hajia Aisha Buhari"],
+    "eyes": "2f877ea8fd6c541a.webp",
+    "photo": "43b54d5a018aad00.webp",
+    "credit": {
+      "author": "photographer695",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:The_First_Lady_of_Nigeria_Her_Excellency_Aisha_Buhari.jpg"
+    }
+  },
+  {
+    "id": "politics-atiku-abubakar",
+    "topic": "nigerian-politics",
+    "name": "Atiku Abubakar",
+    "answers": ["Atiku Abubakar", "Atiku", "Turaki", "Waziri Adamawa", "Abubakar Atiku"],
+    "eyes": "7d527c9c016f0506.webp",
+    "photo": "9709c6ac66c90870.webp",
+    "credit": {
+      "author": "Etauso",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "source": "https://commons.wikimedia.org/wiki/File:Atiku_Abubakar_2023.jpg"
+    }
+  },
+  {
+    "id": "politics-babajide-sanwo-olu",
+    "topic": "nigerian-politics",
+    "name": "Babajide Sanwo-Olu",
+    "answers": [
+      "Babajide Sanwo-Olu",
+      "Sanwo-Olu",
+      "Sanwo Olu",
+      "Sanwoolu",
+      "Babajide Olusola Sanwo-Olu",
+      "Jide Sanwo-Olu"
+    ],
+    "eyes": "d01273a164eb6bcf.webp",
+    "photo": "ddc158609111d31d.webp",
+    "credit": {
+      "author": "Foreign, Commonwealth & Development Office",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Babajide_Sanwo-Olu_(2024)_(cropped).jpg"
+    }
+  },
+  {
+    "id": "politics-bola-tinubu",
+    "topic": "nigerian-politics",
+    "name": "Bola Tinubu",
+    "answers": [
+      "Bola Tinubu",
+      "Tinubu",
+      "Bola Ahmed Tinubu",
+      "Jagaban",
+      "Asiwaju",
+      "BAT",
+      "Asiwaju Bola Ahmed Tinubu"
+    ],
+    "eyes": "b77a5472620ba202.webp",
+    "photo": "9161227203e618bf.webp",
+    "credit": {
+      "author": "Nosa Asemota",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Bola_Tinubu_portrait.jpg"
+    }
+  },
+  {
+    "id": "politics-bukola-saraki",
+    "topic": "nigerian-politics",
+    "name": "Bukola Saraki",
+    "answers": [
+      "Bukola Saraki",
+      "Saraki",
+      "Abubakar Bukola Saraki",
+      "Olubukola Saraki",
+      "Abubakar Olubukola Saraki"
+    ],
+    "eyes": "d445336c74cb279a.webp",
+    "photo": "49c541a26987387d.webp",
+    "credit": {
+      "author": "The Council of the Federation of the Federal Assembly of the Russian Federation",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Bukola_Saraki,_October_2017.jpg"
+    }
+  },
+  {
+    "id": "politics-dino-melaye",
+    "topic": "nigerian-politics",
+    "name": "Dino Melaye",
+    "answers": ["Dino Melaye", "Melaye", "Dino", "Daniel Dino Melaye", "Daniel Melaye", "SDM"],
+    "eyes": "4e09d0075595ef3f.webp",
+    "photo": "3fd41440e5367ef9.webp",
+    "credit": {
+      "author": "Kaizenify",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Dino_Melaye_at_AMVCA_2020_01.jpg"
+    }
+  },
+  {
+    "id": "politics-dora-akunyili",
+    "topic": "nigerian-politics",
+    "name": "Dora Akunyili",
+    "answers": ["Dora Akunyili", "Akunyili", "Dora Nkem Akunyili", "Dora"],
+    "eyes": "769711e8743cf4ea.webp",
+    "photo": "53386d02cd36e34b.webp",
+    "credit": {
+      "author": "Unknown author",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "source": "https://commons.wikimedia.org/wiki/File:Prof._Dora_Akunyili_(Hon._Minister_of_Information_Communication_2008_-_2010).jpg"
+    }
+  },
+  {
+    "id": "politics-godswill-akpabio",
+    "topic": "nigerian-politics",
+    "name": "Godswill Akpabio",
+    "answers": ["Godswill Akpabio", "Akpabio", "Godswill Obot Akpabio", "Uncommon Transformer"],
+    "eyes": "762cd232c1ea750c.webp",
+    "photo": "dab04df87acb7901.webp",
+    "credit": {
+      "author": "Wikibride",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Godswill_Obot_Akpabio_(2012)_(cropped).jpg"
+    }
+  },
+  {
+    "id": "politics-goodluck-jonathan",
+    "topic": "nigerian-politics",
+    "name": "Goodluck Jonathan",
+    "answers": [
+      "Goodluck Jonathan",
+      "Jonathan",
+      "Goodluck Ebele Jonathan",
+      "GEJ",
+      "Goodluck Ebele Azikiwe Jonathan",
+      "Ebele Jonathan"
+    ],
+    "eyes": "e459bb6e6a9fafbc.webp",
+    "photo": "782189fbc0a2654e.webp",
+    "credit": {
+      "author": "World Economic Forum",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Goodluck_Jonathan_World_Economic_Forum_2013.jpg"
+    }
+  },
+  {
+    "id": "politics-kashim-shettima",
+    "topic": "nigerian-politics",
+    "name": "Kashim Shettima",
+    "answers": ["Kashim Shettima", "Shettima", "Kashim Shettima Mustapha"],
+    "eyes": "d98a6c27d9690c95.webp",
+    "photo": "099921f979756e8d.webp",
+    "credit": {
+      "author": "Opeyemi Adelani",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Kashim_Shettima_office_portrait.jpg"
+    }
+  },
+  {
+    "id": "politics-muhammadu-buhari",
+    "topic": "nigerian-politics",
+    "name": "Muhammadu Buhari",
+    "answers": ["Muhammadu Buhari", "Buhari", "Mai Gaskiya", "General Buhari", "PMB"],
+    "eyes": "b0ec8c468a04a9cf.webp",
+    "photo": "db24e54e2c442663.webp",
+    "credit": {
+      "author": "Bayo Omoboriowo",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Muhammadu_Buhari,_President_of_the_Federal_Republic_of_Nigeria_(cropped).jpg"
+    }
+  },
+  {
+    "id": "politics-murtala-muhammed",
+    "topic": "nigerian-politics",
+    "name": "Murtala Muhammed",
+    "answers": [
+      "Murtala Muhammed",
+      "Murtala",
+      "Murtala Mohammed",
+      "Murtala Ramat Muhammed",
+      "Murtala Ramat Mohammed",
+      "General Murtala"
+    ],
+    "eyes": "5b3a4b7e04b04922.webp",
+    "photo": "7c07eaf30aff5713.webp",
+    "credit": {
+      "author": "Unknown author",
+      "license": "Public domain",
+      "licenseUrl": "",
+      "source": "https://commons.wikimedia.org/wiki/File:Brigadier_General_Murtala_Muhammed.png"
+    }
+  },
+  {
+    "id": "politics-nasir-el-rufai",
+    "topic": "nigerian-politics",
+    "name": "Nasir El-Rufai",
+    "answers": [
+      "Nasir El-Rufai",
+      "El-Rufai",
+      "El Rufai",
+      "Elrufai",
+      "Nasir el Rufai",
+      "Nasir Ahmad el-Rufai",
+      "Mallam El-Rufai"
+    ],
+    "eyes": "8deb0ab1003ca75a.webp",
+    "photo": "03bf5a627264b73e.webp",
+    "credit": {
+      "author": "VOA",
+      "license": "Public domain",
+      "licenseUrl": "",
+      "source": "https://commons.wikimedia.org/wiki/File:Nasir_Ahmed_el-Rufai_2023.jpg"
+    }
+  },
+  {
+    "id": "politics-ngozi-okonjo-iweala",
+    "topic": "nigerian-politics",
+    "name": "Ngozi Okonjo-Iweala",
+    "answers": [
+      "Ngozi Okonjo-Iweala",
+      "Okonjo-Iweala",
+      "Okonjo Iweala",
+      "Ngozi Okonjo Iweala",
+      "Ngozi",
+      "Ngozi Iweala",
+      "NOI",
+      "Dr Ngozi"
+    ],
+    "eyes": "de0536173a7e28a2.webp",
+    "photo": "f2c7a7261a6fccbf.webp",
+    "credit": {
+      "author": "World Trade Organization",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Ngozi_Okonjo-Iweala_takes_over_as_new_WTO_Director-General,_1_March_2021_(50993534756)_(cropped).jpg"
+    }
+  },
+  {
+    "id": "politics-obafemi-awolowo",
+    "topic": "nigerian-politics",
+    "name": "Obafemi Awolowo",
+    "answers": [
+      "Obafemi Awolowo",
+      "Awolowo",
+      "Awo",
+      "Chief Awolowo",
+      "Jeremiah Obafemi Awolowo",
+      "Papa Awolowo"
+    ],
+    "eyes": "b9c0a2968a4aa389.webp",
+    "photo": "eb917adb807094c6.webp",
+    "credit": {
+      "author": "Eliot Elisofon",
+      "license": "Public domain",
+      "licenseUrl": "",
+      "source": "https://commons.wikimedia.org/wiki/File:Obafemi_Awolowo.jpg"
+    }
+  },
+  {
+    "id": "politics-oby-ezekwesili",
+    "topic": "nigerian-politics",
+    "name": "Oby Ezekwesili",
+    "answers": [
+      "Oby Ezekwesili",
+      "Ezekwesili",
+      "Obiageli Ezekwesili",
+      "Obiageli Katryn Ezekwesili",
+      "Madam Due Process",
+      "Aunty Oby"
+    ],
+    "eyes": "bfc5f3319ed1a563.webp",
+    "photo": "60ba6ca854c862f1.webp",
+    "credit": {
+      "author": "Copyright World Economic Forum www.weforum.org / Eric Miller emiller@iafrica.com",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Obiageli_Katryn_Ezekwesili,_2009_World_Economic_Forum_on_Africa.jpg"
+    }
+  },
+  {
+    "id": "politics-olusegun-obasanjo",
+    "topic": "nigerian-politics",
+    "name": "Olusegun Obasanjo",
+    "answers": [
+      "Olusegun Obasanjo",
+      "Obasanjo",
+      "OBJ",
+      "Baba Iyabo",
+      "Olusegun Matthew Okikiola Aremu Obasanjo",
+      "Matthew Obasanjo"
+    ],
+    "eyes": "35d1fee9c6529c48.webp",
+    "photo": "6a3b39ec83728d49.webp",
+    "credit": {
+      "author": "Unknown author",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "source": "https://commons.wikimedia.org/wiki/File:Olusegun_Obasanjo_GCFR.jpg"
+    }
+  },
+  {
+    "id": "politics-peter-obi",
+    "topic": "nigerian-politics",
+    "name": "Peter Obi",
+    "answers": ["Peter Obi", "Obi", "Peter Gregory Obi", "Okwute"],
+    "eyes": "b51852b4346f282f.webp",
+    "photo": "8748a5950f7cf934.webp",
+    "credit": {
+      "author": "Dgr8Josh",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:H.E._Peter_Obi.jpg"
+    }
+  },
+  {
+    "id": "politics-rabiu-kwankwaso",
+    "topic": "nigerian-politics",
+    "name": "Rabiu Kwankwaso",
+    "answers": ["Rabiu Kwankwaso", "Kwankwaso", "Rabiu Musa Kwankwaso", "RMK", "Kwankwaso Rabiu"],
+    "eyes": "35356615414ac057.webp",
+    "photo": "e0b85054a6956b45.webp",
+    "credit": {
+      "author": "VOA",
+      "license": "Public domain",
+      "licenseUrl": "",
+      "source": "https://commons.wikimedia.org/wiki/File:Rabiu_Kwankwaso_(cropped).jpg"
+    }
+  },
+  {
+    "id": "politics-umaru-yaradua",
+    "topic": "nigerian-politics",
+    "name": "Umaru Musa Yar'Adua",
+    "answers": [
+      "Umaru Musa Yar'Adua",
+      "Yar'Adua",
+      "Yaradua",
+      "Umaru Yar'Adua",
+      "Umaru Yaradua",
+      "Umaru Musa Yaradua",
+      "Yar Adua",
+      "Umaru Musa Yar Adua"
+    ],
+    "eyes": "525ff708cf078e9f.webp",
+    "photo": "bb59e5cada004511.webp",
+    "credit": {
+      "author": "Unknown author",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "source": "https://commons.wikimedia.org/wiki/File:Umaru_Musa_Yaradua_GCFR.jpg"
+    }
+  },
+  {
+    "id": "politics-yakubu-gowon",
+    "topic": "nigerian-politics",
+    "name": "Yakubu Gowon",
+    "answers": [
+      "Yakubu Gowon",
+      "Gowon",
+      "Jack Gowon",
+      "Yakubu Jack Gowon",
+      "Yakubu Jack Dan-Yumma Gowon",
+      "General Gowon"
+    ],
+    "eyes": "9ea1360e4110920d.webp",
+    "photo": "02fab52c8fd5d2f3.webp",
+    "credit": {
+      "author": "Unknown author",
+      "license": "Public domain",
+      "licenseUrl": "",
+      "source": "https://commons.wikimedia.org/wiki/File:Gen._Yakubu_Gowon_GCFR_(cropped).jpg"
+    }
+  },
+  {
+    "id": "football-ahmed-musa",
+    "topic": "football",
+    "name": "Ahmed Musa",
+    "answers": ["Ahmed Musa", "Musa"],
+    "eyes": "aecfaddb82ceba8d.webp",
+    "photo": "1366d5a0dc4ace89.webp",
+    "credit": {
+      "author": "Кирилл Венедиктов",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Ahmed_Musa_20180625.jpg"
+    }
+  },
+  {
+    "id": "football-alex-iwobi",
+    "topic": "football",
+    "name": "Alex Iwobi",
+    "answers": ["Alex Iwobi", "Iwobi", "Alexander Iwobi", "Alexander Chuka Iwobi"],
+    "eyes": "c745c059dbd427fd.webp",
+    "photo": "5fbebd300ac90e97.webp",
+    "credit": {
+      "author": "Timmy96",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "source": "https://commons.wikimedia.org/wiki/File:Alex_Iwobi_01112025_(1).jpg"
+    }
+  },
+  {
+    "id": "football-asisat-oshoala",
+    "topic": "football",
+    "name": "Asisat Oshoala",
+    "answers": ["Asisat Oshoala", "Oshoala", "Asisat Lamina Oshoala"],
+    "eyes": "898f956fbb0ed4e8.webp",
+    "photo": "df4ffc6f403596b2.webp",
+    "credit": {
+      "author": "Hameltion",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:NC_Courage_vs_Bay_FC_(Apr_2025)_009_(cropped).jpg"
+    }
+  },
+  {
+    "id": "football-cristiano-ronaldo",
+    "topic": "football",
+    "name": "Cristiano Ronaldo",
+    "answers": [
+      "Cristiano Ronaldo",
+      "Ronaldo",
+      "CR7",
+      "Cristiano",
+      "Cristiano Ronaldo dos Santos Aveiro"
+    ],
+    "eyes": "68536dcf5d2d31c6.webp",
+    "photo": "2802017ec80cd9d8.webp",
+    "credit": {
+      "author": "YantsImages",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Cristiano_Ronaldo_2275_(cropped).jpg"
+    }
+  },
+  {
+    "id": "football-didier-drogba",
+    "topic": "football",
+    "name": "Didier Drogba",
+    "answers": ["Didier Drogba", "Drogba", "Didier Yves Drogba Tébily", "Drogs"],
+    "eyes": "d07f813b3aec24f0.webp",
+    "photo": "aa380f850e7526e5.webp",
+    "credit": {
+      "author": "Y.Leclercq©",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Didier_Drogba_(2019)_(cropped2).jpg"
+    }
+  },
+  {
+    "id": "football-emmanuel-amuneke",
+    "topic": "football",
+    "name": "Emmanuel Amuneke",
+    "answers": ["Emmanuel Amuneke", "Amuneke"],
+    "eyes": "6e7629b66b0a0234.webp",
+    "photo": "aadbb7697d53d8a1.webp",
+    "credit": {
+      "author": "PB84",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Emmanuel_Amunike_2017.jpg"
+    }
+  },
+  {
+    "id": "football-erling-haaland",
+    "topic": "football",
+    "name": "Erling Haaland",
+    "answers": [
+      "Erling Haaland",
+      "Haaland",
+      "Erling Braut Haaland",
+      "Erling Braut Håland",
+      "Håland"
+    ],
+    "eyes": "3e4d4b10043fbbd1.webp",
+    "photo": "7df258d7547459f9.webp",
+    "credit": {
+      "author": "Jahrenvisuals",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Erling_Braut_Haaland_Norway.jpg"
+    }
+  },
+  {
+    "id": "football-jay-jay-okocha",
+    "topic": "football",
+    "name": "Jay-Jay Okocha",
+    "answers": [
+      "Jay-Jay Okocha",
+      "Okocha",
+      "Austin Okocha",
+      "Augustine Azuka Okocha",
+      "Austin Jay-Jay Okocha",
+      "Jay Jay Okocha",
+      "Jay-Jay",
+      "JayJay",
+      "Jay Jay",
+      "Augustine Okocha"
+    ],
+    "eyes": "aa59accf87f2bc53.webp",
+    "photo": "2182639325f27c6d.webp",
+    "credit": {
+      "author": "Кирилл Венедиктов",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Match_legends_2017_CC_(5).jpg"
+    }
+  },
+  {
+    "id": "football-kylian-mbappe",
+    "topic": "football",
+    "name": "Kylian Mbappé",
+    "answers": ["Kylian Mbappé", "Mbappé", "Mbappe", "Kylian Mbappe", "Kylian Mbappé Lottin"],
+    "eyes": "7f6e7a7cca1778cf.webp",
+    "photo": "071e42a7066ffa3a.webp",
+    "credit": {
+      "author": "Кирилл Венедиктов",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Kylian_Mbapp%C3%A9_(2).jpg"
+    }
+  },
+  {
+    "id": "football-lionel-messi",
+    "topic": "football",
+    "name": "Lionel Messi",
+    "answers": [
+      "Lionel Messi",
+      "Messi",
+      "Leo Messi",
+      "Lionel Andrés Messi",
+      "Lionel Andres Messi",
+      "La Pulga"
+    ],
+    "eyes": "179a8105989984fc.webp",
+    "photo": "3da20daae5db62f6.webp",
+    "credit": {
+      "author": "Кирилл Венедиктов",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Lionel_Messi_20180626.jpg"
+    }
+  },
+  {
+    "id": "football-mikel-john-obi",
+    "topic": "football",
+    "name": "Mikel John Obi",
+    "answers": [
+      "Mikel John Obi",
+      "Mikel",
+      "John Obi Mikel",
+      "Mikel Obi",
+      "John Michael Nchekwube Obinna",
+      "Obi Mikel",
+      "John Mikel Obi"
+    ],
+    "eyes": "c5f009aa362d5b5d.webp",
+    "photo": "059c048f3e16d55d.webp",
+    "credit": {
+      "author": "Web Summit Qatar",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Mikel_John_Obi_(53557649520)_(cropped).jpg"
+    }
+  },
+  {
+    "id": "football-mohamed-salah",
+    "topic": "football",
+    "name": "Mohamed Salah",
+    "answers": [
+      "Mohamed Salah",
+      "Salah",
+      "Mo Salah",
+      "Mohamed Salah Hamed Mahrous Ghaly",
+      "Egyptian King",
+      "Mohammed Salah"
+    ],
+    "eyes": "8ab3cad9845ca86a.webp",
+    "photo": "e2df473206969f14.webp",
+    "credit": {
+      "author": "Анна Нэсси",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Mohamed_Salah_2018.jpg"
+    }
+  },
+  {
+    "id": "football-nwankwo-kanu",
+    "topic": "football",
+    "name": "Nwankwo Kanu",
+    "answers": ["Nwankwo Kanu", "Kanu", "Papilo", "Kanu Nwankwo", "Nwankwo Christian Kanu"],
+    "eyes": "6052321cc1591c1e.webp",
+    "photo": "dc3c438cf79e06dd.webp",
+    "credit": {
+      "author": "Original: Chensiyuan / Derivative work: Danyele",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:1_nwankwo_kanu_2017_(edited).jpg"
+    }
+  },
+  {
+    "id": "football-odion-ighalo",
+    "topic": "football",
+    "name": "Odion Ighalo",
+    "answers": ["Odion Ighalo", "Ighalo", "Odion Jude Ighalo", "Jude Ighalo"],
+    "eyes": "44a93916bea6cd8f.webp",
+    "photo": "7e853f23a5dce4f6.webp",
+    "credit": {
+      "author": "Franziska",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Odion_Ighalo_24.jpeg"
+    }
+  },
+  {
+    "id": "football-peter-odemwingie",
+    "topic": "football",
+    "name": "Peter Odemwingie",
+    "answers": ["Peter Odemwingie", "Odemwingie", "Peter Osaze Odemwingie", "Osaze"],
+    "eyes": "bee114d59cfa8d72.webp",
+    "photo": "1b165cdbb9efd75e.webp",
+    "credit": {
+      "author": "Elena Rybakova",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Piter_Odemwingie.jpg"
+    }
+  },
+  {
+    "id": "football-rasheedat-ajibade",
+    "topic": "football",
+    "name": "Rasheedat Ajibade",
+    "answers": ["Rasheedat Ajibade", "Ajibade", "Rasheedat Busayo Ajibade"],
+    "eyes": "9a4624b7eb0d6dae.webp",
+    "photo": "4660c38e59b42a56.webp",
+    "credit": {
+      "author": "LasColchoneras",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Rasheedat_Ajibade_(cropped).jpg"
+    }
+  },
+  {
+    "id": "football-samuel-etoo",
+    "topic": "football",
+    "name": "Samuel Eto'o",
+    "answers": ["Samuel Eto'o", "Eto'o", "Etoo", "Samuel Etoo", "Samuel Eto'o Fils"],
+    "eyes": "7c998b75ee783f86.webp",
+    "photo": "0bcc692b27b8654d.webp",
+    "credit": {
+      "author": "Charly Neros",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Samuel_Eto%27o_en_Juin_2023.jpg"
+    }
+  },
+  {
+    "id": "football-victor-moses",
+    "topic": "football",
+    "name": "Victor Moses",
+    "answers": ["Victor Moses", "Moses"],
+    "eyes": "ae1f678bf4cf50de.webp",
+    "photo": "017ac053eb52cff7.webp",
+    "credit": {
+      "author": "Дмитрий Пукалик",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Victor_Moses_in_2022.jpg"
+    }
+  },
+  {
+    "id": "football-victor-osimhen",
+    "topic": "football",
+    "name": "Victor Osimhen",
+    "answers": ["Victor Osimhen", "Osimhen", "Victor James Osimhen", "Osi"],
+    "eyes": "121ca73926e3a277.webp",
+    "photo": "2442865f20bb3b50.webp",
+    "credit": {
+      "author": "Fédération Guinéenne Football",
+      "license": "Public domain",
+      "licenseUrl": "",
+      "source": "https://commons.wikimedia.org/wiki/File:0K8A7984_(53451306826)_(cropped).jpg"
+    }
+  },
+  {
+    "id": "football-wilfred-ndidi",
+    "topic": "football",
+    "name": "Wilfred Ndidi",
+    "answers": ["Wilfred Ndidi", "Ndidi", "Onyinye Wilfred Ndidi", "Wilfred Onyinye Ndidi"],
+    "eyes": "8ec5b2be05fb45d4.webp",
+    "photo": "259a3ae4a22d2da3.webp",
+    "credit": {
+      "author": "@cfcunofficial (Chelsea Debs) London",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Ndidi_20170114.jpg"
+    }
+  }
+]

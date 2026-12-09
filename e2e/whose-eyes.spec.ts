@@ -52,7 +52,7 @@ test("solo Classic: wrong names are struck off, the right one scores, and the re
   await chooseSetting(page, "Time limit", "20");
   await closeSheet(page);
   await expect(page.locator(".summary")).toContainText("Classic, Nollywood, 5 rounds, 20s each");
-  await page.getByRole("button", { name: /start game/i }).press("Enter");
+  await page.getByRole("button", { name: /play solo/i }).press("Enter");
 
   await expect(page.getByText("Whose eyes?")).toBeVisible();
   const first = await whoIsShown(page);

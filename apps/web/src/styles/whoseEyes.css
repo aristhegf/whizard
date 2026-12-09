@@ -265,3 +265,9 @@
     animation: none;
   }
 }
+
+/* The wide stage right-aligns its column for the jigsaw; here the eyes, the field and the rows
+   under them stay centred on each other. */
+.eyes-main .play-stage.fit-board .play-area {
+  align-items: center;
+}
