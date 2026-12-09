@@ -33,10 +33,16 @@
     { "name": "REPORT_LIMIT", "namespace_id": "1003", "simple": { "limit": 20, "period": 60 } },
     { "name": "JOIN_LIMIT", "namespace_id": "1004", "simple": { "limit": 120, "period": 60 } },
     { "name": "BANK_LIMIT", "namespace_id": "1005", "simple": { "limit": 120, "period": 60 } },
+    { "name": "AUTH_LIMIT", "namespace_id": "1006", "simple": { "limit": 30, "period": 60 } },
   ],
   // Daily tidy-up of expired sign-ins and old guest details.
   "triggers": { "crons": ["17 3 * * *"] },
   // GEMINI_API_KEY is a secret (wrangler secret put GEMINI_API_KEY); the model is a plain var.
-  "vars": { "GEMINI_MODEL": "gemini-2.5-flash" },
+  // Sign in with Google: the OAuth client ID isn’t secret and lives here (empty would hide the Google
+  // button). GOOGLE_CLIENT_SECRET is a Worker secret, pushed by CI from the GitHub secret.
+  "vars": {
+    "GEMINI_MODEL": "gemini-2.5-flash",
+    "GOOGLE_CLIENT_ID": "761766746589-atag09lf0r4s6sqvhqk66q37jmpj7t9r.apps.googleusercontent.com",
+  },
   "observability": { "enabled": true },
 }

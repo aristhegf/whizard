@@ -5,8 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Quick quiz games with friends, wherever they are. Free, and no sign-up needed."
+      content="Live multiplayer party games and quizzes to play with friends, wherever they are. Free, and no sign-up needed."
     />
+    <!-- Proves to Google Search Console that this site is the owner's (for the sign-in branding). -->
+    <meta name="google-site-verification" content="VLvC1vmJ0WuOeAe_wmgrN0YQS7K5qXXUxtYlcQNcVD8" />
     <meta name="theme-color" content="#0d0b30" />
     <link rel="icon" href="/favicon.png" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -35,6 +37,13 @@
       href="/node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wdth-normal.woff2"
     />
     <title>Whizard</title>
+    <!-- Dark from the first paint; the app's own styles, loaded after this, take over. -->
+    <style>
+      body {
+        margin: 0;
+        background: #0d0b30;
+      }
+    </style>
     <script>
       // The home screens open with a mascot and game art, which the page only asks for once its code
       // has run. Ask for them now instead, so they arrive with the code, not after it. Only on the
@@ -70,7 +79,41 @@
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- What the page says before its code runs, and all that a reader without JavaScript (such as
+         Google's check of the sign-in branding) ever sees: what Whizard is, how signing in works and
+         where the privacy policy is. React replaces it on its first render. -->
+    <div id="root">
+      <main
+        style="
+          max-width: 40rem;
+          margin: 0 auto;
+          padding: 3rem 1.25rem;
+          color: #e9e6ff;
+          background: #0d0b30;
+          font-family: system-ui, sans-serif;
+          line-height: 1.5;
+        "
+      >
+        <h1 style="margin: 0 0 0.5rem">Whizard</h1>
+        <p>
+          Whizard is a free live multiplayer party-games site. Friends join a room by link, code or
+          QR code and play the same quiz or game together, with live scores: quizzes on topics such
+          as the Bible, history and music, brain games, puzzles, word games, party games and games
+          for couples. There are also study tools for practising your own questions.
+        </p>
+        <p>
+          No sign-up is needed to play. An optional account keeps your stats, favourite games and
+          friends. You sign in with a passkey or with your Google account; there are no passwords.
+          With Google sign-in Whizard receives only your name and email address, and uses them only
+          to sign you in to your Whizard account.
+        </p>
+        <p>
+          <a href="/games" style="color: #ffc94d">Play now</a> ·
+          <a href="/about" style="color: #ffc94d">About Whizard</a> ·
+          <a href="/privacy" style="color: #ffc94d">Privacy policy</a>
+        </p>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

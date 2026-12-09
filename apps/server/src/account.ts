@@ -12,6 +12,7 @@ import {
 import { HttpError, readJson, requireSameOrigin, type RequestContext } from "./http";
 import { deleteBankStatements, exportBanks } from "./banks";
 import { exportSocial } from "./friends";
+import { googleLinkOf } from "./google";
 import { exportMatches } from "./matches";
 import { recordName, requireAllowedName } from "./moderation";
 import { usernameTaken } from "./passkeys";
@@ -225,6 +226,7 @@ export async function deleteAccount(db: D1Database, userId: string): Promise<voi
     db.prepare("DELETE FROM seen_questions WHERE viewer = ?").bind(`u:${userId}`),
     db.prepare("DELETE FROM player_days WHERE viewer = ?").bind(`u:${userId}`),
     db.prepare("DELETE FROM recent_names WHERE kind = 'account' AND target = ?").bind(userId),
+    db.prepare("DELETE FROM google_identities WHERE user_id = ?").bind(userId),
     // Payments stay in the accounts, without who made them.
     db
       .prepare("UPDATE payments SET user_id = NULL, username = 'Former member' WHERE user_id = ?")
@@ -249,6 +251,9 @@ export async function exportMe(context: RequestContext): Promise<Response> {
     exportedAt: new Date().toISOString(),
     account: toAccountUser(user),
     passkeys,
+    googleAccount: await googleLinkOf(context.env, user.id).then((link) =>
+      link ? { email: link.email, linkedAt: new Date(link.linkedAt).toISOString() } : null,
+    ),
     matches: await exportMatches(context.env, user.id),
     ...(await exportSocial(context.env, user.id)),
     ...(await exportBanks(context.env, user.id)),
@@ -271,6 +276,13 @@ export async function exportMe(context: RequestContext): Promise<Response> {
         .bind(user.id)
         .all()
     ).results,
+    favouriteGames: (
+      await context.env.DB.prepare(
+        "SELECT game_id, created_at FROM favourite_games WHERE user_id = ? ORDER BY created_at DESC",
+      )
+        .bind(user.id)
+        .all<{ game_id: string; created_at: number }>()
+    ).results.map((r) => ({ game: r.game_id, addedAt: new Date(r.created_at).toISOString() })),
     daysPlayed: (
       await context.env.DB.prepare("SELECT day FROM player_days WHERE viewer = ? ORDER BY day")
         .bind(`u:${user.id}`)
@@ -312,7 +324,8 @@ export async function deletePasskey(context: RequestContext): Promise<Response> 
   const passkeys = await listPasskeys(context, user.id);
   if (!passkeys.some((p) => p.id === id))
     throw new HttpError(404, "not_found", "Passkey not found.");
-  if (passkeys.length === 1) {
+  // The last passkey can go only while Google still signs them in.
+  if (passkeys.length === 1 && !(await googleLinkOf(context.env, user.id))) {
     throw new HttpError(400, "last_passkey", "That’s your only passkey, so you’d be locked out.");
   }
   await context.env.DB.prepare("DELETE FROM passkeys WHERE id = ? AND user_id = ?")

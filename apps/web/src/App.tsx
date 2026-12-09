@@ -7,6 +7,7 @@ import { WelcomePage } from "./pages/WelcomePage";
 import { pageOf, reportPage } from "./presence";
 import { useRoute } from "./router";
 import { Announcement } from "./ui/Announcement";
+import { GoogleResult } from "./ui/GoogleResult";
 import { Backdrop } from "./ui/Chrome";
 import { RingFieldBackdrop } from "./ui/RingFieldBackdrop";
 import { whenIdle } from "./ui/idle";
@@ -82,6 +83,7 @@ export function App() {
       <Backdrop />
       <RingFieldBackdrop />
       {route.name !== "room" && <Announcement />}
+      <GoogleResult />
       <main>
         <Suspense fallback={null}>
           {route.name === "room" ? (

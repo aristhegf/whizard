@@ -5,14 +5,19 @@ import {
   nextUsernameChange,
   type AccountPasskey,
   type AccountUser,
+  type GoogleLink,
 } from "@whizard/protocol";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import {
   addPasskey,
   changeUsername,
+  continueWithGoogle,
   deleteAccount,
+  fetchMyGoogle,
   fetchPasskeys,
+  passkeysSupported,
   removePasskey,
+  unlinkGoogle,
   updateAccount,
   useAccount,
 } from "./account";
@@ -28,6 +33,7 @@ import { linkTo, navigate } from "./router";
 import { setMuted, useMuted } from "./sounds";
 import { Avatar } from "./ui/Avatar";
 import { AvatarPicker } from "./ui/AvatarPicker";
+import { GoogleLogo } from "./ui/GoogleButton";
 import { TopLayout } from "./ui/Chrome";
 import { useLoaded, useMediaQuery } from "./ui/common";
 import { useConfirm } from "./ui/ConfirmDialog";
@@ -89,7 +95,7 @@ function Settings({ user }: { user: AccountUser }) {
         <PrivacySettings />
       </Group>
       <Group id="sign-in" title="Sign-in">
-        <Passkeys />
+        <SignInMethods />
       </Group>
       <Group id="data" title="Your data">
         <Data />
@@ -498,9 +504,14 @@ function PrivacySettings() {
 
 const addedDay = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short" });
 
-function Passkeys() {
+/**
+ * Every way into the account: its passkeys and a linked Google account. The last one can't be
+ * removed, so nobody locks themselves out.
+ */
+function SignInMethods() {
   const ask = useConfirm();
   const [passkeys, setPasskeys] = useState<AccountPasskey[] | null>(null);
+  const [google, setGoogle] = useState<{ link: GoogleLink | null; enabled: boolean } | null>(null);
   const action = useToastAction();
   const [version, setVersion] = useState(0);
 
@@ -510,12 +521,18 @@ function Passkeys() {
       ({ passkeys }) => live && setPasskeys(passkeys),
       () => live && setPasskeys([]),
     );
+    fetchMyGoogle().then(
+      ({ google, enabled }) => live && setGoogle({ link: google, enabled }),
+      () => live && setGoogle({ link: null, enabled: false }),
+    );
     return () => {
       live = false;
     };
   }, [version]);
 
   const reload = () => setVersion((v) => v + 1);
+  const googleLinked = !!google?.link;
+  const passkeyCount = passkeys?.length ?? 0;
 
   return (
     <>
@@ -525,14 +542,17 @@ function Passkeys() {
           name={p.name ?? `Passkey ${i + 1}`}
           detail={`${p.name ? "Passkey · added" : "Added"} ${addedDay.format(p.createdAt)}`}
           control={
-            passkeys.length > 1 ? (
+            passkeys.length > 1 || googleLinked ? (
               <button
                 className="pref-btn"
                 disabled={action.busy}
                 onClick={() =>
                   ask({
                     title: "Remove this passkey?",
-                    text: "It won’t sign you in any more.",
+                    text:
+                      passkeys.length === 1
+                        ? "It won’t sign you in any more. You’ll sign in with Google."
+                        : "It won’t sign you in any more.",
                     yes: "Remove",
                     run: () =>
                       void action.run(async () => {
@@ -548,25 +568,90 @@ function Passkeys() {
           }
         />
       ))}
-      <Row
-        name="Add a passkey"
-        nameId="pref-add-passkey"
-        control={
-          <button
-            className="pref-btn"
-            aria-describedby="pref-add-passkey"
-            disabled={action.busy}
-            onClick={() =>
-              void action.run(async () => {
-                await addPasskey();
-                reload();
-              })
-            }
-          >
-            Add
-          </button>
-        }
-      />
+      {passkeysSupported() && (
+        <Row
+          name="Add a passkey"
+          nameId="pref-add-passkey"
+          control={
+            <button
+              className="pref-btn"
+              aria-describedby="pref-add-passkey"
+              disabled={action.busy}
+              onClick={() =>
+                void action.run(async () => {
+                  await addPasskey();
+                  reload();
+                })
+              }
+            >
+              Add
+            </button>
+          }
+        />
+      )}
+      {google?.link ? (
+        <div className="pref" data-testid="google-linked">
+          <span className="pref-name pref-google" id="pref-google">
+            <span className="google-g">
+              <GoogleLogo size={16} />
+            </span>
+            <span>
+              Google
+              <small>{google.link.email ?? "Linked"}</small>
+            </span>
+          </span>
+          {/* Unlinking is only offered while a passkey would still sign them in. */}
+          {passkeyCount > 0 ? (
+            <button
+              className="pref-btn"
+              aria-describedby="pref-google"
+              disabled={action.busy}
+              onClick={() =>
+                ask({
+                  title: "Unlink Google?",
+                  text: "You’ll sign in with your passkey. You can link Google again any time.",
+                  yes: "Unlink",
+                  run: () =>
+                    void action.run(async () => {
+                      await unlinkGoogle();
+                      reload();
+                    }),
+                })
+              }
+            >
+              Unlink
+            </button>
+          ) : (
+            passkeys && (
+              <small className="muted pref-below">
+                Google is your only way to sign in. Add a passkey to be able to unlink it.
+              </small>
+            )
+          )}
+        </div>
+      ) : (
+        google?.enabled && (
+          <div className="pref">
+            <span className="pref-name pref-google" id="pref-link-google">
+              <span className="google-g">
+                <GoogleLogo size={16} />
+              </span>
+              <span>
+                Link Google account
+                <small>Sign in with Google as well as a passkey</small>
+              </span>
+            </span>
+            <button
+              className="pref-btn"
+              aria-describedby="pref-link-google"
+              disabled={action.busy}
+              onClick={() => continueWithGoogle("link")}
+            >
+              Link
+            </button>
+          </div>
+        )
+      )}
     </>
   );
 }
