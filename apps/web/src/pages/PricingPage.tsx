@@ -27,13 +27,14 @@ const PRICES: Record<Currency, { free: string; pro: string }> = {
 const FREE_FEATURES = [
   "Every game",
   `Rooms of up to ${MAX_PLAYERS}`,
-  "Type in your own questions",
+  "Quiz topics and community banks",
   "Solo practice",
 ];
 
 const PRO_FEATURES = [
   "Everything in Free",
-  "Import Word, CSV and text files",
+  "Create your own custom quizzes",
+  "Upload question papers (Word, CSV and text)",
   "Export your banks as CSV",
   "Detailed results",
 ];
@@ -97,7 +98,10 @@ export function PricingPage() {
             <Icon name="crown" size={28} fill />
             <div>
               <strong>Welcome to Whizard Pro</strong>
-              <p>Your membership is active. You can now import questions from your own files.</p>
+              <p>
+                Your membership is active. You can now create your own quizzes and upload question
+                papers.
+              </p>
             </div>
             <a className="btn btn-gold btn-small" {...linkTo("/banks")}>
               My question banks
