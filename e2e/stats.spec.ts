@@ -67,7 +67,7 @@ test("the stats page shows what the community plays", async ({ page }) => {
   });
   await expect(games.getByText("Quiz", { exact: true })).toBeVisible();
   await games.getByRole("button", { name: "View all" }).click();
-  await expect(games.getByRole("listitem")).toHaveCount(11);
+  await expect(games.getByRole("listitem")).toHaveCount(12);
   for (const name of ["Memory", "How Well Do You Know Me?", "Impostor", "Most Likely To"]) {
     await expect(games.getByRole("listitem").filter({ hasText: name })).toBeVisible();
   }

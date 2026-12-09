@@ -1,6 +1,11 @@
 // Server-only: this package contains the answers, so the web app must never import it.
 import {
   type ConnectionsPuzzle,
+  EMOJI_DECODER_CHOICES,
+  matchesAnswer,
+  type EmojiDecoderCategory,
+  type EmojiPuzzle,
+  type EmojiPuzzleCategory,
   type MostLikelyToPack,
   type MostLikelyToPrompt,
   IMPOSTOR_CATEGORY_IDS,
@@ -34,6 +39,12 @@ import popCulture from "./questions/pop-culture.json";
 import quran from "./questions/quran.json";
 import science from "./questions/science.json";
 import connectionsFile from "./connections/puzzles.json";
+import emojiFood from "./emojiDecoder/food.json";
+import emojiMovies from "./emojiDecoder/movies.json";
+import emojiNaija from "./emojiDecoder/naija.json";
+import emojiPlaces from "./emojiDecoder/places.json";
+import emojiSayings from "./emojiDecoder/sayings.json";
+import emojiSongs from "./emojiDecoder/songs.json";
 import howWellBestFriends from "./howWell/best-friends.json";
 import howWellCouples from "./howWell/couples.json";
 import howWellFamily from "./howWell/family.json";
@@ -42,6 +53,7 @@ import impostorFile from "./impostor/words.json";
 import mostLikelyToFile from "./prompts/most-likely-to.json";
 import {
   storedConnectionsSchema,
+  storedEmojiFileSchema,
   storedHowWellSchema,
   storedImpostorCategorySchema,
   storedMostLikelyToPromptSchema,
@@ -115,6 +127,28 @@ export const HOW_WELL_FILES: Record<HowWellPack, unknown> = {
 export const HOW_WELL_QUESTIONS: readonly StoredHowWell[] = Object.values(HOW_WELL_FILES).flatMap(
   (file) => z.array(storedHowWellSchema).parse(file),
 );
+
+/** Emoji Decoder's puzzles, one file per category. */
+export const EMOJI_FILES: Record<EmojiPuzzleCategory, unknown> = {
+  movies: emojiMovies,
+  songs: emojiSongs,
+  sayings: emojiSayings,
+  naija: emojiNaija,
+  food: emojiFood,
+  places: emojiPlaces,
+};
+
+/** Every puzzle, without its decoys: those are picked per game, from the same category. */
+export const EMOJI_PUZZLES: readonly Omit<EmojiPuzzle, "decoys">[] = Object.values(
+  EMOJI_FILES,
+).flatMap((file) => {
+  const { category, puzzles } = storedEmojiFileSchema.parse(file);
+  return puzzles.map((p) => ({
+    id: `emoji-${category}-${slug(p.answer)}`,
+    category: category as EmojiPuzzleCategory,
+    ...p,
+  }));
+});
 
 export type QuestionCounts = Partial<Record<QuizCategory, Record<QuizDifficulty, number>>>;
 
@@ -356,6 +390,39 @@ export function drawHowWell(
   return shuffled(leastUsed(pool, rng, options).slice(0, count), rng);
 }
 
+/**
+ * Emoji Decoder's puzzles, one per round at that round's level, from the category (or every
+ * category for Mixed), the least used first, as with questions. Each comes with wrong answers
+ * from its own category for Easy's multiple choice, none of them another round's answer or one
+ * that would pass for the right one.
+ */
+export function drawEmojiPuzzles(
+  category: EmojiDecoderCategory,
+  levels: readonly Level[],
+  seed: number,
+  options: DrawOptions = {},
+  puzzles: readonly Omit<EmojiPuzzle, "decoys">[] = EMOJI_PUZZLES,
+): EmojiPuzzle[] {
+  const pool = category === "mixed" ? puzzles : puzzles.filter((p) => p.category === category);
+  const picked = drawByLevel(pool, (p) => p.level, levels, seed, options);
+  const used = new Set(picked.map((p) => p.id));
+  const rng = seededRng(seed ^ 0x5eed);
+  return picked.map((p) => ({
+    ...p,
+    decoys: shuffled(
+      puzzles.filter(
+        (other) =>
+          other.category === p.category &&
+          !used.has(other.id) &&
+          !matchesAnswer(other.answer, [p.answer, ...p.aliases]),
+      ),
+      rng,
+    )
+      .slice(0, EMOJI_DECODER_CHOICES - 1)
+      .map((other) => other.answer),
+  }));
+}
+
 /** `questions` is the bank to draw from: the one that ships, or it with admin edits applied. */
 export function drawContent(
   request: ContentRequest,
@@ -380,5 +447,7 @@ export function drawContent(
       return drawImpostorWords(request.pack, request.count, seed, options);
     case "how-well-questions":
       return drawHowWell(request.pack, request.count, seed, options);
+    case "emoji-puzzles":
+      return drawEmojiPuzzles(request.category, request.levels, seed, options);
   }
 }

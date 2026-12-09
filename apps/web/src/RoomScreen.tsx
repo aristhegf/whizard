@@ -1,5 +1,6 @@
 import {
   ELIMINATION_MIN_PLAYERS,
+  emojiCategoryName,
   HOW_WELL_MIN_PLAYERS,
   JIGSAW_PICTURES,
   photoPicture,
@@ -12,6 +13,7 @@ import {
   reactionLevelName,
   type AnyQuizView,
   type ConnectionsView,
+  type EmojiDecoderView,
   type HowWellView,
   type JigsawView,
   type LogicView,
@@ -100,6 +102,7 @@ import { RoundsScreen } from "./games/rounds/RoundsScreen";
 import {
   RoundsSettingsRows,
   isRoundsGame,
+  roundsNoun,
   parseRoundsSettings,
 } from "./games/rounds/RoundsSettingsRows";
 import { Notice } from "./Notice";
@@ -160,7 +163,8 @@ export function RoomScreen({ code }: { code: string }) {
         | MemoryView
         | MostLikelyToView
         | ImpostorView
-        | HowWellView)
+        | HowWellView
+        | EmojiDecoderView)
     : null;
   // Leaving mid-game can't be undone, so it asks first while you're still playing: in a
   // jigsaw until you finish, in Elimination only while you're still in it.
@@ -634,10 +638,11 @@ function settingsSummary({
   if (rounds) {
     const each =
       rounds.mode === "elimination"
-        ? `${rounds.rounds} ${gameId === "word-rush" ? "words" : "grids"} a round`
+        ? `${rounds.rounds} ${isRoundsGame(gameId) ? roundsNoun(gameId) : "rounds"} a round`
         : `${rounds.rounds} rounds`;
     const mode = ROUNDS_MODES.find((m) => m.id === rounds.mode)?.name;
-    return `${mode}, ${LEVEL_NAMES[rounds.level]}, ${each}, ${rounds.timeLimitSeconds}s each`;
+    const category = rounds.theme ? `${emojiCategoryName(rounds.theme)}, ` : "";
+    return `${category}${mode}, ${LEVEL_NAMES[rounds.level]}, ${each}, ${rounds.timeLimitSeconds}s each`;
   }
   if (settings) {
     const variant = QUIZ_VARIANTS.find((v) => v.id === settings.variant)?.name;

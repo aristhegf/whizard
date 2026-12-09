@@ -1,4 +1,5 @@
 import { connectionsGame } from "./connections/connections";
+import { emojiDecoderGame } from "./emojiDecoder/emojiDecoder";
 import { impostorGame } from "./impostor/impostor";
 import { howWellGame } from "./howWell/howWell";
 import { jigsawGame } from "./jigsaw/jigsaw";
@@ -25,6 +26,7 @@ export const GAMES = {
   "most-likely-to": mostLikelyToGame as unknown as AnyGameModule,
   impostor: impostorGame as unknown as AnyGameModule,
   "how-well": howWellGame as unknown as AnyGameModule,
+  "emoji-decoder": emojiDecoderGame as unknown as AnyGameModule,
 } as const;
 
 export type GameId = keyof typeof GAMES;

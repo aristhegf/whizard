@@ -125,6 +125,17 @@ How well do your friends really know you? Each round one of you is in the spotli
 - **Points:** a right guess scores 750 to 1,000, more the faster it came; the subject scores 500 for everyone who guessed them right. If the subject doesn't answer in time, or leaves mid-round, the round is void and nobody scores
 - **Questions:** at least 50 in each pack, written for the game; a game never repeats one, and the draw avoids ones the players have seen lately
 
+### 😀 Emoji Decoder
+
+Decode a phrase written in emojis: 🦁👑 = The Lion King, 🐢🚗🚗🚗 = go-slow, 🌧️🐱🐶 = raining cats and dogs.
+
+- **How it plays:** on the shared rounds rules, like Word Rush. Speed is everyone starting together, then each at their own pace (solo, or a race with friends); Elimination is everyone on the same puzzle, knock-outs until two meet in a final (3 or more players). A wrong answer shakes and costs a try (3 a round); Give up moves on. Every puzzle ends by revealing the answer and a one-line “how to read it”
+- **Levels:** Easy is multiple choice from four (wrong answers from the same category); Medium is typed, with the letter count shown word by word; Hard is typed with no help; Auto climbs from easy to hard
+- **Answers** are checked on the server as generously as Mind Reader's (case, accents, spacing, punctuation, “the”, aliases such as `fast and furious` or `cote d'ivoire`, and a typo or two on longer answers). Typed answers go through the blocked-words check
+- **Players:** 1 to 20
+- **Settings:** category (Mixed, Movies, Songs, Sayings & idioms, Nigerian & African, Food, Places); mode; level; 5, 10 or 15 rounds; 20, 30 or 45 seconds a round. The setting is called `theme` in the code, because the room reads a `category` setting as a quiz topic
+- **Puzzles:** 204 in `packages/content/src/emojiDecoder/`, at least 30 a category. A test allows only emojis from Unicode 13 or earlier (no ZWJ sequences, flags or skin tones, nothing from Emoji 14 on) and none that look different from one platform to the next, such as the pistol
+
 ## After launch
 
 New games are added one at a time. These are planned concepts, not necessarily playable catalogue entries yet.
@@ -148,6 +159,7 @@ Each game is in exactly one category, never two (decided 2026-11-28). The All vi
 | ------------------------ | -------------- |
 | Quiz                     | Quiz           |
 | Jigsaw                   | Puzzles        |
+| Emoji Decoder            | Puzzles        |
 | Word Rush                | Word & Skill   |
 | Memory                   | Word & Skill   |
 | Logic                    | Brain Games    |
