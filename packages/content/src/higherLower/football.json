@@ -1,0 +1,828 @@
+[
+  {
+    "id": "football-intl-goals",
+    "category": "football",
+    "label": "International goals (career)",
+    "prefix": "",
+    "suffix": "goals",
+    "higher": "More goals",
+    "lower": "Fewer goals",
+    "years": false,
+    "minRatio": 1.0,
+    "cards": [
+      {
+        "id": "football-intl-goals-ali-daei",
+        "name": "Ali Daei",
+        "detail": "Iran",
+        "emoji": "⚽",
+        "value": 108,
+        "year": 2006,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-intl-goals-pele",
+        "name": "Pelé",
+        "detail": "Brazil",
+        "emoji": "⚽",
+        "value": 77,
+        "year": 1971,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-intl-goals-miroslav-klose",
+        "name": "Miroslav Klose",
+        "detail": "Germany",
+        "emoji": "⚽",
+        "value": 71,
+        "year": 2014,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-intl-goals-luis-suarez",
+        "name": "Luis Suárez",
+        "detail": "Uruguay",
+        "emoji": "⚽",
+        "value": 69,
+        "year": 2024,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-intl-goals-gerd-muller",
+        "name": "Gerd Müller",
+        "detail": "West Germany",
+        "emoji": "⚽",
+        "value": 68,
+        "year": 1974,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-intl-goals-robbie-keane",
+        "name": "Robbie Keane",
+        "detail": "Republic of Ireland",
+        "emoji": "⚽",
+        "value": 68,
+        "year": 2016,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-intl-goals-didier-drogba",
+        "name": "Didier Drogba",
+        "detail": "Côte d'Ivoire",
+        "emoji": "⚽",
+        "value": 65,
+        "year": 2014,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-intl-goals-ronaldo-nazario",
+        "name": "Ronaldo Nazário",
+        "detail": "Brazil",
+        "emoji": "⚽",
+        "value": 62,
+        "year": 2011,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-intl-goals-zlatan-ibrahimovic",
+        "name": "Zlatan Ibrahimović",
+        "detail": "Sweden",
+        "emoji": "⚽",
+        "value": 62,
+        "year": 2023,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-intl-goals-david-villa",
+        "name": "David Villa",
+        "detail": "Spain",
+        "emoji": "⚽",
+        "value": 59,
+        "year": 2017,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-intl-goals-samuel-eto-o",
+        "name": "Samuel Eto'o",
+        "detail": "Cameroon",
+        "emoji": "⚽",
+        "value": 56,
+        "year": 2014,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-intl-goals-romario",
+        "name": "Romário",
+        "detail": "Brazil",
+        "emoji": "⚽",
+        "value": 55,
+        "year": 2005,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-intl-goals-wayne-rooney",
+        "name": "Wayne Rooney",
+        "detail": "England",
+        "emoji": "⚽",
+        "value": 53,
+        "year": 2018,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-intl-goals-thierry-henry",
+        "name": "Thierry Henry",
+        "detail": "France",
+        "emoji": "⚽",
+        "value": 51,
+        "year": 2010,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-intl-goals-asamoah-gyan",
+        "name": "Asamoah Gyan",
+        "detail": "Ghana",
+        "emoji": "⚽",
+        "value": 51,
+        "year": 2019,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-intl-goals-robin-van-persie",
+        "name": "Robin van Persie",
+        "detail": "Netherlands",
+        "emoji": "⚽",
+        "value": 50,
+        "year": 2017,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-intl-goals-bobby-charlton",
+        "name": "Bobby Charlton",
+        "detail": "England",
+        "emoji": "⚽",
+        "value": 49,
+        "year": 1970,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-intl-goals-gary-lineker",
+        "name": "Gary Lineker",
+        "detail": "England",
+        "emoji": "⚽",
+        "value": 48,
+        "year": 1992,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-intl-goals-jurgen-klinsmann",
+        "name": "Jürgen Klinsmann",
+        "detail": "Germany",
+        "emoji": "⚽",
+        "value": 47,
+        "year": 1998,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-intl-goals-raul",
+        "name": "Raúl",
+        "detail": "Spain",
+        "emoji": "⚽",
+        "value": 44,
+        "year": 2006,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-intl-goals-eusebio",
+        "name": "Eusébio",
+        "detail": "Portugal",
+        "emoji": "⚽",
+        "value": 41,
+        "year": 1973,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-intl-goals-fernando-torres",
+        "name": "Fernando Torres",
+        "detail": "Spain",
+        "emoji": "⚽",
+        "value": 38,
+        "year": 2014,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-intl-goals-rashidi-yekini",
+        "name": "Rashidi Yekini",
+        "detail": "Nigeria",
+        "emoji": "⚽",
+        "value": 37,
+        "year": 1998,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-intl-goals-benni-mccarthy",
+        "name": "Benni McCarthy",
+        "detail": "South Africa",
+        "emoji": "⚽",
+        "value": 31,
+        "year": 2012,
+        "source": "RSSSF international records"
+      }
+    ]
+  },
+  {
+    "id": "football-caps",
+    "category": "football",
+    "label": "International caps (career)",
+    "prefix": "",
+    "suffix": "caps",
+    "higher": "More caps",
+    "lower": "Fewer caps",
+    "years": false,
+    "minRatio": 1.0,
+    "cards": [
+      {
+        "id": "football-caps-sergio-ramos",
+        "name": "Sergio Ramos",
+        "detail": "Spain",
+        "emoji": "🧢",
+        "value": 180,
+        "year": 2021,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-caps-gianluigi-buffon",
+        "name": "Gianluigi Buffon",
+        "detail": "Italy",
+        "emoji": "🧢",
+        "value": 176,
+        "year": 2018,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-caps-iker-casillas",
+        "name": "Iker Casillas",
+        "detail": "Spain",
+        "emoji": "🧢",
+        "value": 167,
+        "year": 2016,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-caps-lothar-matthaus",
+        "name": "Lothar Matthäus",
+        "detail": "Germany",
+        "emoji": "🧢",
+        "value": 150,
+        "year": 2000,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-caps-lilian-thuram",
+        "name": "Lilian Thuram",
+        "detail": "France",
+        "emoji": "🧢",
+        "value": 142,
+        "year": 2008,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-caps-cafu",
+        "name": "Cafu",
+        "detail": "Brazil",
+        "emoji": "🧢",
+        "value": 142,
+        "year": 2006,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-caps-miroslav-klose",
+        "name": "Miroslav Klose",
+        "detail": "Germany",
+        "emoji": "🧢",
+        "value": 137,
+        "year": 2014,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-caps-fabio-cannavaro",
+        "name": "Fabio Cannavaro",
+        "detail": "Italy",
+        "emoji": "🧢",
+        "value": 136,
+        "year": 2010,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-caps-xavi",
+        "name": "Xavi",
+        "detail": "Spain",
+        "emoji": "🧢",
+        "value": 133,
+        "year": 2014,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-caps-andres-iniesta",
+        "name": "Andrés Iniesta",
+        "detail": "Spain",
+        "emoji": "🧢",
+        "value": 131,
+        "year": 2018,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-caps-paolo-maldini",
+        "name": "Paolo Maldini",
+        "detail": "Italy",
+        "emoji": "🧢",
+        "value": 126,
+        "year": 2002,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-caps-peter-shilton",
+        "name": "Peter Shilton",
+        "detail": "England",
+        "emoji": "🧢",
+        "value": 125,
+        "year": 1990,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-caps-roberto-carlos",
+        "name": "Roberto Carlos",
+        "detail": "Brazil",
+        "emoji": "🧢",
+        "value": 125,
+        "year": 2006,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-caps-thierry-henry",
+        "name": "Thierry Henry",
+        "detail": "France",
+        "emoji": "🧢",
+        "value": 123,
+        "year": 2010,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-caps-bastian-schweinsteiger",
+        "name": "Bastian Schweinsteiger",
+        "detail": "Germany",
+        "emoji": "🧢",
+        "value": 121,
+        "year": 2016,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-caps-wayne-rooney",
+        "name": "Wayne Rooney",
+        "detail": "England",
+        "emoji": "🧢",
+        "value": 120,
+        "year": 2018,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-caps-samuel-eto-o",
+        "name": "Samuel Eto'o",
+        "detail": "Cameroon",
+        "emoji": "🧢",
+        "value": 118,
+        "year": 2014,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-caps-david-beckham",
+        "name": "David Beckham",
+        "detail": "England",
+        "emoji": "🧢",
+        "value": 115,
+        "year": 2009,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-caps-steven-gerrard",
+        "name": "Steven Gerrard",
+        "detail": "England",
+        "emoji": "🧢",
+        "value": 114,
+        "year": 2014,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-caps-philipp-lahm",
+        "name": "Philipp Lahm",
+        "detail": "Germany",
+        "emoji": "🧢",
+        "value": 113,
+        "year": 2014,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-caps-asamoah-gyan",
+        "name": "Asamoah Gyan",
+        "detail": "Ghana",
+        "emoji": "🧢",
+        "value": 109,
+        "year": 2019,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-caps-zinedine-zidane",
+        "name": "Zinedine Zidane",
+        "detail": "France",
+        "emoji": "🧢",
+        "value": 108,
+        "year": 2006,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-caps-frank-lampard",
+        "name": "Frank Lampard",
+        "detail": "England",
+        "emoji": "🧢",
+        "value": 106,
+        "year": 2014,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-caps-didier-drogba",
+        "name": "Didier Drogba",
+        "detail": "Côte d'Ivoire",
+        "emoji": "🧢",
+        "value": 104,
+        "year": 2014,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-caps-joseph-yobo",
+        "name": "Joseph Yobo",
+        "detail": "Nigeria",
+        "emoji": "🧢",
+        "value": 101,
+        "year": 2014,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-caps-vincent-enyeama",
+        "name": "Vincent Enyeama",
+        "detail": "Nigeria",
+        "emoji": "🧢",
+        "value": 101,
+        "year": 2015,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-caps-carles-puyol",
+        "name": "Carles Puyol",
+        "detail": "Spain",
+        "emoji": "🧢",
+        "value": 100,
+        "year": 2013,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-caps-pele",
+        "name": "Pelé",
+        "detail": "Brazil",
+        "emoji": "🧢",
+        "value": 92,
+        "year": 1971,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-caps-mikel-john-obi",
+        "name": "Mikel John Obi",
+        "detail": "Nigeria",
+        "emoji": "🧢",
+        "value": 91,
+        "year": 2019,
+        "source": "RSSSF international records"
+      },
+      {
+        "id": "football-caps-rio-ferdinand",
+        "name": "Rio Ferdinand",
+        "detail": "England",
+        "emoji": "🧢",
+        "value": 81,
+        "year": 2011,
+        "source": "RSSSF international records"
+      }
+    ]
+  },
+  {
+    "id": "football-transfer-fees",
+    "category": "football",
+    "label": "Transfer fee",
+    "prefix": "€",
+    "suffix": "",
+    "higher": "Bigger fee",
+    "lower": "Smaller fee",
+    "years": false,
+    "minRatio": 1.08,
+    "cards": [
+      {
+        "id": "football-transfer-fees-neymar",
+        "name": "Neymar",
+        "detail": "Barcelona → PSG",
+        "emoji": "💶",
+        "value": 222000000,
+        "year": 2017,
+        "source": "Transfermarkt (fee at the time)"
+      },
+      {
+        "id": "football-transfer-fees-kylian-mbappe",
+        "name": "Kylian Mbappé",
+        "detail": "Monaco → PSG",
+        "emoji": "💶",
+        "value": 180000000,
+        "year": 2018,
+        "source": "Transfermarkt (fee at the time)"
+      },
+      {
+        "id": "football-transfer-fees-joao-felix",
+        "name": "João Félix",
+        "detail": "Benfica → Atlético Madrid",
+        "emoji": "💶",
+        "value": 126000000,
+        "year": 2019,
+        "source": "Transfermarkt (fee at the time)"
+      },
+      {
+        "id": "football-transfer-fees-enzo-fernandez",
+        "name": "Enzo Fernández",
+        "detail": "Benfica → Chelsea",
+        "emoji": "💶",
+        "value": 121000000,
+        "year": 2023,
+        "source": "Transfermarkt (fee at the time)"
+      },
+      {
+        "id": "football-transfer-fees-antoine-griezmann",
+        "name": "Antoine Griezmann",
+        "detail": "Atlético Madrid → Barcelona",
+        "emoji": "💶",
+        "value": 120000000,
+        "year": 2019,
+        "source": "Transfermarkt (fee at the time)"
+      },
+      {
+        "id": "football-transfer-fees-declan-rice",
+        "name": "Declan Rice",
+        "detail": "West Ham → Arsenal",
+        "emoji": "💶",
+        "value": 117000000,
+        "year": 2023,
+        "source": "Transfermarkt (fee at the time)"
+      },
+      {
+        "id": "football-transfer-fees-romelu-lukaku",
+        "name": "Romelu Lukaku",
+        "detail": "Inter → Chelsea",
+        "emoji": "💶",
+        "value": 113000000,
+        "year": 2021,
+        "source": "Transfermarkt (fee at the time)"
+      },
+      {
+        "id": "football-transfer-fees-paul-pogba",
+        "name": "Paul Pogba",
+        "detail": "Juventus → Man United",
+        "emoji": "💶",
+        "value": 105000000,
+        "year": 2016,
+        "source": "Transfermarkt (fee at the time)"
+      },
+      {
+        "id": "football-transfer-fees-jude-bellingham",
+        "name": "Jude Bellingham",
+        "detail": "Dortmund → Real Madrid",
+        "emoji": "💶",
+        "value": 103000000,
+        "year": 2023,
+        "source": "Transfermarkt (fee at the time)"
+      },
+      {
+        "id": "football-transfer-fees-cristiano-ronaldo",
+        "name": "Cristiano Ronaldo",
+        "detail": "Real Madrid → Juventus",
+        "emoji": "💶",
+        "value": 100000000,
+        "year": 2018,
+        "source": "Transfermarkt (fee at the time)"
+      },
+      {
+        "id": "football-transfer-fees-antony",
+        "name": "Antony",
+        "detail": "Ajax → Man United",
+        "emoji": "💶",
+        "value": 95000000,
+        "year": 2022,
+        "source": "Transfermarkt (fee at the time)"
+      },
+      {
+        "id": "football-transfer-fees-cristiano-ronaldo-2",
+        "name": "Cristiano Ronaldo",
+        "detail": "Man United → Real Madrid",
+        "emoji": "💶",
+        "value": 94000000,
+        "year": 2009,
+        "source": "Transfermarkt (fee at the time)"
+      },
+      {
+        "id": "football-transfer-fees-gonzalo-higuain",
+        "name": "Gonzalo Higuaín",
+        "detail": "Napoli → Juventus",
+        "emoji": "💶",
+        "value": 90000000,
+        "year": 2016,
+        "source": "Transfermarkt (fee at the time)"
+      },
+      {
+        "id": "football-transfer-fees-virgil-van-dijk",
+        "name": "Virgil van Dijk",
+        "detail": "Southampton → Liverpool",
+        "emoji": "💶",
+        "value": 85000000,
+        "year": 2018,
+        "source": "Transfermarkt (fee at the time)"
+      },
+      {
+        "id": "football-transfer-fees-kepa-arrizabalaga",
+        "name": "Kepa Arrizabalaga",
+        "detail": "Athletic Bilbao → Chelsea",
+        "emoji": "💶",
+        "value": 80000000,
+        "year": 2018,
+        "source": "Transfermarkt (fee at the time)"
+      },
+      {
+        "id": "football-transfer-fees-zinedine-zidane",
+        "name": "Zinedine Zidane",
+        "detail": "Juventus → Real Madrid",
+        "emoji": "💶",
+        "value": 77500000,
+        "year": 2001,
+        "source": "Transfermarkt (fee at the time)"
+      },
+      {
+        "id": "football-transfer-fees-riyad-mahrez",
+        "name": "Riyad Mahrez",
+        "detail": "Leicester → Man City",
+        "emoji": "💶",
+        "value": 67800000,
+        "year": 2018,
+        "source": "Transfermarkt (fee at the time)"
+      },
+      {
+        "id": "football-transfer-fees-kaka",
+        "name": "Kaká",
+        "detail": "AC Milan → Real Madrid",
+        "emoji": "💶",
+        "value": 65000000,
+        "year": 2009,
+        "source": "Transfermarkt (fee at the time)"
+      },
+      {
+        "id": "football-transfer-fees-luis-figo",
+        "name": "Luís Figo",
+        "detail": "Barcelona → Real Madrid",
+        "emoji": "💶",
+        "value": 60000000,
+        "year": 2000,
+        "source": "Transfermarkt (fee at the time)"
+      },
+      {
+        "id": "football-transfer-fees-ronaldo-nazario",
+        "name": "Ronaldo Nazário",
+        "detail": "Inter → Real Madrid",
+        "emoji": "💶",
+        "value": 45000000,
+        "year": 2002,
+        "source": "Transfermarkt (fee at the time)"
+      },
+      {
+        "id": "football-transfer-fees-mohamed-salah",
+        "name": "Mohamed Salah",
+        "detail": "Roma → Liverpool",
+        "emoji": "💶",
+        "value": 42000000,
+        "year": 2017,
+        "source": "Transfermarkt (fee at the time)"
+      }
+    ]
+  },
+  {
+    "id": "football-world-cup-goals",
+    "category": "football",
+    "label": "World Cup goals (career)",
+    "prefix": "",
+    "suffix": "goals",
+    "higher": "More goals",
+    "lower": "Fewer goals",
+    "years": false,
+    "minRatio": 1.0,
+    "cards": [
+      {
+        "id": "football-world-cup-goals-miroslav-klose",
+        "name": "Miroslav Klose",
+        "detail": "Germany",
+        "emoji": "🏆",
+        "value": 16,
+        "year": 2014,
+        "source": "FIFA"
+      },
+      {
+        "id": "football-world-cup-goals-ronaldo-nazario",
+        "name": "Ronaldo Nazário",
+        "detail": "Brazil",
+        "emoji": "🏆",
+        "value": 15,
+        "year": 2006,
+        "source": "FIFA"
+      },
+      {
+        "id": "football-world-cup-goals-gerd-muller",
+        "name": "Gerd Müller",
+        "detail": "West Germany",
+        "emoji": "🏆",
+        "value": 14,
+        "year": 1974,
+        "source": "FIFA"
+      },
+      {
+        "id": "football-world-cup-goals-just-fontaine",
+        "name": "Just Fontaine",
+        "detail": "France",
+        "emoji": "🏆",
+        "value": 13,
+        "year": 1958,
+        "source": "FIFA"
+      },
+      {
+        "id": "football-world-cup-goals-pele",
+        "name": "Pelé",
+        "detail": "Brazil",
+        "emoji": "🏆",
+        "value": 12,
+        "year": 1970,
+        "source": "FIFA"
+      },
+      {
+        "id": "football-world-cup-goals-jurgen-klinsmann",
+        "name": "Jürgen Klinsmann",
+        "detail": "Germany",
+        "emoji": "🏆",
+        "value": 11,
+        "year": 1998,
+        "source": "FIFA"
+      },
+      {
+        "id": "football-world-cup-goals-gary-lineker",
+        "name": "Gary Lineker",
+        "detail": "England",
+        "emoji": "🏆",
+        "value": 10,
+        "year": 1990,
+        "source": "FIFA"
+      },
+      {
+        "id": "football-world-cup-goals-eusebio",
+        "name": "Eusébio",
+        "detail": "Portugal",
+        "emoji": "🏆",
+        "value": 9,
+        "year": 1966,
+        "source": "FIFA"
+      },
+      {
+        "id": "football-world-cup-goals-asamoah-gyan",
+        "name": "Asamoah Gyan",
+        "detail": "Ghana",
+        "emoji": "🏆",
+        "value": 6,
+        "year": 2014,
+        "source": "FIFA"
+      },
+      {
+        "id": "football-world-cup-goals-thierry-henry",
+        "name": "Thierry Henry",
+        "detail": "France",
+        "emoji": "🏆",
+        "value": 6,
+        "year": 2010,
+        "source": "FIFA"
+      },
+      {
+        "id": "football-world-cup-goals-roger-milla",
+        "name": "Roger Milla",
+        "detail": "Cameroon",
+        "emoji": "🏆",
+        "value": 5,
+        "year": 1994,
+        "source": "FIFA"
+      }
+    ]
+  }
+]

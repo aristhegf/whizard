@@ -1,0 +1,797 @@
+[
+  {
+    "id": "nigeria-state-area",
+    "category": "nigeria",
+    "label": "Land area of the state",
+    "prefix": "",
+    "suffix": "km²",
+    "higher": "Bigger",
+    "lower": "Smaller",
+    "years": false,
+    "minRatio": 1.15,
+    "cards": [
+      {
+        "id": "nigeria-state-area-lagos-state",
+        "name": "Lagos State",
+        "detail": "Capital: Ikeja",
+        "emoji": "🇳🇬",
+        "value": 3577,
+        "year": 2006,
+        "source": "National Population Commission (2006 census) and NBS"
+      },
+      {
+        "id": "nigeria-state-area-anambra-state",
+        "name": "Anambra State",
+        "detail": "Capital: Awka",
+        "emoji": "🇳🇬",
+        "value": 4844,
+        "year": 2006,
+        "source": "National Population Commission (2006 census) and NBS"
+      },
+      {
+        "id": "nigeria-state-area-imo-state",
+        "name": "Imo State",
+        "detail": "Capital: Owerri",
+        "emoji": "🇳🇬",
+        "value": 5530,
+        "year": 2006,
+        "source": "National Population Commission (2006 census) and NBS"
+      },
+      {
+        "id": "nigeria-state-area-ebonyi-state",
+        "name": "Ebonyi State",
+        "detail": "Capital: Abakaliki",
+        "emoji": "🇳🇬",
+        "value": 5670,
+        "year": 2006,
+        "source": "National Population Commission (2006 census) and NBS"
+      },
+      {
+        "id": "nigeria-state-area-abia-state",
+        "name": "Abia State",
+        "detail": "Capital: Umuahia",
+        "emoji": "🇳🇬",
+        "value": 6320,
+        "year": 2006,
+        "source": "National Population Commission (2006 census) and NBS"
+      },
+      {
+        "id": "nigeria-state-area-ekiti-state",
+        "name": "Ekiti State",
+        "detail": "Capital: Ado-Ekiti",
+        "emoji": "🇳🇬",
+        "value": 6353,
+        "year": 2006,
+        "source": "National Population Commission (2006 census) and NBS"
+      },
+      {
+        "id": "nigeria-state-area-akwa-ibom-state",
+        "name": "Akwa Ibom State",
+        "detail": "Capital: Uyo",
+        "emoji": "🇳🇬",
+        "value": 7081,
+        "year": 2006,
+        "source": "National Population Commission (2006 census) and NBS"
+      },
+      {
+        "id": "nigeria-state-area-enugu-state",
+        "name": "Enugu State",
+        "detail": "Capital: Enugu",
+        "emoji": "🇳🇬",
+        "value": 7161,
+        "year": 2006,
+        "source": "National Population Commission (2006 census) and NBS"
+      },
+      {
+        "id": "nigeria-state-area-fct-abuja",
+        "name": "FCT Abuja",
+        "detail": "Capital: Abuja",
+        "emoji": "🇳🇬",
+        "value": 7315,
+        "year": 2006,
+        "source": "National Population Commission (2006 census) and NBS"
+      },
+      {
+        "id": "nigeria-state-area-osun-state",
+        "name": "Osun State",
+        "detail": "Capital: Osogbo",
+        "emoji": "🇳🇬",
+        "value": 9251,
+        "year": 2006,
+        "source": "National Population Commission (2006 census) and NBS"
+      },
+      {
+        "id": "nigeria-state-area-bayelsa-state",
+        "name": "Bayelsa State",
+        "detail": "Capital: Yenagoa",
+        "emoji": "🇳🇬",
+        "value": 10773,
+        "year": 2006,
+        "source": "National Population Commission (2006 census) and NBS"
+      },
+      {
+        "id": "nigeria-state-area-rivers-state",
+        "name": "Rivers State",
+        "detail": "Capital: Port Harcourt",
+        "emoji": "🇳🇬",
+        "value": 11077,
+        "year": 2006,
+        "source": "National Population Commission (2006 census) and NBS"
+      },
+      {
+        "id": "nigeria-state-area-ondo-state",
+        "name": "Ondo State",
+        "detail": "Capital: Akure",
+        "emoji": "🇳🇬",
+        "value": 15500,
+        "year": 2006,
+        "source": "National Population Commission (2006 census) and NBS"
+      },
+      {
+        "id": "nigeria-state-area-ogun-state",
+        "name": "Ogun State",
+        "detail": "Capital: Abeokuta",
+        "emoji": "🇳🇬",
+        "value": 16762,
+        "year": 2006,
+        "source": "National Population Commission (2006 census) and NBS"
+      },
+      {
+        "id": "nigeria-state-area-delta-state",
+        "name": "Delta State",
+        "detail": "Capital: Asaba",
+        "emoji": "🇳🇬",
+        "value": 17698,
+        "year": 2006,
+        "source": "National Population Commission (2006 census) and NBS"
+      },
+      {
+        "id": "nigeria-state-area-edo-state",
+        "name": "Edo State",
+        "detail": "Capital: Benin City",
+        "emoji": "🇳🇬",
+        "value": 17802,
+        "year": 2006,
+        "source": "National Population Commission (2006 census) and NBS"
+      },
+      {
+        "id": "nigeria-state-area-gombe-state",
+        "name": "Gombe State",
+        "detail": "Capital: Gombe",
+        "emoji": "🇳🇬",
+        "value": 18768,
+        "year": 2006,
+        "source": "National Population Commission (2006 census) and NBS"
+      },
+      {
+        "id": "nigeria-state-area-kano-state",
+        "name": "Kano State",
+        "detail": "Capital: Kano",
+        "emoji": "🇳🇬",
+        "value": 20131,
+        "year": 2006,
+        "source": "National Population Commission (2006 census) and NBS"
+      },
+      {
+        "id": "nigeria-state-area-cross-river-state",
+        "name": "Cross River State",
+        "detail": "Capital: Calabar",
+        "emoji": "🇳🇬",
+        "value": 20156,
+        "year": 2006,
+        "source": "National Population Commission (2006 census) and NBS"
+      },
+      {
+        "id": "nigeria-state-area-jigawa-state",
+        "name": "Jigawa State",
+        "detail": "Capital: Dutse",
+        "emoji": "🇳🇬",
+        "value": 23154,
+        "year": 2006,
+        "source": "National Population Commission (2006 census) and NBS"
+      },
+      {
+        "id": "nigeria-state-area-katsina-state",
+        "name": "Katsina State",
+        "detail": "Capital: Katsina",
+        "emoji": "🇳🇬",
+        "value": 24192,
+        "year": 2006,
+        "source": "National Population Commission (2006 census) and NBS"
+      },
+      {
+        "id": "nigeria-state-area-sokoto-state",
+        "name": "Sokoto State",
+        "detail": "Capital: Sokoto",
+        "emoji": "🇳🇬",
+        "value": 25973,
+        "year": 2006,
+        "source": "National Population Commission (2006 census) and NBS"
+      },
+      {
+        "id": "nigeria-state-area-nasarawa-state",
+        "name": "Nasarawa State",
+        "detail": "Capital: Lafia",
+        "emoji": "🇳🇬",
+        "value": 27117,
+        "year": 2006,
+        "source": "National Population Commission (2006 census) and NBS"
+      },
+      {
+        "id": "nigeria-state-area-oyo-state",
+        "name": "Oyo State",
+        "detail": "Capital: Ibadan",
+        "emoji": "🇳🇬",
+        "value": 28454,
+        "year": 2006,
+        "source": "National Population Commission (2006 census) and NBS"
+      },
+      {
+        "id": "nigeria-state-area-kogi-state",
+        "name": "Kogi State",
+        "detail": "Capital: Lokoja",
+        "emoji": "🇳🇬",
+        "value": 29833,
+        "year": 2006,
+        "source": "National Population Commission (2006 census) and NBS"
+      },
+      {
+        "id": "nigeria-state-area-plateau-state",
+        "name": "Plateau State",
+        "detail": "Capital: Jos",
+        "emoji": "🇳🇬",
+        "value": 30913,
+        "year": 2006,
+        "source": "National Population Commission (2006 census) and NBS"
+      },
+      {
+        "id": "nigeria-state-area-benue-state",
+        "name": "Benue State",
+        "detail": "Capital: Makurdi",
+        "emoji": "🇳🇬",
+        "value": 34059,
+        "year": 2006,
+        "source": "National Population Commission (2006 census) and NBS"
+      },
+      {
+        "id": "nigeria-state-area-kebbi-state",
+        "name": "Kebbi State",
+        "detail": "Capital: Birnin Kebbi",
+        "emoji": "🇳🇬",
+        "value": 36800,
+        "year": 2006,
+        "source": "National Population Commission (2006 census) and NBS"
+      },
+      {
+        "id": "nigeria-state-area-kwara-state",
+        "name": "Kwara State",
+        "detail": "Capital: Ilorin",
+        "emoji": "🇳🇬",
+        "value": 36825,
+        "year": 2006,
+        "source": "National Population Commission (2006 census) and NBS"
+      },
+      {
+        "id": "nigeria-state-area-adamawa-state",
+        "name": "Adamawa State",
+        "detail": "Capital: Yola",
+        "emoji": "🇳🇬",
+        "value": 36917,
+        "year": 2006,
+        "source": "National Population Commission (2006 census) and NBS"
+      },
+      {
+        "id": "nigeria-state-area-zamfara-state",
+        "name": "Zamfara State",
+        "detail": "Capital: Gusau",
+        "emoji": "🇳🇬",
+        "value": 39762,
+        "year": 2006,
+        "source": "National Population Commission (2006 census) and NBS"
+      },
+      {
+        "id": "nigeria-state-area-yobe-state",
+        "name": "Yobe State",
+        "detail": "Capital: Damaturu",
+        "emoji": "🇳🇬",
+        "value": 45502,
+        "year": 2006,
+        "source": "National Population Commission (2006 census) and NBS"
+      },
+      {
+        "id": "nigeria-state-area-bauchi-state",
+        "name": "Bauchi State",
+        "detail": "Capital: Bauchi",
+        "emoji": "🇳🇬",
+        "value": 45893,
+        "year": 2006,
+        "source": "National Population Commission (2006 census) and NBS"
+      },
+      {
+        "id": "nigeria-state-area-kaduna-state",
+        "name": "Kaduna State",
+        "detail": "Capital: Kaduna",
+        "emoji": "🇳🇬",
+        "value": 46053,
+        "year": 2006,
+        "source": "National Population Commission (2006 census) and NBS"
+      },
+      {
+        "id": "nigeria-state-area-taraba-state",
+        "name": "Taraba State",
+        "detail": "Capital: Jalingo",
+        "emoji": "🇳🇬",
+        "value": 54473,
+        "year": 2006,
+        "source": "National Population Commission (2006 census) and NBS"
+      },
+      {
+        "id": "nigeria-state-area-borno-state",
+        "name": "Borno State",
+        "detail": "Capital: Maiduguri",
+        "emoji": "🇳🇬",
+        "value": 70898,
+        "year": 2006,
+        "source": "National Population Commission (2006 census) and NBS"
+      },
+      {
+        "id": "nigeria-state-area-niger-state",
+        "name": "Niger State",
+        "detail": "Capital: Minna",
+        "emoji": "🇳🇬",
+        "value": 76363,
+        "year": 2006,
+        "source": "National Population Commission (2006 census) and NBS"
+      }
+    ]
+  },
+  {
+    "id": "nigeria-years",
+    "category": "nigeria",
+    "label": "Year it happened",
+    "prefix": "",
+    "suffix": "",
+    "higher": "Later",
+    "lower": "Earlier",
+    "years": true,
+    "minRatio": 1.0,
+    "cards": [
+      {
+        "id": "nigeria-years-lagos-annexed-as-a-british-colony",
+        "name": "Lagos annexed as a British colony",
+        "detail": null,
+        "emoji": "🏛️",
+        "value": 1861,
+        "year": 1861,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "nigeria-years-northern-and-southern-nigeria-joined-into-one",
+        "name": "Northern and Southern Nigeria joined into one",
+        "detail": null,
+        "emoji": "🗺️",
+        "value": 1914,
+        "year": 1914,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "nigeria-years-university-college-ibadan-founded",
+        "name": "University College Ibadan founded",
+        "detail": null,
+        "emoji": "🎓",
+        "value": 1948,
+        "year": 1948,
+        "source": "University of Ibadan"
+      },
+      {
+        "id": "nigeria-years-things-fall-apart-published",
+        "name": "Things Fall Apart published",
+        "detail": null,
+        "emoji": "📖",
+        "value": 1958,
+        "year": 1958,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "nigeria-years-wntv-africa-s-first-tv-station-goes-on-air-in-ibadan",
+        "name": "WNTV, Africa's first TV station, goes on air in Ibadan",
+        "detail": null,
+        "emoji": "📺",
+        "value": 1959,
+        "year": 1959,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "nigeria-years-nigeria-gains-independence",
+        "name": "Nigeria gains independence",
+        "detail": null,
+        "emoji": "🇳🇬",
+        "value": 1960,
+        "year": 1960,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "nigeria-years-nigeria-becomes-a-republic",
+        "name": "Nigeria becomes a republic",
+        "detail": null,
+        "emoji": "🏛️",
+        "value": 1963,
+        "year": 1963,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "nigeria-years-lagos-state-created",
+        "name": "Lagos State created",
+        "detail": null,
+        "emoji": "🏙️",
+        "value": 1967,
+        "year": 1967,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "nigeria-years-kainji-dam-completed",
+        "name": "Kainji Dam completed",
+        "detail": null,
+        "emoji": "💧",
+        "value": 1968,
+        "year": 1968,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "nigeria-years-the-civil-war-ends",
+        "name": "The civil war ends",
+        "detail": null,
+        "emoji": "🕊️",
+        "value": 1970,
+        "year": 1970,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "nigeria-years-the-naira-replaces-the-nigerian-pound",
+        "name": "The naira replaces the Nigerian pound",
+        "detail": null,
+        "emoji": "💵",
+        "value": 1973,
+        "year": 1973,
+        "source": "Central Bank of Nigeria"
+      },
+      {
+        "id": "nigeria-years-festac-77-held-in-lagos",
+        "name": "FESTAC '77 held in Lagos",
+        "detail": null,
+        "emoji": "🎭",
+        "value": 1977,
+        "year": 1977,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "nigeria-years-super-eagles-win-their-first-afcon",
+        "name": "Super Eagles win their first AFCON",
+        "detail": null,
+        "emoji": "🏆",
+        "value": 1980,
+        "year": 1980,
+        "source": "CAF"
+      },
+      {
+        "id": "nigeria-years-wole-soyinka-wins-the-nobel-prize-in-literature",
+        "name": "Wole Soyinka wins the Nobel Prize in Literature",
+        "detail": null,
+        "emoji": "🏅",
+        "value": 1986,
+        "year": 1986,
+        "source": "Nobel Prize"
+      },
+      {
+        "id": "nigeria-years-akwa-ibom-state-created",
+        "name": "Akwa Ibom State created",
+        "detail": null,
+        "emoji": "🗺️",
+        "value": 1987,
+        "year": 1987,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "nigeria-years-third-mainland-bridge-opens",
+        "name": "Third Mainland Bridge opens",
+        "detail": null,
+        "emoji": "🌉",
+        "value": 1990,
+        "year": 1990,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "nigeria-years-abuja-becomes-the-capital",
+        "name": "Abuja becomes the capital",
+        "detail": null,
+        "emoji": "🏛️",
+        "value": 1991,
+        "year": 1991,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "nigeria-years-living-in-bondage-released",
+        "name": "Living in Bondage released",
+        "detail": null,
+        "emoji": "🎬",
+        "value": 1992,
+        "year": 1992,
+        "source": "IMDb"
+      },
+      {
+        "id": "nigeria-years-super-eagles-play-their-first-world-cup",
+        "name": "Super Eagles play their first World Cup",
+        "detail": null,
+        "emoji": "⚽",
+        "value": 1994,
+        "year": 1994,
+        "source": "FIFA"
+      },
+      {
+        "id": "nigeria-years-ekiti-bayelsa-and-four-more-states-created",
+        "name": "Ekiti, Bayelsa and four more states created",
+        "detail": null,
+        "emoji": "🗺️",
+        "value": 1996,
+        "year": 1996,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "nigeria-years-olympic-football-gold-in-atlanta",
+        "name": "Olympic football gold in Atlanta",
+        "detail": null,
+        "emoji": "🥇",
+        "value": 1996,
+        "year": 1996,
+        "source": "International Olympic Committee"
+      },
+      {
+        "id": "nigeria-years-return-to-civilian-rule-fourth-republic",
+        "name": "Return to civilian rule (Fourth Republic)",
+        "detail": null,
+        "emoji": "🗳️",
+        "value": 1999,
+        "year": 1999,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "nigeria-years-half-of-a-yellow-sun-the-novel-published",
+        "name": "Half of a Yellow Sun (the novel) published",
+        "detail": null,
+        "emoji": "📖",
+        "value": 2006,
+        "year": 2006,
+        "source": "Chimamanda Ngozi Adichie"
+      },
+      {
+        "id": "nigeria-years-super-eagles-win-their-third-afcon",
+        "name": "Super Eagles win their third AFCON",
+        "detail": null,
+        "emoji": "🏆",
+        "value": 2013,
+        "year": 2013,
+        "source": "CAF"
+      },
+      {
+        "id": "nigeria-years-burna-boy-wins-his-first-grammy",
+        "name": "Burna Boy wins his first Grammy",
+        "detail": null,
+        "emoji": "🎤",
+        "value": 2021,
+        "year": 2021,
+        "source": "Recording Academy"
+      }
+    ]
+  },
+  {
+    "id": "nigeria-nollywood",
+    "category": "nigeria",
+    "label": "Nollywood: year released",
+    "prefix": "",
+    "suffix": "",
+    "higher": "Later",
+    "lower": "Earlier",
+    "years": true,
+    "minRatio": 1.0,
+    "cards": [
+      {
+        "id": "nigeria-nollywood-living-in-bondage",
+        "name": "Living in Bondage",
+        "detail": "Nollywood film",
+        "emoji": "🎬",
+        "value": 1992,
+        "year": 1992,
+        "source": "IMDb"
+      },
+      {
+        "id": "nigeria-nollywood-glamour-girls",
+        "name": "Glamour Girls",
+        "detail": "Nollywood film",
+        "emoji": "🎬",
+        "value": 1994,
+        "year": 1994,
+        "source": "IMDb"
+      },
+      {
+        "id": "nigeria-nollywood-saworoide",
+        "name": "Saworoide",
+        "detail": "Nollywood film",
+        "emoji": "🎬",
+        "value": 1999,
+        "year": 1999,
+        "source": "IMDb"
+      },
+      {
+        "id": "nigeria-nollywood-osuofia-in-london",
+        "name": "Osuofia in London",
+        "detail": "Nollywood film",
+        "emoji": "🎬",
+        "value": 2003,
+        "year": 2003,
+        "source": "IMDb"
+      },
+      {
+        "id": "nigeria-nollywood-the-figurine",
+        "name": "The Figurine",
+        "detail": "Nollywood film",
+        "emoji": "🎬",
+        "value": 2009,
+        "year": 2009,
+        "source": "IMDb"
+      },
+      {
+        "id": "nigeria-nollywood-ije-the-journey",
+        "name": "Ije: The Journey",
+        "detail": "Nollywood film",
+        "emoji": "🎬",
+        "value": 2010,
+        "year": 2010,
+        "source": "IMDb"
+      },
+      {
+        "id": "nigeria-nollywood-phone-swap",
+        "name": "Phone Swap",
+        "detail": "Nollywood film",
+        "emoji": "🎬",
+        "value": 2012,
+        "year": 2012,
+        "source": "IMDb"
+      },
+      {
+        "id": "nigeria-nollywood-half-of-a-yellow-sun",
+        "name": "Half of a Yellow Sun",
+        "detail": "Nollywood film",
+        "emoji": "🎬",
+        "value": 2013,
+        "year": 2013,
+        "source": "IMDb"
+      },
+      {
+        "id": "nigeria-nollywood-october-1",
+        "name": "October 1",
+        "detail": "Nollywood film",
+        "emoji": "🎬",
+        "value": 2014,
+        "year": 2014,
+        "source": "IMDb"
+      },
+      {
+        "id": "nigeria-nollywood-30-days-in-atlanta",
+        "name": "30 Days in Atlanta",
+        "detail": "Nollywood film",
+        "emoji": "🎬",
+        "value": 2014,
+        "year": 2014,
+        "source": "IMDb"
+      },
+      {
+        "id": "nigeria-nollywood-the-wedding-party",
+        "name": "The Wedding Party",
+        "detail": "Nollywood film",
+        "emoji": "🎬",
+        "value": 2016,
+        "year": 2016,
+        "source": "IMDb"
+      },
+      {
+        "id": "nigeria-nollywood-93-days",
+        "name": "93 Days",
+        "detail": "Nollywood film",
+        "emoji": "🎬",
+        "value": 2016,
+        "year": 2016,
+        "source": "IMDb"
+      },
+      {
+        "id": "nigeria-nollywood-king-of-boys",
+        "name": "King of Boys",
+        "detail": "Nollywood film",
+        "emoji": "🎬",
+        "value": 2018,
+        "year": 2018,
+        "source": "IMDb"
+      },
+      {
+        "id": "nigeria-nollywood-lionheart",
+        "name": "Lionheart",
+        "detail": "Nollywood film",
+        "emoji": "🎬",
+        "value": 2018,
+        "year": 2018,
+        "source": "IMDb"
+      },
+      {
+        "id": "nigeria-nollywood-living-in-bondage-breaking-free",
+        "name": "Living in Bondage: Breaking Free",
+        "detail": "Nollywood film",
+        "emoji": "🎬",
+        "value": 2019,
+        "year": 2019,
+        "source": "IMDb"
+      },
+      {
+        "id": "nigeria-nollywood-citation",
+        "name": "Citation",
+        "detail": "Nollywood film",
+        "emoji": "🎬",
+        "value": 2020,
+        "year": 2020,
+        "source": "IMDb"
+      },
+      {
+        "id": "nigeria-nollywood-anikulapo",
+        "name": "Anikulapo",
+        "detail": "Nollywood film",
+        "emoji": "🎬",
+        "value": 2022,
+        "year": 2022,
+        "source": "IMDb"
+      },
+      {
+        "id": "nigeria-nollywood-brotherhood",
+        "name": "Brotherhood",
+        "detail": "Nollywood film",
+        "emoji": "🎬",
+        "value": 2022,
+        "year": 2022,
+        "source": "IMDb"
+      },
+      {
+        "id": "nigeria-nollywood-a-tribe-called-judah",
+        "name": "A Tribe Called Judah",
+        "detail": "Nollywood film",
+        "emoji": "🎬",
+        "value": 2023,
+        "year": 2023,
+        "source": "IMDb"
+      },
+      {
+        "id": "nigeria-nollywood-jagun-jagun",
+        "name": "Jagun Jagun",
+        "detail": "Nollywood film",
+        "emoji": "🎬",
+        "value": 2023,
+        "year": 2023,
+        "source": "IMDb"
+      },
+      {
+        "id": "nigeria-nollywood-the-black-book",
+        "name": "The Black Book",
+        "detail": "Nollywood film",
+        "emoji": "🎬",
+        "value": 2023,
+        "year": 2023,
+        "source": "IMDb"
+      },
+      {
+        "id": "nigeria-nollywood-everybody-loves-jenifa",
+        "name": "Everybody Loves Jenifa",
+        "detail": "Nollywood film",
+        "emoji": "🎬",
+        "value": 2024,
+        "year": 2024,
+        "source": "IMDb"
+      }
+    ]
+  }
+]

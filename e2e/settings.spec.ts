@@ -163,7 +163,7 @@ for (const viewport of [
     await expect(page).toHaveURL(/kind=brain$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Brain Games");
     await expect(page.getByRole("list", { name: "Brain Games" }).getByRole("listitem")).toHaveCount(
-      2,
+      3,
     );
   });
 }

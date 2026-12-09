@@ -1,0 +1,1004 @@
+[
+  {
+    "id": "movies-box-office",
+    "category": "movies",
+    "label": "Worldwide box office",
+    "prefix": "$",
+    "suffix": "",
+    "higher": "More money",
+    "lower": "Less money",
+    "years": false,
+    "minRatio": 1.06,
+    "cards": [
+      {
+        "id": "movies-box-office-avatar",
+        "name": "Avatar",
+        "detail": "Film, 2009",
+        "emoji": "🎟️",
+        "value": 2920000000,
+        "year": 2009,
+        "source": "Box Office Mojo"
+      },
+      {
+        "id": "movies-box-office-avengers-endgame",
+        "name": "Avengers: Endgame",
+        "detail": "Film, 2019",
+        "emoji": "🎟️",
+        "value": 2800000000,
+        "year": 2019,
+        "source": "Box Office Mojo"
+      },
+      {
+        "id": "movies-box-office-avatar-the-way-of-water",
+        "name": "Avatar: The Way of Water",
+        "detail": "Film, 2022",
+        "emoji": "🎟️",
+        "value": 2320000000,
+        "year": 2022,
+        "source": "Box Office Mojo"
+      },
+      {
+        "id": "movies-box-office-titanic",
+        "name": "Titanic",
+        "detail": "Film, 1997",
+        "emoji": "🎟️",
+        "value": 2260000000,
+        "year": 1997,
+        "source": "Box Office Mojo"
+      },
+      {
+        "id": "movies-box-office-star-wars-the-force-awakens",
+        "name": "Star Wars: The Force Awakens",
+        "detail": "Film, 2015",
+        "emoji": "🎟️",
+        "value": 2070000000,
+        "year": 2015,
+        "source": "Box Office Mojo"
+      },
+      {
+        "id": "movies-box-office-avengers-infinity-war",
+        "name": "Avengers: Infinity War",
+        "detail": "Film, 2018",
+        "emoji": "🎟️",
+        "value": 2050000000,
+        "year": 2018,
+        "source": "Box Office Mojo"
+      },
+      {
+        "id": "movies-box-office-spider-man-no-way-home",
+        "name": "Spider-Man: No Way Home",
+        "detail": "Film, 2021",
+        "emoji": "🎟️",
+        "value": 1920000000,
+        "year": 2021,
+        "source": "Box Office Mojo"
+      },
+      {
+        "id": "movies-box-office-inside-out-2",
+        "name": "Inside Out 2",
+        "detail": "Film, 2024",
+        "emoji": "🎟️",
+        "value": 1700000000,
+        "year": 2024,
+        "source": "Box Office Mojo"
+      },
+      {
+        "id": "movies-box-office-jurassic-world",
+        "name": "Jurassic World",
+        "detail": "Film, 2015",
+        "emoji": "🎟️",
+        "value": 1670000000,
+        "year": 2015,
+        "source": "Box Office Mojo"
+      },
+      {
+        "id": "movies-box-office-the-lion-king",
+        "name": "The Lion King",
+        "detail": "Film, 2019",
+        "emoji": "🎟️",
+        "value": 1660000000,
+        "year": 2019,
+        "source": "Box Office Mojo"
+      },
+      {
+        "id": "movies-box-office-the-avengers",
+        "name": "The Avengers",
+        "detail": "Film, 2012",
+        "emoji": "🎟️",
+        "value": 1520000000,
+        "year": 2012,
+        "source": "Box Office Mojo"
+      },
+      {
+        "id": "movies-box-office-top-gun-maverick",
+        "name": "Top Gun: Maverick",
+        "detail": "Film, 2022",
+        "emoji": "🎟️",
+        "value": 1500000000,
+        "year": 2022,
+        "source": "Box Office Mojo"
+      },
+      {
+        "id": "movies-box-office-frozen-ii",
+        "name": "Frozen II",
+        "detail": "Film, 2019",
+        "emoji": "🎟️",
+        "value": 1450000000,
+        "year": 2019,
+        "source": "Box Office Mojo"
+      },
+      {
+        "id": "movies-box-office-barbie",
+        "name": "Barbie",
+        "detail": "Film, 2023",
+        "emoji": "🎟️",
+        "value": 1450000000,
+        "year": 2023,
+        "source": "Box Office Mojo"
+      },
+      {
+        "id": "movies-box-office-avengers-age-of-ultron",
+        "name": "Avengers: Age of Ultron",
+        "detail": "Film, 2015",
+        "emoji": "🎟️",
+        "value": 1400000000,
+        "year": 2015,
+        "source": "Box Office Mojo"
+      },
+      {
+        "id": "movies-box-office-the-super-mario-bros-movie",
+        "name": "The Super Mario Bros. Movie",
+        "detail": "Film, 2023",
+        "emoji": "🎟️",
+        "value": 1360000000,
+        "year": 2023,
+        "source": "Box Office Mojo"
+      },
+      {
+        "id": "movies-box-office-black-panther",
+        "name": "Black Panther",
+        "detail": "Film, 2018",
+        "emoji": "🎟️",
+        "value": 1350000000,
+        "year": 2018,
+        "source": "Box Office Mojo"
+      },
+      {
+        "id": "movies-box-office-harry-potter-and-the-deathly-hallows-part-2",
+        "name": "Harry Potter and the Deathly Hallows – Part 2",
+        "detail": "Film, 2011",
+        "emoji": "🎟️",
+        "value": 1340000000,
+        "year": 2011,
+        "source": "Box Office Mojo"
+      },
+      {
+        "id": "movies-box-office-star-wars-the-last-jedi",
+        "name": "Star Wars: The Last Jedi",
+        "detail": "Film, 2017",
+        "emoji": "🎟️",
+        "value": 1330000000,
+        "year": 2017,
+        "source": "Box Office Mojo"
+      },
+      {
+        "id": "movies-box-office-frozen",
+        "name": "Frozen",
+        "detail": "Film, 2013",
+        "emoji": "🎟️",
+        "value": 1290000000,
+        "year": 2013,
+        "source": "Box Office Mojo"
+      },
+      {
+        "id": "movies-box-office-beauty-and-the-beast",
+        "name": "Beauty and the Beast",
+        "detail": "Film, 2017",
+        "emoji": "🎟️",
+        "value": 1270000000,
+        "year": 2017,
+        "source": "Box Office Mojo"
+      },
+      {
+        "id": "movies-box-office-incredibles-2",
+        "name": "Incredibles 2",
+        "detail": "Film, 2018",
+        "emoji": "🎟️",
+        "value": 1240000000,
+        "year": 2018,
+        "source": "Box Office Mojo"
+      },
+      {
+        "id": "movies-box-office-iron-man-3",
+        "name": "Iron Man 3",
+        "detail": "Film, 2013",
+        "emoji": "🎟️",
+        "value": 1210000000,
+        "year": 2013,
+        "source": "Box Office Mojo"
+      },
+      {
+        "id": "movies-box-office-minions",
+        "name": "Minions",
+        "detail": "Film, 2015",
+        "emoji": "🎟️",
+        "value": 1160000000,
+        "year": 2015,
+        "source": "Box Office Mojo"
+      },
+      {
+        "id": "movies-box-office-aquaman",
+        "name": "Aquaman",
+        "detail": "Film, 2018",
+        "emoji": "🎟️",
+        "value": 1150000000,
+        "year": 2018,
+        "source": "Box Office Mojo"
+      },
+      {
+        "id": "movies-box-office-captain-marvel",
+        "name": "Captain Marvel",
+        "detail": "Film, 2019",
+        "emoji": "🎟️",
+        "value": 1130000000,
+        "year": 2019,
+        "source": "Box Office Mojo"
+      },
+      {
+        "id": "movies-box-office-skyfall",
+        "name": "Skyfall",
+        "detail": "Film, 2012",
+        "emoji": "🎟️",
+        "value": 1110000000,
+        "year": 2012,
+        "source": "Box Office Mojo"
+      },
+      {
+        "id": "movies-box-office-joker",
+        "name": "Joker",
+        "detail": "Film, 2019",
+        "emoji": "🎟️",
+        "value": 1080000000,
+        "year": 2019,
+        "source": "Box Office Mojo"
+      },
+      {
+        "id": "movies-box-office-toy-story-4",
+        "name": "Toy Story 4",
+        "detail": "Film, 2019",
+        "emoji": "🎟️",
+        "value": 1070000000,
+        "year": 2019,
+        "source": "Box Office Mojo"
+      },
+      {
+        "id": "movies-box-office-finding-dory",
+        "name": "Finding Dory",
+        "detail": "Film, 2016",
+        "emoji": "🎟️",
+        "value": 1030000000,
+        "year": 2016,
+        "source": "Box Office Mojo"
+      },
+      {
+        "id": "movies-box-office-oppenheimer",
+        "name": "Oppenheimer",
+        "detail": "Film, 2023",
+        "emoji": "🎟️",
+        "value": 980000000,
+        "year": 2023,
+        "source": "Box Office Mojo"
+      },
+      {
+        "id": "movies-box-office-shrek-2",
+        "name": "Shrek 2",
+        "detail": "Film, 2004",
+        "emoji": "🎟️",
+        "value": 930000000,
+        "year": 2004,
+        "source": "Box Office Mojo"
+      },
+      {
+        "id": "movies-box-office-black-panther-wakanda-forever",
+        "name": "Black Panther: Wakanda Forever",
+        "detail": "Film, 2022",
+        "emoji": "🎟️",
+        "value": 860000000,
+        "year": 2022,
+        "source": "Box Office Mojo"
+      },
+      {
+        "id": "movies-box-office-inception",
+        "name": "Inception",
+        "detail": "Film, 2010",
+        "emoji": "🎟️",
+        "value": 840000000,
+        "year": 2010,
+        "source": "Box Office Mojo"
+      },
+      {
+        "id": "movies-box-office-coco",
+        "name": "Coco",
+        "detail": "Film, 2017",
+        "emoji": "🎟️",
+        "value": 810000000,
+        "year": 2017,
+        "source": "Box Office Mojo"
+      },
+      {
+        "id": "movies-box-office-e-t-the-extra-terrestrial",
+        "name": "E.T. the Extra-Terrestrial",
+        "detail": "Film, 1982",
+        "emoji": "🎟️",
+        "value": 790000000,
+        "year": 1982,
+        "source": "Box Office Mojo"
+      },
+      {
+        "id": "movies-box-office-up",
+        "name": "Up",
+        "detail": "Film, 2009",
+        "emoji": "🎟️",
+        "value": 740000000,
+        "year": 2009,
+        "source": "Box Office Mojo"
+      },
+      {
+        "id": "movies-box-office-home-alone",
+        "name": "Home Alone",
+        "detail": "Film, 1990",
+        "emoji": "🎟️",
+        "value": 480000000,
+        "year": 1990,
+        "source": "Box Office Mojo"
+      },
+      {
+        "id": "movies-box-office-the-matrix",
+        "name": "The Matrix",
+        "detail": "Film, 1999",
+        "emoji": "🎟️",
+        "value": 470000000,
+        "year": 1999,
+        "source": "Box Office Mojo"
+      }
+    ]
+  },
+  {
+    "id": "movies-oscars",
+    "category": "movies",
+    "label": "Oscars won",
+    "prefix": "",
+    "suffix": "Oscars",
+    "higher": "More Oscars",
+    "lower": "Fewer Oscars",
+    "years": false,
+    "minRatio": 1.0,
+    "cards": [
+      {
+        "id": "movies-oscars-ben-hur",
+        "name": "Ben-Hur",
+        "detail": "Film, 1959",
+        "emoji": "🏆",
+        "value": 11,
+        "year": 1959,
+        "source": "Academy of Motion Picture Arts and Sciences"
+      },
+      {
+        "id": "movies-oscars-titanic",
+        "name": "Titanic",
+        "detail": "Film, 1997",
+        "emoji": "🏆",
+        "value": 11,
+        "year": 1997,
+        "source": "Academy of Motion Picture Arts and Sciences"
+      },
+      {
+        "id": "movies-oscars-the-lord-of-the-rings-the-return-of-the-king",
+        "name": "The Lord of the Rings: The Return of the King",
+        "detail": "Film, 2003",
+        "emoji": "🏆",
+        "value": 11,
+        "year": 2003,
+        "source": "Academy of Motion Picture Arts and Sciences"
+      },
+      {
+        "id": "movies-oscars-west-side-story",
+        "name": "West Side Story",
+        "detail": "Film, 1961",
+        "emoji": "🏆",
+        "value": 10,
+        "year": 1961,
+        "source": "Academy of Motion Picture Arts and Sciences"
+      },
+      {
+        "id": "movies-oscars-gigi",
+        "name": "Gigi",
+        "detail": "Film, 1958",
+        "emoji": "🏆",
+        "value": 9,
+        "year": 1958,
+        "source": "Academy of Motion Picture Arts and Sciences"
+      },
+      {
+        "id": "movies-oscars-the-last-emperor",
+        "name": "The Last Emperor",
+        "detail": "Film, 1987",
+        "emoji": "🏆",
+        "value": 9,
+        "year": 1987,
+        "source": "Academy of Motion Picture Arts and Sciences"
+      },
+      {
+        "id": "movies-oscars-the-english-patient",
+        "name": "The English Patient",
+        "detail": "Film, 1996",
+        "emoji": "🏆",
+        "value": 9,
+        "year": 1996,
+        "source": "Academy of Motion Picture Arts and Sciences"
+      },
+      {
+        "id": "movies-oscars-gone-with-the-wind",
+        "name": "Gone with the Wind",
+        "detail": "Film, 1939",
+        "emoji": "🏆",
+        "value": 8,
+        "year": 1939,
+        "source": "Academy of Motion Picture Arts and Sciences"
+      },
+      {
+        "id": "movies-oscars-on-the-waterfront",
+        "name": "On the Waterfront",
+        "detail": "Film, 1954",
+        "emoji": "🏆",
+        "value": 8,
+        "year": 1954,
+        "source": "Academy of Motion Picture Arts and Sciences"
+      },
+      {
+        "id": "movies-oscars-my-fair-lady",
+        "name": "My Fair Lady",
+        "detail": "Film, 1964",
+        "emoji": "🏆",
+        "value": 8,
+        "year": 1964,
+        "source": "Academy of Motion Picture Arts and Sciences"
+      },
+      {
+        "id": "movies-oscars-cabaret",
+        "name": "Cabaret",
+        "detail": "Film, 1972",
+        "emoji": "🏆",
+        "value": 8,
+        "year": 1972,
+        "source": "Academy of Motion Picture Arts and Sciences"
+      },
+      {
+        "id": "movies-oscars-gandhi",
+        "name": "Gandhi",
+        "detail": "Film, 1982",
+        "emoji": "🏆",
+        "value": 8,
+        "year": 1982,
+        "source": "Academy of Motion Picture Arts and Sciences"
+      },
+      {
+        "id": "movies-oscars-amadeus",
+        "name": "Amadeus",
+        "detail": "Film, 1984",
+        "emoji": "🏆",
+        "value": 8,
+        "year": 1984,
+        "source": "Academy of Motion Picture Arts and Sciences"
+      },
+      {
+        "id": "movies-oscars-slumdog-millionaire",
+        "name": "Slumdog Millionaire",
+        "detail": "Film, 2008",
+        "emoji": "🏆",
+        "value": 8,
+        "year": 2008,
+        "source": "Academy of Motion Picture Arts and Sciences"
+      },
+      {
+        "id": "movies-oscars-lawrence-of-arabia",
+        "name": "Lawrence of Arabia",
+        "detail": "Film, 1962",
+        "emoji": "🏆",
+        "value": 7,
+        "year": 1962,
+        "source": "Academy of Motion Picture Arts and Sciences"
+      },
+      {
+        "id": "movies-oscars-patton",
+        "name": "Patton",
+        "detail": "Film, 1970",
+        "emoji": "🏆",
+        "value": 7,
+        "year": 1970,
+        "source": "Academy of Motion Picture Arts and Sciences"
+      },
+      {
+        "id": "movies-oscars-the-sting",
+        "name": "The Sting",
+        "detail": "Film, 1973",
+        "emoji": "🏆",
+        "value": 7,
+        "year": 1973,
+        "source": "Academy of Motion Picture Arts and Sciences"
+      },
+      {
+        "id": "movies-oscars-out-of-africa",
+        "name": "Out of Africa",
+        "detail": "Film, 1985",
+        "emoji": "🏆",
+        "value": 7,
+        "year": 1985,
+        "source": "Academy of Motion Picture Arts and Sciences"
+      },
+      {
+        "id": "movies-oscars-dances-with-wolves",
+        "name": "Dances with Wolves",
+        "detail": "Film, 1990",
+        "emoji": "🏆",
+        "value": 7,
+        "year": 1990,
+        "source": "Academy of Motion Picture Arts and Sciences"
+      },
+      {
+        "id": "movies-oscars-schindler-s-list",
+        "name": "Schindler's List",
+        "detail": "Film, 1993",
+        "emoji": "🏆",
+        "value": 7,
+        "year": 1993,
+        "source": "Academy of Motion Picture Arts and Sciences"
+      },
+      {
+        "id": "movies-oscars-shakespeare-in-love",
+        "name": "Shakespeare in Love",
+        "detail": "Film, 1998",
+        "emoji": "🏆",
+        "value": 7,
+        "year": 1998,
+        "source": "Academy of Motion Picture Arts and Sciences"
+      },
+      {
+        "id": "movies-oscars-gravity",
+        "name": "Gravity",
+        "detail": "Film, 2013",
+        "emoji": "🏆",
+        "value": 7,
+        "year": 2013,
+        "source": "Academy of Motion Picture Arts and Sciences"
+      },
+      {
+        "id": "movies-oscars-everything-everywhere-all-at-once",
+        "name": "Everything Everywhere All at Once",
+        "detail": "Film, 2022",
+        "emoji": "🏆",
+        "value": 7,
+        "year": 2022,
+        "source": "Academy of Motion Picture Arts and Sciences"
+      },
+      {
+        "id": "movies-oscars-oppenheimer",
+        "name": "Oppenheimer",
+        "detail": "Film, 2023",
+        "emoji": "🏆",
+        "value": 7,
+        "year": 2023,
+        "source": "Academy of Motion Picture Arts and Sciences"
+      },
+      {
+        "id": "movies-oscars-star-wars",
+        "name": "Star Wars",
+        "detail": "Film, 1977",
+        "emoji": "🏆",
+        "value": 6,
+        "year": 1977,
+        "source": "Academy of Motion Picture Arts and Sciences"
+      },
+      {
+        "id": "movies-oscars-forrest-gump",
+        "name": "Forrest Gump",
+        "detail": "Film, 1994",
+        "emoji": "🏆",
+        "value": 6,
+        "year": 1994,
+        "source": "Academy of Motion Picture Arts and Sciences"
+      },
+      {
+        "id": "movies-oscars-mad-max-fury-road",
+        "name": "Mad Max: Fury Road",
+        "detail": "Film, 2015",
+        "emoji": "🏆",
+        "value": 6,
+        "year": 2015,
+        "source": "Academy of Motion Picture Arts and Sciences"
+      },
+      {
+        "id": "movies-oscars-la-la-land",
+        "name": "La La Land",
+        "detail": "Film, 2016",
+        "emoji": "🏆",
+        "value": 6,
+        "year": 2016,
+        "source": "Academy of Motion Picture Arts and Sciences"
+      },
+      {
+        "id": "movies-oscars-parasite",
+        "name": "Parasite",
+        "detail": "Film, 2019",
+        "emoji": "🏆",
+        "value": 4,
+        "year": 2019,
+        "source": "Academy of Motion Picture Arts and Sciences"
+      },
+      {
+        "id": "movies-oscars-inception",
+        "name": "Inception",
+        "detail": "Film, 2010",
+        "emoji": "🏆",
+        "value": 4,
+        "year": 2010,
+        "source": "Academy of Motion Picture Arts and Sciences"
+      },
+      {
+        "id": "movies-oscars-the-godfather",
+        "name": "The Godfather",
+        "detail": "Film, 1972",
+        "emoji": "🏆",
+        "value": 3,
+        "year": 1972,
+        "source": "Academy of Motion Picture Arts and Sciences"
+      },
+      {
+        "id": "movies-oscars-casablanca",
+        "name": "Casablanca",
+        "detail": "Film, 1942",
+        "emoji": "🏆",
+        "value": 3,
+        "year": 1942,
+        "source": "Academy of Motion Picture Arts and Sciences"
+      },
+      {
+        "id": "movies-oscars-jaws",
+        "name": "Jaws",
+        "detail": "Film, 1975",
+        "emoji": "🏆",
+        "value": 3,
+        "year": 1975,
+        "source": "Academy of Motion Picture Arts and Sciences"
+      },
+      {
+        "id": "movies-oscars-black-panther",
+        "name": "Black Panther",
+        "detail": "Film, 2018",
+        "emoji": "🏆",
+        "value": 3,
+        "year": 2018,
+        "source": "Academy of Motion Picture Arts and Sciences"
+      },
+      {
+        "id": "movies-oscars-avatar",
+        "name": "Avatar",
+        "detail": "Film, 2009",
+        "emoji": "🏆",
+        "value": 3,
+        "year": 2009,
+        "source": "Academy of Motion Picture Arts and Sciences"
+      },
+      {
+        "id": "movies-oscars-the-dark-knight",
+        "name": "The Dark Knight",
+        "detail": "Film, 2008",
+        "emoji": "🏆",
+        "value": 2,
+        "year": 2008,
+        "source": "Academy of Motion Picture Arts and Sciences"
+      },
+      {
+        "id": "movies-oscars-frozen",
+        "name": "Frozen",
+        "detail": "Film, 2013",
+        "emoji": "🏆",
+        "value": 2,
+        "year": 2013,
+        "source": "Academy of Motion Picture Arts and Sciences"
+      },
+      {
+        "id": "movies-oscars-the-lion-king",
+        "name": "The Lion King",
+        "detail": "Film, 1994",
+        "emoji": "🏆",
+        "value": 2,
+        "year": 1994,
+        "source": "Academy of Motion Picture Arts and Sciences"
+      }
+    ]
+  },
+  {
+    "id": "movies-runtime",
+    "category": "movies",
+    "label": "Running time",
+    "prefix": "",
+    "suffix": "minutes",
+    "higher": "Longer",
+    "lower": "Shorter",
+    "years": false,
+    "minRatio": 1.03,
+    "cards": [
+      {
+        "id": "movies-runtime-gone-with-the-wind",
+        "name": "Gone with the Wind",
+        "detail": "Film, 1939",
+        "emoji": "⏱️",
+        "value": 238,
+        "year": 1939,
+        "source": "IMDb (theatrical cut)"
+      },
+      {
+        "id": "movies-runtime-lawrence-of-arabia",
+        "name": "Lawrence of Arabia",
+        "detail": "Film, 1962",
+        "emoji": "⏱️",
+        "value": 222,
+        "year": 1962,
+        "source": "IMDb (theatrical cut)"
+      },
+      {
+        "id": "movies-runtime-the-lord-of-the-rings-the-return-of-the-king",
+        "name": "The Lord of the Rings: The Return of the King",
+        "detail": "Film, 2003",
+        "emoji": "⏱️",
+        "value": 201,
+        "year": 2003,
+        "source": "IMDb (theatrical cut)"
+      },
+      {
+        "id": "movies-runtime-schindler-s-list",
+        "name": "Schindler's List",
+        "detail": "Film, 1993",
+        "emoji": "⏱️",
+        "value": 195,
+        "year": 1993,
+        "source": "IMDb (theatrical cut)"
+      },
+      {
+        "id": "movies-runtime-titanic",
+        "name": "Titanic",
+        "detail": "Film, 1997",
+        "emoji": "⏱️",
+        "value": 194,
+        "year": 1997,
+        "source": "IMDb (theatrical cut)"
+      },
+      {
+        "id": "movies-runtime-avengers-endgame",
+        "name": "Avengers: Endgame",
+        "detail": "Film, 2019",
+        "emoji": "⏱️",
+        "value": 181,
+        "year": 2019,
+        "source": "IMDb (theatrical cut)"
+      },
+      {
+        "id": "movies-runtime-oppenheimer",
+        "name": "Oppenheimer",
+        "detail": "Film, 2023",
+        "emoji": "⏱️",
+        "value": 180,
+        "year": 2023,
+        "source": "IMDb (theatrical cut)"
+      },
+      {
+        "id": "movies-runtime-the-godfather",
+        "name": "The Godfather",
+        "detail": "Film, 1972",
+        "emoji": "⏱️",
+        "value": 175,
+        "year": 1972,
+        "source": "IMDb (theatrical cut)"
+      },
+      {
+        "id": "movies-runtime-interstellar",
+        "name": "Interstellar",
+        "detail": "Film, 2014",
+        "emoji": "⏱️",
+        "value": 169,
+        "year": 2014,
+        "source": "IMDb (theatrical cut)"
+      },
+      {
+        "id": "movies-runtime-avatar",
+        "name": "Avatar",
+        "detail": "Film, 2009",
+        "emoji": "⏱️",
+        "value": 162,
+        "year": 2009,
+        "source": "IMDb (theatrical cut)"
+      },
+      {
+        "id": "movies-runtime-the-dark-knight",
+        "name": "The Dark Knight",
+        "detail": "Film, 2008",
+        "emoji": "⏱️",
+        "value": 152,
+        "year": 2008,
+        "source": "IMDb (theatrical cut)"
+      },
+      {
+        "id": "movies-runtime-inception",
+        "name": "Inception",
+        "detail": "Film, 2010",
+        "emoji": "⏱️",
+        "value": 148,
+        "year": 2010,
+        "source": "IMDb (theatrical cut)"
+      },
+      {
+        "id": "movies-runtime-forrest-gump",
+        "name": "Forrest Gump",
+        "detail": "Film, 1994",
+        "emoji": "⏱️",
+        "value": 142,
+        "year": 1994,
+        "source": "IMDb (theatrical cut)"
+      },
+      {
+        "id": "movies-runtime-the-matrix",
+        "name": "The Matrix",
+        "detail": "Film, 1999",
+        "emoji": "⏱️",
+        "value": 136,
+        "year": 1999,
+        "source": "IMDb (theatrical cut)"
+      },
+      {
+        "id": "movies-runtime-black-panther",
+        "name": "Black Panther",
+        "detail": "Film, 2018",
+        "emoji": "⏱️",
+        "value": 134,
+        "year": 2018,
+        "source": "IMDb (theatrical cut)"
+      },
+      {
+        "id": "movies-runtime-parasite",
+        "name": "Parasite",
+        "detail": "Film, 2019",
+        "emoji": "⏱️",
+        "value": 132,
+        "year": 2019,
+        "source": "IMDb (theatrical cut)"
+      },
+      {
+        "id": "movies-runtime-jurassic-park",
+        "name": "Jurassic Park",
+        "detail": "Film, 1993",
+        "emoji": "⏱️",
+        "value": 127,
+        "year": 1993,
+        "source": "IMDb (theatrical cut)"
+      },
+      {
+        "id": "movies-runtime-spirited-away",
+        "name": "Spirited Away",
+        "detail": "Film, 2001",
+        "emoji": "⏱️",
+        "value": 125,
+        "year": 2001,
+        "source": "IMDb (theatrical cut)"
+      },
+      {
+        "id": "movies-runtime-jaws",
+        "name": "Jaws",
+        "detail": "Film, 1975",
+        "emoji": "⏱️",
+        "value": 124,
+        "year": 1975,
+        "source": "IMDb (theatrical cut)"
+      },
+      {
+        "id": "movies-runtime-star-wars",
+        "name": "Star Wars",
+        "detail": "Film, 1977",
+        "emoji": "⏱️",
+        "value": 121,
+        "year": 1977,
+        "source": "IMDb (theatrical cut)"
+      },
+      {
+        "id": "movies-runtime-back-to-the-future",
+        "name": "Back to the Future",
+        "detail": "Film, 1985",
+        "emoji": "⏱️",
+        "value": 116,
+        "year": 1985,
+        "source": "IMDb (theatrical cut)"
+      },
+      {
+        "id": "movies-runtime-e-t-the-extra-terrestrial",
+        "name": "E.T. the Extra-Terrestrial",
+        "detail": "Film, 1982",
+        "emoji": "⏱️",
+        "value": 115,
+        "year": 1982,
+        "source": "IMDb (theatrical cut)"
+      },
+      {
+        "id": "movies-runtime-barbie",
+        "name": "Barbie",
+        "detail": "Film, 2023",
+        "emoji": "⏱️",
+        "value": 114,
+        "year": 2023,
+        "source": "IMDb (theatrical cut)"
+      },
+      {
+        "id": "movies-runtime-home-alone",
+        "name": "Home Alone",
+        "detail": "Film, 1990",
+        "emoji": "⏱️",
+        "value": 103,
+        "year": 1990,
+        "source": "IMDb (theatrical cut)"
+      },
+      {
+        "id": "movies-runtime-frozen",
+        "name": "Frozen",
+        "detail": "Film, 2013",
+        "emoji": "⏱️",
+        "value": 102,
+        "year": 2013,
+        "source": "IMDb (theatrical cut)"
+      },
+      {
+        "id": "movies-runtime-finding-nemo",
+        "name": "Finding Nemo",
+        "detail": "Film, 2003",
+        "emoji": "⏱️",
+        "value": 100,
+        "year": 2003,
+        "source": "IMDb (theatrical cut)"
+      },
+      {
+        "id": "movies-runtime-up",
+        "name": "Up",
+        "detail": "Film, 2009",
+        "emoji": "⏱️",
+        "value": 96,
+        "year": 2009,
+        "source": "IMDb (theatrical cut)"
+      },
+      {
+        "id": "movies-runtime-shrek",
+        "name": "Shrek",
+        "detail": "Film, 2001",
+        "emoji": "⏱️",
+        "value": 90,
+        "year": 2001,
+        "source": "IMDb (theatrical cut)"
+      },
+      {
+        "id": "movies-runtime-the-lion-king",
+        "name": "The Lion King",
+        "detail": "Film, 1994",
+        "emoji": "⏱️",
+        "value": 88,
+        "year": 1994,
+        "source": "IMDb (theatrical cut)"
+      },
+      {
+        "id": "movies-runtime-toy-story",
+        "name": "Toy Story",
+        "detail": "Film, 1995",
+        "emoji": "⏱️",
+        "value": 81,
+        "year": 1995,
+        "source": "IMDb (theatrical cut)"
+      }
+    ]
+  }
+]
