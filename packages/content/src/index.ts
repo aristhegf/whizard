@@ -18,6 +18,10 @@ import {
   type MindReaderSecretTopic,
   type MindReaderTopic,
   type WordChainAnswer,
+  firstLetter,
+  type CategoryClashPack,
+  type CategoryClashRound,
+  type CategoryPack,
   type WordChainContent,
   type WordChainMode,
   type WordChainPack,
@@ -81,10 +85,39 @@ import {
   type StoredWord,
 } from "./schema";
 import wordFile from "./words/words.json";
-import animalsList from "./categories/animals.json";
-import countriesList from "./categories/countries.json";
-import foodsList from "./categories/foods.json";
-import nigerianCitiesList from "./categories/nigerian-cities.json";
+import catAfricanCities from "./categories/african-cities.json";
+import catAfricanCountries from "./categories/african-countries.json";
+import catAfrobeatsWords from "./categories/afrobeats-words.json";
+import catAnimals from "./categories/animals.json";
+import catBirds from "./categories/birds.json";
+import catBodyParts from "./categories/body-parts.json";
+import catCapitalCities from "./categories/capital-cities.json";
+import catCarBrands from "./categories/car-brands.json";
+import catCartoonCharacters from "./categories/cartoon-characters.json";
+import catClothing from "./categories/clothing.json";
+import catColours from "./categories/colours.json";
+import catCountries from "./categories/countries.json";
+import catDrinks from "./categories/drinks.json";
+import catEmotions from "./categories/emotions.json";
+import catFoods from "./categories/foods.json";
+import catFootballClubs from "./categories/football-clubs.json";
+import catFruits from "./categories/fruits.json";
+import catHouseItems from "./categories/house-items.json";
+import catInstruments from "./categories/instruments.json";
+import catJobs from "./categories/jobs.json";
+import catKitchen from "./categories/kitchen.json";
+import catLanguages from "./categories/languages.json";
+import catNaijaSlang from "./categories/naija-slang.json";
+import catNigerianCities from "./categories/nigerian-cities.json";
+import catNigerianFoods from "./categories/nigerian-foods.json";
+import catNigerianNames from "./categories/nigerian-names.json";
+import catNigerianStates from "./categories/nigerian-states.json";
+import catSchoolSubjects from "./categories/school-subjects.json";
+import catSeaCreatures from "./categories/sea-creatures.json";
+import catSports from "./categories/sports.json";
+import catTools from "./categories/tools.json";
+import catToysGames from "./categories/toys-games.json";
+import catTransport from "./categories/transport.json";
 import chainStarters from "./wordChain/starters.json";
 
 export * from "./quality";
@@ -195,26 +228,66 @@ export const MIND_READER_SECRETS: readonly MindReaderSecret[] = Object.values(
  * Chain). An entry is written "Answer|alias|alias".
  */
 export const CATEGORY_FILES: Record<string, unknown> = {
-  animals: animalsList,
-  countries: countriesList,
-  foods: foodsList,
-  "nigerian-cities": nigerianCitiesList,
+  "african-cities": catAfricanCities,
+  "african-countries": catAfricanCountries,
+  "afrobeats-words": catAfrobeatsWords,
+  "animals": catAnimals,
+  "birds": catBirds,
+  "body-parts": catBodyParts,
+  "capital-cities": catCapitalCities,
+  "car-brands": catCarBrands,
+  "cartoon-characters": catCartoonCharacters,
+  "clothing": catClothing,
+  "colours": catColours,
+  "countries": catCountries,
+  "drinks": catDrinks,
+  "emotions": catEmotions,
+  "foods": catFoods,
+  "football-clubs": catFootballClubs,
+  "fruits": catFruits,
+  "house-items": catHouseItems,
+  "instruments": catInstruments,
+  "jobs": catJobs,
+  "kitchen": catKitchen,
+  "languages": catLanguages,
+  "naija-slang": catNaijaSlang,
+  "nigerian-cities": catNigerianCities,
+  "nigerian-foods": catNigerianFoods,
+  "nigerian-names": catNigerianNames,
+  "nigerian-states": catNigerianStates,
+  "school-subjects": catSchoolSubjects,
+  "sea-creatures": catSeaCreatures,
+  "sports": catSports,
+  "tools": catTools,
+  "toys-games": catToysGames,
+  "transport": catTransport,
 };
+
+export interface CategoryListAnswer extends WordChainAnswer {
+  rare: boolean;
+}
 
 export interface CategoryList {
   id: string;
   name: string;
-  answers: WordChainAnswer[];
+  prompt: string;
+  pack: CategoryPack;
+  level: 1 | 2 | 3;
+  answers: CategoryListAnswer[];
 }
 
 export const CATEGORY_LISTS: Readonly<Record<string, CategoryList>> = Object.fromEntries(
   Object.entries(CATEGORY_FILES).map(([id, file]) => {
     const list = storedCategoryListSchema.parse(file);
     const answers = list.answers.map((entry) => {
-      const [answer, ...aliases] = entry.split("|").map((part) => part.trim());
-      return { answer: answer!, aliases };
+      const rare = entry.startsWith("*");
+      const [answer, ...aliases] = entry
+        .replace(/^\*/, "")
+        .split("|")
+        .map((part) => part.trim());
+      return { answer: answer!, aliases, rare };
     });
-    return [id, { id: list.id, name: list.name, answers }];
+    return [id, { ...list, answers }];
   }),
 );
 
@@ -531,6 +604,88 @@ export function drawMindReader(
   return drawByLevel(pool, (s) => s.level, levels, seed, options);
 }
 
+/** A category's answers by the letter they start with, as the game judges it. */
+export function lettersOf(list: CategoryList): Map<string, CategoryListAnswer[]> {
+  const byLetter = new Map<string, CategoryListAnswer[]>();
+  for (const a of list.answers) {
+    const letter = firstLetter(a.answer);
+    if (letter) byLetter.set(letter, [...(byLetter.get(letter) ?? []), a]);
+  }
+  return byLetter;
+}
+
+/** A letter is fair for a category only with at least this many answers starting with it. */
+export const CATEGORY_CLASH_MIN_ANSWERS = 4;
+
+/** The fair letters of a category, the commonest first. */
+export function fairLetters(list: CategoryList): string[] {
+  return [...lettersOf(list).entries()]
+    .filter(([, answers]) => answers.length >= CATEGORY_CLASH_MIN_ANSWERS)
+    .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))
+    .map(([letter]) => letter);
+}
+
+/**
+ * Category Clash's rounds: a category and a fair letter each, no category twice until the pack
+ * runs out, the least used pairs first. With friends, any category and one of its commoner
+ * letters. Solo climbs: broad categories and common letters first, narrow ones and rarer
+ * letters by the end.
+ */
+export function drawCategoryClash(
+  pack: CategoryClashPack,
+  rounds: number,
+  solo: boolean,
+  seed: number,
+  options: DrawOptions = {},
+  lists: readonly CategoryList[] = Object.values(CATEGORY_LISTS),
+): CategoryClashRound[] {
+  const rng = seededRng(seed);
+  const pool = lists.filter((l) => (pack === "mixed" || l.pack === pack) && fairLetters(l).length);
+  if (pool.length === 0) return [];
+  const order = leastUsed(
+    pool.map((l) => ({ ...l, id: `category-clash-${l.id}` })),
+    rng,
+    options,
+  );
+  const picked: CategoryClashRound[] = [];
+  const usedLists: string[] = [];
+  for (let i = 0; i < rounds; i++) {
+    const progress = rounds > 1 ? i / (rounds - 1) : 0;
+    const want = solo ? (progress < 0.34 ? 1 : progress < 0.67 ? 2 : 3) : null;
+    const fresh = order.filter((l) => !usedLists.includes(l.id));
+    const choices = fresh.length > 0 ? fresh : order;
+    const list =
+      want === null
+        ? choices[0]!
+        : [...choices].sort(
+            (a, b) => Math.abs(a.level - want) - Math.abs(b.level - want),
+          )[0]!;
+    usedLists.push(list.id);
+    const letters = fairLetters(list);
+    let letter: string;
+    if (solo) {
+      // From the commonest letter at the start to rarer ones at the end.
+      const at = Math.min(
+        letters.length - 1,
+        Math.floor(progress * (letters.length - 1) + rng() * Math.min(3, letters.length / 4)),
+      );
+      letter = letters[at]!;
+    } else {
+      const common = letters.slice(0, Math.max(1, Math.ceil(letters.length * 0.6)));
+      letter = common[Math.floor(rng() * common.length)]!;
+    }
+    picked.push({
+      // The category, as the room tracks it: the least used come first next game.
+      id: list.id,
+      prompt: list.prompt,
+      categoryId: list.id.replace(/^category-clash-/, ""),
+      letter: letter.toUpperCase(),
+      answers: lettersOf(list).get(letter)!,
+    });
+  }
+  return picked;
+}
+
 /** `questions` is the bank to draw from: the one that ships, or it with admin edits applied. */
 export function drawContent(
   request: ContentRequest,
@@ -561,5 +716,7 @@ export function drawContent(
       return drawMindReader(request.topic, request.levels, seed, options);
     case "word-chain":
       return drawWordChain(request.mode, request.pack, seed, options);
+    case "category-clash":
+      return drawCategoryClash(request.pack, request.rounds, request.solo, seed, options);
   }
 }

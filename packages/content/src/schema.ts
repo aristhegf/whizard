@@ -195,13 +195,11 @@ export type StoredMindReaderEntry = z.infer<typeof storedMindReaderEntrySchema>;
 export const storedCategoryListSchema = z.object({
   id: z.string().regex(/^[a-z-]+$/),
   name: z.string().min(1),
-  /** "Answer|alias|alias". */
-  answers: z
-    .array(
-      z
-        .string()
-        .min(2)
-        .regex(/^[^|]+(\|[^|]+)*$/),
-    )
-    .min(50),
+  /** How a round asks for it: "An animal" (then "beginning with B"). */
+  prompt: z.string().min(3),
+  pack: z.enum(["everyday", "naija", "world", "fun"]),
+  /** 1 broad, 2 middling, 3 narrow: solo Category Clash climbs through them. */
+  level: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+  /** "Answer|alias|alias", with a leading * for a rare answer. */
+  answers: z.array(z.string().min(2).regex(/^\*?[^|*]+(\|[^|*]+)*$/)).min(35),
 });

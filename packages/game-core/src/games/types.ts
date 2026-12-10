@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import type { CategoryClashContentRequest } from "./categoryClash/settings";
 import type { ConnectionsContentRequest } from "./connections/settings";
 import type { EmojiDecoderContentRequest } from "./emojiDecoder/settings";
 import type { ImpostorContentRequest } from "./impostor/settings";
@@ -26,7 +27,8 @@ export type ContentRequest =
   | HowWellContentRequest
   | EmojiDecoderContentRequest
   | MindReaderContentRequest
-  | WordChainContentRequest;
+  | WordChainContentRequest
+  | CategoryClashContentRequest;
 
 /** How a finished game went, for match history. The same shape for every game. */
 export interface GameSummary {
