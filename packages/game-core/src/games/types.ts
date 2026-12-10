@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import type { BluffContentRequest } from "./bluffMaster/settings";
 import type { ConnectionsContentRequest } from "./connections/settings";
 import type { ImpostorContentRequest } from "./impostor/settings";
 import type { HowWellContentRequest } from "./howWell/settings";
@@ -20,7 +21,8 @@ export type ContentRequest =
   | ConnectionsContentRequest
   | MostLikelyToContentRequest
   | ImpostorContentRequest
-  | HowWellContentRequest;
+  | HowWellContentRequest
+  | BluffContentRequest;
 
 /** How a finished game went, for match history. The same shape for every game. */
 export interface GameSummary {

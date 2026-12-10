@@ -1,4 +1,5 @@
 import {
+  BLUFF_TOPIC_IDS,
   CONNECTIONS_GROUP_SIZE,
   IMPOSTOR_CATEGORY_IDS,
   HOW_WELL_NAME_PLACEHOLDER,
@@ -147,3 +148,24 @@ export const storedHowWellSchema = z
   });
 
 export type StoredHowWell = z.infer<typeof storedHowWellSchema>;
+
+const bluffStatementSchema = z.object({
+  text: z.string().min(8).max(100),
+  /** For a truth, why it's true; for the lie, what's really so. */
+  note: z.string().min(8).max(130),
+});
+
+/** A Bluff Master set: two truths and a lie on one topic, with a source for the correction. */
+export const storedBluffSetSchema = z
+  .object({
+    id: z.string().regex(/^bluff-[a-z]+-\d{3}$/),
+    topic: z.enum(BLUFF_TOPIC_IDS).exclude(["mixed"]),
+    truths: z.tuple([bluffStatementSchema, bluffStatementSchema]),
+    lie: bluffStatementSchema,
+    source: z.string().min(3).max(80),
+  })
+  .refine((s) => s.id.startsWith(`bluff-${s.topic}-`), {
+    message: "A set's id must name its topic.",
+  });
+
+export type StoredBluffSet = z.infer<typeof storedBluffSetSchema>;

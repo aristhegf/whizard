@@ -145,6 +145,18 @@ export const CATALOG: CatalogGame[] = [
     starts: "most-likely-to",
   },
   {
+    id: "bluff-master",
+    name: "Bluff Master",
+    description: "Two truths and a lie: can you spot the bluff?",
+    players: "1-20 players",
+    groups: ["party"],
+    art: "/art/games/bluff-master.webp",
+    icon: "eye",
+    colors: ["#ff5fa2", "#3b0f5c"],
+    href: null,
+    starts: "bluff-master",
+  },
+  {
     id: "how-well",
     name: "How Well Do You Know Me?",
     description: "Find out who really knows you",

@@ -1,5 +1,8 @@
 // Server-only: this package contains the answers, so the web app must never import it.
 import {
+  BLUFF_TOPIC_IDS,
+  type BluffSet,
+  type BluffTopic,
   type ConnectionsPuzzle,
   type MostLikelyToPack,
   type MostLikelyToPrompt,
@@ -33,6 +36,7 @@ import nigerianCulture from "./questions/nigerian-culture.json";
 import popCulture from "./questions/pop-culture.json";
 import quran from "./questions/quran.json";
 import science from "./questions/science.json";
+import bluffFile from "./bluff/sets.json";
 import connectionsFile from "./connections/puzzles.json";
 import howWellBestFriends from "./howWell/best-friends.json";
 import howWellCouples from "./howWell/couples.json";
@@ -41,12 +45,14 @@ import howWellFriendGroup from "./howWell/friend-group.json";
 import impostorFile from "./impostor/words.json";
 import mostLikelyToFile from "./prompts/most-likely-to.json";
 import {
+  storedBluffSetSchema,
   storedConnectionsSchema,
   storedHowWellSchema,
   storedImpostorCategorySchema,
   storedMostLikelyToPromptSchema,
   storedQuestionSchema,
   storedWordSchema,
+  type StoredBluffSet,
   type StoredConnections,
   type StoredHowWell,
   type StoredImpostorWord,
@@ -115,6 +121,43 @@ export const HOW_WELL_FILES: Record<HowWellPack, unknown> = {
 export const HOW_WELL_QUESTIONS: readonly StoredHowWell[] = Object.values(HOW_WELL_FILES).flatMap(
   (file) => z.array(storedHowWellSchema).parse(file),
 );
+
+/** Bluff Master's Classic sets: two truths and a lie each. */
+export const BLUFF_SETS: readonly StoredBluffSet[] = z.array(storedBluffSetSchema).parse(bluffFile);
+
+/**
+ * Bluff Master sets, one per round, all different, the least used first (as with questions).
+ * One topic keeps to it; Mixed takes the topics in turn, in an order from the seed.
+ */
+export function drawBluffSets(
+  topic: BluffTopic,
+  count: number,
+  seed: number,
+  options: DrawOptions = {},
+  sets: readonly StoredBluffSet[] = BLUFF_SETS,
+): BluffSet[] {
+  const rng = seededRng(seed);
+  const topics =
+    topic === "mixed"
+      ? shuffled(
+          BLUFF_TOPIC_IDS.filter((t) => t !== "mixed"),
+          rng,
+        )
+      : [topic];
+  const queues = topics.map((t) =>
+    leastUsed(
+      sets.filter((s) => s.topic === t),
+      rng,
+      options,
+    ),
+  );
+  const picked: StoredBluffSet[] = [];
+  for (let i = 0; picked.length < count && i < count * topics.length; i++) {
+    const next = queues[i % topics.length]!.shift();
+    if (next) picked.push(next);
+  }
+  return picked;
+}
 
 export type QuestionCounts = Partial<Record<QuizCategory, Record<QuizDifficulty, number>>>;
 
@@ -380,5 +423,7 @@ export function drawContent(
       return drawImpostorWords(request.pack, request.count, seed, options);
     case "how-well-questions":
       return drawHowWell(request.pack, request.count, seed, options);
+    case "bluff-sets":
+      return drawBluffSets(request.topic, request.count, seed, options);
   }
 }

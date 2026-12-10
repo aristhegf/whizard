@@ -1,3 +1,4 @@
+import { bluffMasterGame } from "./bluffMaster/bluffMaster";
 import { connectionsGame } from "./connections/connections";
 import { impostorGame } from "./impostor/impostor";
 import { howWellGame } from "./howWell/howWell";
@@ -25,6 +26,7 @@ export const GAMES = {
   "most-likely-to": mostLikelyToGame as unknown as AnyGameModule,
   impostor: impostorGame as unknown as AnyGameModule,
   "how-well": howWellGame as unknown as AnyGameModule,
+  "bluff-master": bluffMasterGame as unknown as AnyGameModule,
 } as const;
 
 export type GameId = keyof typeof GAMES;
