@@ -1,6 +1,11 @@
 // Server-only: this package contains the answers, so the web app must never import it.
 import {
   type ConnectionsPuzzle,
+  EMOJI_DECODER_CHOICES,
+  matchesAnswer,
+  type EmojiDecoderCategory,
+  type EmojiPuzzle,
+  type EmojiPuzzleCategory,
   type MostLikelyToPack,
   type MostLikelyToPrompt,
   IMPOSTOR_CATEGORY_IDS,
@@ -45,6 +50,12 @@ import hlMovies from "./higherLower/movies.json";
 import hlMusic from "./higherLower/music.json";
 import hlNigeria from "./higherLower/nigeria.json";
 import hlScience from "./higherLower/science.json";
+import emojiFood from "./emojiDecoder/food.json";
+import emojiMovies from "./emojiDecoder/movies.json";
+import emojiNaija from "./emojiDecoder/naija.json";
+import emojiPlaces from "./emojiDecoder/places.json";
+import emojiSayings from "./emojiDecoder/sayings.json";
+import emojiSongs from "./emojiDecoder/songs.json";
 import howWellBestFriends from "./howWell/best-friends.json";
 import howWellCouples from "./howWell/couples.json";
 import howWellFamily from "./howWell/family.json";
@@ -59,6 +70,7 @@ import mostLikelyToFile from "./prompts/most-likely-to.json";
 import {
   storedConnectionsSchema,
   storedHigherLowerDeckSchema,
+  storedEmojiFileSchema,
   storedHowWellSchema,
   storedImpostorCategorySchema,
   storedMindReaderFileSchema,
@@ -149,6 +161,28 @@ export const HIGHER_LOWER_FILES: Record<Exclude<HigherLowerCategory, "mixed">, u
 export const HIGHER_LOWER_DECKS: readonly StoredHigherLowerDeck[] = Object.values(
   HIGHER_LOWER_FILES,
 ).flatMap((file) => z.array(storedHigherLowerDeckSchema).parse(file));
+/** Emoji Decoder's puzzles, one file per category. */
+export const EMOJI_FILES: Record<EmojiPuzzleCategory, unknown> = {
+  movies: emojiMovies,
+  songs: emojiSongs,
+  sayings: emojiSayings,
+  naija: emojiNaija,
+  food: emojiFood,
+  places: emojiPlaces,
+};
+
+/** Every puzzle, without its decoys: those are picked per game, from the same category. */
+export const EMOJI_PUZZLES: readonly Omit<EmojiPuzzle, "decoys">[] = Object.values(
+  EMOJI_FILES,
+).flatMap((file) => {
+  const { category, puzzles } = storedEmojiFileSchema.parse(file);
+  return puzzles.map((p) => ({
+    id: `emoji-${category}-${slug(p.answer)}`,
+    category: category as EmojiPuzzleCategory,
+    ...p,
+  }));
+});
+
 /** Mind Reader's secrets, one file per topic. */
 export const MIND_READER_FILES: Record<MindReaderSecretTopic, unknown> = {
   animals: mindReaderAnimals,
@@ -488,6 +522,39 @@ export function drawHigherLower(
 }
 
 /**
+ * Emoji Decoder's puzzles, one per round at that round's level, from the category (or every
+ * category for Mixed), the least used first, as with questions. Each comes with wrong answers
+ * from its own category for Easy's multiple choice, none of them another round's answer or one
+ * that would pass for the right one.
+ */
+export function drawEmojiPuzzles(
+  category: EmojiDecoderCategory,
+  levels: readonly Level[],
+  seed: number,
+  options: DrawOptions = {},
+  puzzles: readonly Omit<EmojiPuzzle, "decoys">[] = EMOJI_PUZZLES,
+): EmojiPuzzle[] {
+  const pool = category === "mixed" ? puzzles : puzzles.filter((p) => p.category === category);
+  const picked = drawByLevel(pool, (p) => p.level, levels, seed, options);
+  const used = new Set(picked.map((p) => p.id));
+  const rng = seededRng(seed ^ 0x5eed);
+  return picked.map((p) => ({
+    ...p,
+    decoys: shuffled(
+      puzzles.filter(
+        (other) =>
+          other.category === p.category &&
+          !used.has(other.id) &&
+          !matchesAnswer(other.answer, [p.answer, ...p.aliases]),
+      ),
+      rng,
+    )
+      .slice(0, EMOJI_DECODER_CHOICES - 1)
+      .map((other) => other.answer),
+  }));
+}
+
+/**
  * Mind Reader's secrets, one per round at that round's level, from the topic (or every topic for
  * Mixed), the least used first, as with questions. A level that runs out borrows from the
  * nearest one.
@@ -529,6 +596,8 @@ export function drawContent(
       return drawHowWell(request.pack, request.count, seed, options);
     case "higher-lower-rounds":
       return drawHigherLower(request.category, request.count, seed, options);
+    case "emoji-puzzles":
+      return drawEmojiPuzzles(request.category, request.levels, seed, options);
     case "mind-reader-secrets":
       return drawMindReader(request.topic, request.levels, seed, options);
   }

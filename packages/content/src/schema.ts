@@ -1,6 +1,7 @@
 import {
   CONNECTIONS_GROUP_SIZE,
   HIGHER_LOWER_CATEGORY_IDS,
+  EMOJI_PUZZLE_CATEGORIES,
   IMPOSTOR_CATEGORY_IDS,
   HOW_WELL_NAME_PLACEHOLDER,
   HOW_WELL_PACK_IDS,
@@ -188,6 +189,25 @@ export const storedHigherLowerDeckSchema = z
 
 export type StoredHigherLowerDeck = z.infer<typeof storedHigherLowerDeckSchema>;
 export type StoredHigherLowerCard = z.infer<typeof storedHigherLowerCardSchema>;
+export const EMOJI_ANSWER_MAX = 40;
+export const EMOJI_HOW_MAX = 110;
+
+/** One Emoji Decoder puzzle as it's written in a category's file; its ID comes from its answer. */
+export const storedEmojiPuzzleSchema = z.object({
+  level: z.enum(LEVELS),
+  emojis: z.string().min(1).max(40),
+  answer: z.string().min(2).max(EMOJI_ANSWER_MAX),
+  aliases: z.array(z.string().min(2).max(EMOJI_ANSWER_MAX)),
+  how: z.string().min(8).max(EMOJI_HOW_MAX),
+});
+
+/** One Emoji Decoder category's file: `emojiDecoder/<category>.json`. */
+export const storedEmojiFileSchema = z.object({
+  category: z.enum(EMOJI_PUZZLE_CATEGORIES as [string, ...string[]]),
+  puzzles: z.array(storedEmojiPuzzleSchema),
+});
+
+export type StoredEmojiPuzzle = z.infer<typeof storedEmojiPuzzleSchema>;
 export const MIND_READER_ANSWER_MAX = 32;
 export const MIND_READER_CLUE_MAX = 90;
 export const MIND_READER_FACT_MAX = 160;

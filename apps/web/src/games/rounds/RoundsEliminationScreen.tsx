@@ -1,4 +1,7 @@
 import type {
+  EmojiDecoderEliminationView,
+  EmojiPuzzleView,
+  EmojiReveal,
   RoundsKnockoutStage,
   SpotItEliminationView,
   SpotItPuzzleView,
@@ -9,6 +12,7 @@ import type {
 } from "@whizard/game-core";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CATALOG } from "../../catalog";
+import { EmojiPuzzle, EmojiSpectate } from "../emojiDecoder/EmojiPuzzle";
 import type { RoomClient, RoomSnapshot } from "../../roomClient";
 import { play } from "../../sounds";
 import { useServerNow } from "../../useServerNow";
@@ -47,11 +51,11 @@ import {
 // Word Rush and Spot It in Elimination: everyone on the same word or grid at once, knock-outs
 // between rounds, then a final. The knock-out screens are the quiz's.
 
-type View = WordRushEliminationView | SpotItEliminationView;
+type View = WordRushEliminationView | SpotItEliminationView | EmojiDecoderEliminationView;
 type AnyStage = RoundsKnockoutStage<
-  WordPuzzleView | SpotItPuzzleView,
+  WordPuzzleView | SpotItPuzzleView | EmojiPuzzleView,
   string | number,
-  WordReveal | SpotItReveal
+  WordReveal | SpotItReveal | EmojiReveal
 >;
 type Stage<K extends AnyStage["kind"]> = Extract<AnyStage, { kind: K }>;
 
@@ -77,7 +81,7 @@ export function RoundsEliminationScreen(props: Props) {
     ...props,
     avatarOf: (id) => avatars.get(id) ?? null,
     title: game?.name ?? "Game",
-    noun: view.game === "word-rush" ? "Word" : "Grid",
+    noun: view.game === "word-rush" ? "Word" : view.game === "emoji-decoder" ? "Puzzle" : "Grid",
     art: game?.art ?? "/art/mascot/run.webp",
     colors: game?.colors ?? ["#6b45ff", "#23145a"],
   };
@@ -186,6 +190,15 @@ function Question({ context, stage }: { context: Context; stage: Stage<"question
                 {VERDICTS[stage.myResult.outcome]}
               </PlayVerdict>
             </div>
+          ) : view.game === "emoji-decoder" ? (
+            <EmojiPuzzle
+              puzzle={stage.puzzle as EmojiPuzzleView}
+              tried={stage.tried as string[]}
+              triesLeft={stage.triesLeft}
+              onGuess={guess}
+              onSkip={skip}
+              aside={board}
+            />
           ) : view.game === "word-rush" ? (
             <WordPuzzle
               puzzle={stage.puzzle as WordPuzzleView}
@@ -229,9 +242,12 @@ function Spectate({
   aside,
 }: {
   game: View["game"];
-  puzzle: WordPuzzleView | SpotItPuzzleView;
+  puzzle: WordPuzzleView | SpotItPuzzleView | EmojiPuzzleView;
   aside?: ReactNode;
 }) {
+  if (game === "emoji-decoder") {
+    return <EmojiSpectate puzzle={puzzle as EmojiPuzzleView} aside={aside} />;
+  }
   if (game === "spot-it") {
     const grid = puzzle as SpotItPuzzleView;
     return (
