@@ -251,25 +251,25 @@ export const CATEGORY_FILES: Record<string, unknown> = {
   "african-cities": catAfricanCities,
   "african-countries": catAfricanCountries,
   "afrobeats-words": catAfrobeatsWords,
-  "animals": catAnimals,
-  "birds": catBirds,
+  animals: catAnimals,
+  birds: catBirds,
   "body-parts": catBodyParts,
   "capital-cities": catCapitalCities,
   "car-brands": catCarBrands,
   "cartoon-characters": catCartoonCharacters,
-  "clothing": catClothing,
-  "colours": catColours,
-  "countries": catCountries,
-  "drinks": catDrinks,
-  "emotions": catEmotions,
-  "foods": catFoods,
+  clothing: catClothing,
+  colours: catColours,
+  countries: catCountries,
+  drinks: catDrinks,
+  emotions: catEmotions,
+  foods: catFoods,
   "football-clubs": catFootballClubs,
-  "fruits": catFruits,
+  fruits: catFruits,
   "house-items": catHouseItems,
-  "instruments": catInstruments,
-  "jobs": catJobs,
-  "kitchen": catKitchen,
-  "languages": catLanguages,
+  instruments: catInstruments,
+  jobs: catJobs,
+  kitchen: catKitchen,
+  languages: catLanguages,
   "naija-slang": catNaijaSlang,
   "nigerian-cities": catNigerianCities,
   "nigerian-foods": catNigerianFoods,
@@ -277,10 +277,10 @@ export const CATEGORY_FILES: Record<string, unknown> = {
   "nigerian-states": catNigerianStates,
   "school-subjects": catSchoolSubjects,
   "sea-creatures": catSeaCreatures,
-  "sports": catSports,
-  "tools": catTools,
+  sports: catSports,
+  tools: catTools,
   "toys-games": catToysGames,
-  "transport": catTransport,
+  transport: catTransport,
 };
 
 export interface CategoryListAnswer extends WordChainAnswer {
@@ -693,9 +693,7 @@ export function drawCategoryClash(
     const list =
       want === null
         ? choices[0]!
-        : [...choices].sort(
-            (a, b) => Math.abs(a.level - want) - Math.abs(b.level - want),
-          )[0]!;
+        : [...choices].sort((a, b) => Math.abs(a.level - want) - Math.abs(b.level - want))[0]!;
     usedLists.push(list.id);
     const letters = fairLetters(list);
     let letter: string;

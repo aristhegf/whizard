@@ -311,12 +311,18 @@ function Vote(props: Props & { stage: Stage<"vote"> }) {
             {c.yours ? (
               <span className="pill">Yours</span>
             ) : (
-              <span className="clash-vote-buttons" role="group" aria-label={`Does ${c.text} count?`}>
+              <span
+                className="clash-vote-buttons"
+                role="group"
+                aria-label={`Does ${c.text} count?`}
+              >
                 <button
                   type="button"
                   className={`clash-vote yes${c.myVote === true ? " picked" : ""}`}
                   aria-pressed={c.myVote === true}
-                  onClick={() => client.act({ type: "vote", round: stage.round, key: c.key, accept: true })}
+                  onClick={() =>
+                    client.act({ type: "vote", round: stage.round, key: c.key, accept: true })
+                  }
                 >
                   <Icon name="check" size={18} stroke={3} />
                   <span>Counts</span>
@@ -325,7 +331,9 @@ function Vote(props: Props & { stage: Stage<"vote"> }) {
                   type="button"
                   className={`clash-vote no${c.myVote === false ? " picked" : ""}`}
                   aria-pressed={c.myVote === false}
-                  onClick={() => client.act({ type: "vote", round: stage.round, key: c.key, accept: false })}
+                  onClick={() =>
+                    client.act({ type: "vote", round: stage.round, key: c.key, accept: false })
+                  }
                 >
                   <Icon name="close" size={18} stroke={3} />
                   <span>Doesn’t</span>
@@ -352,7 +360,8 @@ function Reveal(props: Props & { stage: Stage<"reveal"> }) {
   const names = new Map(view.standings.map((s) => [s.playerId, s.nickname]));
   const avatars = new Map(room.players.map((p) => [p.id, p.avatar]));
   const results = [...stage.results].sort(
-    (a, b) => Number(b.playerId === playerId) - Number(a.playerId === playerId) || b.points - a.points,
+    (a, b) =>
+      Number(b.playerId === playerId) - Number(a.playerId === playerId) || b.points - a.points,
   );
   const mine = stage.results.find((r) => r.playerId === playerId);
   const anyRepeat = stage.results.some((r) => r.answers.some((a) => a.status === "repeat"));
@@ -375,7 +384,9 @@ function Reveal(props: Props & { stage: Stage<"reveal"> }) {
                 name={names.get(r.playerId) ?? ""}
                 size={28}
               />
-              <span className="name">{r.playerId === playerId ? "You" : names.get(r.playerId)}</span>
+              <span className="name">
+                {r.playerId === playerId ? "You" : names.get(r.playerId)}
+              </span>
               <span className="pts">+{formatPoints(r.points)}</span>
             </header>
             {r.answers.length === 0 ? (

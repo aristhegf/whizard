@@ -121,6 +121,18 @@ export const CATALOG: CatalogGame[] = [
     starts: "reaction",
   },
   {
+    id: "category-clash",
+    name: "Category Clash",
+    description: "A category, a letter, and only the answers nobody else thought of",
+    players: "1-16 players",
+    groups: ["skill"],
+    art: "/art/games/category-clash.webp",
+    icon: "layers",
+    colors: ["#ff7a45", "#3b1250"],
+    href: null,
+    starts: "category-clash",
+  },
+  {
     id: "word-chain",
     name: "Word Chain",
     description: "Keep the chain going, last letter to first",

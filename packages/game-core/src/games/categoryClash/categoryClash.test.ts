@@ -77,7 +77,9 @@ describe("category clash", () => {
     expect(seen).not.toContain("Bison");
     expect(seen).not.toContain("Baboon");
     const stage = view(s, "bo").stage;
-    expect(stage.kind === "answer" && stage.counts.find((c) => c.playerId === "ada")?.count).toBe(1);
+    expect(stage.kind === "answer" && stage.counts.find((c) => c.playerId === "ada")?.count).toBe(
+      1,
+    );
   });
 
   it("scores Scattergories-style: repeats nothing, unique a bonus, rare extra", () => {
@@ -92,7 +94,10 @@ describe("category clash", () => {
     if (stage.kind !== "reveal") throw new Error(stage.kind);
     const ada = stage.results.find((r) => r.playerId === "ada")!;
     const bo = stage.results.find((r) => r.playerId === "bo")!;
-    expect(ada.answers.find((a) => a.text === "Bear")).toMatchObject({ status: "repeat", points: 0 });
+    expect(ada.answers.find((a) => a.text === "Bear")).toMatchObject({
+      status: "repeat",
+      points: 0,
+    });
     expect(ada.answers.find((a) => a.text === "Bison")).toMatchObject({
       status: "valid",
       rare: true,
@@ -114,9 +119,9 @@ describe("category clash", () => {
       ["Bushbaby", true],
       ["Blobfish", false],
     ]);
-    expect(() =>
-      act(s, "ada", { type: "vote", round: 0, key: "bushbaby", accept: true }),
-    ).toThrow("own answer");
+    expect(() => act(s, "ada", { type: "vote", round: 0, key: "bushbaby", accept: true })).toThrow(
+      "own answer",
+    );
     // Bushbaby: accepted by both others. Blobfish: one yes, one no, so it's out.
     s = act(s, "bo", { type: "vote", round: 0, key: "bushbaby", accept: true });
     s = act(s, "cy", { type: "vote", round: 0, key: "bushbaby", accept: true });

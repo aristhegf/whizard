@@ -15,7 +15,10 @@ describe("category lists for Category Clash", () => {
     expect(LISTS.length).toBeGreaterThanOrEqual(30);
     expect(LISTS.filter((l) => l.pack === "naija").length).toBeGreaterThanOrEqual(6);
     for (const pack of ["everyday", "naija", "world", "fun"]) {
-      expect(LISTS.some((l) => l.pack === pack), pack).toBe(true);
+      expect(
+        LISTS.some((l) => l.pack === pack),
+        pack,
+      ).toBe(true);
     }
   });
 
@@ -23,8 +26,14 @@ describe("category lists for Category Clash", () => {
     for (const list of LISTS) {
       // Nigerian states have only 37 to share, so 5 is as many as they can.
       expect(fairLetters(list).length, list.id).toBeGreaterThanOrEqual(5);
-      expect(list.answers.some((a) => a.rare), list.id).toBe(true);
-      expect(list.answers.some((a) => !a.rare), list.id).toBe(true);
+      expect(
+        list.answers.some((a) => a.rare),
+        list.id,
+      ).toBe(true);
+      expect(
+        list.answers.some((a) => !a.rare),
+        list.id,
+      ).toBe(true);
     }
   });
 

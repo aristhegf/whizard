@@ -21,6 +21,7 @@ import {
   type MemoryView,
   type MindReaderView,
   type WordChainView,
+  type CategoryClashView,
   type MostLikelyToView,
   type QuizSettings,
   type ReactionView,
@@ -90,6 +91,12 @@ import {
 import { MemoryScreen } from "./games/memory/MemoryScreen";
 import { MindReaderScreen } from "./games/mindReader/MindReaderScreen";
 import { WordChainScreen } from "./games/wordChain/WordChainScreen";
+import { CategoryClashScreen } from "./games/categoryClash/CategoryClashScreen";
+import {
+  CategoryClashSettingsRows,
+  categoryClashSummary,
+  parseCategoryClashSettings,
+} from "./games/categoryClash/CategoryClashSettingsRows";
 import {
   WordChainSettingsRows,
   parseWordChainSettings,
@@ -188,7 +195,8 @@ export function RoomScreen({ code }: { code: string }) {
         | WhoseEyesView
         | EmojiDecoderView
         | MindReaderView
-        | WordChainView)
+        | WordChainView
+        | CategoryClashView)
     : null;
   // Leaving mid-game can't be undone, so it asks first while you're still playing: in a
   // jigsaw until you finish, in Elimination only while you're still in it.
@@ -206,6 +214,8 @@ export function RoomScreen({ code }: { code: string }) {
       midGame = view.stage.kind !== "done" && view.stage.kind !== "watching";
     } else if (view.game === "memory" || view.game === "impostor" || view.game === "mind-reader") {
       // Anyone with a round still to play is mid-game; the results and the waiting screens aren't.
+      midGame = view.stage.kind !== "done" && view.stage.kind !== "watching";
+    } else if (view.game === "category-clash") {
       midGame = view.stage.kind !== "done" && view.stage.kind !== "watching";
     } else if (view.game === "word-chain") {
       midGame = view.stage.kind !== "done" && !view.watching && !view.me?.out;
@@ -309,6 +319,8 @@ export function RoomScreen({ code }: { code: string }) {
           <MindReaderScreen {...gameProps} view={view} />
         ) : view?.game === "word-chain" ? (
           <WordChainScreen {...gameProps} view={view} />
+        ) : view?.game === "category-clash" ? (
+          <CategoryClashScreen {...gameProps} view={view} />
         ) : view && view.game !== "quiz" && "mode" in view ? (
           <RoundsEliminationScreen {...gameProps} view={view} />
         ) : view && view.game !== "quiz" ? (
@@ -629,6 +641,7 @@ function settingsSummary({
   whoseEyes,
   mindReader,
   wordChain,
+  categoryClash,
 }: {
   gameId: string;
   settings: ReturnType<typeof parseQuizSettings> | null;
@@ -644,6 +657,7 @@ function settingsSummary({
   whoseEyes: ReturnType<typeof parseWhoseEyesSettings> | null;
   mindReader: ReturnType<typeof parseMindReaderSettings> | null;
   wordChain: ReturnType<typeof parseWordChainSettings> | null;
+  categoryClash: ReturnType<typeof parseCategoryClashSettings> | null;
 }): string | null {
   // The jigsaw's own line is written with dots, for the pages that list it; here it's a list.
   if (jigsaw) return levelSummary(jigsaw).replaceAll(" · ", ", ");
@@ -676,6 +690,7 @@ function settingsSummary({
   if (whoseEyes) return whoseEyesSummary(whoseEyes);
   if (mindReader) return mindReaderSummary(mindReader);
   if (wordChain) return wordChainSummary(wordChain);
+  if (categoryClash) return categoryClashSummary(categoryClash);
   if (rounds) {
     const each =
       rounds.mode === "elimination"
@@ -742,6 +757,8 @@ function Lobby({
   const whoseEyes = gameId === "whose-eyes" ? parseWhoseEyesSettings(room.game.settings) : null;
   const mindReader = gameId === "mind-reader" ? parseMindReaderSettings(room.game.settings) : null;
   const wordChain = gameId === "word-chain" ? parseWordChainSettings(room.game.settings) : null;
+  const categoryClash =
+    gameId === "category-clash" ? parseCategoryClashSettings(room.game.settings) : null;
   const connected = room.players.filter((p) => p.connected);
   const alone = connected.length <= 1;
   const elimination =
@@ -814,6 +831,7 @@ function Lobby({
     whoseEyes,
     mindReader,
     wordChain,
+    categoryClash,
   });
   const kind = GAME_GROUPS.find((g) => g.id === game?.groups[0]);
 
@@ -988,6 +1006,13 @@ function Lobby({
       {mindReader && (
         <MindReaderSettingsRows
           settings={mindReader}
+          editable={canEdit}
+          onChange={(next) => client.configure(next)}
+        />
+      )}
+      {categoryClash && (
+        <CategoryClashSettingsRows
+          settings={categoryClash}
           editable={canEdit}
           onChange={(next) => client.configure(next)}
         />

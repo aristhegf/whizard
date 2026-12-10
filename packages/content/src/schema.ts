@@ -220,5 +220,12 @@ export const storedCategoryListSchema = z.object({
   /** 1 broad, 2 middling, 3 narrow: solo Category Clash climbs through them. */
   level: z.union([z.literal(1), z.literal(2), z.literal(3)]),
   /** "Answer|alias|alias", with a leading * for a rare answer. */
-  answers: z.array(z.string().min(2).regex(/^\*?[^|*]+(\|[^|*]+)*$/)).min(35),
+  answers: z
+    .array(
+      z
+        .string()
+        .min(2)
+        .regex(/^\*?[^|*]+(\|[^|*]+)*$/),
+    )
+    .min(35),
 });

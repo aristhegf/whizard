@@ -172,6 +172,18 @@ Each word must start with the last letter of the one before: cat → tiger → r
 - **Words** are checked on the server against `an-array-of-english-words` (MIT, about 270,000 words from the Letterpress list), loaded on demand by the room the first time a Word Chain game needs it, and handed to the rules with `setWordChainDictionary`; it never reaches the web app. Category lists are in `packages/content/src/categories/`, written "Answer|alias", and matched generously. Typed words go through the blocked-words check
 - **Comings and goings:** leaving passes your turn on with no life lost; coming back puts you back in the order with the lives you had; someone new watches and plays the next game
 
+### 🔤 Category Clash
+
+A category and a letter: “An animal beginning with B”. Type as many answers as you can before the clock runs out.
+
+- **How it plays:** everyone gets the same category and letter, on a server-timed clock (30, 45 or 60 seconds; it ends early once everyone presses Done). Answers stay hidden until the reveal; everyone only sees how many each player has. An answer counts only if it genuinely starts with the letter (a leading “the” is set aside), and you can take one back while the clock runs
+- **Scoring at the reveal (Scattergories-style):** a valid answer scores 100; one that two or more players gave scores nothing (“Repeated answers don't score”); with friends, an answer only you gave scores 50 more; a rare answer from the list scores 50 more. The reveal shows every player's answers and a few more from the list
+- **Checking:** curated lists with aliases, matched generously (`answers.ts`). With friends, an answer that isn't on the list goes to a quick vote of everyone else (15 seconds; it counts if more say yes than no). Solo, it simply doesn't count
+- **Content:** 33 categories in `packages/content/src/categories/`, shared with Word Chain: everyday (animals, foods, jobs, clothing, body parts, things in a kitchen or house…), Naija & Africa (Nigerian foods, cities, states, first names, slang, African countries and cities, Afrobeats & Nollywood words), around the world (countries, capitals, languages, car brands, sea creatures) and fun (cartoon characters, football clubs, instruments, toys & games). Answers are written "Answer|alias", a leading * marks a rare one; each category has a level (1 broad to 3 narrow). A letter is used for a category only with at least 4 answers starting with it
+- **Settings:** 5, 10 or 15 rounds; 30, 45 or 60 seconds; the category pack (Mixed, Everyday, Naija & Africa, Around the world, Fun & entertainment)
+- **Solo** climbs: broad categories and common letters first, narrow categories and rarer letters by the end
+- **Players:** 1 to 16. Someone new joins from the next round; typed answers go through the blocked-words check
+
 ## After launch
 
 New games are added one at a time. These are planned concepts, not necessarily playable catalogue entries yet.
@@ -203,6 +215,7 @@ Each game is in exactly one category, never two (decided 2026-11-28). The All vi
 | Mind Reader              | Brain Games    |
 | Reaction                 | Word & Skill   |
 | Word Chain               | Word & Skill   |
+| Category Clash           | Word & Skill   |
 | Spot It                  | Word & Skill   |
 | Most Likely To           | Party & Social |
 | How Well Do You Know Me? | Couples        |

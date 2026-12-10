@@ -281,9 +281,7 @@ function reveal(s: CategoryClashState, at: number): CategoryClashState {
 
 /** Everyone who can vote on every challenge has. */
 const allVoted = (s: CategoryClashState) =>
-  s.challenges.every((c) =>
-    playing(s).every((p) => c.by.includes(p.id) || p.id in c.votes),
-  );
+  s.challenges.every((c) => playing(s).every((p) => c.by.includes(p.id) || p.id in c.votes));
 
 const allDone = (s: CategoryClashState) => playing(s).every((p) => p.done);
 
@@ -371,7 +369,10 @@ function stageFor(s: CategoryClashState, player: ClashPlayer | undefined): Categ
           };
         }),
         examples: round.answers
-          .filter((a) => !playing(s).some((p) => (p.scored[s.round] ?? []).some((x) => x.answer === a.answer)))
+          .filter(
+            (a) =>
+              !playing(s).some((p) => (p.scored[s.round] ?? []).some((x) => x.answer === a.answer)),
+          )
           .slice(0, CATEGORY_CLASH_EXAMPLES)
           .map((a) => a.answer),
       };
