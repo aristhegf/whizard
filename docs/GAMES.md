@@ -135,6 +135,18 @@ Two truths and a lie: spot the lie.
 - **Fairness:** which statement is the lie never leaves the server before the reveal, except to the bluffer who wrote it
 - **Content:** 200 Classic sets in `packages/content/src/bluff/sets.json`, about 29 a topic, each lie with its correction and a source
 
+### 🔮 Mind Reader
+
+Guess the secret from five clues, revealed one at a time from vague to obvious: “It's an animal.” → “It can copy human speech.” → … → “It has a grey body and a bright red tail.” (an African grey parrot).
+
+- **How it plays:** everyone gets the same secret, and the server shows the next clue every few seconds, the same moment on every screen (the last clue stays up twice as long). Type a guess at any time; a wrong guess shakes, shows struck through and costs a little, and you get three a round. The round ends when everyone has it or is out of guesses, or the time runs out. Then the answer comes up with a fun fact, and the clue each player got it on
+- **Players:** 1 to 20. Solo plays the same rounds, scored on fewest clues and speed
+- **Points:** 1,000 on clue 1, then 800, 600, 450 and 300, plus up to 100 for speed within the clue, less 50 for each wrong guess (never under 100). With others playing, the first right answer scores 200 more
+- **Answers** are checked on the server, generously: case, accents, spacing, punctuation and a leading “the” don't matter, every secret has its aliases (grey parrot, African gray…), and longer answers forgive a typo or two (`packages/game-core/src/games/answers.ts`, shared with other typed-answer games)
+- **Settings:** topic (Mixed, Animals, Places, Food, Things, Nigeria & Africa); level (Easy, Medium, Hard or Auto); 5, 10 or 15 rounds; 4, 6 or 8 seconds a clue
+- **Secrets:** at least 30 a topic, 160 in all, in `packages/content/src/mindReader/`, each with five clues, aliases and a fact; tests check no clue gives away an accepted answer
+- **Comings and goings:** someone new joins from the next secret (straight in during the countdown); someone who comes back carries on with the round they were in
+
 ## After launch
 
 New games are added one at a time. These are planned concepts, not necessarily playable catalogue entries yet.
@@ -162,6 +174,7 @@ Each game is in exactly one category, never two (decided 2026-11-28). The All vi
 | Memory                   | Word & Skill   |
 | Logic                    | Brain Games    |
 | Connections              | Brain Games    |
+| Mind Reader              | Brain Games    |
 | Reaction                 | Word & Skill   |
 | Spot It                  | Word & Skill   |
 | Most Likely To           | Party & Social |

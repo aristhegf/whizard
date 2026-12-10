@@ -1,0 +1,440 @@
+{
+  "topic": "animals",
+  "secrets": [
+    {
+      "level": "easy",
+      "answer": "Elephant",
+      "aliases": ["elephants", "african elephant", "asian elephant"],
+      "clues": [
+        "It's an animal.",
+        "It can drink a bathtub's worth of water in a day.",
+        "Two of its front teeth keep growing all its life.",
+        "It's the biggest animal that walks on land.",
+        "It has huge flapping ears and a long trunk."
+      ],
+      "fact": "An elephant's trunk has tens of thousands of muscles and is gentle enough to pick up a single peanut."
+    },
+    {
+      "level": "easy",
+      "answer": "Giraffe",
+      "aliases": ["giraffes"],
+      "clues": [
+        "It's an animal.",
+        "It only needs a few minutes of sleep at a time.",
+        "Its tongue is dark blue-black and very long.",
+        "It's the tallest animal in the world.",
+        "It has a very long neck and a patchy brown coat."
+      ],
+      "fact": "A giraffe's neck has just seven bones, the same number as yours. Each one is simply much longer."
+    },
+    {
+      "level": "easy",
+      "answer": "Lion",
+      "aliases": ["lions", "lioness"],
+      "clues": [
+        "It's an animal.",
+        "It can sleep up to 20 hours a day.",
+        "It lives in a family group called a pride.",
+        "It's a big cat, and the females do most of the hunting.",
+        "The male has a big shaggy mane and a mighty roar."
+      ],
+      "fact": "A lion's roar can be heard up to 8 kilometres away."
+    },
+    {
+      "level": "easy",
+      "answer": "Penguin",
+      "aliases": ["penguins", "emperor penguin"],
+      "clues": [
+        "It's an animal.",
+        "It's a bird, but it can't fly.",
+        "It uses its wings like flippers to swim fast.",
+        "Almost all of them live in the southern half of the world.",
+        "It waddles about in a black-and-white 'tuxedo'."
+      ],
+      "fact": "Emperor penguins can dive deeper than 500 metres and hold their breath for over 20 minutes."
+    },
+    {
+      "level": "easy",
+      "answer": "Dog",
+      "aliases": ["dogs", "puppy", "doggy"],
+      "clues": [
+        "It's an animal.",
+        "Its sense of smell is many thousands of times better than ours.",
+        "People trained it to herd, guard, hunt and guide.",
+        "It's often called man's best friend.",
+        "It wags its tail and barks."
+      ],
+      "fact": "A dog's nose print is unique, just like a human fingerprint."
+    },
+    {
+      "level": "easy",
+      "answer": "Cat",
+      "aliases": ["cats", "kitten", "kitty", "pussycat"],
+      "clues": [
+        "It's an animal.",
+        "It spends around two-thirds of its life asleep.",
+        "It almost always lands on its feet.",
+        "It's said to have nine lives.",
+        "It purrs, meows and chases mice."
+      ],
+      "fact": "Cats can't taste sweetness: they lack the taste receptors for it."
+    },
+    {
+      "level": "easy",
+      "answer": "Zebra",
+      "aliases": ["zebras"],
+      "clues": [
+        "It's an animal.",
+        "It lives in herds on the African grasslands.",
+        "No two of them have exactly the same pattern.",
+        "It's a close cousin of the horse and the donkey.",
+        "It's covered in black and white stripes."
+      ],
+      "fact": "Under the stripes, a zebra's skin is black. Scientists think the stripes help keep biting flies away."
+    },
+    {
+      "level": "easy",
+      "answer": "Kangaroo",
+      "aliases": ["kangaroos", "roo"],
+      "clues": [
+        "It's an animal.",
+        "It can't walk backwards easily.",
+        "It uses its strong tail like a fifth leg.",
+        "It's a national symbol of Australia.",
+        "It hops, and carries its baby in a pouch."
+      ],
+      "fact": "A newborn kangaroo, called a joey, is about the size of a jelly bean."
+    },
+    {
+      "level": "easy",
+      "answer": "Crocodile",
+      "aliases": ["crocodiles", "croc", "nile crocodile"],
+      "clues": [
+        "It's an animal.",
+        "Its ancestors lived alongside the dinosaurs.",
+        "It can go months without eating.",
+        "It lurks in rivers with just its eyes and nostrils showing.",
+        "It's a huge reptile with a long snout full of sharp teeth."
+      ],
+      "fact": "Crocodiles can't stick out their tongues: a membrane holds the tongue to the roof of the mouth."
+    },
+    {
+      "level": "easy",
+      "answer": "Owl",
+      "aliases": ["owls", "barn owl"],
+      "clues": [
+        "It's an animal.",
+        "It swallows its food whole and coughs up the bones as pellets.",
+        "Its feathers let it fly almost silently.",
+        "It can turn its head about three-quarters of the way round.",
+        "It's a bird that hunts at night and hoots."
+      ],
+      "fact": "An owl's eyes are tube-shaped, not ball-shaped, so they can't move in their sockets. That's why it turns its head."
+    },
+    {
+      "level": "easy",
+      "answer": "Dolphin",
+      "aliases": ["dolphins", "bottlenose dolphin"],
+      "clues": [
+        "It's an animal.",
+        "It sleeps with half of its brain at a time.",
+        "It finds food by sending out clicks and listening for echoes.",
+        "It lives in the sea but breathes air through a hole on its head.",
+        "It's a smart, playful sea mammal that loves to leap from the waves."
+      ],
+      "fact": "Bottlenose dolphins call each other by signature whistles, much like names."
+    },
+    {
+      "level": "easy",
+      "answer": "Bee",
+      "aliases": ["bees", "honeybee", "honey bee", "bumblebee"],
+      "clues": [
+        "It's an animal.",
+        "It tells its friends where food is by dancing.",
+        "It lives in a colony with one queen.",
+        "It's a yellow and black insect that can sting.",
+        "It buzzes from flower to flower and makes honey."
+      ],
+      "fact": "To make one jar of honey, a hive's bees fly about twice the distance round the world between them."
+    },
+    {
+      "level": "medium",
+      "answer": "African grey parrot",
+      "aliases": [
+        "african grey",
+        "grey parrot",
+        "african gray parrot",
+        "african gray",
+        "gray parrot"
+      ],
+      "clues": [
+        "It's an animal.",
+        "It can copy human speech.",
+        "It's one of the cleverest birds in the world.",
+        "It comes from the rainforests of West and Central Africa.",
+        "It has a grey body and a bright red tail."
+      ],
+      "fact": "African greys can learn hundreds of words, and some understand colours, shapes and numbers."
+    },
+    {
+      "level": "medium",
+      "answer": "Chameleon",
+      "aliases": ["chameleons"],
+      "clues": [
+        "It's an animal.",
+        "Its tongue can be longer than its body.",
+        "Its eyes move separately, so it can look two ways at once.",
+        "It's a slow-moving lizard that grips branches with its feet and tail.",
+        "It's famous for changing colour."
+      ],
+      "fact": "Chameleons change colour mostly to show their mood and control their temperature, not just to hide."
+    },
+    {
+      "level": "medium",
+      "answer": "Hippopotamus",
+      "aliases": ["hippo", "hippos", "hippopotami", "hippopotamuses"],
+      "clues": [
+        "It's an animal.",
+        "Its sweat is reddish and works like sunscreen.",
+        "It's one of the most dangerous large animals in Africa.",
+        "It spends its days in rivers and comes out to graze at night.",
+        "It's huge and round, with an enormous mouth. Its name means 'river horse'."
+      ],
+      "fact": "Hippos can't really swim. They walk or bounce along the riverbed instead."
+    },
+    {
+      "level": "medium",
+      "answer": "Cheetah",
+      "aliases": ["cheetahs"],
+      "clues": [
+        "It's an animal.",
+        "It can't roar, but it can purr and chirp.",
+        "Black 'tear marks' run from its eyes to its mouth.",
+        "It's a spotted big cat of the African plains.",
+        "It's the fastest land animal on Earth."
+      ],
+      "fact": "A cheetah can go from 0 to about 100 km/h in around three seconds."
+    },
+    {
+      "level": "medium",
+      "answer": "Octopus",
+      "aliases": ["octopuses", "octopi"],
+      "clues": [
+        "It's an animal.",
+        "It has three hearts and blue blood.",
+        "It can squeeze through any gap bigger than its beak.",
+        "It squirts ink to escape.",
+        "It lives in the sea and has eight arms."
+      ],
+      "fact": "Most of an octopus's brain cells are in its arms, which can taste what they touch."
+    },
+    {
+      "level": "medium",
+      "answer": "Camel",
+      "aliases": ["camels", "dromedary", "bactrian camel"],
+      "clues": [
+        "It's an animal.",
+        "It can close its nostrils to keep out sand.",
+        "It has two rows of long eyelashes.",
+        "It can go for many days without drinking water.",
+        "It carries people across deserts and has one or two humps."
+      ],
+      "fact": "A camel's hump stores fat, not water. A thirsty camel can drink over 100 litres in a few minutes."
+    },
+    {
+      "level": "medium",
+      "answer": "Bat",
+      "aliases": ["bats", "fruit bat"],
+      "clues": [
+        "It's an animal.",
+        "It sleeps hanging upside down.",
+        "Many kinds find their way in the dark using echoes.",
+        "It comes out at dusk to hunt insects or eat fruit.",
+        "It's the only mammal that can truly fly."
+      ],
+      "fact": "Fruit bats spread seeds over long distances and help whole forests grow back."
+    },
+    {
+      "level": "medium",
+      "answer": "Peacock",
+      "aliases": ["peacocks", "peafowl", "peahen"],
+      "clues": [
+        "It's an animal.",
+        "It's the national bird of India.",
+        "The male shakes his feathers to make a rattling sound.",
+        "The female is plain brown, but the male is bright blue and green.",
+        "It spreads a huge fan of tail feathers covered in 'eyes'."
+      ],
+      "fact": "Only the male is a peacock; the female is a peahen, and together they're peafowl."
+    },
+    {
+      "level": "medium",
+      "answer": "Tortoise",
+      "aliases": ["tortoises", "giant tortoise"],
+      "clues": [
+        "It's an animal.",
+        "Some of them live for more than 150 years.",
+        "It's a reptile that lives on land, never in the sea.",
+        "It pulls its head and legs inside when it's scared.",
+        "It's very slow, and it carries a hard shell on its back."
+      ],
+      "fact": "In Yoruba folk tales, the tortoise Ìjàpá is a clever trickster who gets himself into and out of trouble."
+    },
+    {
+      "level": "medium",
+      "answer": "Flamingo",
+      "aliases": ["flamingos", "flamingoes"],
+      "clues": [
+        "It's an animal.",
+        "It eats with its head upside down.",
+        "It often stands on one leg.",
+        "Huge flocks gather on salty lakes in East Africa.",
+        "It's a tall pink bird, and the pink comes from its food."
+      ],
+      "fact": "Flamingos are born grey. They turn pink from pigments in the shrimp and algae they eat."
+    },
+    {
+      "level": "medium",
+      "answer": "Gorilla",
+      "aliases": ["gorillas", "mountain gorilla", "silverback"],
+      "clues": [
+        "It's an animal.",
+        "It builds a fresh nest of leaves to sleep in every night.",
+        "It shares about 98% of its DNA with humans.",
+        "The leader of its group is a big male with a silver back.",
+        "It's the largest ape, and it beats its chest."
+      ],
+      "fact": "Gorillas are mostly gentle plant-eaters. A big male can eat up to 18 kg of leaves and stems a day."
+    },
+    {
+      "level": "medium",
+      "answer": "Sloth",
+      "aliases": ["sloths"],
+      "clues": [
+        "It's an animal.",
+        "It only climbs down from its tree about once a week.",
+        "Green algae grows in its fur.",
+        "It hangs upside down in South American rainforests.",
+        "It's famous for being the slowest mammal around."
+      ],
+      "fact": "Sloths can hold their breath for up to 40 minutes, longer than dolphins can."
+    },
+    {
+      "level": "hard",
+      "answer": "Pangolin",
+      "aliases": ["pangolins", "scaly anteater"],
+      "clues": [
+        "It's an animal.",
+        "It has no teeth and swallows small stones to grind its food.",
+        "It eats ants and termites with a tongue longer than its body.",
+        "It rolls into a tight ball when it's threatened.",
+        "It's the only mammal covered in hard scales."
+      ],
+      "fact": "Pangolins are thought to be the most trafficked mammals in the world, and all eight kinds are protected."
+    },
+    {
+      "level": "hard",
+      "answer": "Axolotl",
+      "aliases": ["axolotls", "mexican walking fish"],
+      "clues": [
+        "It's an animal.",
+        "It can regrow lost legs, and even parts of its heart and brain.",
+        "It stays like a baby all its life.",
+        "It lives in lakes around Mexico City.",
+        "It's a smiley salamander with feathery gills on its head."
+      ],
+      "fact": "Axolotls are almost extinct in the wild but are kept in labs and homes all over the world."
+    },
+    {
+      "level": "hard",
+      "answer": "Platypus",
+      "aliases": ["platypuses", "duck-billed platypus"],
+      "clues": [
+        "It's an animal.",
+        "It finds food by sensing tiny electric signals.",
+        "The male has venomous spurs on its back legs.",
+        "It's a mammal that lays eggs.",
+        "It lives in Australia and has a duck's bill and a beaver's tail."
+      ],
+      "fact": "When scientists in Britain first saw a platypus, some thought it was a fake sewn together from other animals."
+    },
+    {
+      "level": "hard",
+      "answer": "Narwhal",
+      "aliases": ["narwhals"],
+      "clues": [
+        "It's an animal.",
+        "It lives in the icy Arctic waters.",
+        "It's a kind of whale.",
+        "Its long tooth may have inspired unicorn stories.",
+        "A long spiral tusk sticks out from its head."
+      ],
+      "fact": "A narwhal's tusk is a tooth that can grow over 2.5 metres long, and it's full of nerve endings."
+    },
+    {
+      "level": "hard",
+      "answer": "Hummingbird",
+      "aliases": ["hummingbirds", "humming bird"],
+      "clues": [
+        "It's an animal.",
+        "Its heart can beat over 1,000 times a minute.",
+        "It's the only bird that can fly backwards.",
+        "It hovers in front of flowers to drink nectar.",
+        "It's a tiny bird whose wings beat so fast they hum."
+      ],
+      "fact": "The bee hummingbird of Cuba is the smallest bird in the world, about 5 centimetres long."
+    },
+    {
+      "level": "hard",
+      "answer": "Aardvark",
+      "aliases": ["aardvarks", "antbear"],
+      "clues": [
+        "It's an animal.",
+        "Its name means 'earth pig' in Afrikaans.",
+        "It digs burrows so fast it can disappear in minutes.",
+        "It comes out at night to lick up termites with its sticky tongue.",
+        "It has a pig-like snout and long ears, and its name starts with a double A."
+      ],
+      "fact": "Many other animals, from warthogs to porcupines, move into old aardvark burrows."
+    },
+    {
+      "level": "hard",
+      "answer": "Seahorse",
+      "aliases": ["seahorses", "sea horse"],
+      "clues": [
+        "It's an animal.",
+        "It has no stomach, so it has to eat almost all the time.",
+        "It grips seaweed with its curly tail.",
+        "The male, not the female, gives birth to the babies.",
+        "It's a little fish whose head looks like a horse's."
+      ],
+      "fact": "Seahorses are poor swimmers. The dwarf seahorse is one of the slowest fish in the sea."
+    },
+    {
+      "level": "hard",
+      "answer": "Komodo dragon",
+      "aliases": ["komodo dragons", "komodo"],
+      "clues": [
+        "It's an animal.",
+        "Its bite has venom that stops blood from clotting.",
+        "A female can lay eggs that hatch without a father.",
+        "It lives on a few islands in Indonesia.",
+        "It's the biggest lizard in the world."
+      ],
+      "fact": "Komodo dragons can eat up to 80% of their own body weight in one meal."
+    },
+    {
+      "level": "hard",
+      "answer": "Mantis",
+      "aliases": ["praying mantis", "praying mantises", "mantises", "mantids"],
+      "clues": [
+        "It's an animal.",
+        "It can turn its head to look over its shoulder.",
+        "It's a patient hunter that waits perfectly still.",
+        "The female sometimes eats the male.",
+        "It's a green insect that holds its front legs as if praying."
+      ],
+      "fact": "Mantises have just one ear, in the middle of their chest, which helps them dodge hunting bats."
+    }
+  ]
+}
