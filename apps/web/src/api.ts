@@ -317,10 +317,6 @@ export interface WhoseEyesUpload {
   topic: string;
   name: string;
   also: string[];
-  author: string;
-  license: string;
-  licenseUrl: string;
-  source: string;
   /** Base64 of the cropped pictures, JPEG or WebP. */
   eyes: string;
   photo: string;

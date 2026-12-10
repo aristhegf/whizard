@@ -137,21 +137,47 @@ test("an admin adds a famous person from a photo, and takes them out again", asy
 
   // Football, so the games above, on other topics, never draw this test's person.
   await page.getByRole("combobox", { name: "Topic" }).selectOption("football");
-  await page.locator('input[type="file"]').setInputFiles("e2e/fixtures/photo.jpg");
-  await expect(page.locator(".eyes-crop-frame img")).toBeVisible();
-  // Drag the box a little: the previews follow.
   const frame = page.locator(".eyes-crop-frame");
+  const eyesBox = page.locator(".eyes-crop-box");
+  /** The box's middle, as a share of the photo across and down. */
+  const boxMiddle = async () => {
+    const [f, b] = [(await frame.boundingBox())!, (await eyesBox.boundingBox())!];
+    return { x: (b.x + b.width / 2 - f.x) / f.width, y: (b.y + b.height / 2 - f.y) / f.height };
+  };
+
+  // A real face: the box goes onto the eyes by itself, with no button to press.
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles("apps/web/public/art/whose-eyes/504e343b858419c1.webp");
+  await expect(frame).toHaveAttribute("data-eyes", "eyes", { timeout: 30_000 });
+  await page.waitForTimeout(400); // the box glides there
+  const found = await boxMiddle();
+  expect(found.x).toBeGreaterThan(0.3);
+  expect(found.x).toBeLessThan(0.7);
+  expect(found.y).toBeGreaterThan(0.2);
+  expect(found.y).toBeLessThan(0.55);
+  // Scrolling over it resizes it.
+  const before = (await eyesBox.boundingBox())!.width;
+  await frame.hover();
+  await page.mouse.wheel(0, -300);
+  await expect.poll(async () => (await eyesBox.boundingBox())!.width).toBeGreaterThan(before);
+
+  // No face to find: the box stays on its guess, ready to drag.
+  await page.locator('input[type="file"]').setInputFiles("e2e/fixtures/photo.jpg");
+  await expect(frame).toHaveAttribute("data-eyes", "guess", { timeout: 30_000 });
   const box = (await frame.boundingBox())!;
+  const start = await boxMiddle();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.38);
   await page.mouse.down();
-  await page.mouse.move(box.x + box.width / 2 + 20, box.y + box.height * 0.42, { steps: 4 });
+  await page.mouse.move(box.x + box.width / 2 + 40, box.y + box.height * 0.45, { steps: 4 });
   await page.mouse.up();
+  await expect.poll(async () => (await boxMiddle()).x).toBeGreaterThan(start.x);
 
   const name = `Test Star ${username.slice(-6)}`;
   await page.getByLabel("Name", { exact: true }).fill(name);
   await page.getByLabel("Other names that count").fill("Testy, The Star");
-  await page.getByLabel("Photo by").fill("E2E Photographer");
-  await page.getByLabel("Licence", { exact: true }).fill("Own photo");
+  // There's nothing to fill in about the photo's credit.
+  await expect(page.getByLabel("Photo by")).toHaveCount(0);
   await page.getByRole("button", { name: "Add person" }).click();
   await expect(page.getByRole("status")).toContainText(`${name} added`);
 

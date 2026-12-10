@@ -91,6 +91,16 @@ describe("whose eyes uploads", () => {
     expect(list.people.find((p) => p.id === added.id)?.starter).toBe(false);
   });
 
+  it("needs no credit for the photo", async () => {
+    const { env, headers } = await adminEnv();
+    const { author, license, licenseUrl, source, ...bare } = person();
+    void [author, license, licenseUrl, source];
+    const response = await post(env, headers, bare);
+    expect(response.status).toBe(201);
+    const added = (await response.json()) as { credit: Record<string, string> };
+    expect(added.credit).toEqual({ author: "", license: "", licenseUrl: "", source: "" });
+  });
+
   it("deletes an upload, and its pictures go with it", async () => {
     const { env, headers } = await adminEnv();
     const added = (await (await post(env, headers, person())).json()) as {
