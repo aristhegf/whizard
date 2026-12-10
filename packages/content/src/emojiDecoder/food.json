@@ -1,0 +1,243 @@
+{
+  "category": "food",
+  "puzzles": [
+    {
+      "level": "easy",
+      "emojis": "🔥🐶",
+      "answer": "Hot dog",
+      "aliases": ["hotdog", "hot dogs"],
+      "how": "Hot + dog = hot dog"
+    },
+    {
+      "level": "easy",
+      "emojis": "🍳🎂",
+      "answer": "Pancake",
+      "aliases": ["pancakes"],
+      "how": "Pan + cake = pancake"
+    },
+    {
+      "level": "easy",
+      "emojis": "☕🎂",
+      "answer": "Cupcake",
+      "aliases": ["cupcakes", "cup cake"],
+      "how": "Cup + cake = cupcake"
+    },
+    {
+      "level": "easy",
+      "emojis": "💥🌽",
+      "answer": "Popcorn",
+      "aliases": ["pop corn"],
+      "how": "Pop + corn = popcorn"
+    },
+    {
+      "level": "easy",
+      "emojis": "🐟🍟",
+      "answer": "Fish and chips",
+      "aliases": ["fish n chips", "fish & chips"],
+      "how": "Fish + chips"
+    },
+    {
+      "level": "easy",
+      "emojis": "🍚🍅🌶️🎉",
+      "answer": "Jollof rice",
+      "aliases": ["jollof", "party jollof"],
+      "how": "Rice + tomato + pepper + a party = jollof rice"
+    },
+    {
+      "level": "easy",
+      "emojis": "🌶️🍲",
+      "answer": "Pepper soup",
+      "aliases": ["peppersoup"],
+      "how": "Pepper + soup = pepper soup"
+    },
+    {
+      "level": "easy",
+      "emojis": "🥥🍚",
+      "answer": "Coconut rice",
+      "aliases": [],
+      "how": "Coconut + rice = coconut rice"
+    },
+    {
+      "level": "easy",
+      "emojis": "🥩🥧",
+      "answer": "Meat pie",
+      "aliases": ["meatpie", "meat pies"],
+      "how": "Meat + pie = meat pie"
+    },
+    {
+      "level": "easy",
+      "emojis": "🍎🥧",
+      "answer": "Apple pie",
+      "aliases": [],
+      "how": "Apple + pie = apple pie"
+    },
+    {
+      "level": "easy",
+      "emojis": "🍌🍞",
+      "answer": "Banana bread",
+      "aliases": [],
+      "how": "Banana + bread = banana bread"
+    },
+    {
+      "level": "easy",
+      "emojis": "🥜🧈",
+      "answer": "Peanut butter",
+      "aliases": ["groundnut butter"],
+      "how": "Peanut + butter = peanut butter"
+    },
+    {
+      "level": "easy",
+      "emojis": "🐔🍟",
+      "answer": "Chicken and chips",
+      "aliases": ["chicken & chips", "chicken n chips"],
+      "how": "Chicken + chips"
+    },
+    {
+      "level": "medium",
+      "emojis": "🧊🥛",
+      "answer": "Ice cream",
+      "aliases": ["icecream", "ice-cream"],
+      "how": "Ice + cream = ice cream"
+    },
+    {
+      "level": "medium",
+      "emojis": "💧🍈",
+      "answer": "Watermelon",
+      "aliases": ["water melon"],
+      "how": "Water + melon = watermelon"
+    },
+    {
+      "level": "medium",
+      "emojis": "🌲🍎",
+      "answer": "Pineapple",
+      "aliases": ["pine apple"],
+      "how": "Pine + apple = pineapple"
+    },
+    {
+      "level": "medium",
+      "emojis": "🍳🍚",
+      "answer": "Fried rice",
+      "aliases": [],
+      "how": "Fried + rice = fried rice"
+    },
+    {
+      "level": "medium",
+      "emojis": "🔥🥩🍢",
+      "answer": "Suya",
+      "aliases": ["tsire"],
+      "how": "Fire + meat on sticks = suya"
+    },
+    {
+      "level": "medium",
+      "emojis": "💨💨🍩",
+      "answer": "Puff-puff",
+      "aliases": ["puff puff", "puffpuff", "bofrot"],
+      "how": "Puff + puff + fried dough = puff-puff"
+    },
+    {
+      "level": "medium",
+      "emojis": "🍌🔥",
+      "answer": "Dodo",
+      "aliases": ["fried plantain", "plantain"],
+      "how": "Plantain + frying = dodo"
+    },
+    {
+      "level": "medium",
+      "emojis": "🔨🍠",
+      "answer": "Pounded yam",
+      "aliases": ["iyan", "poundo"],
+      "how": "Pound + yam = pounded yam"
+    },
+    {
+      "level": "medium",
+      "emojis": "🥚🌯",
+      "answer": "Egg roll",
+      "aliases": ["eggroll", "egg rolls"],
+      "how": "Egg + a roll = Nigerian egg roll"
+    },
+    {
+      "level": "medium",
+      "emojis": "🔥🍫",
+      "answer": "Hot chocolate",
+      "aliases": ["hot choc", "hot cocoa"],
+      "how": "Hot + chocolate = hot chocolate"
+    },
+    {
+      "level": "medium",
+      "emojis": "🌽❄️",
+      "answer": "Cornflakes",
+      "aliases": ["corn flakes"],
+      "how": "Corn + flakes (like snow) = cornflakes"
+    },
+    {
+      "level": "medium",
+      "emojis": "🍬🥔",
+      "answer": "Sweet potato",
+      "aliases": ["sweet potatoes"],
+      "how": "Sweet + potato = sweet potato"
+    },
+    {
+      "level": "medium",
+      "emojis": "🍎🍌🍇🥗",
+      "answer": "Fruit salad",
+      "aliases": [],
+      "how": "Fruits in a salad bowl = fruit salad"
+    },
+    {
+      "level": "hard",
+      "emojis": "🏖️🧙",
+      "answer": "Sandwich",
+      "aliases": ["sandwiches"],
+      "how": "Sand + witch = sandwich"
+    },
+    {
+      "level": "hard",
+      "emojis": "💵🥜",
+      "answer": "Doughnut",
+      "aliases": ["donut", "doughnuts", "donuts"],
+      "how": "Dough (money) + nut = doughnut"
+    },
+    {
+      "level": "hard",
+      "emojis": "🌾🍒",
+      "answer": "Strawberry",
+      "aliases": ["strawberries"],
+      "how": "Straw + berry = strawberry"
+    },
+    {
+      "level": "hard",
+      "emojis": "🍈🌰🍲",
+      "answer": "Egusi soup",
+      "aliases": ["egusi"],
+      "how": "Melon + seeds + soup = egusi soup"
+    },
+    {
+      "level": "hard",
+      "emojis": "🌴🍲",
+      "answer": "Banga soup",
+      "aliases": ["banga", "ofe akwu", "palm nut soup"],
+      "how": "Palm fruit + soup = banga soup"
+    },
+    {
+      "level": "hard",
+      "emojis": "😖🍃🍲",
+      "answer": "Bitter leaf soup",
+      "aliases": ["ofe onugbu", "bitterleaf soup", "bitter leaf"],
+      "how": "Bitter + leaf + soup = bitter leaf soup"
+    },
+    {
+      "level": "hard",
+      "emojis": "🍹🍋🥒",
+      "answer": "Chapman",
+      "aliases": ["chapman drink"],
+      "how": "A red party cocktail with lemon and cucumber = Chapman"
+    },
+    {
+      "level": "hard",
+      "emojis": "🍞🧈🍓",
+      "answer": "Bread and jam",
+      "aliases": ["bread & jam"],
+      "how": "Bread, butter and strawberry jam"
+    }
+  ]
+}

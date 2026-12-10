@@ -1,0 +1,243 @@
+{
+  "category": "places",
+  "puzzles": [
+    {
+      "level": "easy",
+      "emojis": "🆕🗽",
+      "answer": "New York",
+      "aliases": ["new york city", "nyc"],
+      "how": "New + the Statue of Liberty = New York"
+    },
+    {
+      "level": "easy",
+      "emojis": "🥐🎨🗼",
+      "answer": "Paris",
+      "aliases": [],
+      "how": "Croissants, art and the Eiffel Tower = Paris"
+    },
+    {
+      "level": "easy",
+      "emojis": "🎡💂☔",
+      "answer": "London",
+      "aliases": [],
+      "how": "The London Eye, a guard and rain = London"
+    },
+    {
+      "level": "easy",
+      "emojis": "🧊🏝️",
+      "answer": "Iceland",
+      "aliases": [],
+      "how": "Ice + land = Iceland"
+    },
+    {
+      "level": "easy",
+      "emojis": "🦃🗺️",
+      "answer": "Turkey",
+      "aliases": ["turkiye", "türkiye"],
+      "how": "A turkey on the map = Turkey"
+    },
+    {
+      "level": "easy",
+      "emojis": "🌶️🗺️",
+      "answer": "Chile",
+      "aliases": [],
+      "how": "A chilli on the map = Chile"
+    },
+    {
+      "level": "easy",
+      "emojis": "🔴🌊",
+      "answer": "Red Sea",
+      "aliases": [],
+      "how": "Red + sea = Red Sea"
+    },
+    {
+      "level": "easy",
+      "emojis": "⚫🌊",
+      "answer": "Black Sea",
+      "aliases": [],
+      "how": "Black + sea = Black Sea"
+    },
+    {
+      "level": "easy",
+      "emojis": "🐫☀️🏜️",
+      "answer": "Sahara",
+      "aliases": ["sahara desert", "the sahara"],
+      "how": "Camels, sun and desert = the Sahara"
+    },
+    {
+      "level": "easy",
+      "emojis": "🐧❄️🌍",
+      "answer": "Antarctica",
+      "aliases": ["south pole"],
+      "how": "Penguins, ice, the bottom of the world = Antarctica"
+    },
+    {
+      "level": "easy",
+      "emojis": "⬆️🎅❄️",
+      "answer": "North Pole",
+      "aliases": ["the north pole"],
+      "how": "Up north, where Santa lives = North Pole"
+    },
+    {
+      "level": "easy",
+      "emojis": "🕋🙏",
+      "answer": "Mecca",
+      "aliases": ["makkah", "mecca city"],
+      "how": "The Kaaba and prayer = Mecca"
+    },
+    {
+      "level": "medium",
+      "emojis": "💀🌊",
+      "answer": "Dead Sea",
+      "aliases": [],
+      "how": "Dead + sea = Dead Sea"
+    },
+    {
+      "level": "medium",
+      "emojis": "🐘🦷🏖️",
+      "answer": "Ivory Coast",
+      "aliases": ["cote divoire", "côte d'ivoire", "cote d ivoire"],
+      "how": "Ivory (tusks) + coast = Ivory Coast"
+    },
+    {
+      "level": "medium",
+      "emojis": "🥇🏖️",
+      "answer": "Gold Coast",
+      "aliases": [],
+      "how": "Gold + coast = Gold Coast (Ghana's old name)"
+    },
+    {
+      "level": "medium",
+      "emojis": "🧱🧱🐉",
+      "answer": "Great Wall of China",
+      "aliases": ["great wall", "the great wall"],
+      "how": "A great wall + a dragon = the Great Wall of China"
+    },
+    {
+      "level": "medium",
+      "emojis": "↗️🗼🍕",
+      "answer": "Leaning Tower of Pisa",
+      "aliases": ["tower of pisa", "pisa", "leaning tower"],
+      "how": "Leaning + tower + Italy = Leaning Tower of Pisa"
+    },
+    {
+      "level": "medium",
+      "emojis": "🏛️🍕🛵",
+      "answer": "Rome",
+      "aliases": [],
+      "how": "Ancient ruins, pizza and scooters = Rome"
+    },
+    {
+      "level": "medium",
+      "emojis": "🛶🏙️🌊",
+      "answer": "Venice",
+      "aliases": [],
+      "how": "Boats through a city on water = Venice"
+    },
+    {
+      "level": "medium",
+      "emojis": "🎰🎲💡",
+      "answer": "Las Vegas",
+      "aliases": ["vegas"],
+      "how": "Slot machines, dice and bright lights = Las Vegas"
+    },
+    {
+      "level": "medium",
+      "emojis": "⬇️🌍",
+      "answer": "South Africa",
+      "aliases": [],
+      "how": "South + Africa = South Africa"
+    },
+    {
+      "level": "medium",
+      "emojis": "🍣🗼🚄",
+      "answer": "Tokyo",
+      "aliases": [],
+      "how": "Sushi, Tokyo Tower and bullet trains = Tokyo"
+    },
+    {
+      "level": "medium",
+      "emojis": "🐭🏰🎢",
+      "answer": "Disneyland",
+      "aliases": ["disney world", "disney land"],
+      "how": "Mickey, a castle and rides = Disneyland"
+    },
+    {
+      "level": "medium",
+      "emojis": "🌳🐍🌊",
+      "answer": "Amazon rainforest",
+      "aliases": ["amazon", "the amazon", "amazon jungle"],
+      "how": "Trees, snakes and a great river = the Amazon"
+    },
+    {
+      "level": "medium",
+      "emojis": "💚🏞️",
+      "answer": "Greenland",
+      "aliases": [],
+      "how": "Green + land = Greenland"
+    },
+    {
+      "level": "hard",
+      "emojis": "🌿🪵🎬",
+      "answer": "Hollywood",
+      "aliases": [],
+      "how": "Holly + wood + films = Hollywood"
+    },
+    {
+      "level": "hard",
+      "emojis": "🐋🗺️",
+      "answer": "Wales",
+      "aliases": [],
+      "how": "Whales on the map sound like Wales"
+    },
+    {
+      "level": "hard",
+      "emojis": "🤤🍽️🗺️",
+      "answer": "Hungary",
+      "aliases": [],
+      "how": "Hungry sounds like Hungary"
+    },
+    {
+      "level": "hard",
+      "emojis": "⚓⚖️",
+      "answer": "Port Harcourt",
+      "aliases": ["port-harcourt", "ph"],
+      "how": "Port + court = Port Harcourt"
+    },
+    {
+      "level": "hard",
+      "emojis": "👸💧⬇️",
+      "answer": "Victoria Falls",
+      "aliases": ["mosi oa tunya"],
+      "how": "Queen Victoria + falling water = Victoria Falls"
+    },
+    {
+      "level": "hard",
+      "emojis": "🔺✈️🚢❓",
+      "answer": "Bermuda Triangle",
+      "aliases": [],
+      "how": "A triangle where planes and ships vanish = Bermuda Triangle"
+    },
+    {
+      "level": "hard",
+      "emojis": "🏛️🌊⬇️",
+      "answer": "Atlantis",
+      "aliases": ["lost city of atlantis"],
+      "how": "An ancient city sunk under the sea = Atlantis"
+    },
+    {
+      "level": "hard",
+      "emojis": "❄️🏔️🦒",
+      "answer": "Kilimanjaro",
+      "aliases": ["mount kilimanjaro", "mt kilimanjaro"],
+      "how": "A snowy peak above giraffes = Kilimanjaro"
+    },
+    {
+      "level": "hard",
+      "emojis": "🍽️⛰️",
+      "answer": "Table Mountain",
+      "aliases": [],
+      "how": "Table + mountain = Table Mountain"
+    }
+  ]
+}

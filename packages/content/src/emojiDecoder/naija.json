@@ -1,0 +1,229 @@
+{
+  "category": "naija",
+  "puzzles": [
+    {
+      "level": "easy",
+      "emojis": "🦸🦅⚽",
+      "answer": "Super Eagles",
+      "aliases": [],
+      "how": "Super + eagles + football = Nigeria's national team"
+    },
+    {
+      "level": "easy",
+      "emojis": "🌍🥁🎶",
+      "answer": "Afrobeats",
+      "aliases": ["afrobeat", "afro beats"],
+      "how": "Africa + drums + music = Afrobeats"
+    },
+    {
+      "level": "easy",
+      "emojis": "🚐💛",
+      "answer": "Danfo",
+      "aliases": ["danfo bus"],
+      "how": "A yellow minibus = Lagos danfo"
+    },
+    {
+      "level": "easy",
+      "emojis": "🛺",
+      "answer": "Keke",
+      "aliases": ["keke napep", "keke marwa", "tricycle"],
+      "how": "A three-wheeled taxi = keke"
+    },
+    {
+      "level": "easy",
+      "emojis": "🏍️💨",
+      "answer": "Okada",
+      "aliases": ["okada man"],
+      "how": "A motorbike taxi = okada"
+    },
+    {
+      "level": "easy",
+      "emojis": "🦁🚙📷",
+      "answer": "Safari",
+      "aliases": [],
+      "how": "Lions, a jeep and a camera = safari"
+    },
+    {
+      "level": "easy",
+      "emojis": "🗣️🥁",
+      "answer": "Talking drum",
+      "aliases": ["talking drums", "gangan", "dundun"],
+      "how": "Talking + drum = talking drum"
+    },
+    {
+      "level": "easy",
+      "emojis": "🎉💃💵",
+      "answer": "Owambe",
+      "aliases": ["owanbe"],
+      "how": "A party with dancing and money sprayed = owambe"
+    },
+    {
+      "level": "easy",
+      "emojis": "❌😟",
+      "answer": "Hakuna Matata",
+      "aliases": [],
+      "how": "No worries = Hakuna Matata, in Swahili"
+    },
+    {
+      "level": "easy",
+      "emojis": "✈️🏃",
+      "answer": "Japa",
+      "aliases": [],
+      "how": "Fly + run = japa: leaving the country for good"
+    },
+    {
+      "level": "easy",
+      "emojis": "🐢🚗🚗🚗",
+      "answer": "Go-slow",
+      "aliases": ["go slow", "traffic", "hold up", "holdup", "traffic jam"],
+      "how": "Slow + cars bumper to bumper = Lagos go-slow"
+    },
+    {
+      "level": "easy",
+      "emojis": "💡⚡😃",
+      "answer": "Up NEPA",
+      "aliases": ["up nepa", "nepa", "light don come"],
+      "how": "The light comes back and everyone shouts: Up NEPA!"
+    },
+    {
+      "level": "medium",
+      "emojis": "💸😩",
+      "answer": "Sapa",
+      "aliases": [],
+      "how": "Money gone + sad = sapa (being broke)"
+    },
+    {
+      "level": "medium",
+      "emojis": "👩🍲",
+      "answer": "Mama Put",
+      "aliases": ["mama put"],
+      "how": "A woman selling hot food by the road = mama put"
+    },
+    {
+      "level": "medium",
+      "emojis": "🐏🕌",
+      "answer": "Sallah",
+      "aliases": ["eid", "ileya", "eid al adha", "eid el kabir", "salah"],
+      "how": "A ram + the mosque = Sallah (Eid)"
+    },
+    {
+      "level": "medium",
+      "emojis": "🆕🍠🎉",
+      "answer": "New Yam Festival",
+      "aliases": ["new yam", "iri ji", "iwa ji", "new yam festival"],
+      "how": "New + yam + celebration = New Yam Festival"
+    },
+    {
+      "level": "medium",
+      "emojis": "🗓️🟩⬜🟩",
+      "answer": "Independence Day",
+      "aliases": ["october 1", "october 1st", "1st october", "independence"],
+      "how": "A date in green-white-green = Independence Day"
+    },
+    {
+      "level": "medium",
+      "emojis": "🤏🍢",
+      "answer": "Small chops",
+      "aliases": ["small chop"],
+      "how": "Small + snacks on sticks = small chops"
+    },
+    {
+      "level": "medium",
+      "emojis": "🙅🐆♾️",
+      "answer": "Wakanda Forever",
+      "aliases": ["wakanda"],
+      "how": "Crossed arms + a panther + forever = Wakanda Forever"
+    },
+    {
+      "level": "medium",
+      "emojis": "📍👦👦",
+      "answer": "Area boys",
+      "aliases": ["area boy"],
+      "how": "A place + boys = area boys"
+    },
+    {
+      "level": "medium",
+      "emojis": "👗👗👗🎉",
+      "answer": "Aso ebi",
+      "aliases": ["asoebi", "aso-ebi"],
+      "how": "Matching outfits at a party = aso ebi"
+    },
+    {
+      "level": "medium",
+      "emojis": "☁️🛋️💅",
+      "answer": "Soft life",
+      "aliases": ["soft living"],
+      "how": "Comfort, a sofa and pampering = soft life"
+    },
+    {
+      "level": "hard",
+      "emojis": "⚪👒🎭",
+      "answer": "Eyo Festival",
+      "aliases": ["eyo", "adamu orisha", "adamu orisa"],
+      "how": "White robes, wide hats and masquerades = Lagos's Eyo Festival"
+    },
+    {
+      "level": "hard",
+      "emojis": "🎣🐟🎉",
+      "answer": "Argungu Fishing Festival",
+      "aliases": ["argungu", "argungu festival", "argungu fishing festival"],
+      "how": "Fishing + a festival = Argungu Fishing Festival"
+    },
+    {
+      "level": "hard",
+      "emojis": "🐎👑🎉",
+      "answer": "Durbar",
+      "aliases": ["durbar festival", "sallah durbar"],
+      "how": "Horses, the emir and a parade = Durbar"
+    },
+    {
+      "level": "hard",
+      "emojis": "3️⃣🏝️🌉",
+      "answer": "Third Mainland Bridge",
+      "aliases": ["third mainland", "3rd mainland bridge"],
+      "how": "Three + island + bridge = Third Mainland Bridge"
+    },
+    {
+      "level": "hard",
+      "emojis": "🎭💃🌴",
+      "answer": "Calabar Carnival",
+      "aliases": ["calabar festival", "carnival calabar"],
+      "how": "Masks, dancing and palm trees = Calabar Carnival"
+    },
+    {
+      "level": "hard",
+      "emojis": "🧵🌈👑",
+      "answer": "Kente",
+      "aliases": ["kente cloth"],
+      "how": "Bright woven thread, once worn by kings = kente, from Ghana"
+    },
+    {
+      "level": "hard",
+      "emojis": "👋🏠😊",
+      "answer": "Akwaaba",
+      "aliases": [],
+      "how": "Welcome to my home = akwaaba, in Ghana"
+    },
+    {
+      "level": "hard",
+      "emojis": "🏘️👥😈",
+      "answer": "Village people",
+      "aliases": ["my village people"],
+      "how": "Village + people + wicked = village people (blamed for bad luck)"
+    },
+    {
+      "level": "hard",
+      "emojis": "🧹❌🎉🎄",
+      "answer": "Detty December",
+      "aliases": ["dirty december"],
+      "how": "Not clean + party + Christmas = Detty December"
+    },
+    {
+      "level": "hard",
+      "emojis": "👦🏠📺👀",
+      "answer": "Big Brother Naija",
+      "aliases": ["bbnaija", "big brother", "bbn"],
+      "how": "Housemates on TV, watched by all = Big Brother Naija"
+    }
+  ]
+}

@@ -1,4 +1,9 @@
 import {
+  EMOJI_DECODER_CATEGORIES,
+  EMOJI_DECODER_ROUNDS,
+  EMOJI_DECODER_TIME_LIMITS_SECONDS,
+  emojiDecoderSettingsSchema,
+  type EmojiDecoderCategory,
   LEVEL_CHOICES,
   LEVEL_NAMES,
   ROUNDS_MODES,
@@ -11,26 +16,42 @@ import {
   type LevelChoice,
   type RoundsMode,
 } from "@whizard/game-core";
+import { SettingRow, SettingSelect } from "../../ui/SettingSelect";
 import { eliminationLength, LengthRow, LevelRow, ModeRow, TimeRow } from "../settingRows";
 
-export type RoundsGameId = "word-rush" | "spot-it";
+export type RoundsGameId = "word-rush" | "spot-it" | "emoji-decoder";
 
 export interface RoundsSettings {
   mode: RoundsMode;
   level: LevelChoice;
   rounds: number;
   timeLimitSeconds: number;
+  /** Emoji Decoder's category. */
+  theme?: EmojiDecoderCategory;
 }
 
 const OPTIONS: Record<RoundsGameId, { rounds: readonly number[]; seconds: readonly number[] }> = {
   "word-rush": { rounds: WORD_RUSH_ROUNDS, seconds: WORD_RUSH_TIME_LIMITS_SECONDS },
   "spot-it": { rounds: SPOT_IT_ROUNDS, seconds: SPOT_IT_TIME_LIMITS_SECONDS },
+  "emoji-decoder": {
+    rounds: EMOJI_DECODER_ROUNDS,
+    seconds: EMOJI_DECODER_TIME_LIMITS_SECONDS,
+  },
 };
+
+/** What a round's puzzle is called: "10 words a round". */
+export const roundsNoun = (id: RoundsGameId) =>
+  id === "word-rush" ? "words" : id === "emoji-decoder" ? "puzzles" : "grids";
 
 export const isRoundsGame = (id: string): id is RoundsGameId => id in OPTIONS;
 
 export function parseRoundsSettings(id: RoundsGameId, settings: unknown): RoundsSettings | null {
-  const schema = id === "word-rush" ? wordRushSettingsSchema : spotItSettingsSchema;
+  const schema =
+    id === "word-rush"
+      ? wordRushSettingsSchema
+      : id === "emoji-decoder"
+        ? emojiDecoderSettingsSchema
+        : spotItSettingsSchema;
   const parsed = schema.safeParse(settings);
   return parsed.success ? parsed.data : null;
 }
@@ -52,9 +73,21 @@ export function RoundsSettingsRows({
 }) {
   const options = OPTIONS[game];
   const elimination = settings.mode === "elimination";
-  const noun = game === "word-rush" ? "words" : "grids";
+  const noun = roundsNoun(game);
   return (
     <>
+      {game === "emoji-decoder" && (
+        <SettingRow icon="star" id="category" label="Category">
+          <SettingSelect
+            id="category"
+            label="Category"
+            value={settings.theme ?? "mixed"}
+            disabled={!editable}
+            options={EMOJI_DECODER_CATEGORIES.map((c) => ({ value: c.id, label: c.name }))}
+            onChange={(next) => onChange({ ...settings, theme: next as EmojiDecoderCategory })}
+          />
+        </SettingRow>
+      )}
       <ModeRow
         modes={ROUNDS_MODES}
         value={settings.mode}

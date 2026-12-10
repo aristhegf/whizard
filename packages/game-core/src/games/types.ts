@@ -1,5 +1,6 @@
 import type { z } from "zod";
 import type { ConnectionsContentRequest } from "./connections/settings";
+import type { EmojiDecoderContentRequest } from "./emojiDecoder/settings";
 import type { ImpostorContentRequest } from "./impostor/settings";
 import type { HowWellContentRequest } from "./howWell/settings";
 import type { JigsawContentRequest } from "./jigsaw/settings";
@@ -24,6 +25,7 @@ export type ContentRequest =
   | ImpostorContentRequest
   | HowWellContentRequest
   | WhoseEyesContentRequest
+  | EmojiDecoderContentRequest
   | MindReaderContentRequest;
 
 /** How a finished game went, for match history. The same shape for every game. */
