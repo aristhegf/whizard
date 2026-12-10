@@ -2,7 +2,7 @@
 
 Whizard is a free, real-time platform for playing games with friends: a couple on a long-distance call, or a room full of people on game night. Players join a room with a nickname and a room code, everyone gets the same challenge at the same time, and results appear live.
 
-Quiz was the launch game, followed by Word Rush and Spot It, then Jigsaw, Connections, Logic, Reaction, Memory, and the social games How Well Do You Know Me?, Impostor and Most Likely To. The platform is built so that more games (social and party games) plug into the same room system. The full list is in [GAMES.md](GAMES.md).
+Quiz was the launch game, followed by Word Rush and Spot It, then Jigsaw, Connections, Logic, Reaction, Memory, and the social games How Well Do You Know Me?, Impostor, Most Likely To and Whose Eyes?. The platform is built so that more games (social and party games) plug into the same room system. The full list is in [GAMES.md](GAMES.md).
 
 This document covers the system design, the key decisions behind it, and the order we build it in.
 
@@ -113,6 +113,12 @@ Each game's screens live in the web app under `src/games/<id>/`. Canvas-heavy ga
 ### How Well Do You Know Me?
 
 The first social game is `how-well` (rules in `packages/game-core/src/games/howWell/`, screens in `apps/web/src/games/howWell/`). The subject reads each question about themselves: `fillYou` turns “What's {name}'s ideal Saturday?” into “What's your ideal Saturday?”, and everyone else gets `fillName`; a content test checks every prompt reads right both ways. Each round one player is the **subject**: whoever has had the fewest turns, the next in seat order after the last subject, so a game turns round the room in seat order. A newcomer or a returning player is counted as having had as many turns as the rest, so they take their place in the current cycle rather than several turns in a row; players who leave drop out of the rotation. The round runs intro (3 s), answer (the host's 15, 20 or 30 s, the same clock for the subject and the guessers, closing early once everyone has answered) and reveal (6 s). `viewFor` sends only who has answered until the reveal, never the subject's pick or anyone's guess. A right guess scores 750 to 1,000 by speed (timed as in the quiz, below); the subject scores 500 for each right guess. A round is void, scoring nothing, if the subject doesn't answer in time or leaves mid-round, and the game ends if fewer than two players are left. Questions come from the content bank: one pack per game, drawn like quiz questions (below) and tracked as seen under `how-well`.
+
+### Whose Eyes?
+
+`whose-eyes` (rules in `packages/game-core/src/games/whoseEyes/`, screens in `apps/web/src/games/whoseEyes/`) runs intro (3 s), answer (the host's 10, 15 or 20 s) and reveal (6 s) like How Well, but everyone answers the same thing: a typed name for a strip of a famous person's eyes. Names are matched by the shared typed-answer matcher, `matchesAnswer` in `packages/game-core/src/games/answers.ts` (as Mind Reader: normalized to letters and digits, accents and spaces dropped, then 0, 1 or 2 typos allowed by length); a content test checks no person's names match anyone else's in their topic, and the admin upload refuses a clash. Classic resolves when time runs out or everyone is done; Speed resolves on the first right answer the room processes, which is the order the Durable Object receives them. `viewFor` sends the eyes URL from the intro on (so screens can load it before it opens) and only who has got it; the name, the whole photo, its credit and every guess wait for the reveal.
+
+People come from two places, drawn together with `drawWhoseEyes` and tracked as seen under `whose-eyes:<topic>`: the starter set (`packages/content/src/whoseEyes/people.json`, pictures in `apps/web/public/art/whose-eyes/` under random 16-hex names) and admin uploads (`whose_eyes_people` in D1, migration `0029`; served by `GET /api/whose-eyes/pictures/:key` under random 32-hex keys, one per picture). The admin page crops both pictures in the browser (`apps/web/src/admin/eyesCrop.ts`) and sends them as base64 JPEG or WebP; the server checks the type by its first bytes and the size (80 KB eyes, 300 KB photo).
 
 ## Quiz (launch game)
 

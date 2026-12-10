@@ -1,0 +1,153 @@
+import { describe, expect, it, vi } from "vitest";
+import type { Env } from "./env";
+import { createSession } from "./sessions";
+import { addUser, testDb } from "./testDb";
+import { nameClash, pictureType, uploadedPeople } from "./whoseEyes";
+
+// The Worker's Durable Object base isn't Node's to load; the routes under test never touch one.
+vi.mock("cloudflare:workers", () => ({ DurableObject: class {} }));
+const app = (await import("./index")).default;
+
+const ctx = {
+  waitUntil: () => {},
+  passThroughOnException: () => {},
+} as unknown as ExecutionContext;
+
+const call = (
+  env: Env,
+  path: string,
+  init?: { method?: string; headers?: Record<string, string>; body?: BodyInit },
+) => app.fetch(new Request(`http://localhost${path}`, init), env, ctx);
+
+async function adminEnv(): Promise<{ env: Env; headers: Record<string, string> }> {
+  const env = { DB: await testDb() } as unknown as Env;
+  await addUser(env.DB, "boss");
+  await env.DB.prepare("UPDATE users SET is_admin = 1 WHERE id = 'boss'").run();
+  const cookie = (await createSession(env, "boss", Date.now())).split(";")[0]!;
+  return { env, headers: { Cookie: cookie, Origin: "http://localhost" } };
+}
+
+// The smallest pictures each type check accepts: a JPEG's and a WebP's first bytes.
+const JPEG = btoa(String.fromCharCode(0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4));
+const WEBP = btoa("RIFF\x10\x00\x00\x00WEBPVP8 ");
+
+const person = (overrides: Record<string, unknown> = {}) => ({
+  topic: "nollywood",
+  name: "Ada Test-Star",
+  also: ["Ada Star"],
+  author: "Jo Photographer",
+  license: "Own photo",
+  licenseUrl: "",
+  source: "",
+  eyes: WEBP,
+  photo: JPEG,
+  ...overrides,
+});
+
+const post = (env: Env, headers: Record<string, string>, body: unknown) =>
+  call(env, "/api/admin/whose-eyes", {
+    method: "POST",
+    headers: { ...headers, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+
+const errorOf = async (response: Response) =>
+  ((await response.json()) as { error: { message: string } }).error.message;
+
+describe("whose eyes uploads", () => {
+  it("tells JPEG and WebP apart and refuses anything else", () => {
+    const bytes = (b64: string) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    expect(pictureType(bytes(JPEG))).toBe("image/jpeg");
+    expect(pictureType(bytes(WEBP))).toBe("image/webp");
+    expect(pictureType(new TextEncoder().encode("<svg></svg>"))).toBeNull();
+  });
+
+  it("adds a person, serves both pictures under unrelated keys, and lets a game draw them", async () => {
+    const { env, headers } = await adminEnv();
+    const response = await post(env, headers, person());
+    expect(response.status).toBe(201);
+    const added = (await response.json()) as { id: string; eyes: string; photo: string };
+    expect(added.eyes).toMatch(/^\/api\/whose-eyes\/pictures\/[0-9a-f]{32}$/);
+    expect(added.eyes).not.toBe(added.photo);
+    expect(added.eyes).not.toContain(added.id.replace("whose-eyes-up-", ""));
+
+    const eyes = await call(env, added.eyes);
+    expect(eyes.status).toBe(200);
+    expect(eyes.headers.get("Content-Type")).toBe("image/webp");
+    const photo = await call(env, added.photo);
+    expect(photo.headers.get("Content-Type")).toBe("image/jpeg");
+
+    const drawn = await uploadedPeople(env, "nollywood");
+    expect(drawn).toHaveLength(1);
+    expect(drawn[0]).toMatchObject({
+      name: "Ada Test-Star",
+      answers: ["Ada Test-Star", "Ada Star"],
+    });
+    expect(await uploadedPeople(env, "football")).toEqual([]);
+
+    const list = (await (await call(env, "/api/admin/whose-eyes", { headers })).json()) as {
+      people: { id: string; starter: boolean }[];
+    };
+    expect(list.people.find((p) => p.id === added.id)?.starter).toBe(false);
+  });
+
+  it("deletes an upload, and its pictures go with it", async () => {
+    const { env, headers } = await adminEnv();
+    const added = (await (await post(env, headers, person())).json()) as {
+      id: string;
+      eyes: string;
+    };
+    const gone = await call(env, `/api/admin/whose-eyes/${added.id}`, {
+      method: "DELETE",
+      headers,
+    });
+    expect(gone.status).toBe(204);
+    expect((await call(env, added.eyes)).status).toBe(404);
+    expect(
+      (await call(env, `/api/admin/whose-eyes/${added.id}`, { method: "DELETE", headers })).status,
+    ).toBe(404);
+  });
+
+  it("refuses pictures that aren't JPEG or WebP, and ones too big", async () => {
+    const { env, headers } = await adminEnv();
+    const svg = await post(env, headers, person({ eyes: btoa("<svg></svg>") }));
+    expect(svg.status).toBe(415);
+    const huge = btoa("RIFF\x10\x00\x00\x00WEBP" + "x".repeat(90 * 1024));
+    expect((await post(env, headers, person({ eyes: huge }))).status).toBe(413);
+  });
+
+  it("refuses names that would be taken for someone already in the topic", async () => {
+    const { env, headers } = await adminEnv();
+    await post(env, headers, person());
+    const again = await post(env, headers, person({ name: "Ada Test Star", also: [] }));
+    expect(again.status).toBe(409);
+    expect(await errorOf(again)).toContain("Ada Test-Star");
+    // The same name is fine in another topic.
+    expect((await post(env, headers, person({ topic: "football" }))).status).toBe(201);
+  });
+
+  it("is for admins only", async () => {
+    const env = { DB: await testDb() } as unknown as Env;
+    await addUser(env.DB, "pleb");
+    const cookie = (await createSession(env, "pleb", Date.now())).split(";")[0]!;
+    const headers = { Cookie: cookie, Origin: "http://localhost" };
+    expect((await post(env, headers, person())).status).toBe(403);
+    expect((await call(env, "/api/admin/whose-eyes", { headers })).status).toBe(403);
+  });
+
+  it("finds name clashes either way round", () => {
+    const others = [
+      {
+        id: "x",
+        topic: "football" as const,
+        name: "Mikel John Obi",
+        answers: ["Mikel John Obi", "Mikel"],
+        eyes: "",
+        photo: "",
+        credit: { author: "", license: "", licenseUrl: "", source: "" },
+      },
+    ];
+    expect(nameClash(["Mikel"], others)).toBe("Mikel John Obi");
+    expect(nameClash(["Victor Osimhen", "Osimhen"], others)).toBeNull();
+  });
+});
