@@ -517,6 +517,34 @@ export {
   typoAllowance,
 } from "./games/answers";
 export {
+  EMOJI_DECODER_CHOICES,
+  EMOJI_DECODER_MAX_MISSES,
+  emojiDecoderGame,
+  wordLengths,
+  type EmojiDecoderEliminationView,
+  type EmojiDecoderSpeedView,
+  type EmojiDecoderState,
+  type EmojiDecoderView,
+  type EmojiPuzzleView,
+  type EmojiReveal,
+  type EmojiRound,
+} from "./games/emojiDecoder/emojiDecoder";
+export {
+  DEFAULT_EMOJI_DECODER_SETTINGS,
+  EMOJI_DECODER_CATEGORIES,
+  EMOJI_DECODER_ROUNDS,
+  EMOJI_DECODER_TIME_LIMITS_SECONDS,
+  EMOJI_PUZZLE_CATEGORIES,
+  emojiCategoryName,
+  emojiDecoderLevels,
+  emojiDecoderSettingsSchema,
+  type EmojiDecoderCategory,
+  type EmojiDecoderContentRequest,
+  type EmojiDecoderSettings,
+  type EmojiPuzzle,
+  type EmojiPuzzleCategory,
+} from "./games/emojiDecoder/settings";
+export {
   MIND_READER_ALLOWANCE_MS,
   MIND_READER_CLUE_POINTS,
   MIND_READER_COUNTDOWN_MS,

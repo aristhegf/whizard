@@ -1,5 +1,6 @@
 import { bluffMasterGame } from "./bluffMaster/bluffMaster";
 import { connectionsGame } from "./connections/connections";
+import { emojiDecoderGame } from "./emojiDecoder/emojiDecoder";
 import { impostorGame } from "./impostor/impostor";
 import { howWellGame } from "./howWell/howWell";
 import { jigsawGame } from "./jigsaw/jigsaw";
@@ -28,6 +29,7 @@ export const GAMES = {
   impostor: impostorGame as unknown as AnyGameModule,
   "how-well": howWellGame as unknown as AnyGameModule,
   "bluff-master": bluffMasterGame as unknown as AnyGameModule,
+  "emoji-decoder": emojiDecoderGame as unknown as AnyGameModule,
   "mind-reader": mindReaderGame as unknown as AnyGameModule,
 } as const;
 
