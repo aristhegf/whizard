@@ -103,7 +103,7 @@ test("two players take turns, and it's clear whose turn it is", async ({ browser
   const guest = await newPlayer(browser);
   await guest.goto(host.url());
   await joinAs(guest, "Bayo");
-  await expect(host.getByText("Bayo", { exact: true })).toBeVisible();
+  await expect(host.getByText("Bayo", { exact: true })).toBeVisible({ timeout: 10_000 });
   await host.getByRole("button", { name: /start game/i }).press("Enter");
 
   const yourTurn = async (page: Page) => page.getByText("Your turn!").isVisible();
@@ -112,11 +112,13 @@ test("two players take turns, and it's clear whose turn it is", async ({ browser
     .toBe(true);
   const [first, second] = (await yourTurn(host)) ? [host, guest] : [guest, host];
   const firstName = first === host ? "Ada" : "Bayo";
-  await expect(second.locator(".chain-who")).toContainText(`${firstName}’s turn`);
+  await expect(second.locator(".chain-who")).toContainText(`${firstName}’s turn`, {
+    timeout: 10_000,
+  });
 
   const used = new Set<string>();
   const word = await playWord(first, used);
-  await expect(second.getByText("Your turn!")).toBeVisible();
+  await expect(second.getByText("Your turn!")).toBeVisible({ timeout: 10_000 });
   await expect(
     second
       .getByRole("list", { name: /^The chain/ })

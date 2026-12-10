@@ -1,0 +1,250 @@
+{
+  "category": "songs",
+  "puzzles": [
+    {
+      "level": "easy",
+      "emojis": "👶🦈",
+      "answer": "Baby Shark",
+      "aliases": [],
+      "how": "Baby + shark = Baby Shark"
+    },
+    {
+      "level": "easy",
+      "emojis": "😃🎂",
+      "answer": "Happy Birthday",
+      "aliases": ["happy birthday to you"],
+      "how": "Happy + birthday cake = Happy Birthday"
+    },
+    {
+      "level": "easy",
+      "emojis": "✨✨⭐",
+      "answer": "Twinkle Twinkle Little Star",
+      "aliases": ["twinkle twinkle", "twinkle twinkle little star"],
+      "how": "Twinkle, twinkle, little star"
+    },
+    {
+      "level": "easy",
+      "emojis": "🔔🔔🎄",
+      "answer": "Jingle Bells",
+      "aliases": [],
+      "how": "Bells ringing at Christmas = Jingle Bells"
+    },
+    {
+      "level": "easy",
+      "emojis": "☔🎤",
+      "answer": "Umbrella",
+      "aliases": ["ella ella"],
+      "how": "A song about an umbrella = Umbrella"
+    },
+    {
+      "level": "easy",
+      "emojis": "🎆",
+      "answer": "Firework",
+      "aliases": ["fireworks"],
+      "how": "Fireworks = Firework"
+    },
+    {
+      "level": "easy",
+      "emojis": "👋📞",
+      "answer": "Hello",
+      "aliases": [],
+      "how": "Waving hello down the phone = Hello"
+    },
+    {
+      "level": "easy",
+      "emojis": "❄️👋",
+      "answer": "Let It Go",
+      "aliases": [],
+      "how": "Waving goodbye to the snow = Let It Go"
+    },
+    {
+      "level": "easy",
+      "emojis": "😌⬇️",
+      "answer": "Calm Down",
+      "aliases": [],
+      "how": "Calm + down = Calm Down"
+    },
+    {
+      "level": "easy",
+      "emojis": "💧💃",
+      "answer": "Water",
+      "aliases": [],
+      "how": "Dancing to water = Water"
+    },
+    {
+      "level": "easy",
+      "emojis": "🌍👸",
+      "answer": "African Queen",
+      "aliases": [],
+      "how": "Africa + queen = African Queen"
+    },
+    {
+      "level": "easy",
+      "emojis": "🧊🧊👶",
+      "answer": "Ice Ice Baby",
+      "aliases": [],
+      "how": "Ice, ice, baby"
+    },
+    {
+      "level": "medium",
+      "emojis": "🔷👉",
+      "answer": "Shape of You",
+      "aliases": [],
+      "how": "A shape + pointing at you = Shape of You"
+    },
+    {
+      "level": "medium",
+      "emojis": "🔚🔚",
+      "answer": "Last Last",
+      "aliases": [],
+      "how": "The end, the end = Last Last"
+    },
+    {
+      "level": "medium",
+      "emojis": "🍂⬇️",
+      "answer": "Fall",
+      "aliases": [],
+      "how": "Falling leaves = Fall"
+    },
+    {
+      "level": "medium",
+      "emojis": "🏃💨",
+      "answer": "Rush",
+      "aliases": [],
+      "how": "Running in a rush = Rush"
+    },
+    {
+      "level": "medium",
+      "emojis": "🤒🔥",
+      "answer": "Fever",
+      "aliases": [],
+      "how": "Sick and burning up = Fever"
+    },
+    {
+      "level": "medium",
+      "emojis": "😈👨",
+      "answer": "Bad Guy",
+      "aliases": [],
+      "how": "A bad + guy = Bad Guy"
+    },
+    {
+      "level": "medium",
+      "emojis": "🧟🕺",
+      "answer": "Thriller",
+      "aliases": [],
+      "how": "Zombies dancing = Thriller"
+    },
+    {
+      "level": "medium",
+      "emojis": "💍❌👩👩",
+      "answer": "Single Ladies",
+      "aliases": ["single ladies put a ring on it"],
+      "how": "No ring, ladies = Single Ladies"
+    },
+    {
+      "level": "medium",
+      "emojis": "🐴💃🕶️",
+      "answer": "Gangnam Style",
+      "aliases": [],
+      "how": "The horse-riding dance in sunglasses = Gangnam Style"
+    },
+    {
+      "level": "medium",
+      "emojis": "💜🌧️",
+      "answer": "Purple Rain",
+      "aliases": [],
+      "how": "Purple + rain = Purple Rain"
+    },
+    {
+      "level": "medium",
+      "emojis": "😇🎶",
+      "answer": "Halo",
+      "aliases": [],
+      "how": "An angel's halo = Halo"
+    },
+    {
+      "level": "medium",
+      "emojis": "☠️🧪",
+      "answer": "Toxic",
+      "aliases": [],
+      "how": "Poison = Toxic"
+    },
+    {
+      "level": "medium",
+      "emojis": "🌊⬇️🐠",
+      "answer": "Under the Sea",
+      "aliases": [],
+      "how": "Under + the sea, with the fish"
+    },
+    {
+      "level": "medium",
+      "emojis": "💎✨🌌",
+      "answer": "Diamonds",
+      "aliases": [],
+      "how": "Shine bright like a diamond = Diamonds"
+    },
+    {
+      "level": "hard",
+      "emojis": "🐢💃",
+      "answer": "Despacito",
+      "aliases": [],
+      "how": "Slowly (despacito in Spanish) + dancing"
+    },
+    {
+      "level": "hard",
+      "emojis": "🦙🏔️",
+      "answer": "Peru",
+      "aliases": [],
+      "how": "A llama in the Andes = Peru"
+    },
+    {
+      "level": "hard",
+      "emojis": "⚽🌍⏰",
+      "answer": "Waka Waka",
+      "aliases": ["waka waka this time for africa", "this time for africa"],
+      "how": "Football + Africa + this time = Waka Waka (This Time for Africa)"
+    },
+    {
+      "level": "hard",
+      "emojis": "🍬🤱",
+      "answer": "Sweet Mother",
+      "aliases": [],
+      "how": "Sweet + a mother with her baby = Sweet Mother"
+    },
+    {
+      "level": "hard",
+      "emojis": "🍬🎋",
+      "answer": "Sugarcane",
+      "aliases": ["sugar cane"],
+      "how": "Sugar + cane = Sugarcane"
+    },
+    {
+      "level": "hard",
+      "emojis": "🤠🐴🛣️",
+      "answer": "Old Town Road",
+      "aliases": [],
+      "how": "A cowboy riding his horse down the road = Old Town Road"
+    },
+    {
+      "level": "hard",
+      "emojis": "🙋🙋🌍",
+      "answer": "We Are the World",
+      "aliases": [],
+      "how": "We (all of us) + the world = We Are the World"
+    },
+    {
+      "level": "hard",
+      "emojis": "🛣️🔥",
+      "answer": "Highway to Hell",
+      "aliases": [],
+      "how": "Highway + flames = Highway to Hell"
+    },
+    {
+      "level": "hard",
+      "emojis": "🔥📞💍",
+      "answer": "Hotline Bling",
+      "aliases": [],
+      "how": "Hot + line (phone) + bling = Hotline Bling"
+    }
+  ]
+}

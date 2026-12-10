@@ -127,6 +127,7 @@ function historyCategory(request: ContentRequest): string {
   if (request.kind === "most-likely-to-prompts") return "most-likely-to";
   if (request.kind === "impostor-words") return "impostor";
   if (request.kind === "how-well-questions") return "how-well";
+  if (request.kind === "emoji-puzzles") return "emoji-decoder";
   if (request.kind === "mind-reader-secrets") return "mind-reader";
   if (request.kind === "word-chain") return "word-chain";
   return request.kind === "connections-puzzle" ? "connections" : "word-rush";

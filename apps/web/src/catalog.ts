@@ -133,6 +133,18 @@ export const CATALOG: CatalogGame[] = [
     starts: "word-chain",
   },
   {
+    id: "emoji-decoder",
+    name: "Emoji Decoder",
+    description: "Crack the phrase hidden in the emojis",
+    players: "1-20 players",
+    groups: ["puzzle"],
+    art: "/art/games/emoji-decoder.webp",
+    icon: "star",
+    colors: ["#ffb02e", "#4a1d6e"],
+    href: null,
+    starts: "emoji-decoder",
+  },
+  {
     id: "spot-it",
     name: "Spot It",
     description: "Spot the odd one out before time runs out",

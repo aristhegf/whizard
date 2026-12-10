@@ -1,0 +1,257 @@
+{
+  "category": "movies",
+  "puzzles": [
+    {
+      "level": "easy",
+      "emojis": "🦁👑",
+      "answer": "The Lion King",
+      "aliases": ["lion king"],
+      "how": "Lion + crown = The Lion King"
+    },
+    {
+      "level": "easy",
+      "emojis": "🕷️👨",
+      "answer": "Spider-Man",
+      "aliases": ["spiderman", "spider man"],
+      "how": "Spider + man = Spider-Man"
+    },
+    {
+      "level": "easy",
+      "emojis": "❄️👸⛄",
+      "answer": "Frozen",
+      "aliases": [],
+      "how": "Snow, a princess and a snowman = Frozen"
+    },
+    {
+      "level": "easy",
+      "emojis": "🧸📖",
+      "answer": "Toy Story",
+      "aliases": [],
+      "how": "Toy + story = Toy Story"
+    },
+    {
+      "level": "easy",
+      "emojis": "🦈🦷🏊",
+      "answer": "Jaws",
+      "aliases": [],
+      "how": "A shark's teeth and a swimmer = Jaws"
+    },
+    {
+      "level": "easy",
+      "emojis": "🚢🧊💔",
+      "answer": "Titanic",
+      "aliases": [],
+      "how": "A ship, an iceberg and a broken heart = Titanic"
+    },
+    {
+      "level": "easy",
+      "emojis": "🐠🔍",
+      "answer": "Finding Nemo",
+      "aliases": ["nemo"],
+      "how": "Clownfish + searching = Finding Nemo"
+    },
+    {
+      "level": "easy",
+      "emojis": "🦇👨",
+      "answer": "Batman",
+      "aliases": ["bat man"],
+      "how": "Bat + man = Batman"
+    },
+    {
+      "level": "easy",
+      "emojis": "⚡👓🧹",
+      "answer": "Harry Potter",
+      "aliases": [],
+      "how": "Lightning scar, round glasses and a broomstick = Harry Potter"
+    },
+    {
+      "level": "easy",
+      "emojis": "🐼🥋",
+      "answer": "Kung Fu Panda",
+      "aliases": [],
+      "how": "A panda in a martial-arts suit = Kung Fu Panda"
+    },
+    {
+      "level": "easy",
+      "emojis": "🏠👦",
+      "answer": "Home Alone",
+      "aliases": [],
+      "how": "A house and one boy = Home Alone"
+    },
+    {
+      "level": "easy",
+      "emojis": "🎈🎈🏠",
+      "answer": "Up",
+      "aliases": [],
+      "how": "Balloons lifting a house up = Up"
+    },
+    {
+      "level": "medium",
+      "emojis": "🦖🏞️",
+      "answer": "Jurassic Park",
+      "aliases": [],
+      "how": "Dinosaur + park = Jurassic Park"
+    },
+    {
+      "level": "medium",
+      "emojis": "💍👑",
+      "answer": "The Lord of the Rings",
+      "aliases": ["lord of the rings", "lotr"],
+      "how": "A ring + a lord = The Lord of the Rings"
+    },
+    {
+      "level": "medium",
+      "emojis": "🧊🦣",
+      "answer": "Ice Age",
+      "aliases": [],
+      "how": "Ice + a mammoth = Ice Age"
+    },
+    {
+      "level": "medium",
+      "emojis": "⭐⚔️",
+      "answer": "Star Wars",
+      "aliases": [],
+      "how": "Star + wars (swords) = Star Wars"
+    },
+    {
+      "level": "medium",
+      "emojis": "🐀🍳",
+      "answer": "Ratatouille",
+      "aliases": [],
+      "how": "A rat who cooks = Ratatouille"
+    },
+    {
+      "level": "medium",
+      "emojis": "🚂🐉",
+      "answer": "How to Train Your Dragon",
+      "aliases": ["train your dragon"],
+      "how": "Train + dragon = How to Train Your Dragon"
+    },
+    {
+      "level": "medium",
+      "emojis": "👽📞🏠",
+      "answer": "E.T.",
+      "aliases": ["et", "et the extra terrestrial", "e t"],
+      "how": "An alien phoning home = E.T."
+    },
+    {
+      "level": "medium",
+      "emojis": "💍🎉",
+      "answer": "The Wedding Party",
+      "aliases": ["wedding party"],
+      "how": "Wedding ring + party = The Wedding Party"
+    },
+    {
+      "level": "medium",
+      "emojis": "👑👦👦",
+      "answer": "King of Boys",
+      "aliases": [],
+      "how": "A crown over the boys = King of Boys"
+    },
+    {
+      "level": "medium",
+      "emojis": "⬛🐆",
+      "answer": "Black Panther",
+      "aliases": [],
+      "how": "Black + a big cat = Black Panther"
+    },
+    {
+      "level": "medium",
+      "emojis": "👹💚🧅",
+      "answer": "Shrek",
+      "aliases": [],
+      "how": "A green ogre who says ogres are like onions = Shrek"
+    },
+    {
+      "level": "medium",
+      "emojis": "🦸🛡️🔨",
+      "answer": "Avengers",
+      "aliases": ["the avengers"],
+      "how": "Superheroes, a shield and a hammer = Avengers"
+    },
+    {
+      "level": "medium",
+      "emojis": "🏎️💨😡",
+      "answer": "Fast & Furious",
+      "aliases": ["fast and furious", "the fast and the furious", "fast and the furious"],
+      "how": "Fast + furious = Fast & Furious"
+    },
+    {
+      "level": "medium",
+      "emojis": "🧞🪔",
+      "answer": "Aladdin",
+      "aliases": [],
+      "how": "A genie and a lamp = Aladdin"
+    },
+    {
+      "level": "medium",
+      "emojis": "👠🎃🕛",
+      "answer": "Cinderella",
+      "aliases": [],
+      "how": "Glass slipper, pumpkin coach and midnight = Cinderella"
+    },
+    {
+      "level": "hard",
+      "emojis": "💊🕶️💻",
+      "answer": "The Matrix",
+      "aliases": ["matrix"],
+      "how": "Red pill, dark glasses and code = The Matrix"
+    },
+    {
+      "level": "hard",
+      "emojis": "🏃🍫🍤",
+      "answer": "Forrest Gump",
+      "aliases": [],
+      "how": "Running, a box of chocolates and shrimp = Forrest Gump"
+    },
+    {
+      "level": "hard",
+      "emojis": "⛓️💵😈",
+      "answer": "Living in Bondage",
+      "aliases": [],
+      "how": "Chains (bondage), money and a deal with evil = Living in Bondage"
+    },
+    {
+      "level": "hard",
+      "emojis": "➡️🗽🤴",
+      "answer": "Coming to America",
+      "aliases": [],
+      "how": "A prince on his way to America = Coming to America"
+    },
+    {
+      "level": "hard",
+      "emojis": "🦜⚓🏝️",
+      "answer": "Pirates of the Caribbean",
+      "aliases": ["pirates"],
+      "how": "Parrot, anchor and a tropical island = Pirates of the Caribbean"
+    },
+    {
+      "level": "hard",
+      "emojis": "🎲🐒🌴",
+      "answer": "Jumanji",
+      "aliases": [],
+      "how": "A board game that unleashes the jungle = Jumanji"
+    },
+    {
+      "level": "hard",
+      "emojis": "🦁🦓🦒🦛",
+      "answer": "Madagascar",
+      "aliases": [],
+      "how": "A lion, zebra, giraffe and hippo far from the zoo = Madagascar"
+    },
+    {
+      "level": "hard",
+      "emojis": "🔵👽🌳",
+      "answer": "Avatar",
+      "aliases": [],
+      "how": "Tall blue aliens and a giant tree = Avatar"
+    },
+    {
+      "level": "hard",
+      "emojis": "🌹👸👹",
+      "answer": "Beauty and the Beast",
+      "aliases": [],
+      "how": "A rose, a beauty and a beast = Beauty and the Beast"
+    }
+  ]
+}
