@@ -1,5 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
-import { drawContent } from "@whizard/content";
+import { uploadedPeople } from "./whoseEyes";
+import { WHOSE_EYES_PEOPLE, drawContent, drawWhoseEyes } from "@whizard/content";
 import {
   applyGameAction,
   chooseGame,
@@ -127,6 +128,7 @@ function historyCategory(request: ContentRequest): string {
   if (request.kind === "impostor-words") return "impostor";
   if (request.kind === "how-well-questions") return "how-well";
   if (request.kind === "higher-lower-rounds") return "higher-lower";
+  if (request.kind === "whose-eyes-people") return `whose-eyes:${request.topic}`;
   if (request.kind === "emoji-puzzles") return "emoji-decoder";
   if (request.kind === "mind-reader-secrets") return "mind-reader";
   return request.kind === "connections-puzzle" ? "connections" : "word-rush";
@@ -580,6 +582,10 @@ export class Room extends DurableObject<Env> {
       }
     }
 
+    // Whose Eyes? draws from the starter set and the people admins added to the topic.
+    const uploaded =
+      request?.kind === "whose-eyes-people" ? await uploadedPeople(this.env, request.topic) : [];
+
     let drawn: string[] = [];
     const started = await this.handleGame(ws, (state, playerId, now) =>
       startGame(state, playerId, this.connectedIds(), now, randomSeed(), (req, seed, room) => {
@@ -588,6 +594,14 @@ export class Room extends DurableObject<Env> {
           const picture = photoPicture(state.code, req.photo, req.photoAspect);
           drawn = [];
           return [{ id: `jigsaw:photo:${req.photo}`, picture }];
+        }
+        if (req.kind === "whose-eyes-people") {
+          const people = drawWhoseEyes(req.topic, req.count, seed, { recent: room.recent, seen }, [
+            ...WHOSE_EYES_PEOPLE,
+            ...uploaded,
+          ]);
+          drawn = people.map((p) => p.id);
+          return people;
         }
         const content = drawContent(
           req,
