@@ -1,0 +1,241 @@
+{
+  "category": "sayings",
+  "puzzles": [
+    {
+      "level": "easy",
+      "emojis": "🌧️🐱🐶",
+      "answer": "Raining cats and dogs",
+      "aliases": ["its raining cats and dogs", "rain cats and dogs"],
+      "how": "Rain + cats + dogs = raining cats and dogs (pouring)"
+    },
+    {
+      "level": "easy",
+      "emojis": "🧩🍰",
+      "answer": "Piece of cake",
+      "aliases": ["a piece of cake"],
+      "how": "A piece + of cake = very easy"
+    },
+    {
+      "level": "easy",
+      "emojis": "⏰💰",
+      "answer": "Time is money",
+      "aliases": [],
+      "how": "Time = money"
+    },
+    {
+      "level": "easy",
+      "emojis": "🐷✈️",
+      "answer": "When pigs fly",
+      "aliases": ["pigs might fly", "when pigs fly"],
+      "how": "Pigs flying = something that will never happen"
+    },
+    {
+      "level": "easy",
+      "emojis": "🛋️🥔",
+      "answer": "Couch potato",
+      "aliases": [],
+      "how": "Couch + potato = someone who never leaves the sofa"
+    },
+    {
+      "level": "easy",
+      "emojis": "🔵🌕",
+      "answer": "Once in a blue moon",
+      "aliases": ["blue moon"],
+      "how": "Blue + moon = very rarely"
+    },
+    {
+      "level": "easy",
+      "emojis": "🍎👁️",
+      "answer": "Apple of my eye",
+      "aliases": ["the apple of my eye", "apple of your eye"],
+      "how": "Apple + eye = someone you treasure"
+    },
+    {
+      "level": "easy",
+      "emojis": "🔨🧊",
+      "answer": "Break the ice",
+      "aliases": ["breaking the ice"],
+      "how": "Smash + ice = get people talking"
+    },
+    {
+      "level": "easy",
+      "emojis": "💔🦵",
+      "answer": "Break a leg",
+      "aliases": [],
+      "how": "Break + a leg = good luck (before a show)"
+    },
+    {
+      "level": "easy",
+      "emojis": "🥶🦶",
+      "answer": "Cold feet",
+      "aliases": ["get cold feet", "getting cold feet"],
+      "how": "Cold + feet = losing your nerve"
+    },
+    {
+      "level": "easy",
+      "emojis": "✨👀",
+      "answer": "Shine your eye",
+      "aliases": ["shine ya eye", "shine your eyes"],
+      "how": "Shine + your eye = stay sharp, in Naija talk"
+    },
+    {
+      "level": "easy",
+      "emojis": "🙏⏰❓",
+      "answer": "God when",
+      "aliases": ["god when?"],
+      "how": "God + when? = when will it be my turn?"
+    },
+    {
+      "level": "medium",
+      "emojis": "😭🥛",
+      "answer": "Crying over spilt milk",
+      "aliases": [
+        "cry over spilt milk",
+        "dont cry over spilt milk",
+        "crying over spilled milk",
+        "cry over spilled milk"
+      ],
+      "how": "Crying + milk = upset about what can't be undone"
+    },
+    {
+      "level": "medium",
+      "emojis": "🐦🐦🪨",
+      "answer": "Kill two birds with one stone",
+      "aliases": ["two birds one stone"],
+      "how": "Two birds + one stone = two jobs done at once"
+    },
+    {
+      "level": "medium",
+      "emojis": "🌅🐦🪱",
+      "answer": "The early bird catches the worm",
+      "aliases": ["early bird catches the worm", "the early bird"],
+      "how": "Dawn + bird + worm = the early bird catches the worm"
+    },
+    {
+      "level": "medium",
+      "emojis": "🐘🛋️",
+      "answer": "Elephant in the room",
+      "aliases": ["the elephant in the room"],
+      "how": "An elephant in the room = the problem nobody mentions"
+    },
+    {
+      "level": "medium",
+      "emojis": "🐱👜",
+      "answer": "Let the cat out of the bag",
+      "aliases": ["cat out of the bag"],
+      "how": "Cat + bag = give away a secret"
+    },
+    {
+      "level": "medium",
+      "emojis": "💰💪🦵",
+      "answer": "Cost an arm and a leg",
+      "aliases": ["an arm and a leg", "costs an arm and a leg"],
+      "how": "Money + an arm + a leg = very expensive"
+    },
+    {
+      "level": "medium",
+      "emojis": "👤☁️",
+      "answer": "Head in the clouds",
+      "aliases": ["your head in the clouds", "head in clouds"],
+      "how": "Head + clouds = daydreaming"
+    },
+    {
+      "level": "medium",
+      "emojis": "🔁💯",
+      "answer": "Practice makes perfect",
+      "aliases": [],
+      "how": "Repeat + 100% = practice makes perfect"
+    },
+    {
+      "level": "medium",
+      "emojis": "👁️🛠️",
+      "answer": "Eye service",
+      "aliases": [],
+      "how": "Eye + service = working hard only when the boss is watching"
+    },
+    {
+      "level": "medium",
+      "emojis": "🐟💧🚫",
+      "answer": "Like a fish out of water",
+      "aliases": ["fish out of water", "a fish out of water"],
+      "how": "A fish with no water = out of place"
+    },
+    {
+      "level": "medium",
+      "emojis": "🐝💼",
+      "answer": "Busy as a bee",
+      "aliases": ["as busy as a bee", "busy bee"],
+      "how": "Bee + work = very busy"
+    },
+    {
+      "level": "hard",
+      "emojis": "⬇️🌦️🤒",
+      "answer": "Under the weather",
+      "aliases": ["feeling under the weather"],
+      "how": "Under + the weather + sick = feeling unwell"
+    },
+    {
+      "level": "hard",
+      "emojis": "🏃📢💬",
+      "answer": "Actions speak louder than words",
+      "aliases": [],
+      "how": "Action + loud + words = what you do matters more than what you say"
+    },
+    {
+      "level": "hard",
+      "emojis": "🖼️💬💬💬",
+      "answer": "A picture is worth a thousand words",
+      "aliases": ["picture is worth a thousand words"],
+      "how": "A picture = lots of words"
+    },
+    {
+      "level": "hard",
+      "emojis": "☁️🥈",
+      "answer": "Every cloud has a silver lining",
+      "aliases": ["silver lining"],
+      "how": "Cloud + silver = something good in every bad thing"
+    },
+    {
+      "level": "hard",
+      "emojis": "🚫🔢🐔🥚",
+      "answer": "Don't count your chickens",
+      "aliases": ["dont count your chickens", "count your chickens before they hatch"],
+      "how": "Don't count chickens still in eggs = don't celebrate too early"
+    },
+    {
+      "level": "hard",
+      "emojis": "🏛️🚫📅",
+      "answer": "Rome wasn't built in a day",
+      "aliases": ["rome was not built in a day"],
+      "how": "Rome + not + a day = great things take time"
+    },
+    {
+      "level": "hard",
+      "emojis": "🐒💪🦍🍽️",
+      "answer": "Monkey dey work, baboon dey chop",
+      "aliases": ["monkey de work baboon de chop", "monkey dey work baboon dey chop"],
+      "how": "Monkey works + baboon eats = one person works, another enjoys it"
+    },
+    {
+      "level": "hard",
+      "emojis": "🤔☠️🐱",
+      "answer": "Curiosity killed the cat",
+      "aliases": [],
+      "how": "Curious + death + cat = being nosy gets you in trouble"
+    },
+    {
+      "level": "hard",
+      "emojis": "🍯🪰",
+      "answer": "You catch more flies with honey",
+      "aliases": ["catch more flies with honey", "more flies with honey than vinegar"],
+      "how": "Honey + flies = kindness gets better results"
+    },
+    {
+      "level": "hard",
+      "emojis": "🥁🌳",
+      "answer": "Beat around the bush",
+      "aliases": ["beating around the bush", "beat about the bush"],
+      "how": "Beat (drum) + bush = avoid the point"
+    }
+  ]
+}
