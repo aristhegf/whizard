@@ -4,6 +4,7 @@ import type { HigherLowerContentRequest } from "./higherLower/settings";
 import type { ImpostorContentRequest } from "./impostor/settings";
 import type { HowWellContentRequest } from "./howWell/settings";
 import type { JigsawContentRequest } from "./jigsaw/settings";
+import type { MindReaderContentRequest } from "./mindReader/settings";
 import type { MostLikelyToContentRequest } from "./mostLikelyTo/settings";
 import type { QuizContentRequest } from "./quiz/settings";
 import type { WordsContentRequest } from "./wordRush/settings";
@@ -22,7 +23,8 @@ export type ContentRequest =
   | MostLikelyToContentRequest
   | ImpostorContentRequest
   | HowWellContentRequest
-  | HigherLowerContentRequest;
+  | HigherLowerContentRequest
+  | MindReaderContentRequest;
 
 /** How a finished game went, for match history. The same shape for every game. */
 export interface GameSummary {

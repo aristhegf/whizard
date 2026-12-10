@@ -11,6 +11,9 @@ import {
   type HigherLowerRound,
   type HowWellPack,
   type HowWellQuestion,
+  type MindReaderSecret,
+  type MindReaderSecretTopic,
+  type MindReaderTopic,
   jigsawContentId,
   pickJigsawPicture,
   seededRng,
@@ -47,12 +50,18 @@ import howWellCouples from "./howWell/couples.json";
 import howWellFamily from "./howWell/family.json";
 import howWellFriendGroup from "./howWell/friend-group.json";
 import impostorFile from "./impostor/words.json";
+import mindReaderAfrica from "./mindReader/africa.json";
+import mindReaderAnimals from "./mindReader/animals.json";
+import mindReaderFood from "./mindReader/food.json";
+import mindReaderPlaces from "./mindReader/places.json";
+import mindReaderThings from "./mindReader/things.json";
 import mostLikelyToFile from "./prompts/most-likely-to.json";
 import {
   storedConnectionsSchema,
   storedHigherLowerDeckSchema,
   storedHowWellSchema,
   storedImpostorCategorySchema,
+  storedMindReaderFileSchema,
   storedMostLikelyToPromptSchema,
   storedQuestionSchema,
   storedWordSchema,
@@ -140,6 +149,25 @@ export const HIGHER_LOWER_FILES: Record<Exclude<HigherLowerCategory, "mixed">, u
 export const HIGHER_LOWER_DECKS: readonly StoredHigherLowerDeck[] = Object.values(
   HIGHER_LOWER_FILES,
 ).flatMap((file) => z.array(storedHigherLowerDeckSchema).parse(file));
+/** Mind Reader's secrets, one file per topic. */
+export const MIND_READER_FILES: Record<MindReaderSecretTopic, unknown> = {
+  animals: mindReaderAnimals,
+  places: mindReaderPlaces,
+  food: mindReaderFood,
+  things: mindReaderThings,
+  africa: mindReaderAfrica,
+};
+
+export const MIND_READER_SECRETS: readonly MindReaderSecret[] = Object.values(
+  MIND_READER_FILES,
+).flatMap((file) => {
+  const { topic, secrets } = storedMindReaderFileSchema.parse(file);
+  return secrets.map((s) => ({
+    id: `mind-reader-${topic}-${slug(s.answer)}`,
+    topic: topic as MindReaderSecretTopic,
+    ...s,
+  }));
+});
 
 export type QuestionCounts = Partial<Record<QuizCategory, Record<QuizDifficulty, number>>>;
 
@@ -459,6 +487,22 @@ export function drawHigherLower(
   return rounds;
 }
 
+/**
+ * Mind Reader's secrets, one per round at that round's level, from the topic (or every topic for
+ * Mixed), the least used first, as with questions. A level that runs out borrows from the
+ * nearest one.
+ */
+export function drawMindReader(
+  topic: MindReaderTopic,
+  levels: readonly Level[],
+  seed: number,
+  options: DrawOptions = {},
+  secrets: readonly MindReaderSecret[] = MIND_READER_SECRETS,
+): MindReaderSecret[] {
+  const pool = topic === "mixed" ? secrets : secrets.filter((s) => s.topic === topic);
+  return drawByLevel(pool, (s) => s.level, levels, seed, options);
+}
+
 /** `questions` is the bank to draw from: the one that ships, or it with admin edits applied. */
 export function drawContent(
   request: ContentRequest,
@@ -485,5 +529,7 @@ export function drawContent(
       return drawHowWell(request.pack, request.count, seed, options);
     case "higher-lower-rounds":
       return drawHigherLower(request.category, request.count, seed, options);
+    case "mind-reader-secrets":
+      return drawMindReader(request.topic, request.levels, seed, options);
   }
 }

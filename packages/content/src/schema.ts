@@ -5,6 +5,8 @@ import {
   HOW_WELL_NAME_PLACEHOLDER,
   HOW_WELL_PACK_IDS,
   LEVELS,
+  MIND_READER_CLUES,
+  MIND_READER_SECRET_TOPICS,
   MOST_LIKELY_TO_PACK_IDS,
   QUIZ_DIFFICULTIES,
   WORD_LEVELS,
@@ -186,3 +188,23 @@ export const storedHigherLowerDeckSchema = z
 
 export type StoredHigherLowerDeck = z.infer<typeof storedHigherLowerDeckSchema>;
 export type StoredHigherLowerCard = z.infer<typeof storedHigherLowerCardSchema>;
+export const MIND_READER_ANSWER_MAX = 32;
+export const MIND_READER_CLUE_MAX = 90;
+export const MIND_READER_FACT_MAX = 160;
+
+/** One Mind Reader secret as it's written in a topic's file; its ID comes from its answer. */
+export const storedMindReaderEntrySchema = z.object({
+  level: z.enum(LEVELS),
+  answer: z.string().min(2).max(MIND_READER_ANSWER_MAX),
+  aliases: z.array(z.string().min(2).max(MIND_READER_ANSWER_MAX)),
+  clues: z.array(z.string().min(8).max(MIND_READER_CLUE_MAX)).length(MIND_READER_CLUES),
+  fact: z.string().min(20).max(MIND_READER_FACT_MAX),
+});
+
+/** One Mind Reader topic's file: `mindReader/<topic>.json`. */
+export const storedMindReaderFileSchema = z.object({
+  topic: z.enum(MIND_READER_SECRET_TOPICS as [string, ...string[]]),
+  secrets: z.array(storedMindReaderEntrySchema),
+});
+
+export type StoredMindReaderEntry = z.infer<typeof storedMindReaderEntrySchema>;

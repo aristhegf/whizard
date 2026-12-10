@@ -18,6 +18,7 @@ import {
   type LogicView,
   type ImpostorView,
   type MemoryView,
+  type MindReaderView,
   type MostLikelyToView,
   type QuizSettings,
   type ReactionView,
@@ -90,6 +91,12 @@ import {
   parseHowWellSettings,
 } from "./games/howWell/HowWellSettingsRows";
 import { MemoryScreen } from "./games/memory/MemoryScreen";
+import { MindReaderScreen } from "./games/mindReader/MindReaderScreen";
+import {
+  MindReaderSettingsRows,
+  mindReaderSummary,
+  parseMindReaderSettings,
+} from "./games/mindReader/MindReaderSettingsRows";
 import { MemorySettingsRows, parseMemorySettings } from "./games/memory/MemorySettingsRows";
 import { MostLikelyToScreen } from "./games/mostLikelyTo/MostLikelyToScreen";
 import {
@@ -168,7 +175,8 @@ export function RoomScreen({ code }: { code: string }) {
         | MostLikelyToView
         | ImpostorView
         | HowWellView
-        | HigherLowerView)
+        | HigherLowerView
+        | MindReaderView)
     : null;
   // Leaving mid-game can't be undone, so it asks first while you're still playing: in a
   // jigsaw until you finish, in Elimination only while you're still in it.
@@ -184,7 +192,7 @@ export function RoomScreen({ code }: { code: string }) {
     } else if (view.game === "reaction") {
       // Anyone with a round still to play is mid-game; the results and the waiting screens aren't.
       midGame = view.stage.kind !== "done" && view.stage.kind !== "watching";
-    } else if (view.game === "memory" || view.game === "impostor") {
+    } else if (view.game === "memory" || view.game === "impostor" || view.game === "mind-reader") {
       // Anyone with a round still to play is mid-game; the results and the waiting screens aren't.
       midGame = view.stage.kind !== "done" && view.stage.kind !== "watching";
     } else if (view.game === "most-likely-to") {
@@ -285,6 +293,8 @@ export function RoomScreen({ code }: { code: string }) {
           <HowWellScreen {...gameProps} view={view} />
         ) : view?.game === "higher-lower" ? (
           <HigherLowerScreen {...gameProps} view={view} />
+        ) : view?.game === "mind-reader" ? (
+          <MindReaderScreen {...gameProps} view={view} />
         ) : view && view.game !== "quiz" && "mode" in view ? (
           <RoundsEliminationScreen {...gameProps} view={view} />
         ) : view && view.game !== "quiz" ? (
@@ -604,6 +614,7 @@ function settingsSummary({
   howWell,
   higherLower,
   players,
+  mindReader,
 }: {
   gameId: string;
   settings: ReturnType<typeof parseQuizSettings> | null;
@@ -618,6 +629,7 @@ function settingsSummary({
   howWell: ReturnType<typeof parseHowWellSettings> | null;
   higherLower: ReturnType<typeof parseHigherLowerSettings> | null;
   players: number;
+  mindReader: ReturnType<typeof parseMindReaderSettings> | null;
 }): string | null {
   // The jigsaw's own line is written with dots, for the pages that list it; here it's a list.
   if (jigsaw) return levelSummary(jigsaw).replaceAll(" · ", ", ");
@@ -648,6 +660,7 @@ function settingsSummary({
   if (impostor) return impostorSummary(impostor);
   if (howWell) return howWellSummary(howWell);
   if (higherLower) return higherLowerSummary(higherLower, players);
+  if (mindReader) return mindReaderSummary(mindReader);
   if (rounds) {
     const each =
       rounds.mode === "elimination"
@@ -712,6 +725,7 @@ function Lobby({
   const howWell = gameId === "how-well" ? parseHowWellSettings(room.game.settings) : null;
   const higherLower =
     gameId === "higher-lower" ? parseHigherLowerSettings(room.game.settings) : null;
+  const mindReader = gameId === "mind-reader" ? parseMindReaderSettings(room.game.settings) : null;
   const connected = room.players.filter((p) => p.connected);
   const alone = connected.length <= 1;
   const elimination =
@@ -787,6 +801,7 @@ function Lobby({
     howWell,
     higherLower,
     players: connected.length,
+    mindReader,
   });
   const kind = GAME_GROUPS.find((g) => g.id === game?.groups[0]);
 
@@ -954,6 +969,13 @@ function Lobby({
       {higherLower && (
         <HigherLowerSettingsRows
           settings={higherLower}
+          editable={canEdit}
+          onChange={(next) => client.configure(next)}
+        />
+      )}
+      {mindReader && (
+        <MindReaderSettingsRows
+          settings={mindReader}
           editable={canEdit}
           onChange={(next) => client.configure(next)}
         />
