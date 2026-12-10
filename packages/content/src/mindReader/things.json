@@ -1,0 +1,421 @@
+{
+  "topic": "things",
+  "secrets": [
+    {
+      "level": "easy",
+      "answer": "Umbrella",
+      "aliases": ["umbrellas", "brolly", "parasol"],
+      "clues": [
+        "It's an object.",
+        "It's bad luck to open it indoors, so the saying goes.",
+        "It folds up small when you're not using it.",
+        "Ancient Egyptians and Chinese used it for shade from the sun.",
+        "You open it over your head to keep the rain off."
+      ],
+      "fact": "Early ones were for sun, not rain: its name comes from the Latin 'umbra', meaning shade."
+    },
+    {
+      "level": "easy",
+      "answer": "Mobile phone",
+      "aliases": ["phone", "cell phone", "cellphone", "smartphone", "mobile", "handset"],
+      "clues": [
+        "It's an object.",
+        "The first one weighed about a kilogram and was nicknamed 'the brick'.",
+        "You charge it almost every day.",
+        "It has a touchscreen and a camera.",
+        "You carry it in your pocket to call, text and chat."
+      ],
+      "fact": "The first handheld call was made in New York in 1973, from a device that took ten hours to charge."
+    },
+    {
+      "level": "easy",
+      "answer": "Bicycle",
+      "aliases": ["bike", "bicycles", "bikes", "cycle", "push bike"],
+      "clues": [
+        "It's an object.",
+        "Early ones had no pedals: riders pushed along with their feet.",
+        "It has a chain, a saddle and handlebars.",
+        "It runs on leg power, with no fuel.",
+        "It has two wheels and you pedal it."
+      ],
+      "fact": "There are thought to be around a billion of them in the world, more than twice as many as cars."
+    },
+    {
+      "level": "easy",
+      "answer": "Television",
+      "aliases": ["tv", "telly", "television set", "tv set"],
+      "clues": [
+        "It's an object.",
+        "Early ones showed pictures only in black and white.",
+        "It usually comes with a remote control.",
+        "Families gather round it to watch football and Nollywood.",
+        "It's the screen in your living room that shows channels and programmes."
+      ],
+      "fact": "The first public demonstration of moving pictures on one was in London in 1926."
+    },
+    {
+      "level": "easy",
+      "answer": "Toothbrush",
+      "aliases": ["tooth brush", "toothbrushes"],
+      "clues": [
+        "It's an object.",
+        "Dentists say you should replace it every three months.",
+        "Before it, many people cleaned with a chewing stick.",
+        "You use it with paste, twice a day.",
+        "It has bristles, and you scrub your teeth with it."
+      ],
+      "fact": "Chewing sticks, like the pako used in Nigeria, have been used to clean teeth for thousands of years."
+    },
+    {
+      "level": "easy",
+      "answer": "Clock",
+      "aliases": ["clocks", "wall clock", "alarm clock"],
+      "clues": [
+        "It's an object.",
+        "Some kinds have a swinging pendulum.",
+        "Some ring loudly to wake you up.",
+        "It has a face and hands, but no body.",
+        "It ticks and tells you the time."
+      ],
+      "fact": "The idea of 'clockwise' comes from sundials, whose shadows move that way in the northern half of the world."
+    },
+    {
+      "level": "easy",
+      "answer": "Key",
+      "aliases": ["keys"],
+      "clues": [
+        "It's an object.",
+        "People often keep it on a ring.",
+        "It's easy to lose, and you only miss it when you need it.",
+        "It has teeth, but it can't bite.",
+        "You turn it in a lock to open a door."
+      ],
+      "fact": "The ancient Egyptians made large wooden ones for pin locks around 4,000 years ago."
+    },
+    {
+      "level": "easy",
+      "answer": "Mirror",
+      "aliases": ["mirrors", "looking glass"],
+      "clues": [
+        "It's an object.",
+        "Breaking one is said to bring seven years of bad luck.",
+        "Words in it look back to front.",
+        "It's usually glass with a shiny silver coating on the back.",
+        "You look into it to see yourself."
+      ],
+      "fact": "The earliest ones were polished stone, such as volcanic glass, around 8,000 years ago."
+    },
+    {
+      "level": "easy",
+      "answer": "Scissors",
+      "aliases": ["scissor", "pair of scissors"],
+      "clues": [
+        "It's an object.",
+        "You should never run while holding it.",
+        "It beats paper in a famous hand game.",
+        "It has two blades joined in the middle.",
+        "You use it to cut paper, cloth and hair."
+      ],
+      "fact": "Ancient Egyptians used a simple kind made from one piece of bronze over 3,000 years ago."
+    },
+    {
+      "level": "easy",
+      "answer": "Candle",
+      "aliases": ["candles"],
+      "clues": [
+        "It's an object.",
+        "People blow it out and make a wish.",
+        "It's very handy when NEPA takes the light.",
+        "It's made of wax with a string in the middle.",
+        "You light its wick for a small flame."
+      ],
+      "fact": "People used them to tell time: marks down the side showed how many hours had burnt away."
+    },
+    {
+      "level": "easy",
+      "answer": "Football",
+      "aliases": ["soccer ball", "footballs"],
+      "clues": [
+        "It's an object.",
+        "The classic one is made of 32 panels stitched together.",
+        "Children make their own from rags, plastic bags and string.",
+        "It's pumped full of air.",
+        "Twenty-two players chase it round a pitch trying to score goals."
+      ],
+      "fact": "The classic black-and-white design was made popular by the 1970 World Cup, to show up on black-and-white TV."
+    },
+    {
+      "level": "easy",
+      "answer": "Fridge",
+      "aliases": ["refrigerator", "fridges", "freezer", "fridge freezer"],
+      "clues": [
+        "It's an object.",
+        "Its light turns off when you close the door, or so we hope.",
+        "Magnets and notes often stick to its door.",
+        "It keeps your drinks cold and your food fresh.",
+        "It's the cold cupboard in the kitchen."
+      ],
+      "fact": "Before electric ones, people kept food cool in iceboxes, or in clay pots that cool by evaporation."
+    },
+    {
+      "level": "medium",
+      "answer": "Generator",
+      "aliases": ["generators", "gen", "genny", "i pass my neighbour"],
+      "clues": [
+        "It's an object.",
+        "It turns movement into electricity.",
+        "It's noisy and smells of fuel.",
+        "Many homes and shops keep one for when the power goes off.",
+        "It's the noisy machine that keeps the lights on when NEPA takes light."
+      ],
+      "fact": "The idea behind it, turning a magnet near wire to make current, was discovered by Michael Faraday in 1831."
+    },
+    {
+      "level": "medium",
+      "answer": "Camera",
+      "aliases": ["cameras", "digital camera"],
+      "clues": [
+        "It's an object.",
+        "Early ones needed people to sit still for minutes.",
+        "Its name comes from the Latin for 'room'.",
+        "It has a lens and a shutter that clicks.",
+        "You use it to take photos."
+      ],
+      "fact": "The first lasting photo, taken in France around 1826, needed several hours of light."
+    },
+    {
+      "level": "medium",
+      "answer": "Compass",
+      "aliases": ["compasses", "magnetic compass"],
+      "clues": [
+        "It's an object.",
+        "It was invented in China, perhaps first for fortune-telling.",
+        "It works because the Earth is a giant magnet.",
+        "Sailors and hikers use it to find their way.",
+        "Its needle always points north."
+      ],
+      "fact": "Magnetic north isn't fixed: it drifts by kilometres every year."
+    },
+    {
+      "level": "medium",
+      "answer": "Kite",
+      "aliases": ["kites"],
+      "clues": [
+        "It's an object.",
+        "Benjamin Franklin is said to have used one to study lightning.",
+        "It was invented in China over 2,000 years ago.",
+        "It needs wind and a long string.",
+        "You fly it high in the sky on a windy day."
+      ],
+      "fact": "Kites were used to measure weather and to lift people long before aeroplanes."
+    },
+    {
+      "level": "medium",
+      "answer": "Guitar",
+      "aliases": ["guitars", "acoustic guitar", "electric guitar"],
+      "clues": [
+        "It's an object.",
+        "Highlife and juju music made it a star in West Africa.",
+        "It usually has six strings.",
+        "You strum or pick it.",
+        "It's the musical instrument with a long neck that rock stars play."
+      ],
+      "fact": "Juju legend King Sunny Adé made the pedal steel kind famous in Nigerian music."
+    },
+    {
+      "level": "medium",
+      "answer": "Microwave",
+      "aliases": ["microwave oven", "microwaves"],
+      "clues": [
+        "It's an object.",
+        "It was invented after a melted chocolate bar was found in a scientist's pocket.",
+        "You must never put metal inside it.",
+        "It has a spinning plate inside and a door with a window.",
+        "It heats up food in a box in a couple of minutes."
+      ],
+      "fact": "Engineer Percy Spencer noticed the melted chocolate while working with radar in the 1940s."
+    },
+    {
+      "level": "medium",
+      "answer": "Piano",
+      "aliases": ["pianos", "grand piano", "keyboard"],
+      "clues": [
+        "It's an object.",
+        "Inside, little hammers hit tight strings.",
+        "Its full name means 'soft-loud' in Italian.",
+        "A grand one can weigh as much as a small car.",
+        "It's the instrument with 88 black and white keys."
+      ],
+      "fact": "Its full name is pianoforte, because it could play both softly and loudly, unlike the harpsichord."
+    },
+    {
+      "level": "medium",
+      "answer": "Helicopter",
+      "aliases": ["helicopters", "chopper", "copter"],
+      "clues": [
+        "It's an object.",
+        "Leonardo da Vinci drew an early idea for one.",
+        "It can fly straight up, sideways and backwards.",
+        "It can land on hospital roofs and oil rigs.",
+        "It's an aircraft with big spinning blades on top."
+      ],
+      "fact": "Its name comes from Greek words meaning 'spiral wing'."
+    },
+    {
+      "level": "medium",
+      "answer": "Calculator",
+      "aliases": ["calculators", "calc"],
+      "clues": [
+        "It's an object.",
+        "Typing 0.7734 into one and turning it upside down says hello.",
+        "Some are powered by a little solar panel.",
+        "Students aren't always allowed it in exams.",
+        "It does sums for you at the press of a button."
+      ],
+      "fact": "Early electronic ones in the 1960s were as big as a typewriter."
+    },
+    {
+      "level": "medium",
+      "answer": "Sunglasses",
+      "aliases": ["sunglass", "shades", "sunnies", "dark glasses"],
+      "clues": [
+        "It's an object.",
+        "People in the Arctic once made slit versions from bone to stop snow blindness.",
+        "Film stars wear them to hide from photographers.",
+        "Good ones block harmful UV light.",
+        "You wear these dark lenses on your face on sunny days."
+      ],
+      "fact": "Inuit snow goggles, carved from bone or wood with thin slits, are among the earliest kinds."
+    },
+    {
+      "level": "hard",
+      "answer": "Telescope",
+      "aliases": ["telescopes"],
+      "clues": [
+        "It's an object.",
+        "Galileo used one to spot four of Jupiter's moons.",
+        "Some huge ones are put into space.",
+        "It uses lenses or mirrors to gather light.",
+        "You look through it to see faraway stars and planets."
+      ],
+      "fact": "The James Webb one, launched in 2021, sits about 1.5 million kilometres from Earth."
+    },
+    {
+      "level": "hard",
+      "answer": "Hourglass",
+      "aliases": ["hour glass", "sand timer", "sandglass", "egg timer"],
+      "clues": [
+        "It's an object.",
+        "Sailors once used it to measure a ship's speed.",
+        "You turn it over to start it.",
+        "It's two glass bulbs joined by a narrow neck.",
+        "It measures time with falling sand."
+      ],
+      "fact": "It's a symbol of time running out, and the shape gives its name to an 'hourglass figure'."
+    },
+    {
+      "level": "hard",
+      "answer": "Typewriter",
+      "aliases": ["typewriters", "type writer"],
+      "clues": [
+        "It's an object.",
+        "Its key layout, QWERTY, is still on your keyboard today.",
+        "A bell rings near the end of each line.",
+        "Every key swings a metal letter onto an inked ribbon.",
+        "It's the clacking machine people wrote letters on before computers."
+      ],
+      "fact": "QWERTY was arranged partly to stop the metal arms jamming when people typed fast."
+    },
+    {
+      "level": "hard",
+      "answer": "Abacus",
+      "aliases": ["abacuses", "abaci", "counting frame"],
+      "clues": [
+        "It's an object.",
+        "It has been used for thousands of years.",
+        "Skilled users can beat a calculator with it.",
+        "It's a frame with rods.",
+        "You slide beads along wires to count and do sums."
+      ],
+      "fact": "In Japan, the soroban kind is still taught, and experts do sums by picturing one in their head."
+    },
+    {
+      "level": "hard",
+      "answer": "Thermometer",
+      "aliases": ["thermometers"],
+      "clues": [
+        "It's an object.",
+        "Old ones were filled with silvery mercury.",
+        "It might go under your tongue or your arm.",
+        "It shows degrees Celsius or Fahrenheit.",
+        "It measures how hot or cold something is."
+      ],
+      "fact": "Normal body temperature is about 37°C; a reading of 38°C or more usually means a fever."
+    },
+    {
+      "level": "hard",
+      "answer": "Parachute",
+      "aliases": ["parachutes", "chute"],
+      "clues": [
+        "It's an object.",
+        "Leonardo da Vinci sketched a pyramid-shaped one in the 1480s.",
+        "It's packed carefully into a backpack.",
+        "Skydivers rely on it.",
+        "It opens like a giant canopy to slow your fall from a plane."
+      ],
+      "fact": "In 2000 a man jumped with a copy of da Vinci's design, and it worked."
+    },
+    {
+      "level": "hard",
+      "answer": "Lighthouse",
+      "aliases": ["lighthouses", "light house"],
+      "clues": [
+        "It's a structure.",
+        "One of the Seven Wonders of the Ancient World was one, at Alexandria.",
+        "Each one flashes its own pattern so sailors can tell which it is.",
+        "It stands on coasts, rocks and harbour walls.",
+        "It's a tall tower with a bright beam that warns ships."
+      ],
+      "fact": "The Pharos of Alexandria in Egypt was over 100 metres tall and stood for more than 1,500 years."
+    },
+    {
+      "level": "hard",
+      "answer": "Stethoscope",
+      "aliases": ["stethoscopes", "steth"],
+      "clues": [
+        "It's an object.",
+        "A French doctor invented it in 1816, too shy to press his ear to a patient.",
+        "The first one was a rolled-up tube of paper.",
+        "It hangs around a doctor's neck.",
+        "Doctors use it to listen to your heart and lungs."
+      ],
+      "fact": "Its inventor, René Laennec, first made it from rolled paper, then from wood."
+    },
+    {
+      "level": "hard",
+      "answer": "Periscope",
+      "aliases": ["periscopes"],
+      "clues": [
+        "It's an object.",
+        "Soldiers in trenches used it to look out safely.",
+        "It works with two mirrors or prisms at angles.",
+        "It lets you see over walls or around corners.",
+        "It pokes up from a submarine so the crew can see above the water."
+      ],
+      "fact": "You can make a simple one at home from a cardboard tube and two small mirrors."
+    },
+    {
+      "level": "hard",
+      "answer": "Wheelbarrow",
+      "aliases": ["wheelbarrows", "barrow", "wheel barrow"],
+      "clues": [
+        "It's an object.",
+        "It was used in China nearly 2,000 years ago.",
+        "It has two handles and usually one wheel.",
+        "Builders push sand and blocks around in it.",
+        "It's a little cart with a tub, pushed by hand on building sites."
+      ],
+      "fact": "In Nigerian markets, porters with one carry loads for shoppers for a small fee."
+    }
+  ]
+}

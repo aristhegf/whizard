@@ -1,0 +1,421 @@
+{
+  "topic": "places",
+  "secrets": [
+    {
+      "level": "easy",
+      "answer": "Eiffel Tower",
+      "aliases": ["eiffel", "tour eiffel", "la tour eiffel"],
+      "clues": [
+        "It's a famous landmark.",
+        "It was built for a world fair in 1889.",
+        "It's made of iron and is repainted every few years.",
+        "It sparkles with lights every hour at night.",
+        "It's the tall tower that stands over Paris."
+      ],
+      "fact": "In summer heat the iron expands, and the tower can grow up to 15 centimetres taller."
+    },
+    {
+      "level": "easy",
+      "answer": "Great Wall of China",
+      "aliases": ["great wall", "the great wall", "wall of china"],
+      "clues": [
+        "It's a famous landmark.",
+        "It was built and rebuilt over about 2,000 years.",
+        "It snakes over mountains, deserts and grasslands.",
+        "It was built to keep out invaders from the north.",
+        "It's the world's longest wall, in China."
+      ],
+      "fact": "Despite the myth, it can't be seen with the naked eye from the Moon. It's long, but far too narrow."
+    },
+    {
+      "level": "easy",
+      "answer": "Statue of Liberty",
+      "aliases": ["lady liberty", "liberty statue", "liberty enlightening the world"],
+      "clues": [
+        "It's a famous landmark.",
+        "It was a gift from France.",
+        "It's made of copper, which turned green over time.",
+        "It stands on an island in New York Harbor.",
+        "It's a giant statue of a woman holding up a torch."
+      ],
+      "fact": "It arrived from France in 350 pieces packed in more than 200 crates."
+    },
+    {
+      "level": "easy",
+      "answer": "Big Ben",
+      "aliases": ["elizabeth tower", "the clock tower"],
+      "clues": [
+        "It's a famous landmark.",
+        "Its name really belongs to a giant bell inside it.",
+        "It stands beside the River Thames.",
+        "It's part of the Houses of Parliament in London.",
+        "It's the tower in London whose huge bell bongs the hours."
+      ],
+      "fact": "The tower itself was renamed Elizabeth Tower in 2012, but almost everyone still calls it by the bell's name."
+    },
+    {
+      "level": "easy",
+      "answer": "Mount Everest",
+      "aliases": ["everest", "mt everest", "sagarmatha", "chomolungma"],
+      "clues": [
+        "It's a place.",
+        "Climbers often need bottled oxygen to reach the top.",
+        "It sits on the border of Nepal and China.",
+        "It's in the Himalayas.",
+        "It's the highest mountain on Earth."
+      ],
+      "fact": "Its peak is about 8,849 metres above sea level, and it's still growing by a few millimetres a year."
+    },
+    {
+      "level": "easy",
+      "answer": "Taj Mahal",
+      "aliases": ["taj"],
+      "clues": [
+        "It's a famous landmark.",
+        "It took about 20,000 workers over 20 years to build.",
+        "An emperor built it in memory of his wife.",
+        "It's made of white marble and stands in Agra, India.",
+        "It's India's most famous building, with a great dome and four towers."
+      ],
+      "fact": "The white marble seems to change colour through the day, from pinkish at dawn to golden in the evening."
+    },
+    {
+      "level": "easy",
+      "answer": "Antarctica",
+      "aliases": ["the antarctic", "antarctic"],
+      "clues": [
+        "It's a place.",
+        "Nobody lives there all year round except scientists.",
+        "It's technically the largest desert in the world.",
+        "It holds most of the world's ice.",
+        "It's the frozen continent at the South Pole."
+      ],
+      "fact": "The coldest temperature ever measured on Earth, about −89°C, was recorded there."
+    },
+    {
+      "level": "easy",
+      "answer": "Hollywood",
+      "aliases": ["hollywood hills"],
+      "clues": [
+        "It's a place.",
+        "It has a walk of fame with stars set in the pavement.",
+        "It's a district of Los Angeles.",
+        "Its name is spelt out in giant white letters on a hill.",
+        "It's the home of the American film industry."
+      ],
+      "fact": "The famous sign first read 'Hollywoodland' when it went up in 1923, to advertise new homes."
+    },
+    {
+      "level": "easy",
+      "answer": "Amazon rainforest",
+      "aliases": ["amazon", "the amazon", "amazon jungle", "amazonia", "amazon forest"],
+      "clues": [
+        "It's a place.",
+        "It's home to about one in ten of all known kinds of animals and plants.",
+        "It covers parts of nine countries.",
+        "Most of it is in Brazil, around a huge river.",
+        "It's the world's biggest tropical rainforest."
+      ],
+      "fact": "It's so big that it makes some of its own rain: its trees release water that falls again downwind."
+    },
+    {
+      "level": "easy",
+      "answer": "Japan",
+      "aliases": ["nippon", "nihon"],
+      "clues": [
+        "It's a place.",
+        "It's made up of thousands of islands.",
+        "Its famous bullet trains are known for being on time.",
+        "Sushi, anime and karaoke all come from there.",
+        "It's the country of Tokyo, Mount Fuji and cherry blossoms."
+      ],
+      "fact": "It has more than 14,000 islands, but most people live on the four biggest."
+    },
+    {
+      "level": "easy",
+      "answer": "Brazil",
+      "aliases": ["brasil"],
+      "clues": [
+        "It's a place.",
+        "Its people speak Portuguese.",
+        "It's the biggest country in South America.",
+        "It has won the men's football World Cup five times.",
+        "It's the country of Rio de Janeiro and its famous carnival."
+      ],
+      "fact": "It borders every country in South America except Chile and Ecuador."
+    },
+    {
+      "level": "easy",
+      "answer": "London",
+      "aliases": [],
+      "clues": [
+        "It's a place.",
+        "Its underground railway, the Tube, is the oldest in the world.",
+        "Red double-decker buses roll through its streets.",
+        "The King lives there in Buckingham Palace.",
+        "It's the capital of the United Kingdom."
+      ],
+      "fact": "More than 300 languages are spoken by the people who live there."
+    },
+    {
+      "level": "medium",
+      "answer": "Colosseum",
+      "aliases": ["coliseum", "colosseo", "flavian amphitheatre"],
+      "clues": [
+        "It's a famous landmark.",
+        "It's nearly 2,000 years old.",
+        "It could hold around 50,000 people.",
+        "Gladiators fought there in front of huge crowds.",
+        "It's the giant ancient stone arena in the middle of Rome."
+      ],
+      "fact": "Its floor could be flooded so that ships could stage mock sea battles."
+    },
+    {
+      "level": "medium",
+      "answer": "Leaning Tower of Pisa",
+      "aliases": ["tower of pisa", "leaning tower", "pisa tower"],
+      "clues": [
+        "It's a famous landmark.",
+        "It's the bell tower of a cathedral in Italy.",
+        "It took almost 200 years to finish building.",
+        "Tourists love taking photos pretending to hold it up.",
+        "It's the tower that tilts because of soft ground."
+      ],
+      "fact": "Engineers straightened it a little between 1990 and 2001 so it wouldn't fall, but kept the famous tilt."
+    },
+    {
+      "level": "medium",
+      "answer": "Sydney Opera House",
+      "aliases": ["opera house", "sydney opera"],
+      "clues": [
+        "It's a famous landmark.",
+        "It was designed by a Danish architect.",
+        "Its roof is covered in more than a million tiles.",
+        "It sits on the harbour beside a famous bridge in Australia.",
+        "It's a concert hall whose roofs look like white sails."
+      ],
+      "fact": "It took 14 years to build and opened in 1973, ten years later than planned."
+    },
+    {
+      "level": "medium",
+      "answer": "Machu Picchu",
+      "aliases": ["machupicchu"],
+      "clues": [
+        "It's a famous landmark.",
+        "It sits high in the Andes mountains.",
+        "It was built by the Inca in the 1400s.",
+        "It's often called the Lost City of the Incas.",
+        "It's the ancient stone city on a mountain ridge in Peru."
+      ],
+      "fact": "Its stones were cut to fit so tightly without mortar that a knife blade can't slip between them."
+    },
+    {
+      "level": "medium",
+      "answer": "Venice",
+      "aliases": ["venezia"],
+      "clues": [
+        "It's a place.",
+        "It's built on more than 100 small islands.",
+        "There are no cars on its streets.",
+        "It's famous for its masked carnival.",
+        "It's the Italian city where people travel by gondola along canals."
+      ],
+      "fact": "Much of the city stands on wooden posts driven into the mud centuries ago."
+    },
+    {
+      "level": "medium",
+      "answer": "Niagara Falls",
+      "aliases": ["niagara", "horseshoe falls"],
+      "clues": [
+        "It's a place.",
+        "Daredevils have gone over it in barrels.",
+        "Its water helps make a lot of electricity.",
+        "It sits on the border of Canada and the USA.",
+        "It's a group of huge waterfalls famous for honeymoons."
+      ],
+      "fact": "About 2,800 cubic metres of water pour over it every second in the tourist season."
+    },
+    {
+      "level": "medium",
+      "answer": "Grand Canyon",
+      "aliases": ["the grand canyon"],
+      "clues": [
+        "It's a place.",
+        "Its rocks show almost two billion years of Earth's history.",
+        "A river carved it over millions of years.",
+        "It's in Arizona, USA.",
+        "It's a giant, colourful gorge carved by the Colorado River."
+      ],
+      "fact": "It's up to 29 kilometres wide and about 1.8 kilometres deep."
+    },
+    {
+      "level": "medium",
+      "answer": "Burj Khalifa",
+      "aliases": ["burj", "burj dubai", "khalifa tower"],
+      "clues": [
+        "It's a famous landmark.",
+        "Its top can be seen from about 95 kilometres away.",
+        "It's more than 800 metres tall.",
+        "It's in Dubai.",
+        "It's the tallest building in the world."
+      ],
+      "fact": "It has more than 160 floors, and its lifts are among the fastest in the world."
+    },
+    {
+      "level": "medium",
+      "answer": "Stonehenge",
+      "aliases": ["stone henge"],
+      "clues": [
+        "It's a famous landmark.",
+        "It's about 5,000 years old.",
+        "Some of its stones were dragged from Wales, over 200 kilometres away.",
+        "It lines up with the sunrise on the longest day of the year.",
+        "It's a prehistoric ring of giant standing stones in England."
+      ],
+      "fact": "Nobody knows for sure why it was built: a temple, a calendar and a burial ground are all ideas."
+    },
+    {
+      "level": "medium",
+      "answer": "Mount Fuji",
+      "aliases": ["fuji", "fujisan", "mt fuji", "fuji san"],
+      "clues": [
+        "It's a place.",
+        "It's a volcano that last erupted in 1707.",
+        "Climbers walk up it overnight to watch the sunrise from the top.",
+        "It's a snow-capped mountain often seen in art from Japan.",
+        "It's the highest mountain in Japan."
+      ],
+      "fact": "It's not one volcano but three stacked on top of each other."
+    },
+    {
+      "level": "medium",
+      "answer": "Dead Sea",
+      "aliases": ["the dead sea"],
+      "clues": [
+        "It's a place.",
+        "Its shore is the lowest place on land on Earth.",
+        "It's almost ten times saltier than the ocean.",
+        "It lies between Jordan and Israel.",
+        "It's so salty that you float on it without trying, and fish can't live in it."
+      ],
+      "fact": "Its shore lies more than 430 metres below sea level, and the water level is still falling."
+    },
+    {
+      "level": "hard",
+      "answer": "Angkor Wat",
+      "aliases": ["angkor"],
+      "clues": [
+        "It's a famous landmark.",
+        "It's pictured on its country's flag.",
+        "It was built in the 1100s, first as a Hindu temple.",
+        "It's in Cambodia.",
+        "It's the largest religious monument in the world."
+      ],
+      "fact": "It's surrounded by a moat about 190 metres wide."
+    },
+    {
+      "level": "hard",
+      "answer": "Easter Island",
+      "aliases": ["rapa nui", "isla de pascua"],
+      "clues": [
+        "It's a place.",
+        "It's one of the most remote inhabited islands on Earth.",
+        "It belongs to Chile.",
+        "It's named after the day a Dutch explorer arrived in 1722.",
+        "It's famous for its giant stone heads, the moai."
+      ],
+      "fact": "There are nearly 1,000 moai statues on the island, and many have bodies buried underground."
+    },
+    {
+      "level": "hard",
+      "answer": "Great Barrier Reef",
+      "aliases": ["barrier reef", "the great barrier reef"],
+      "clues": [
+        "It's a place.",
+        "It's made by billions of tiny living creatures.",
+        "It stretches for over 2,000 kilometres.",
+        "It lies off the north-east coast of Australia.",
+        "It's the world's biggest coral reef."
+      ],
+      "fact": "It's the largest structure made by living things, and it can be seen from space."
+    },
+    {
+      "level": "hard",
+      "answer": "Chichen Itza",
+      "aliases": ["chichen-itza", "chichén itzá"],
+      "clues": [
+        "It's a famous landmark.",
+        "Clapping in front of its stairs makes an echo like a bird's chirp.",
+        "At the equinox, a shadow like a snake slides down its steps.",
+        "It was a great city of the Maya.",
+        "It's the step pyramid of El Castillo in Mexico's Yucatán."
+      ],
+      "fact": "The pyramid has 365 steps in all, one for each day of the year."
+    },
+    {
+      "level": "hard",
+      "answer": "Uluru",
+      "aliases": ["ayers rock"],
+      "clues": [
+        "It's a place.",
+        "It's a sacred site for the Aboriginal Anangu people.",
+        "It glows red and orange at sunrise and sunset.",
+        "It's in the desert in the middle of Australia.",
+        "It's a giant lone sandstone rock rising from flat land."
+      ],
+      "fact": "Climbing it was banned in 2019 out of respect for its traditional owners."
+    },
+    {
+      "level": "hard",
+      "answer": "Iceland",
+      "aliases": [],
+      "clues": [
+        "It's a place.",
+        "It has no mosquitoes.",
+        "Most of its electricity comes from volcanoes' heat and rivers.",
+        "You can see the northern lights there in winter.",
+        "It's the island country of ice and fire, near the Arctic Circle."
+      ],
+      "fact": "It has one of the oldest parliaments in the world, first held in the year 930."
+    },
+    {
+      "level": "hard",
+      "answer": "Galapagos Islands",
+      "aliases": ["galapagos", "galápagos", "galápagos islands"],
+      "clues": [
+        "It's a place.",
+        "Its animals are famously unafraid of people.",
+        "It belongs to Ecuador.",
+        "Charles Darwin's visit there helped inspire his theory of evolution.",
+        "It's a group of Pacific islands famous for giant tortoises."
+      ],
+      "fact": "The islands are named after the giant tortoises: 'galápago' is an old Spanish word for tortoise."
+    },
+    {
+      "level": "hard",
+      "answer": "Vatican City",
+      "aliases": ["vatican", "the vatican", "holy see"],
+      "clues": [
+        "It's a place.",
+        "It has its own post office, flag and radio station.",
+        "Its guards wear striped uniforms and come from Switzerland.",
+        "It's a walled city surrounded by Rome.",
+        "It's the smallest country in the world, home of the Pope."
+      ],
+      "fact": "It covers just 0.44 square kilometres: you could walk around its border in under an hour."
+    },
+    {
+      "level": "hard",
+      "answer": "Petra",
+      "aliases": ["rose city"],
+      "clues": [
+        "It's a famous landmark.",
+        "It was the capital of the Nabataean people over 2,000 years ago.",
+        "You reach it through a narrow rocky gorge called the Siq.",
+        "It's in the desert of Jordan.",
+        "It's the ancient city carved into pink rock cliffs."
+      ],
+      "fact": "Its most famous building, the Treasury, appeared in the film Indiana Jones and the Last Crusade."
+    }
+  ]
+}

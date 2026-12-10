@@ -1,0 +1,429 @@
+{
+  "topic": "food",
+  "secrets": [
+    {
+      "level": "easy",
+      "answer": "Pizza",
+      "aliases": ["pizzas"],
+      "clues": [
+        "It's something to eat.",
+        "The most famous kind was named after an Italian queen.",
+        "It's baked very hot, traditionally in a wood-fired oven.",
+        "It's often delivered in a flat square box.",
+        "It's a round flat bread topped with tomato and cheese, cut into slices."
+      ],
+      "fact": "The Margherita is said to be named after Queen Margherita of Italy, its colours matching the Italian flag."
+    },
+    {
+      "level": "easy",
+      "answer": "Banana",
+      "aliases": ["bananas"],
+      "clues": [
+        "It's something to eat.",
+        "It's slightly radioactive, though far too little to harm you.",
+        "It grows in bunches called hands.",
+        "Its skin is famously slippery in cartoons.",
+        "It's a long curved fruit you peel, yellow when it's ripe."
+      ],
+      "fact": "Banana plants aren't trees: they're giant herbs, and the 'trunk' is tightly rolled leaves."
+    },
+    {
+      "level": "easy",
+      "answer": "Chocolate",
+      "aliases": ["chocolates", "choc"],
+      "clues": [
+        "It's something to eat.",
+        "It's poisonous to dogs.",
+        "It's made from beans that grow in pods on trees.",
+        "Côte d'Ivoire and Ghana grow most of what it's made from.",
+        "It's the sweet brown treat made from cocoa, sold in bars."
+      ],
+      "fact": "The Aztecs and Maya drank it bitter and spicy. Cocoa beans were even used as money."
+    },
+    {
+      "level": "easy",
+      "answer": "Ice cream",
+      "aliases": ["icecream", "ice-cream", "ice creams", "gelato"],
+      "clues": [
+        "It's something to eat.",
+        "Eating it too fast can give you a brain freeze.",
+        "It's made from milk, cream and sugar.",
+        "It's sold from vans that play music.",
+        "It's a frozen sweet treat served in a cone or a cup."
+      ],
+      "fact": "Vanilla is the most popular flavour in the world."
+    },
+    {
+      "level": "easy",
+      "answer": "Popcorn",
+      "aliases": ["pop corn"],
+      "clues": [
+        "It's something to eat.",
+        "It was eaten in the Americas thousands of years ago.",
+        "A little water inside each kernel turns to steam and bursts it.",
+        "It can be sweet or salty.",
+        "It's the snack that pops in the pan, eaten at the cinema."
+      ],
+      "fact": "Popped pieces come in two main shapes, 'butterfly' and 'mushroom'."
+    },
+    {
+      "level": "easy",
+      "answer": "Watermelon",
+      "aliases": ["watermelons", "water melon"],
+      "clues": [
+        "It's something to eat.",
+        "It's more than 90% water.",
+        "It first grew wild in Africa.",
+        "It's heavy, round and striped green outside.",
+        "It's a big fruit with juicy red flesh and black seeds."
+      ],
+      "fact": "In Japan, farmers grow them in square boxes, so the fruit comes out cube-shaped."
+    },
+    {
+      "level": "easy",
+      "answer": "Honey",
+      "aliases": [],
+      "clues": [
+        "It's something to eat.",
+        "Kept sealed, it can last for thousands of years without going bad.",
+        "It's thick, sticky and golden.",
+        "Insects make it from the nectar of flowers.",
+        "Bees make it and store it in their hives."
+      ],
+      "fact": "Pots of it thousands of years old have been found in ancient Egyptian tombs, still safe to eat."
+    },
+    {
+      "level": "easy",
+      "answer": "Burger",
+      "aliases": ["hamburger", "hamburgers", "burgers", "cheeseburger"],
+      "clues": [
+        "It's something to eat.",
+        "Its name comes from a city in Germany.",
+        "It's often served with fries and a fizzy drink.",
+        "It's the most famous dish at fast-food restaurants.",
+        "It's a grilled beef patty in a round bun."
+      ],
+      "fact": "Its name comes from Hamburg, but the dish as we know it was made popular in the USA."
+    },
+    {
+      "level": "easy",
+      "answer": "Pineapple",
+      "aliases": ["pineapples", "ananas"],
+      "clues": [
+        "It's something to eat.",
+        "It can take two years to grow just one.",
+        "It has an enzyme that makes your tongue tingle.",
+        "It has spiky leaves on its top.",
+        "It's a sweet yellow fruit with a tough, scaly skin."
+      ],
+      "fact": "One is really lots of little fruits fused together around a core."
+    },
+    {
+      "level": "easy",
+      "answer": "Egg",
+      "aliases": ["eggs", "chicken egg"],
+      "clues": [
+        "It's something to eat.",
+        "You can tell if it's fresh because it sinks in water.",
+        "It can be boiled, fried, poached or scrambled.",
+        "It has a white and a yolk.",
+        "Hens lay it, and it has a shell you crack."
+      ],
+      "fact": "The colour of the shell depends on the breed of hen, not on how healthy it is."
+    },
+    {
+      "level": "easy",
+      "answer": "Bread",
+      "aliases": ["loaf", "loaf of bread"],
+      "clues": [
+        "It's something to eat.",
+        "People have been making it for over 10,000 years.",
+        "Yeast makes it rise.",
+        "It's baked in loaves, and sliced for sandwiches.",
+        "It's made from flour, water and yeast, and you toast it."
+      ],
+      "fact": "Agege bread, soft and slightly sweet, is a favourite Lagos breakfast with beans or tea."
+    },
+    {
+      "level": "easy",
+      "answer": "Coffee",
+      "aliases": ["coffees", "espresso"],
+      "clues": [
+        "It's something to drink.",
+        "Legend says a goatherd in Ethiopia discovered it when his goats got lively.",
+        "It's made from roasted beans.",
+        "Many people need a cup of it to wake up in the morning.",
+        "It's the dark drink full of caffeine served in cafés."
+      ],
+      "fact": "Coffee 'beans' are really the seeds of a red fruit called a coffee cherry."
+    },
+    {
+      "level": "medium",
+      "answer": "Sushi",
+      "aliases": [],
+      "clues": [
+        "It's something to eat.",
+        "It began as a way to keep fish by packing it in fermented rice.",
+        "It's often eaten with chopsticks, soy sauce and wasabi.",
+        "Some kinds are wrapped in seaweed.",
+        "It's Japanese vinegared rice with raw fish."
+      ],
+      "fact": "The word refers to the sour vinegared rice, not the fish."
+    },
+    {
+      "level": "medium",
+      "answer": "Avocado",
+      "aliases": ["avocados", "avocado pear", "pear"],
+      "clues": [
+        "It's something to eat.",
+        "It's a fruit, but it isn't sweet.",
+        "It's full of healthy fats.",
+        "It has a large stone in the middle.",
+        "It's green and creamy inside, and it's mashed to make guacamole."
+      ],
+      "fact": "In Nigeria it's often just called 'pear', and it's lovely with bread."
+    },
+    {
+      "level": "medium",
+      "answer": "Spaghetti",
+      "aliases": ["spagetti", "spaghetti bolognese"],
+      "clues": [
+        "It's something to eat.",
+        "Its name means 'little strings' in Italian.",
+        "It's made from wheat and water, and dried.",
+        "It's boiled, then served with sauce or meatballs.",
+        "It's long, thin pasta you twirl on a fork."
+      ],
+      "fact": "In Nigeria it often goes into a jollof-style pot with tomatoes and peppers."
+    },
+    {
+      "level": "medium",
+      "answer": "Croissant",
+      "aliases": ["croissants"],
+      "clues": [
+        "It's something to eat.",
+        "Its name is French for 'crescent'.",
+        "It's made of many thin layers of buttery dough.",
+        "It's a classic French breakfast with coffee.",
+        "It's a flaky pastry shaped like a crescent moon."
+      ],
+      "fact": "It's thought to come from Austria's kipferl, which came to France in the 1800s."
+    },
+    {
+      "level": "medium",
+      "answer": "Coconut",
+      "aliases": ["coconuts"],
+      "clues": [
+        "It's something to eat.",
+        "It can float across oceans and still sprout.",
+        "Its water can be drunk straight from it.",
+        "It grows on palm trees by the beach.",
+        "It's a big hard brown nut with white flesh inside."
+      ],
+      "fact": "It isn't really a nut. It's a drupe, like a mango or a peach."
+    },
+    {
+      "level": "medium",
+      "answer": "Tomato",
+      "aliases": ["tomatoes", "tomatos"],
+      "clues": [
+        "It's something to eat.",
+        "Europeans were once afraid it was poisonous.",
+        "Scientists call it a fruit, but cooks treat it as a vegetable.",
+        "It's the base of ketchup and most stews.",
+        "It's round, red and juicy, and you slice it for salad."
+      ],
+      "fact": "It first came from South America. Now Nigeria is one of Africa's biggest growers."
+    },
+    {
+      "level": "medium",
+      "answer": "Cashew",
+      "aliases": ["cashews", "cashew nut", "cashew nuts"],
+      "clues": [
+        "It's something to eat.",
+        "Its shell contains an oil that burns the skin.",
+        "It grows hanging out of the bottom of a fruit called an apple.",
+        "Nigeria and Côte d'Ivoire grow huge amounts of it.",
+        "It's a curved nut, kidney-shaped and buttery."
+      ],
+      "fact": "The 'apple' it hangs from is juicy and edible too, and is made into juice in many countries."
+    },
+    {
+      "level": "medium",
+      "answer": "Mango",
+      "aliases": ["mangoes", "mangos"],
+      "clues": [
+        "It's something to eat.",
+        "It's the national fruit of India.",
+        "Its tree is a cousin of the cashew.",
+        "It's ripe and sweet in Nigeria around the start of the rainy season.",
+        "It's a juicy orange-yellow fruit with a big flat stone."
+      ],
+      "fact": "A mango tree can keep bearing fruit for more than 100 years."
+    },
+    {
+      "level": "medium",
+      "answer": "Groundnut",
+      "aliases": ["groundnuts", "peanut", "peanuts", "monkey nut", "monkey nuts"],
+      "clues": [
+        "It's something to eat.",
+        "It isn't really a nut: it's a legume, like beans.",
+        "It grows underground.",
+        "It's roasted and sold with garri or bananas.",
+        "It's ground into butter, and it's in kuli kuli."
+      ],
+      "fact": "Northern Nigeria once had famous 'pyramids' of sacks of it, stacked high in Kano."
+    },
+    {
+      "level": "medium",
+      "answer": "Ginger",
+      "aliases": ["ginger root"],
+      "clues": [
+        "It's something to eat.",
+        "It's often used to calm an upset stomach.",
+        "It's a knobbly root with a hot, spicy taste.",
+        "It's added to zobo, kunun and many teas.",
+        "It's the knobbly root that gives its name to a fizzy 'ale' and a kind of biscuit."
+      ],
+      "fact": "Nigeria is one of the world's biggest growers of it, especially in Kaduna State."
+    },
+    {
+      "level": "medium",
+      "answer": "Garlic",
+      "aliases": [],
+      "clues": [
+        "It's something to eat.",
+        "In stories, it keeps vampires away.",
+        "It grows as a bulb made of cloves.",
+        "It's a close cousin of the onion.",
+        "It's the strong-smelling bulb you crush for cooking, and it gives you bad breath."
+      ],
+      "fact": "Workers building the pyramids of Egypt are said to have been given it for strength."
+    },
+    {
+      "level": "medium",
+      "answer": "Okra",
+      "aliases": [
+        "okro",
+        "ila",
+        "lady's finger",
+        "ladys finger",
+        "ladies fingers",
+        "okras",
+        "gumbo"
+      ],
+      "clues": [
+        "It's something to eat.",
+        "It's a green pod full of small white seeds.",
+        "It's long, ridged and pointed at the tip.",
+        "When cooked it becomes slimy, and that's the point.",
+        "It's the green pod that makes draw soup stretchy."
+      ],
+      "fact": "It's thought to have first been grown in Africa, around Ethiopia, before spreading round the world."
+    },
+    {
+      "level": "hard",
+      "answer": "Kimchi",
+      "aliases": ["kimchee"],
+      "clues": [
+        "It's something to eat.",
+        "It's fermented for days or months.",
+        "Families make huge batches of it together in autumn.",
+        "It's usually made with cabbage and red chilli.",
+        "It's the spicy pickled side dish served with almost every meal in Korea."
+      ],
+      "fact": "South Koreans eat it so often that it went to space with the first Korean astronaut."
+    },
+    {
+      "level": "hard",
+      "answer": "Durian",
+      "aliases": ["durians"],
+      "clues": [
+        "It's something to eat.",
+        "It's banned on some trains and in hotels in Southeast Asia.",
+        "It's called the king of fruits.",
+        "It's big, green and covered in thorns.",
+        "It's the fruit famous for its terrible smell and creamy flesh."
+      ],
+      "fact": "Its smell has been compared to old socks and onions, but fans say it tastes like custard."
+    },
+    {
+      "level": "hard",
+      "answer": "Paella",
+      "aliases": ["paellas"],
+      "clues": [
+        "It's something to eat.",
+        "It's cooked in a wide, shallow pan that shares its name.",
+        "The crispy rice stuck to the bottom is the best bit.",
+        "It's coloured yellow with saffron.",
+        "It's the famous rice dish from Valencia, Spain."
+      ],
+      "fact": "The original Valencian version uses rabbit, chicken and beans, not seafood."
+    },
+    {
+      "level": "hard",
+      "answer": "Saffron",
+      "aliases": [],
+      "clues": [
+        "It's something to eat.",
+        "Weight for weight, it can cost more than gold.",
+        "It's picked by hand from the middle of a purple crocus flower.",
+        "It colours food a deep golden yellow.",
+        "It's the world's most expensive spice, made of red threads."
+      ],
+      "fact": "It takes the threads of around 150,000 flowers to make one kilogram."
+    },
+    {
+      "level": "hard",
+      "answer": "Vanilla",
+      "aliases": ["vanilla pod", "vanilla bean"],
+      "clues": [
+        "It's something to eat.",
+        "It comes from an orchid.",
+        "Most of the world's supply comes from Madagascar.",
+        "It's a long dark pod full of tiny black seeds.",
+        "It's the flavour of plain ice cream."
+      ],
+      "fact": "Outside Mexico, every flower has to be pollinated by hand, which is why it's so pricey."
+    },
+    {
+      "level": "hard",
+      "answer": "Cinnamon",
+      "aliases": [],
+      "clues": [
+        "It's something to eat.",
+        "It was once so valuable that it was a gift fit for kings.",
+        "It's the inner bark of a tree.",
+        "It's dried into curled sticks.",
+        "It's the sweet, warm brown spice sprinkled on apple pie and buns."
+      ],
+      "fact": "Most of the world's true kind comes from Sri Lanka."
+    },
+    {
+      "level": "hard",
+      "answer": "Pomegranate",
+      "aliases": ["pomegranates"],
+      "clues": [
+        "It's something to eat.",
+        "Its name means 'apple with many seeds'.",
+        "It has a crown-shaped top.",
+        "Its seeds are juicy and ruby red.",
+        "It's a round red fruit packed with hundreds of seeds."
+      ],
+      "fact": "One can hold more than 600 seeds, called arils."
+    },
+    {
+      "level": "hard",
+      "answer": "Tofu",
+      "aliases": ["bean curd", "beancurd", "awara", "wara"],
+      "clues": [
+        "It's something to eat.",
+        "It was first made in China about 2,000 years ago.",
+        "It's made by curdling milk from soya beans.",
+        "It's a favourite source of protein for people who don't eat meat.",
+        "It's soft white blocks of curdled soya, fried in Nigeria and eaten with pepper."
+      ],
+      "fact": "In Nigeria it's known as awara or wara, often fried and eaten with pepper sauce."
+    }
+  ]
+}
