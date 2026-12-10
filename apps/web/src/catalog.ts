@@ -121,6 +121,18 @@ export const CATALOG: CatalogGame[] = [
     starts: "reaction",
   },
   {
+    id: "word-chain",
+    name: "Word Chain",
+    description: "Keep the chain going, last letter to first",
+    players: "1-12 players",
+    groups: ["skill"],
+    art: "/art/games/word-chain.webp",
+    icon: "link2",
+    colors: ["#2ec4a0", "#0d2e3a"],
+    href: null,
+    starts: "word-chain",
+  },
+  {
     id: "spot-it",
     name: "Spot It",
     description: "Spot the odd one out before time runs out",

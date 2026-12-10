@@ -137,6 +137,17 @@ Guess the secret from five clues, revealed one at a time from vague to obvious: 
 - **Secrets:** at least 30 a topic, 160 in all, in `packages/content/src/mindReader/`, each with five clues, aliases and a fact; tests check no clue gives away an accepted answer
 - **Comings and goings:** someone new joins from the next secret (straight in during the countdown); someone who comes back carries on with the round they were in
 
+### 🔗 Word Chain
+
+Each word must start with the last letter of the one before: cat → tiger → rabbit → turtle.
+
+- **Modes:** Last Letter (any real English word) and Category Chain (the word must also fit the category: Animals, Countries, Foods or Nigerian cities & towns; once the category has nothing left for a letter, any letter will do)
+- **How it plays:** with friends (2 to 12), players take turns in an order from the seed, on a server-timed clock that starts at the host's 10, 15 or 20 seconds and gets 6% shorter with every word in the chain (never under 5). A word that isn't real, or isn't on the category's list, or a turn that runs out costs one of 3 lives, and the turn passes on. The last one standing wins (500 points). Solo, it's one chain against one clock (60, 90 or 120 seconds), with the same three lives; the best chain is kept on the device
+- **Rules:** no word twice in the chain; a shortest-word setting (2 to 5 letters); hard letters bans words ending in E, S, T, D, Y, R or N, so harder letters come up. The screen checks the first letter, length, ending and repeats before sending, so a slip costs nothing; the server checks again
+- **Points:** 50 a word plus 10 a letter
+- **Words** are checked on the server against `an-array-of-english-words` (MIT, about 270,000 words from the Letterpress list), loaded on demand by the room the first time a Word Chain game needs it, and handed to the rules with `setWordChainDictionary`; it never reaches the web app. Category lists are in `packages/content/src/categories/`, written "Answer|alias", and matched generously. Typed words go through the blocked-words check
+- **Comings and goings:** leaving passes your turn on with no life lost; coming back puts you back in the order with the lives you had; someone new watches and plays the next game
+
 ## After launch
 
 New games are added one at a time. These are planned concepts, not necessarily playable catalogue entries yet.
@@ -166,6 +177,7 @@ Each game is in exactly one category, never two (decided 2026-11-28). The All vi
 | Connections              | Brain Games    |
 | Mind Reader              | Brain Games    |
 | Reaction                 | Word & Skill   |
+| Word Chain               | Word & Skill   |
 | Spot It                  | Word & Skill   |
 | Most Likely To           | Party & Social |
 | How Well Do You Know Me? | Couples        |

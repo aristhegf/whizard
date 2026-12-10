@@ -512,3 +512,43 @@ export {
   type MindReaderSettings,
   type MindReaderTopic,
 } from "./games/mindReader/settings";
+export {
+  WORD_CHAIN_COUNTDOWN_MS,
+  WORD_CHAIN_EASY_ENDINGS,
+  WORD_CHAIN_LIVES,
+  WORD_CHAIN_TURN_MIN_MS,
+  chainKey,
+  lastLetter,
+  standingsOf as wordChainStandings,
+  wordChainGame,
+  wordChainTurnMs,
+  type WordChainAction,
+  type WordChainEvent,
+  type WordChainLink,
+  type WordChainStage,
+  type WordChainStanding,
+  type WordChainState,
+  type WordChainView,
+} from "./games/wordChain/wordChain";
+export {
+  setWordChainDictionary,
+  wordChainDictionary,
+  type WordChainDictionary,
+} from "./games/wordChain/dictionary";
+export {
+  DEFAULT_WORD_CHAIN_SETTINGS,
+  WORD_CHAIN_MIN_LENGTHS,
+  WORD_CHAIN_MODES,
+  WORD_CHAIN_PACKS,
+  WORD_CHAIN_SOLO_SECONDS,
+  WORD_CHAIN_TURN_SECONDS,
+  wordChainModeName,
+  wordChainPackName,
+  wordChainSettingsSchema,
+  type WordChainAnswer,
+  type WordChainContent,
+  type WordChainContentRequest,
+  type WordChainMode,
+  type WordChainPack,
+  type WordChainSettings,
+} from "./games/wordChain/settings";

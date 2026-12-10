@@ -1,5 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
-import { drawContent } from "@whizard/content";
+import { drawContent, loadEnglishWords } from "@whizard/content";
 import {
   applyGameAction,
   chooseGame,
@@ -29,6 +29,7 @@ import {
   typedTextOf,
   sameNickname,
   settle,
+  setWordChainDictionary,
   startGame,
   tickGame,
   toSnapshot,
@@ -127,6 +128,7 @@ function historyCategory(request: ContentRequest): string {
   if (request.kind === "impostor-words") return "impostor";
   if (request.kind === "how-well-questions") return "how-well";
   if (request.kind === "mind-reader-secrets") return "mind-reader";
+  if (request.kind === "word-chain") return "word-chain";
   return request.kind === "connections-puzzle" ? "connections" : "word-rush";
 }
 
@@ -309,10 +311,18 @@ export class Room extends DurableObject<Env> {
         return;
       }
       case "start":
+        // Word Chain's word list loads while the countdown runs, not on the first word.
+        if ((await this.load())?.game.id === "word-chain") {
+          setWordChainDictionary(await loadEnglishWords());
+        }
         await this.handleStart(ws);
         return;
       case "action":
         if (await this.refusedText(ws, message.action)) return;
+        // Word Chain checks words against a big word list, loaded the first time it's needed.
+        if ((await this.load())?.session?.gameId === "word-chain") {
+          setWordChainDictionary(await loadEnglishWords());
+        }
         await this.handleGame(ws, (state, playerId, now) =>
           applyGameAction(state, playerId, message.action, now),
         );
