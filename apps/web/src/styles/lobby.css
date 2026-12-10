@@ -790,6 +790,10 @@
 /* Change Game: the games side by side in a sheet, to swipe through. */
 .picker-body {
   display: grid;
+  /* One column no wider than the sheet, so the row of games scrolls inside it. Sized to its
+     content instead, the row grows as wide as every card together, has nothing to scroll, and
+     the sheet cuts off the games past its edge with no way to reach them. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
   padding-bottom: calc(16px + env(safe-area-inset-bottom));
 }
@@ -927,8 +931,40 @@
   display: none;
 }
 
-.picker-nav .icon-btn:disabled {
-  opacity: 0.35;
+/* The row of games, with an arrow on either end while there's more that way. */
+.picker-row {
+  position: relative;
+  min-width: 0;
+}
+
+.picker-arrow {
+  position: absolute;
+  /* Level with the games' pictures, clear of their names. */
+  top: 32%;
+  z-index: 1;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgb(14 13 44 / 88%);
+  box-shadow:
+    0 0 0 1.5px var(--line-strong),
+    0 8px 24px rgb(0 0 0 / 45%);
+  transform: translateY(-50%);
+}
+
+.picker-arrow.prev {
+  left: 8px;
+}
+
+.picker-arrow.next {
+  right: 8px;
+}
+
+/* Fingers swipe the row; the arrows are for a mouse and a keyboard. */
+@media (hover: none) and (pointer: coarse) {
+  .picker-arrow {
+    display: none;
+  }
 }
 
 .picker-dots {
