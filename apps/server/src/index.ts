@@ -42,6 +42,8 @@ import {
   updateFriend,
   updateGroup,
 } from "./friends";
+import { addFavourite, getFavourites, removeFavourite } from "./favourites";
+import { getGoogleStatus, getMyGoogle, googleCallback, googleStart, unlinkGoogle } from "./google";
 import {
   HttpError,
   isSameOrigin,
@@ -365,6 +367,9 @@ const ROUTES: [Method, RegExp, Handler][] = [
   ["POST", /^\/api\/auth\/signin\/options$/, signInOptions],
   ["POST", /^\/api\/auth\/signin\/verify$/, signInVerify],
   ["POST", /^\/api\/auth\/signout$/, signOut],
+  ["GET", /^\/api\/auth\/google$/, getGoogleStatus],
+  ["GET", /^\/api\/auth\/google\/start$/, googleStart],
+  ["GET", /^\/api\/auth\/google\/callback$/, googleCallback],
 
   ["GET", /^\/api\/me$/, getMe],
   ["PATCH", /^\/api\/me$/, updateMe],
@@ -378,6 +383,8 @@ const ROUTES: [Method, RegExp, Handler][] = [
   ["POST", /^\/api\/me\/passkeys\/options$/, addPasskeyOptions],
   ["POST", /^\/api\/me\/passkeys\/verify$/, addPasskeyVerify],
   ["DELETE", /^\/api\/me\/passkeys\/([^/]+)$/, deletePasskey],
+  ["GET", /^\/api\/me\/google$/, getMyGoogle],
+  ["DELETE", /^\/api\/me\/google$/, unlinkGoogle],
 
   ["GET", /^\/api\/users\/([^/]+)$/, getUser],
   ["GET", /^\/api\/users\/([^/]+)\/profile$/, getProfile],
@@ -386,6 +393,9 @@ const ROUTES: [Method, RegExp, Handler][] = [
   ["PATCH", /^\/api\/friends\/([^/]+)$/, updateFriend],
   ["DELETE", /^\/api\/friends\/([^/]+)$/, removeFriend],
   ["POST", /^\/api\/friends\/([^/]+)\/ping$/, pingFriend],
+  ["GET", /^\/api\/favourites$/, getFavourites],
+  ["PUT", /^\/api\/favourites\/([^/]+)$/, addFavourite],
+  ["DELETE", /^\/api\/favourites\/([^/]+)$/, removeFavourite],
   ["GET", /^\/api\/pings$/, getPings],
   ["GET", /^\/api\/push\/key$/, getPushKey],
   ["POST", /^\/api\/push\/subscriptions$/, addSubscription],

@@ -8,6 +8,7 @@ import {
 } from "@simplewebauthn/browser";
 import type {
   AccountPasskey,
+  GoogleLink,
   AccountUpdate,
   AccountUser,
   ApiErrorBody,
@@ -153,6 +154,86 @@ export async function addPasskey(): Promise<void> {
     await api("/api/me/passkeys/verify", { method: "POST", body: { challengeId, response } });
   } catch (error) {
     throw passkeyError(error);
+  }
+}
+
+// Google ----------------------------------------------------------------------------------------
+
+/** Whether Sign in with Google is set up on this server. Asked once per page load. */
+let googleEnabled: Promise<boolean> | null = null;
+export function fetchGoogleEnabled(): Promise<boolean> {
+  googleEnabled ??= api<{ enabled: boolean }>("/api/auth/google").then(
+    ({ enabled }) => enabled,
+    () => false,
+  );
+  return googleEnabled;
+}
+
+/**
+ * Leaves for Google's account picker. Google sends the browser back to the server, which signs in
+ * (or links) and then returns to `next` on this site.
+ */
+export function continueWithGoogle(mode: "signin" | "link", next?: string): void {
+  const query = new URLSearchParams({ mode });
+  if (next) query.set("next", next);
+  if (mode === "signin") query.set("guest", guestId());
+  location.assign(`/api/auth/google/start?${query}`);
+}
+
+export const fetchMyGoogle = () =>
+  api<{ google: GoogleLink | null; enabled: boolean }>("/api/me/google");
+
+export const unlinkGoogle = () => api("/api/me/google", { method: "DELETE", body: {} });
+
+const GOOGLE_ERRORS: Record<string, string> = {
+  unavailable: "Google sign-in isn’t available right now.",
+  too_many: "That’s a lot of tries. Wait a minute, then try again.",
+  state: "That sign-in took too long or started in another browser. Please try again.",
+  cancelled: "Google sign-in was cancelled.",
+  failed: "Google didn’t confirm who you are. Please try again.",
+  unverified: "Google hasn’t verified that account’s email address, so it can’t be used here.",
+  taken: "That Google account is already linked to another Whizard account.",
+  other_google: "A different Google account is already linked. Unlink it first.",
+  signed_out: "Sign in first, then link your Google account.",
+  suspended: "This account has been suspended.",
+  signups_paused: "New accounts are paused for now. You can still play as a guest.",
+};
+
+/**
+ * What the Google round trip came back with, from `?google=` or `?google_error=`, taken out of
+ * the address so a reload doesn't show it again.
+ */
+export function takeGoogleResult(): { ok: string } | { error: string } | null {
+  const url = new URL(location.href);
+  const ok = url.searchParams.get("google");
+  const error = url.searchParams.get("google_error");
+  if (ok === null && error === null) return null;
+  url.searchParams.delete("google");
+  url.searchParams.delete("google_error");
+  history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+  if (error !== null) {
+    return { error: GOOGLE_ERRORS[error] ?? "Couldn’t sign in with Google. Please try again." };
+  }
+  return { ok: ok ?? "" };
+}
+
+const GOOGLE_NUDGE_KEY = "whizard:nudge-google";
+
+/** After a passkey sign-up, the profile suggests linking Google too, once. */
+export function setGoogleNudge(on: boolean): void {
+  try {
+    if (on) sessionStorage.setItem(GOOGLE_NUDGE_KEY, "1");
+    else sessionStorage.removeItem(GOOGLE_NUDGE_KEY);
+  } catch {
+    // Storage blocked: no nudge.
+  }
+}
+
+export function googleNudgeDue(): boolean {
+  try {
+    return sessionStorage.getItem(GOOGLE_NUDGE_KEY) === "1";
+  } catch {
+    return false;
   }
 }
 

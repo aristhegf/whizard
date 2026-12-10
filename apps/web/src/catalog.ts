@@ -169,6 +169,18 @@ export const CATALOG: CatalogGame[] = [
     starts: "how-well",
   },
   {
+    id: "mind-reader",
+    name: "Mind Reader",
+    description: "Guess the secret from clues, the fewer the better",
+    players: "1-20 players",
+    groups: ["brain"],
+    art: "/art/games/mind-reader.webp",
+    icon: "bulb",
+    colors: ["#8a4dff", "#1b0f4a"],
+    href: null,
+    starts: "mind-reader",
+  },
+  {
     id: "impostor",
     name: "Impostor",
     description: "Find the impostor before it’s too late",

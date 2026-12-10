@@ -1,15 +1,22 @@
 import { expect, type Page } from "@playwright/test";
 
-/** The side panel: the strip of icons down the left, brought back if it was hidden. */
+/**
+ * The menu: on a computer, the strip of icons down the left, brought back if it was hidden; on a
+ * phone, the menu the button beside the logo slides in.
+ */
 export async function openMenu(page: Page) {
-  const show = page.getByRole("button", { name: "Show menu" });
-  if (await show.isVisible()) await show.click();
   const panel = page.locator("#side-panel");
+  const show = page.getByRole("button", { name: /^(Show|Open) menu$/ });
+  await expect(show.or(panel).filter({ visible: true }).first()).toBeVisible();
+  if (await show.isVisible()) await show.click();
   await expect(panel).toBeVisible();
   return panel;
 }
 
-/** Opens a new room from the side panel's "Create a room". */
+/** The bar along the bottom of a phone's screen. */
+export const bottomBar = (page: Page) => page.getByRole("navigation", { name: "Quick links" });
+
+/** Opens a new room from the menu's "Create a room" (the strip on a computer, the slide-in menu on a phone). */
 export async function createRoomFromMenu(page: Page) {
   const panel = await openMenu(page);
   await panel.getByRole("button", { name: "Create a room" }).click();

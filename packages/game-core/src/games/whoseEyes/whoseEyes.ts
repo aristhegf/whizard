@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { creditedElapsed } from "../quiz/scoring";
 import type { GameModule, Rejection } from "../types";
-import { nameMatches } from "./answers";
+import { matchesAnswer } from "../answers";
 import {
   DEFAULT_WHOSE_EYES_SETTINGS,
   whoseEyesSettingsSchema,
@@ -432,7 +432,7 @@ export const whoseEyesGame: GameModule<
 
     const text = action.text.trim();
     let next: WhoseEyesRound;
-    if (nameMatches(text, round.person.answers)) {
+    if (matchesAnswer(text, round.person.answers)) {
       const solvedMs = creditedElapsed(
         action.clientElapsedMs,
         now - state.answerStartsAt,

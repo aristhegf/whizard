@@ -151,3 +151,4 @@ export * from "./stats";
 export * from "./reports";
 export * from "./admin";
 export * from "./moderation";
+export * from "./favourites";

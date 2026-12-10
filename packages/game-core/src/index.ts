@@ -504,4 +504,47 @@ export {
   type WhoseEyesSettings,
   type WhoseEyesTopic,
 } from "./games/whoseEyes/settings";
-export { editDistance, nameMatches, normalizeName } from "./games/whoseEyes/answers";
+export {
+  TYPED_ANSWER_MAX_LENGTH,
+  answerKey,
+  editDistance,
+  matchesAnswer,
+  normalizeAnswer,
+  typoAllowance,
+} from "./games/answers";
+export {
+  MIND_READER_ALLOWANCE_MS,
+  MIND_READER_CLUE_POINTS,
+  MIND_READER_COUNTDOWN_MS,
+  MIND_READER_FIRST_BONUS,
+  MIND_READER_MAX_WRONG,
+  MIND_READER_RESULT_MS,
+  mindReaderGame,
+  mindReaderPoints,
+  standingsOf as mindReaderStandings,
+  type MindReaderAction,
+  type MindReaderRecord,
+  type MindReaderReview,
+  type MindReaderRoundResult,
+  type MindReaderSolver,
+  type MindReaderStage,
+  type MindReaderStanding,
+  type MindReaderState,
+  type MindReaderView,
+} from "./games/mindReader/mindReader";
+export {
+  DEFAULT_MIND_READER_SETTINGS,
+  MIND_READER_CLUE_SECONDS,
+  MIND_READER_CLUES,
+  MIND_READER_ROUNDS,
+  MIND_READER_SECRET_TOPICS,
+  MIND_READER_TOPICS,
+  mindReaderLevels,
+  mindReaderSettingsSchema,
+  mindReaderTopicName,
+  type MindReaderContentRequest,
+  type MindReaderSecret,
+  type MindReaderSecretTopic,
+  type MindReaderSettings,
+  type MindReaderTopic,
+} from "./games/mindReader/settings";

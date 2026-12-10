@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { gameModule, isGameId } from "../registry";
-import { editDistance, nameMatches, normalizeName } from "./answers";
+import { matchesAnswer } from "../answers";
 import {
   DEFAULT_WHOSE_EYES_SETTINGS,
   whoseEyesSettingsSchema,
@@ -90,37 +90,30 @@ function rejection(state: WhoseEyesState, playerId: string, text: string, now: n
 const viewOf = (state: WhoseEyesState, playerId: string) =>
   whoseEyesGame.viewFor(state, playerId) as WhoseEyesView;
 
-describe("name matching", () => {
+describe("names, on the shared typed-answer matcher", () => {
   it("ignores case, accents, spaces and punctuation", () => {
-    expect(normalizeName("  Kylian Mbappé! ")).toBe("kylianmbappe");
-    expect(nameMatches("wiz kid", ["Wizkid"])).toBe(true);
-    expect(nameMatches("BURNA-BOY", ["Burna Boy"])).toBe(true);
-    expect(nameMatches("mbappe", ["Mbappé"])).toBe(true);
+    expect(matchesAnswer("wiz kid", ["Wizkid"])).toBe(true);
+    expect(matchesAnswer("BURNA-BOY", ["Burna Boy"])).toBe(true);
+    expect(matchesAnswer("mbappe", ["Mbappé"])).toBe(true);
   });
 
   it("accepts any listed name: stage names, real names and nicknames", () => {
-    expect(nameMatches("Damini Ogulu", NAMES[0]!)).toBe(true);
-    expect(nameMatches("starboy", NAMES[1]!)).toBe(true);
+    expect(matchesAnswer("Damini Ogulu", NAMES[0]!)).toBe(true);
+    expect(matchesAnswer("starboy", NAMES[1]!)).toBe(true);
   });
 
   it("lets small typos through in longer names, never in short ones", () => {
-    expect(nameMatches("Davdio", ["Davido"])).toBe(true); // swapped letters
-    expect(nameMatches("Tiwa Savag", ["Tiwa Savage"])).toBe(true);
-    expect(nameMatches("Tiwa Svge", ["Tiwa Savage"])).toBe(true); // two typos, long name
-    expect(nameMatches("Tiwa Sv", ["Tiwa Savage"])).toBe(false);
-    expect(nameMatches("Obe", ["Obi"])).toBe(false);
-    expect(nameMatches("OBO", ["OBO"])).toBe(true);
-    expect(nameMatches("Davido", ["Burna Boy"])).toBe(false);
+    expect(matchesAnswer("Davdio", ["Davido"])).toBe(true); // swapped letters
+    expect(matchesAnswer("Tiwa Savag", ["Tiwa Savage"])).toBe(true);
+    expect(matchesAnswer("Tiwa Svge", ["Tiwa Savage"])).toBe(true); // two typos, long name
+    expect(matchesAnswer("Tiwa Sv", ["Tiwa Savage"])).toBe(false);
+    expect(matchesAnswer("Obe", ["Obi"])).toBe(false);
+    expect(matchesAnswer("OBO", ["OBO"])).toBe(true);
+    expect(matchesAnswer("Davido", ["Burna Boy"])).toBe(false);
   });
 
   it("never matches an empty guess", () => {
-    expect(nameMatches("!!!", ["Asake"])).toBe(false);
-  });
-
-  it("measures edits with neighbouring swaps as one", () => {
-    expect(editDistance("abcd", "abdc")).toBe(1);
-    expect(editDistance("kitten", "sitting")).toBe(3);
-    expect(editDistance("a", "abcdef", 2)).toBe(3);
+    expect(matchesAnswer("!!!", ["Asake"])).toBe(false);
   });
 });
 

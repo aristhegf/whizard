@@ -1,0 +1,442 @@
+{
+  "topic": "africa",
+  "secrets": [
+    {
+      "level": "easy",
+      "answer": "Jollof rice",
+      "aliases": ["jollof", "jolof rice", "jolof", "party jollof", "benachin"],
+      "clues": [
+        "It's something to eat.",
+        "Its name comes from an old Wolof kingdom in Senegal.",
+        "Nigerians and Ghanaians argue online about whose is best.",
+        "No owambe is complete without a big pot of it, ideally with the smoky bottom.",
+        "It's rice cooked in a red tomato and pepper stew."
+      ],
+      "fact": "The 'party' kind gets its famous smoky taste from cooking over firewood and letting the bottom catch."
+    },
+    {
+      "level": "easy",
+      "answer": "Suya",
+      "aliases": ["tsire", "suya meat", "beef suya"],
+      "clues": [
+        "It's something to eat.",
+        "It's a Hausa speciality, now loved all over West Africa.",
+        "It's sold at night by the mai from roadside grills.",
+        "Its spice, yaji, is made with ground groundnuts and pepper.",
+        "It's thin, spicy grilled meat on sticks, served with onions."
+      ],
+      "fact": "It's often wrapped in old newspaper to take away, with sliced onions, tomatoes and extra yaji."
+    },
+    {
+      "level": "easy",
+      "answer": "Puff-puff",
+      "aliases": ["puff puff", "puffpuff", "bofrot", "puff"],
+      "clues": [
+        "It's something to eat.",
+        "In Ghana a similar treat has another name.",
+        "It's a favourite small chop at parties.",
+        "It's made from a sweet yeast dough.",
+        "It's a soft, round, deep-fried dough ball."
+      ],
+      "fact": "Similar fried dough balls are loved right across Africa, from Cameroon's beignets to Kenya's mandazi."
+    },
+    {
+      "level": "easy",
+      "answer": "Pounded yam",
+      "aliases": ["iyan", "pounded yams", "poundo yam", "poundo"],
+      "clues": [
+        "It's something to eat.",
+        "Making it the old way takes a big wooden mortar and pestle.",
+        "It's smooth, stretchy and white.",
+        "It's a swallow, eaten with egusi or efo riro.",
+        "It's boiled yam beaten until it's soft and smooth."
+      ],
+      "fact": "Nigeria grows about two-thirds of all the world's yams."
+    },
+    {
+      "level": "easy",
+      "answer": "Akara",
+      "aliases": ["acara", "accra", "kosai", "bean cake", "bean cakes", "beans cake"],
+      "clues": [
+        "It's something to eat.",
+        "It travelled to Brazil, where it's called acarajé.",
+        "It's a favourite street breakfast all over Nigeria.",
+        "It's often eaten with pap or bread for breakfast.",
+        "It's a golden fried ball made from peeled, blended beans."
+      ],
+      "fact": "It's sold hot from roadside pans in the morning, and the crisp outside is the best part."
+    },
+    {
+      "level": "easy",
+      "answer": "Lagos",
+      "aliases": ["eko", "lagos state", "lasgidi"],
+      "clues": [
+        "It's a place.",
+        "It was Nigeria's capital until 1991.",
+        "Its people have their own old Yoruba name for it.",
+        "It's famous for its go-slow traffic and its nightlife.",
+        "It's Nigeria's biggest city, built around a lagoon on the coast."
+      ],
+      "fact": "It's one of the largest cities in Africa, and its name comes from the Portuguese word for lakes."
+    },
+    {
+      "level": "easy",
+      "answer": "Abuja",
+      "aliases": ["fct", "federal capital territory"],
+      "clues": [
+        "It's a place.",
+        "It was planned and built from scratch in the 1980s.",
+        "It's near the centre of its country, so no region would feel left out.",
+        "Aso Rock and the National Mosque are there.",
+        "It's the capital of Nigeria."
+      ],
+      "fact": "It officially became the capital on 12 December 1991, taking over from Lagos."
+    },
+    {
+      "level": "easy",
+      "answer": "Pyramids of Giza",
+      "aliases": [
+        "pyramids",
+        "the pyramids",
+        "pyramid",
+        "great pyramid",
+        "great pyramid of giza",
+        "giza pyramids",
+        "egyptian pyramids"
+      ],
+      "clues": [
+        "It's a famous landmark.",
+        "It's the only ancient Wonder of the World still standing.",
+        "It was built about 4,500 years ago, probably as tombs for kings.",
+        "It stands near the Sphinx, outside Cairo.",
+        "It's the three great stone tombs of the pharaohs in Egypt."
+      ],
+      "fact": "The biggest one was the tallest building in the world for about 3,800 years."
+    },
+    {
+      "level": "easy",
+      "answer": "Sahara",
+      "aliases": ["sahara desert", "the sahara"],
+      "clues": [
+        "It's a place.",
+        "Thousands of years ago it was green, with lakes and hippos.",
+        "Its sand dunes can be taller than skyscrapers.",
+        "It stretches across North Africa, from the Atlantic to the Red Sea.",
+        "It's the biggest hot desert in the world."
+      ],
+      "fact": "It's about as big as the USA or China, but only about a quarter of it is sand dunes."
+    },
+    {
+      "level": "easy",
+      "answer": "Danfo",
+      "aliases": ["danfos", "danfo bus", "molue", "lagos bus"],
+      "clues": [
+        "It's a vehicle.",
+        "Its conductor hangs out of the door shouting the route.",
+        "Passengers are told 'Enter with your change!'",
+        "It's painted yellow with black stripes.",
+        "It's the famous yellow minibus of Lagos."
+      ],
+      "fact": "Lagos began repainting them all yellow and black in the 1990s, so they've become a symbol of the city."
+    },
+    {
+      "level": "easy",
+      "answer": "Naira",
+      "aliases": ["nigerian naira", "naira notes", "naira note"],
+      "clues": [
+        "It's a thing.",
+        "It replaced the pound in 1973.",
+        "It's split into 100 kobo.",
+        "Its symbol is an N with two lines through it.",
+        "It's the money of Nigeria."
+      ],
+      "fact": "The ₦1,000 note shows two former governors of the Central Bank of Nigeria."
+    },
+    {
+      "level": "easy",
+      "answer": "Nollywood",
+      "aliases": ["nigerian film industry", "nigerian movies", "nigerian films"],
+      "clues": [
+        "It's a thing.",
+        "It took off in 1992 with 'Living in Bondage', sold on video tape.",
+        "It makes more films a year than almost anywhere in the world.",
+        "Stars like Genevieve Nnaji and Ramsey Nouah made it famous.",
+        "It's the nickname of Nigeria's film industry."
+      ],
+      "fact": "By number of films made, it's usually ranked the second biggest film industry in the world, after India's."
+    },
+    {
+      "level": "medium",
+      "answer": "Egusi soup",
+      "aliases": ["egusi", "egusi stew", "melon soup", "miyan gushi"],
+      "clues": [
+        "It's something to eat.",
+        "It's thickened with ground seeds.",
+        "The seeds come from a melon that isn't sweet.",
+        "It's often cooked with bitter leaf or spinach.",
+        "It's the thick soup of ground melon seeds eaten with pounded yam or eba."
+      ],
+      "fact": "The seeds are rich in protein and oil, and are dried and shelled by hand before grinding."
+    },
+    {
+      "level": "medium",
+      "answer": "Moi moi",
+      "aliases": ["moimoi", "moin moin", "moinmoin", "moi-moi", "moin-moin", "olele"],
+      "clues": [
+        "It's something to eat.",
+        "It's traditionally wrapped in leaves before cooking.",
+        "Eggs, fish or corned beef may be hidden inside.",
+        "It's made from peeled, blended beans, like akara.",
+        "It's a steamed bean pudding often served with jollof."
+      ],
+      "fact": "The leaves it's wrapped in, called uma or ewe eran, give it a special flavour that tins and nylon can't."
+    },
+    {
+      "level": "medium",
+      "answer": "Chin chin",
+      "aliases": ["chinchin", "chin-chin"],
+      "clues": [
+        "It's something to eat.",
+        "It's often packed in tins or jars for Christmas visitors.",
+        "It's made of flour, sugar, butter and milk.",
+        "It's cut into tiny squares or strips and deep-fried.",
+        "It's the crunchy fried snack served at Nigerian parties."
+      ],
+      "fact": "Some families add nutmeg, which gives it its warm, familiar smell."
+    },
+    {
+      "level": "medium",
+      "answer": "Zobo",
+      "aliases": ["zobo drink", "sobolo", "bissap", "hibiscus tea", "zoborodo"],
+      "clues": [
+        "It's something to drink.",
+        "It goes by other names in Ghana and Senegal.",
+        "It's often flavoured with ginger, cloves and pineapple.",
+        "It's made by boiling dried red petals.",
+        "It's the deep red hibiscus drink sold chilled in bottles."
+      ],
+      "fact": "The drink is made from the calyx of the roselle plant, a kind of hibiscus."
+    },
+    {
+      "level": "medium",
+      "answer": "Kilimanjaro",
+      "aliases": ["mount kilimanjaro", "mt kilimanjaro", "kili"],
+      "clues": [
+        "It's a place.",
+        "It's a dormant volcano with three cones.",
+        "Snow sits on its top, even though it's near the equator.",
+        "It's in Tanzania.",
+        "It's the highest mountain in Africa."
+      ],
+      "fact": "At 5,895 metres it's the tallest free-standing mountain in the world, not part of a range."
+    },
+    {
+      "level": "medium",
+      "answer": "Victoria Falls",
+      "aliases": ["mosi oa tunya", "mosi-oa-tunya", "vic falls"],
+      "clues": [
+        "It's a place.",
+        "Its spray can be seen from many kilometres away.",
+        "Its local name means 'the smoke that thunders'.",
+        "It's on the Zambezi River, between Zambia and Zimbabwe.",
+        "It's Africa's most famous waterfall, named after a British queen."
+      ],
+      "fact": "It's often called the largest curtain of falling water in the world: about 1.7 kilometres wide."
+    },
+    {
+      "level": "medium",
+      "answer": "Zuma Rock",
+      "aliases": ["zuma"],
+      "clues": [
+        "It's a place.",
+        "It's often called the gateway to Abuja.",
+        "Some say a face can be seen on its side.",
+        "It was pictured on the old ₦100 note.",
+        "It's the huge rock in Niger State, near Abuja."
+      ],
+      "fact": "It rises about 300 metres above the land around it."
+    },
+    {
+      "level": "medium",
+      "answer": "Olumo Rock",
+      "aliases": ["olumo"],
+      "clues": [
+        "It's a place.",
+        "It sheltered the Egba people during wars in the 1800s.",
+        "You can climb it by steps or take a lift to the top.",
+        "Its city's name means 'under the rock'.",
+        "It's the famous rock in Abeokuta, Ogun State."
+      ],
+      "fact": "From the top you can see the whole of Abeokuta spread out below."
+    },
+    {
+      "level": "medium",
+      "answer": "Agbada",
+      "aliases": ["agbadas", "babban riga", "grand boubou", "boubou"],
+      "clues": [
+        "It's something to wear.",
+        "In the north, a similar robe is worn by emirs and title holders.",
+        "It's often worn with a cap called fila.",
+        "You may need to fold its huge sleeves onto your shoulders.",
+        "It's the flowing, wide-sleeved robe Yoruba men wear to big parties."
+      ],
+      "fact": "A full set has three parts: the big outer robe, a long shirt and trousers called sokoto."
+    },
+    {
+      "level": "medium",
+      "answer": "Gele",
+      "aliases": ["geles", "head tie", "headtie", "headwrap", "head wrap", "ichafu"],
+      "clues": [
+        "It's something to wear.",
+        "Some are so big that people behind you can't see.",
+        "Tying it well is an art, and some people are paid to do it.",
+        "It's often made of stiff fabric called aso oke or damask.",
+        "It's the tall, fancy wrap women tie on their heads for owambe parties."
+      ],
+      "fact": "Igbo women call it ichafu, and it's a proud part of party wear across Nigeria."
+    },
+    {
+      "level": "medium",
+      "answer": "Talking drum",
+      "aliases": ["dundun", "gangan", "talking drums", "kalangu"],
+      "clues": [
+        "It's a musical instrument.",
+        "It's shaped like an hourglass.",
+        "Squeezing its strings changes its pitch.",
+        "It can copy the rise and fall of Yoruba words.",
+        "It's the drum held under the arm that seems to speak."
+      ],
+      "fact": "Skilled drummers can 'say' praise names and proverbs that listeners understand."
+    },
+    {
+      "level": "medium",
+      "answer": "Kente",
+      "aliases": ["kente cloth", "kente fabric"],
+      "clues": [
+        "It's a fabric.",
+        "It was first made by the Asante and Ewe peoples.",
+        "It's woven on looms in narrow strips sewn together.",
+        "Its bright colours and patterns each have a meaning.",
+        "It's the famous woven cloth of Ghana."
+      ],
+      "fact": "Once worn only by royalty, it's now worn for graduations, weddings and big days."
+    },
+    {
+      "level": "hard",
+      "answer": "Timbuktu",
+      "aliases": ["timbuctoo", "tombouctou", "timbuktoo"],
+      "clues": [
+        "It's a place.",
+        "People say 'from here to' it to mean very far away.",
+        "Its libraries hold hundreds of thousands of old manuscripts.",
+        "It was a great centre of learning under the Mali Empire.",
+        "It's the ancient city of mud mosques near the Niger River in Mali."
+      ],
+      "fact": "Its Djinguereber Mosque, built of mud in the 1300s, is still in use today."
+    },
+    {
+      "level": "hard",
+      "answer": "Table Mountain",
+      "aliases": ["table mountains", "hoerikwaggo"],
+      "clues": [
+        "It's a place.",
+        "A cloud that spills over its top is called the tablecloth.",
+        "A rotating cable car carries people to the top.",
+        "It towers over Cape Town.",
+        "It's the flat-topped mountain of South Africa."
+      ],
+      "fact": "It's one of the oldest mountains in the world, many times older than the Himalayas."
+    },
+    {
+      "level": "hard",
+      "answer": "Okapi",
+      "aliases": ["okapis", "forest giraffe"],
+      "clues": [
+        "It's an animal.",
+        "Scientists outside Africa only learnt about it in 1901.",
+        "It cleans its own ears with its long tongue.",
+        "It lives only in the rainforests of DR Congo.",
+        "It's a giraffe cousin with zebra-like stripes on its legs."
+      ],
+      "fact": "It's the national animal of the Democratic Republic of the Congo."
+    },
+    {
+      "level": "hard",
+      "answer": "Shoebill",
+      "aliases": ["shoebills", "shoebill stork", "whalehead", "whale-headed stork"],
+      "clues": [
+        "It's an animal.",
+        "It can stand perfectly still for hours.",
+        "It claps its beak together to make a machine-gun sound.",
+        "It lives in the swamps of East Africa, around South Sudan and Uganda.",
+        "It's a huge grey bird with a beak shaped like a big clog."
+      ],
+      "fact": "Its beak is strong enough to catch lungfish and even baby crocodiles."
+    },
+    {
+      "level": "hard",
+      "answer": "Third Mainland Bridge",
+      "aliases": ["third mainland", "3rd mainland bridge", "3rd mainland"],
+      "clues": [
+        "It's a famous landmark.",
+        "It opened in 1990.",
+        "It's about 11.8 kilometres long.",
+        "It crosses the lagoon in Lagos.",
+        "It's the longest of the bridges joining Lagos Island to the mainland."
+      ],
+      "fact": "It was the longest bridge in Africa when it opened, and it carries hundreds of thousands of cars a day."
+    },
+    {
+      "level": "hard",
+      "answer": "Durbar",
+      "aliases": ["durbar festival", "sallah durbar", "durbars", "hawan sallah"],
+      "clues": [
+        "It's an event.",
+        "It goes back centuries, to the cavalry of the northern emirates.",
+        "It happens during the Sallah celebrations after Ramadan.",
+        "Riders in bright robes salute the Emir in Kano, Katsina and Zaria.",
+        "It's the grand horse parade festival of northern Nigeria."
+      ],
+      "fact": "Riders charge towards the Emir at full gallop, then pull up sharply to salute him."
+    },
+    {
+      "level": "hard",
+      "answer": "Osun-Osogbo Sacred Grove",
+      "aliases": ["osun osogbo", "osun grove", "osun-osogbo", "osun osogbo grove", "osogbo grove"],
+      "clues": [
+        "It's a place.",
+        "It's one of the last areas of thick high forest in southern Nigeria.",
+        "An Austrian artist, Susanne Wenger, helped fill it with sculptures.",
+        "A big festival is held there every August.",
+        "It's the UNESCO-listed forest by the Osun River in Osogbo."
+      ],
+      "fact": "It became a UNESCO World Heritage Site in 2005."
+    },
+    {
+      "level": "hard",
+      "answer": "Benin Bronzes",
+      "aliases": ["benin bronze", "bronzes of benin", "benin bronze plaques"],
+      "clues": [
+        "It's a work of art.",
+        "Many were taken by British soldiers in 1897.",
+        "Some are now being returned from museums abroad.",
+        "They were made by royal guilds of casters for the Oba.",
+        "They're the famous metal plaques and heads from Benin City."
+      ],
+      "fact": "Many are actually made of brass, and the guild that cast them, Igun Eronmwon, still works in Benin City."
+    },
+    {
+      "level": "hard",
+      "answer": "Lalibela",
+      "aliases": ["rock churches of lalibela", "lalibela churches", "rock-hewn churches"],
+      "clues": [
+        "It's a place.",
+        "It's sometimes called a 'New Jerusalem'.",
+        "Its buildings were carved down into solid rock, not built up.",
+        "Pilgrims gather there for Christmas, which falls in January there.",
+        "It's the town of eleven rock-cut churches in Ethiopia."
+      ],
+      "fact": "The churches were carved around 800 years ago on the orders of King Lalibela."
+    }
+  ]
+}

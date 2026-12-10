@@ -5,11 +5,15 @@ import {
   type MatchRecord,
   type PlayerStats,
 } from "@whizard/protocol";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import {
+  continueWithGoogle,
+  fetchGoogleEnabled,
   fetchMatches,
   fetchStats,
+  googleNudgeDue,
   passkeysSupported,
+  setGoogleNudge,
   signIn,
   signOut,
   signUp,
@@ -40,6 +44,7 @@ import { linkTo, navigate, playerPath } from "./router";
 import { fetchFriends, inviteLink, shareLink } from "./social";
 import { loadNickname } from "./storage";
 import { Avatar } from "./ui/Avatar";
+import { GoogleButton } from "./ui/GoogleButton";
 import { TopLayout } from "./ui/Chrome";
 import { useAction, useLoaded } from "./ui/common";
 import { useShakeOnError } from "./ui/errorShake";
@@ -64,10 +69,47 @@ export function AccountScreen() {
 // Signed out ------------------------------------------------------------------------------------
 
 /** Where to go after signing in, from `?next=`. Only paths on this site. */
-function afterSignIn() {
+function nextPath(): string | null {
   const next = new URLSearchParams(location.search).get("next");
-  if (next && next.startsWith("/") && !next.startsWith("//")) navigate(next);
+  return next && next.startsWith("/") && !next.startsWith("//") ? next : null;
+}
+
+function afterSignIn() {
+  const next = nextPath();
+  if (next) navigate(next);
   else history.replaceState(null, "", "/account");
+}
+
+/** Whether Sign in with Google is set up; null while asking. */
+function useGoogleEnabled(): boolean | null {
+  const [enabled, setEnabled] = useState<boolean | null>(null);
+  useEffect(() => {
+    let live = true;
+    void fetchGoogleEnabled().then((on) => live && setEnabled(on));
+    return () => {
+      live = false;
+    };
+  }, []);
+  return enabled;
+}
+
+/** "Continue with Google", and what it means for someone new. */
+function GoogleSignIn() {
+  return (
+    <>
+      <GoogleButton onClick={() => continueWithGoogle("signin", nextPath() ?? undefined)}>
+        Continue with Google
+      </GoogleButton>
+      <p className="muted small">
+        New here? Continuing with Google creates your account, and confirms you’re 13 or older and
+        agree to the{" "}
+        <a {...linkTo("/privacy")} target="_blank" rel="noreferrer">
+          privacy policy
+        </a>
+        .
+      </p>
+    </>
+  );
 }
 
 function SignedOut() {
@@ -82,15 +124,22 @@ function SignedOut() {
   );
   const nameError = displayNameProblem(name);
   const { ref: nameRef, isError: nameInvalid } = useShakeOnError<HTMLInputElement>(nameError);
+  const google = useGoogleEnabled();
 
   if (!passkeysSupported()) {
     return (
       <div className="screen">
         <h1 className="page-title">Your account</h1>
         <p>
-          This browser can’t use passkeys, which Whizard uses instead of passwords. You can still
-          play as a guest, or sign up from a recent phone or computer.
+          {google
+            ? "This browser can’t use passkeys, but you can sign in with your Google account. Or keep playing as a guest."
+            : "This browser can’t use passkeys, which Whizard uses instead of passwords. You can still play as a guest, or sign up from a recent phone or computer."}
         </p>
+        {google && (
+          <div className="stack">
+            <GoogleSignIn />
+          </div>
+        )}
       </div>
     );
   }
@@ -102,7 +151,15 @@ function SignedOut() {
     event.preventDefault();
     if (canCreate) {
       void creating.run(async () => {
-        await signUp(normalized, name);
+        // The profile then suggests linking Google too, as a second way in. Set first: the
+        // profile appears the moment the account does.
+        if (google) setGoogleNudge(true);
+        try {
+          await signUp(normalized, name);
+        } catch (error) {
+          setGoogleNudge(false);
+          throw error;
+        }
         afterSignIn();
       });
     }
@@ -131,6 +188,7 @@ function SignedOut() {
         >
           {signingIn.busy ? "Waiting for your passkey…" : "Sign in with a passkey"}
         </button>
+        {google && <GoogleSignIn />}
       </div>
 
       <div className="or">new here?</div>
@@ -222,40 +280,75 @@ const GAMES_ON_A_PHONE = 4;
 function Profile({ user }: { user: AccountUser }) {
   const stats = useLoaded(fetchStats);
   return (
-    <div className="profile">
-      <aside className="profile-side">
-        <section className="profile-card" aria-label="You">
-          <div className="profile-tools">
-            <SignOutButton />
-            <a
-              className="icon-btn"
-              aria-label="Settings"
-              title="Settings"
-              {...linkTo("/account/settings")}
-            >
-              <Icon name="settings" size={22} />
-            </a>
-          </div>
-          <span className="profile-avatar">
-            <Avatar id={user.avatar} name={user.username} size={120} />
-          </span>
-          <h1 className="profile-name">{user.displayName}</h1>
-          <p className="profile-handle">
-            @{user.username} · Joined {joined.format(user.createdAt)}
-          </p>
-          <div className="profile-actions">
-            <a className="soft-pill" {...linkTo("/account/settings#profile")}>
-              Edit profile
-            </a>
-            <ShareProfile username={user.username} />
-          </div>
-        </section>
-        <StatTiles stats={stats.data?.stats ?? null} error={stats.error} />
-        <FriendsStrip />
-      </aside>
-      <YourGames stats={stats.data?.stats ?? null} />
-      <History />
-    </div>
+    <>
+      <GoogleNudge />
+      <div className="profile">
+        <aside className="profile-side">
+          <section className="profile-card" aria-label="You">
+            <div className="profile-tools">
+              <SignOutButton />
+              <a
+                className="icon-btn"
+                aria-label="Settings"
+                title="Settings"
+                {...linkTo("/account/settings")}
+              >
+                <Icon name="settings" size={22} />
+              </a>
+            </div>
+            <span className="profile-avatar">
+              <Avatar id={user.avatar} name={user.username} size={120} />
+            </span>
+            <h1 className="profile-name">{user.displayName}</h1>
+            <p className="profile-handle">
+              @{user.username} · Joined {joined.format(user.createdAt)}
+            </p>
+            <div className="profile-actions">
+              <a className="soft-pill" {...linkTo("/account/settings#profile")}>
+                Edit profile
+              </a>
+              <ShareProfile username={user.username} />
+            </div>
+          </section>
+          <StatTiles stats={stats.data?.stats ?? null} error={stats.error} />
+          <FriendsStrip />
+        </aside>
+        <YourGames stats={stats.data?.stats ?? null} />
+        <History />
+      </div>
+    </>
+  );
+}
+
+/** Right after a passkey sign-up: link Google too, as a second way in. Shown once. */
+function GoogleNudge() {
+  const [due, setDue] = useState(googleNudgeDue);
+  if (!due) return null;
+  const close = () => {
+    setGoogleNudge(false);
+    setDue(false);
+  };
+  return (
+    <section className="google-nudge" aria-labelledby="google-nudge-title">
+      <h2 id="google-nudge-title">Add a second way in</h2>
+      <p className="muted small">
+        Link your Google account, so you can still sign in from a device without your passkey.
+      </p>
+      <div className="google-nudge-actions">
+        <GoogleButton
+          small
+          onClick={() => {
+            setGoogleNudge(false);
+            continueWithGoogle("link", "/account");
+          }}
+        >
+          Link Google
+        </GoogleButton>
+        <button className="btn-link" onClick={close}>
+          Not now
+        </button>
+      </div>
+    </section>
   );
 }
 

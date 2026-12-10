@@ -128,6 +128,7 @@ function historyCategory(request: ContentRequest): string {
   if (request.kind === "impostor-words") return "impostor";
   if (request.kind === "how-well-questions") return "how-well";
   if (request.kind === "whose-eyes-people") return `whose-eyes:${request.topic}`;
+  if (request.kind === "mind-reader-secrets") return "mind-reader";
   return request.kind === "connections-puzzle" ? "connections" : "word-rush";
 }
 

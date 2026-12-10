@@ -2,7 +2,7 @@ import { WHOSE_EYES_PEOPLE } from "@whizard/content";
 import {
   WHOSE_EYES_TOPIC_IDS,
   WHOSE_EYES_TOPICS,
-  nameMatches,
+  matchesAnswer,
   type WhoseEyesPerson,
   type WhoseEyesTopic,
 } from "@whizard/game-core";
@@ -174,8 +174,8 @@ export function nameClash(
   others: readonly WhoseEyesPerson[],
 ): string | null {
   for (const other of others) {
-    if (answers.some((a) => nameMatches(a, other.answers))) return other.name;
-    if (other.answers.some((a) => nameMatches(a, answers))) return other.name;
+    if (answers.some((a) => matchesAnswer(a, other.answers))) return other.name;
+    if (other.answers.some((a) => matchesAnswer(a, answers))) return other.name;
   }
   return null;
 }

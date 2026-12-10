@@ -1528,15 +1528,25 @@ html[data-reduce-motion] *::after {
   box-shadow: var(--shadow);
 }
 
+/* Toasts show their whole message: the stack's own styles cut the title to one line and the
+   description to two, which hid most of a longer error on a phone. These beat its utilities. */
 .toast-title {
+  overflow: visible;
   font-family: var(--body);
   font-weight: 800;
   font-size: 0.95rem;
   color: var(--text);
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .toast-description {
+  display: block;
+  overflow: visible;
   color: var(--muted);
+  -webkit-line-clamp: unset;
+  overflow-wrap: anywhere;
 }
 
 .loading {
@@ -1857,4 +1867,162 @@ html[data-rail="shown"] .topnav {
   color: var(--dim);
   font-size: 0.75rem;
   white-space: nowrap;
+}
+
+/* Phones (SidePanel's PHONE, below 800px wide), as on CrazyGames' phone site ----------------------
+   No strip: a bar along the bottom (Games, Create, Leaderboard, Me), and the menu button slides
+   the rest in from the left, under the top bar, with every name, over the page. */
+
+html[data-rail="phone"] body {
+  padding-bottom: calc(64px + env(safe-area-inset-bottom));
+}
+
+html[data-rail="phone"] .return-bar {
+  bottom: calc(64px + 12px + env(safe-area-inset-bottom));
+}
+
+.side-rail.is-drawer,
+.side-rail.is-drawer:has(:focus-visible) {
+  z-index: 43;
+  width: min(290px, 84vw);
+  box-shadow: 12px 0 32px -12px rgb(0 0 0 / 70%);
+  transition: none;
+  animation: drawer-in 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes drawer-in {
+  from {
+    translate: -100% 0;
+  }
+}
+
+.is-drawer .rail-nav {
+  width: 100%;
+  padding: 10px 12px 24px;
+}
+
+.is-drawer .rail-label {
+  opacity: 1;
+}
+
+.is-drawer .rail-nav hr {
+  width: 100%;
+}
+
+.is-drawer .rail-item {
+  gap: 16px;
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 0.95rem;
+}
+
+.is-drawer .rail-copy {
+  padding-left: 12px;
+}
+
+.drawer-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 42;
+  background: rgb(4 2 16 / 45%);
+  animation: scrim-in 200ms ease;
+}
+
+@keyframes scrim-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.bottom-bar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 41;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 4px 8px calc(4px + env(safe-area-inset-bottom));
+  background: var(--bg-deep);
+  border-top: 1px solid var(--line);
+}
+
+.tab {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  min-height: 56px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--dim);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tab[aria-current="page"] {
+  color: #fff;
+}
+
+.tab[aria-current="page"] svg {
+  color: var(--accent-soft);
+}
+
+/* Signed in, the last tab is the player's own face. */
+.tab-face {
+  display: grid;
+  place-items: center;
+  height: 24px;
+}
+
+.tab-face .avatar {
+  width: 26px;
+  height: 26px;
+}
+
+.tab[aria-current="page"] .tab-face .avatar {
+  outline: 2px solid var(--accent-soft);
+  outline-offset: 1px;
+}
+
+.tab-create {
+  color: #ffe27a;
+}
+
+.tab-coin {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ffe55c, #ffb52c);
+  box-shadow:
+    0 3px 0 #c76a00,
+    inset 0 1px 0 rgb(255 255 255 / 60%);
+  color: #2b1300;
+  transition:
+    transform 90ms ease-out,
+    box-shadow 90ms ease-out;
+}
+
+.tab-create:active:not(:disabled) .tab-coin {
+  transform: translateY(3px);
+  box-shadow:
+    0 0 0 #c76a00,
+    inset 0 1px 0 rgb(255 255 255 / 60%);
+}
+
+.tab-create:disabled {
+  cursor: progress;
+  opacity: 0.75;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .side-rail.is-drawer,
+  .drawer-scrim {
+    animation: none;
+  }
 }

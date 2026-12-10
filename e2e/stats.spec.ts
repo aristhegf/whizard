@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openMenu } from "./menu";
 
 /** Reads "N playing now" or "N here now" from a page. Other tests run at the same time, so
  * counts are "at least". */
@@ -35,8 +36,10 @@ test("the home page shows who's playing now, once, beside the games", async ({ b
 
 test("the stats page shows what the community plays", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Stats" }).filter({ visible: true }).first().click();
-  await expect(page).toHaveURL(/\/stats$/);
+  // On a phone the stats are under the menu's Leaderboard (Stats itself is in the side strip on
+  // computers).
+  await (await openMenu(page)).getByRole("link", { name: "Leaderboard" }).click();
+  await expect(page).toHaveURL(/\/stats#top-players-title$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("The worldis playingWhizard");
 
   for (const label of [
@@ -64,12 +67,13 @@ test("the stats page shows what the community plays", async ({ page }) => {
   });
   await expect(games.getByText("Quiz", { exact: true })).toBeVisible();
   await games.getByRole("button", { name: "View all" }).click();
-  await expect(games.getByRole("listitem")).toHaveCount(12);
+  await expect(games.getByRole("listitem")).toHaveCount(13);
   for (const name of [
     "Memory",
     "How Well Do You Know Me?",
     "Impostor",
     "Most Likely To",
+    "Mind Reader",
     "Whose Eyes?",
   ]) {
     await expect(games.getByRole("listitem").filter({ hasText: name })).toBeVisible();

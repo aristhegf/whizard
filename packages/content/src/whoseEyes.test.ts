@@ -1,4 +1,4 @@
-import { WHOSE_EYES_ROUNDS, WHOSE_EYES_TOPICS, nameMatches } from "@whizard/game-core";
+import { WHOSE_EYES_ROUNDS, WHOSE_EYES_TOPICS, matchesAnswer } from "@whizard/game-core";
 import { describe, expect, it } from "vitest";
 import { WHOSE_EYES_PEOPLE, WHOSE_EYES_STORED, drawContent, drawWhoseEyes } from "./index";
 
@@ -49,7 +49,7 @@ describe("whose eyes people", () => {
     for (const person of WHOSE_EYES_PEOPLE) {
       expect(person.answers[0], person.id).toBe(person.name);
       for (const answer of person.answers) {
-        expect(nameMatches(answer, person.answers), answer).toBe(true);
+        expect(matchesAnswer(answer, person.answers), answer).toBe(true);
       }
     }
   });
@@ -59,7 +59,7 @@ describe("whose eyes people", () => {
       for (const other of WHOSE_EYES_PEOPLE) {
         if (other === person || other.topic !== person.topic) continue;
         for (const answer of person.answers) {
-          expect(nameMatches(answer, other.answers), `${answer} → ${other.name}`).toBe(false);
+          expect(matchesAnswer(answer, other.answers), `${answer} → ${other.name}`).toBe(false);
         }
       }
     }

@@ -1,7 +1,7 @@
 -- Whose Eyes? people added by admins, on top of the starter set that ships with the code. Each
 -- has two pictures, the strip of eyes shown while players guess and the whole photo shown at the
 -- reveal, served under unrelated random keys so neither key gives the other (or the name) away.
-CREATE TABLE whose_eyes_people (
+CREATE TABLE IF NOT EXISTS whose_eyes_people (
   id TEXT PRIMARY KEY,
   topic TEXT NOT NULL,
   name TEXT NOT NULL,
@@ -21,4 +21,4 @@ CREATE TABLE whose_eyes_people (
   created_by TEXT
 );
 
-CREATE INDEX whose_eyes_people_topic ON whose_eyes_people (topic);
+CREATE INDEX IF NOT EXISTS whose_eyes_people_topic ON whose_eyes_people (topic);

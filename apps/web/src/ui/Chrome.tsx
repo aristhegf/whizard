@@ -9,7 +9,14 @@ import { AccountMenu } from "./AccountMenu";
 import { Icon } from "./Icon";
 import { JoinRoomBox } from "./JoinRoomBox";
 import { LogoMark } from "./Logo";
-import { MenuButton, SidePanel, useSidePanel, type PanelSection } from "./SidePanel";
+import {
+  BottomBar,
+  MenuButton,
+  SidePanel,
+  usePhoneNav,
+  useSidePanel,
+  type PanelSection,
+} from "./SidePanel";
 import { useToast } from "./toast";
 import { usePageReveal } from "./usePageReveal";
 
@@ -181,16 +188,20 @@ export function TopLayout({
   const { ref, ready } = usePageReveal(reveal);
   const { creating, create } = useCreateRoom();
   const panelOpen = useSidePanel();
-  // The page moves over for the strip while it shows (see `html[data-rail]` in base.css).
+  const phone = usePhoneNav();
+  // The page moves over for the strip while it shows, and up for a phone's bottom bar (see
+  // `html[data-rail]` in base.css).
   useEffect(() => {
-    document.documentElement.dataset.rail = panelOpen ? "shown" : "hidden";
+    document.documentElement.dataset.rail = phone ? "phone" : panelOpen ? "shown" : "hidden";
     return () => {
       delete document.documentElement.dataset.rail;
     };
-  }, [panelOpen]);
+  }, [panelOpen, phone]);
+  const section = panelSection(active);
   return (
     <>
-      <SidePanel active={panelSection(active)} onCreate={create} creating={creating} />
+      <SidePanel active={section} onCreate={create} creating={creating} />
+      {phone && <BottomBar active={section} />}
       <div
         ref={ref}
         className={`page${screen ? " app-screen" : ""}${reveal ? ` reveal${ready ? " is-ready" : ""}` : ""} ${className ?? ""}`}
