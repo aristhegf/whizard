@@ -20,6 +20,7 @@ import { Reports } from "./Reports";
 import { Rooms } from "./Rooms";
 import { Settings } from "./Settings";
 import { Topics } from "./Topics";
+import { WhoseEyes } from "./WhoseEyes";
 import { Users } from "./Users";
 
 interface Section {
@@ -40,6 +41,7 @@ const SUBTITLES: Record<string, string> = {
   settings: "Site switches, admins, and what admins have done.",
   games: "Which games and topics are on, and what new rooms start with.",
   topics: "The catalogue of subjects: names, colours, pictures and questions.",
+  "whose-eyes": "The famous people in Whose Eyes?, and adding more from a photo.",
   payments: "Pro members, and payments recorded by hand.",
 };
 
@@ -47,6 +49,7 @@ const SECTIONS: Section[] = [
   { id: "dashboard", label: "Dashboard", icon: "chart" },
   { id: "games", label: "Games", icon: "games" },
   { id: "topics", label: "Topics", icon: "star" },
+  { id: "whose-eyes", label: "Whose Eyes?", icon: "eye" },
   { id: "questions", label: "Questions", icon: "help" },
   { id: "rooms", label: "Rooms", icon: "door" },
   { id: "users", label: "Users", icon: "users" },
@@ -182,6 +185,8 @@ function AdminShell({
           <Games />
         ) : current.id === "topics" ? (
           <Topics />
+        ) : current.id === "whose-eyes" ? (
+          <WhoseEyes />
         ) : (
           <Payments />
         )}

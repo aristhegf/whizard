@@ -24,6 +24,7 @@ import {
   type MostLikelyToView,
   type QuizSettings,
   type ReactionView,
+  type WhoseEyesView,
   type SpotItView,
   type WordRushView,
 } from "@whizard/game-core";
@@ -110,6 +111,12 @@ import { QuizScreen } from "./games/quiz/QuizScreen";
 import { QuizSettingsRows, parseQuizSettings } from "./games/quiz/QuizSettingsPanel";
 import { TopicOptions } from "./games/quiz/TopicPicker";
 import { ReactionScreen } from "./games/reaction/ReactionScreen";
+import { WhoseEyesScreen } from "./games/whoseEyes/WhoseEyesScreen";
+import {
+  WhoseEyesSettingsRows,
+  parseWhoseEyesSettings,
+  whoseEyesSummary,
+} from "./games/whoseEyes/WhoseEyesSettingsRows";
 import { ReactionSettingsRows, parseReactionSettings } from "./games/reaction/ReactionSettingsRows";
 import { RoundsEliminationScreen } from "./games/rounds/RoundsEliminationScreen";
 import { RoundsScreen } from "./games/rounds/RoundsScreen";
@@ -178,6 +185,7 @@ export function RoomScreen({ code }: { code: string }) {
         | MostLikelyToView
         | ImpostorView
         | HowWellView
+        | WhoseEyesView
         | EmojiDecoderView
         | MindReaderView
         | WordChainView)
@@ -203,7 +211,7 @@ export function RoomScreen({ code }: { code: string }) {
       midGame = view.stage.kind !== "done" && !view.watching && !view.me?.out;
     } else if (view.game === "most-likely-to") {
       midGame = view.stage.kind !== "done" && view.status !== "watching";
-    } else if (view.game === "how-well") {
+    } else if (view.game === "how-well" || view.game === "whose-eyes") {
       midGame = view.stage.kind !== "done";
     } else {
       const stage = view.stage.kind;
@@ -295,6 +303,8 @@ export function RoomScreen({ code }: { code: string }) {
           <ImpostorScreen {...gameProps} view={view} />
         ) : view?.game === "how-well" ? (
           <HowWellScreen {...gameProps} view={view} />
+        ) : view?.game === "whose-eyes" ? (
+          <WhoseEyesScreen {...gameProps} view={view} />
         ) : view?.game === "mind-reader" ? (
           <MindReaderScreen {...gameProps} view={view} />
         ) : view?.game === "word-chain" ? (
@@ -616,6 +626,7 @@ function settingsSummary({
   mostLikelyTo,
   impostor,
   howWell,
+  whoseEyes,
   mindReader,
   wordChain,
 }: {
@@ -630,6 +641,7 @@ function settingsSummary({
   mostLikelyTo: ReturnType<typeof parseMostLikelyToSettings> | null;
   impostor: ReturnType<typeof parseImpostorSettings> | null;
   howWell: ReturnType<typeof parseHowWellSettings> | null;
+  whoseEyes: ReturnType<typeof parseWhoseEyesSettings> | null;
   mindReader: ReturnType<typeof parseMindReaderSettings> | null;
   wordChain: ReturnType<typeof parseWordChainSettings> | null;
 }): string | null {
@@ -661,6 +673,7 @@ function settingsSummary({
   }
   if (impostor) return impostorSummary(impostor);
   if (howWell) return howWellSummary(howWell);
+  if (whoseEyes) return whoseEyesSummary(whoseEyes);
   if (mindReader) return mindReaderSummary(mindReader);
   if (wordChain) return wordChainSummary(wordChain);
   if (rounds) {
@@ -726,6 +739,7 @@ function Lobby({
     gameId === "most-likely-to" ? parseMostLikelyToSettings(room.game.settings) : null;
   const impostor = gameId === "impostor" ? parseImpostorSettings(room.game.settings) : null;
   const howWell = gameId === "how-well" ? parseHowWellSettings(room.game.settings) : null;
+  const whoseEyes = gameId === "whose-eyes" ? parseWhoseEyesSettings(room.game.settings) : null;
   const mindReader = gameId === "mind-reader" ? parseMindReaderSettings(room.game.settings) : null;
   const wordChain = gameId === "word-chain" ? parseWordChainSettings(room.game.settings) : null;
   const connected = room.players.filter((p) => p.connected);
@@ -797,6 +811,7 @@ function Lobby({
     mostLikelyTo,
     impostor,
     howWell,
+    whoseEyes,
     mindReader,
     wordChain,
   });
@@ -959,6 +974,13 @@ function Lobby({
       {howWell && (
         <HowWellSettingsRows
           settings={howWell}
+          editable={canEdit}
+          onChange={(next) => client.configure(next)}
+        />
+      )}
+      {whoseEyes && (
+        <WhoseEyesSettingsRows
+          settings={whoseEyes}
           editable={canEdit}
           onChange={(next) => client.configure(next)}
         />
@@ -1588,6 +1610,34 @@ function GameCarousel({ value, onPick }: { value: string; onPick: (game: string)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // The row's size changes as the sheet opens and the window resizes: check again whether there
+  // is more either way, so the arrows show whenever there is.
+  useEffect(() => {
+    const el = track.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => onScroll());
+    observer.observe(el);
+    return () => observer.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- onScroll only reads the row
+  }, []);
+
+  // A mouse wheel only scrolls up and down: over the row, it moves the row along instead.
+  useEffect(() => {
+    const el = track.current;
+    if (!el) return;
+    const wheel = (event: WheelEvent) => {
+      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+      const max = el.scrollWidth - el.clientWidth;
+      if (max <= 0) return;
+      const left = Math.min(max, Math.max(0, el.scrollLeft + event.deltaY));
+      if (left === el.scrollLeft) return;
+      event.preventDefault();
+      el.scrollLeft = left;
+    };
+    el.addEventListener("wheel", wheel, { passive: false });
+    return () => el.removeEventListener("wheel", wheel);
+  }, []);
+
   // The arrows move one card along, for a mouse or a keyboard.
   const step = (by: number) => {
     const el = track.current;
@@ -1599,68 +1649,74 @@ function GameCarousel({ value, onPick }: { value: string; onPick: (game: string)
 
   return (
     <div className="picker-body">
-      <div
-        ref={track}
-        className="picker-track"
-        role="radiogroup"
-        aria-labelledby="lobby-sheet-title"
-        onScroll={onScroll}
-      >
-        {games.map((g) => (
-          <button
-            key={g.id}
-            type="button"
-            role="radio"
-            aria-checked={g.id === value}
-            aria-label={g.name}
-            aria-describedby={`picker-desc-${g.id}`}
-            className="picker-card"
-            style={wash(g)}
-            onClick={() => onPick(g.id)}
-          >
-            <span className="picker-art">
-              <img src={g.art} alt="" />
-            </span>
-            <span className="picker-name">{g.name}</span>
-            <span className="picker-desc" id={`picker-desc-${g.id}`}>
-              {g.description}
-            </span>
-            <span className="picker-meta">
-              <Icon name="users" size={15} />
-              {g.players}
-            </span>
-            {g.id === value && (
-              <span className="picker-current">
-                <Icon name="check" size={14} />
-                Playing Now
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
-      {/* Nothing to step through when every game is already in view. */}
-      <div className="picker-nav" hidden={at.start && at.end}>
-        <button
-          className="icon-btn"
-          aria-label="Previous games"
-          disabled={at.start}
-          onClick={() => step(-1)}
+      <div className="picker-row">
+        <div
+          ref={track}
+          className="picker-track"
+          role="radiogroup"
+          aria-labelledby="lobby-sheet-title"
+          onScroll={onScroll}
         >
-          <Icon name="chevronLeft" size={22} />
-        </button>
-        <span className="picker-dots" aria-hidden="true">
+          {games.map((g) => (
+            <button
+              key={g.id}
+              type="button"
+              role="radio"
+              aria-checked={g.id === value}
+              aria-label={g.name}
+              aria-describedby={`picker-desc-${g.id}`}
+              className="picker-card"
+              style={wash(g)}
+              onClick={() => onPick(g.id)}
+            >
+              <span className="picker-art">
+                <img src={g.art} alt="" />
+              </span>
+              <span className="picker-name">{g.name}</span>
+              <span className="picker-desc" id={`picker-desc-${g.id}`}>
+                {g.description}
+              </span>
+              <span className="picker-meta">
+                <Icon name="users" size={15} />
+                {g.players}
+              </span>
+              {g.id === value && (
+                <span className="picker-current">
+                  <Icon name="check" size={14} />
+                  Playing Now
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+        {/* The arrows sit on the row's ends, on the cards, so they're in sight whenever the games
+          are, however tall the sheet comes out; each shows only while there's more that way. */}
+        {!at.start && (
+          <button
+            className="icon-btn picker-arrow prev"
+            aria-label="Previous games"
+            onClick={() => step(-1)}
+          >
+            <Icon name="chevronLeft" size={24} />
+          </button>
+        )}
+        {!at.end && (
+          <button
+            className="icon-btn picker-arrow next"
+            aria-label="More games"
+            onClick={() => step(1)}
+          >
+            <Icon name="chevronRight" size={24} />
+          </button>
+        )}
+      </div>
+      {/* Where in the row you are. Nothing to show when every game is already in view. */}
+      <div className="picker-nav" hidden={at.start && at.end} aria-hidden="true">
+        <span className="picker-dots">
           {games.map((g, i) => (
             <span key={g.id} className={i === at.dot ? "on" : undefined} />
           ))}
         </span>
-        <button
-          className="icon-btn"
-          aria-label="More games"
-          disabled={at.end}
-          onClick={() => step(1)}
-        >
-          <Icon name="chevronRight" size={22} />
-        </button>
       </div>
     </div>
   );
