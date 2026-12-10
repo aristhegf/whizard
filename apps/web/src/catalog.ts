@@ -157,6 +157,18 @@ export const CATALOG: CatalogGame[] = [
     starts: "most-likely-to",
   },
   {
+    id: "whose-eyes",
+    name: "Whose Eyes?",
+    description: "Name the famous face from just their eyes",
+    players: "1-20 players",
+    groups: ["party"],
+    art: "/art/games/whose-eyes.webp",
+    icon: "eye",
+    colors: ["#ffb52c", "#4a1a12"],
+    href: null,
+    starts: "whose-eyes",
+  },
+  {
     id: "how-well",
     name: "How Well Do You Know Me?",
     description: "Find out who really knows you",

@@ -1,0 +1,517 @@
+import {
+  WHOSE_EYES_GUESS_MAX_LENGTH,
+  whoseEyesTopicName,
+  type WhoseEyesStage,
+  type WhoseEyesView,
+} from "@whizard/game-core";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { AddFromGame } from "../../FriendsScreen";
+import { CATALOG } from "../../catalog";
+import { formatMs, formatPoints } from "../../matchInfo";
+import type { RoomClient, RoomSnapshot } from "../../roomClient";
+import { buildCard } from "../../share/outcomes";
+import { useShareResults } from "../../share/ShareResults";
+import { play } from "../../sounds";
+import { useServerNow } from "../../useServerNow";
+import { Avatar } from "../../ui/Avatar";
+import { Brand } from "../../ui/Chrome";
+import { Icon } from "../../ui/Icon";
+import { Podium } from "../../ui/Podium";
+import {
+  CountdownNumber,
+  type Face,
+  PlayBoard,
+  PlayFrame,
+  PlayScreen,
+  PlayTimer,
+  PlayVerdict,
+  rowsFrom,
+  Staged,
+  timerMs,
+  type VerdictTone,
+} from "../play";
+import { whoseEyesModeName } from "./WhoseEyesSettingsRows";
+
+interface Props {
+  view: WhoseEyesView;
+  client: RoomClient;
+  room: RoomSnapshot;
+  playerId: string;
+  isHost: boolean;
+  /** The connection indicator, shown in the top bar. */
+  latency: ReactNode;
+  /** Quits the game. Asks first while it's still running. */
+  onQuit: () => void;
+}
+
+type GuessStage = Extract<WhoseEyesStage, { kind: "intro" | "answer" }>;
+type RevealStage = Extract<WhoseEyesStage, { kind: "reveal" }>;
+
+const GAME = "whose-eyes";
+const GAME_NAME = "Whose Eyes?";
+const ART = "/art/games/whose-eyes.webp";
+
+export function WhoseEyesScreen(props: Props) {
+  const { view } = props;
+  switch (view.stage.kind) {
+    case "done":
+      return <Results {...props} />;
+    case "reveal":
+      return <Reveal key={`r${view.stage.round}`} {...props} stage={view.stage} />;
+    case "intro":
+    case "answer":
+      return <Guess key={`r${view.stage.round}`} {...props} stage={view.stage} />;
+  }
+}
+
+const rowsOf = ({ view, room }: Props): Face[] => {
+  const top = Math.max(1, ...view.standings.map((s) => s.points));
+  return rowsFrom(view.standings, room, (s) => formatPoints(s.points)).map((row, i) => ({
+    ...row,
+    bar: view.standings[i]!.points / top,
+  }));
+};
+
+function LiveBoard(props: Props) {
+  return <PlayBoard rows={rowsOf(props)} playerId={props.playerId} medals />;
+}
+
+const roundLabel = (round: number, rounds: number) => (
+  <>
+    Round <b>{round + 1}</b> of {rounds}
+  </>
+);
+
+const avatarOf = (room: RoomSnapshot, id: string) =>
+  room.players.find((p) => p.id === id)?.avatar ?? null;
+
+/** The strip of eyes in its glowing frame: the whole puzzle. */
+function Eyes({ src, alt }: { src: string; alt: string }) {
+  return (
+    <figure className="eyes-frame">
+      <img className="eyes-strip" src={src} alt={alt} width={800} height={240} draggable={false} />
+    </figure>
+  );
+}
+
+/** Who has named them so far, as faces: green once they have, faded while still trying. */
+function Solvers({ props, stage }: { props: Props; stage: GuessStage }) {
+  const { room, view, playerId } = props;
+  const names = new Map(view.standings.map((s) => [s.playerId, s.nickname]));
+  return (
+    <ul
+      className="eyes-solvers"
+      aria-label={`${stage.solved.length} of ${stage.participants.length} have named them`}
+    >
+      {stage.participants.map((id) => {
+        const solved = stage.solved.includes(id);
+        const out = stage.out.includes(id);
+        const name = id === playerId ? "You" : (names.get(id) ?? "");
+        return (
+          <li key={id} className={solved ? "in" : out ? "out" : "waiting"}>
+            <Avatar
+              id={avatarOf(room, id)}
+              name={name}
+              size={34}
+              ring={solved ? "var(--ok)" : undefined}
+            />
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** Tries left, as dots: lit while you have them. */
+function Tries({ left, max }: { left: number; max: number }) {
+  return (
+    <div className="play-mistakes eyes-tries" aria-label={`${left} of ${max} tries left`}>
+      <span className="muted small">Tries left</span>
+      {Array.from({ length: max }, (_, i) => (
+        <span key={i} className={`play-dot${i < left ? "" : " used"}`} />
+      ))}
+    </div>
+  );
+}
+
+/** Your guess: a name, sent with Go or the keyboard's Enter. The field empties for the next. */
+function GuessForm({ onGuess, shake }: { onGuess: (text: string) => void; shake: number }) {
+  const [text, setText] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => input.current?.focus(), []);
+  const send = (event: FormEvent) => {
+    event.preventDefault();
+    const name = text.trim();
+    if (!name) return;
+    onGuess(name);
+    setText("");
+    input.current?.focus();
+  };
+  return (
+    <form key={shake} className={`eyes-send${shake > 0 ? " shake" : ""}`} onSubmit={send}>
+      <label className="sr-only" htmlFor="eyes-guess">
+        Who is it?
+      </label>
+      <input
+        ref={input}
+        id="eyes-guess"
+        className="eyes-input"
+        value={text}
+        maxLength={WHOSE_EYES_GUESS_MAX_LENGTH}
+        autoComplete="off"
+        autoCapitalize="words"
+        autoCorrect="off"
+        spellCheck={false}
+        enterKeyHint="send"
+        placeholder="Type their name"
+        onChange={(event) => setText(event.target.value)}
+      />
+      <button className="play-pill go eyes-go" disabled={!text.trim()}>
+        Go
+      </button>
+    </form>
+  );
+}
+
+/**
+ * The few seconds' get-ready, then the eyes: everyone types who they think it is, as fast as
+ * they can. The eyes open on each player's own clock against its server offset, so every screen
+ * shows them together. They're loaded during the countdown, so nobody waits on the picture.
+ */
+function Guess(props: Props & { stage: GuessStage }) {
+  const { view, client, stage } = props;
+  const now = useServerNow(client.serverNow);
+  const open = stage.kind === "answer" || now >= stage.startsAt;
+  const countdown = Math.max(1, Math.ceil((stage.startsAt - now) / 1000));
+  const remaining = Math.max(0, stage.deadline - now);
+  const mine = view.mine;
+  const misses = mine?.misses.length ?? 0;
+  const solved = mine?.solvedMs != null;
+  const out = !solved && misses >= view.maxTries;
+  const watching = stage.role === "spectator";
+
+  useEffect(() => {
+    const image = new Image();
+    image.src = stage.eyes;
+  }, [stage.eyes]);
+  useEffect(() => {
+    if (!open) play("tick");
+  }, [open, countdown]);
+  const wasOpen = useRef(open);
+  useEffect(() => {
+    if (open && !wasOpen.current) play("go");
+    wasOpen.current = open;
+  }, [open]);
+  // A wrong name: a buzz and a shake. A right one: the chime.
+  const seenMisses = useRef(misses);
+  useEffect(() => {
+    if (misses > seenMisses.current) play("wrong");
+    seenMisses.current = misses;
+  }, [misses]);
+  useEffect(() => {
+    if (solved) play("correct");
+  }, [solved]);
+
+  const label = roundLabel(stage.round, view.rounds);
+  const topic = whoseEyesTopicName(view.topic);
+
+  if (!open) {
+    return (
+      <PlayFrame label={label} latency={props.latency} onQuit={props.onQuit} game={GAME}>
+        <div className="countdown eyes-intro" aria-live="polite">
+          <span className="eyes-intro-mark" aria-hidden="true">
+            <Icon name="eye" size={56} />
+          </span>
+          <p className="countdown-label">Whose eyes?</p>
+          <CountdownNumber value={countdown} />
+          <span className="pill pill-glow">
+            {topic} · {whoseEyesModeName(view.mode)}
+          </span>
+        </div>
+      </PlayFrame>
+    );
+  }
+
+  const guess = (text: string) =>
+    client.act({
+      type: "guess",
+      text,
+      clientElapsedMs: Math.round(client.serverNow() - stage.startsAt),
+    });
+
+  let status: ReactNode = null;
+  if (watching) {
+    status = <p className="play-note">You’re in from the next round.</p>;
+  } else if (solved) {
+    status = (
+      <PlayVerdict tone="good">
+        {view.mode === "speed" ? "Got it first!" : "Got it! Waiting for the rest"}
+      </PlayVerdict>
+    );
+  } else if (out) {
+    status = <PlayVerdict tone="bad">Out of tries</PlayVerdict>;
+  } else if (remaining === 0) {
+    status = <PlayVerdict tone="late">Time’s up</PlayVerdict>;
+  }
+
+  return (
+    <PlayScreen
+      label={label}
+      latency={props.latency}
+      onQuit={props.onQuit}
+      game={GAME}
+      className="eyes-main"
+    >
+      <PlayTimer
+        ms={timerMs(remaining)}
+        low={remaining / (stage.deadline - stage.startsAt) < 0.25}
+        totalMs={stage.deadline - stage.startsAt}
+      />
+      <Staged wide aside={<LiveBoard {...props} />}>
+        <h2 className="prompt eyes-ask">
+          Whose eyes are these? <span className="eyes-topic">{topic}</span>
+        </h2>
+        <Eyes src={stage.eyes} alt="A famous person's eyes" />
+        {status ?? (
+          <>
+            <GuessForm onGuess={guess} shake={misses} />
+            <Tries left={view.maxTries - misses} max={view.maxTries} />
+          </>
+        )}
+        {mine && mine.misses.length > 0 && (
+          <ul className="eyes-misses" aria-label="Your wrong names">
+            {mine.misses.map((miss, i) => (
+              <li key={i}>{miss}</li>
+            ))}
+          </ul>
+        )}
+      </Staged>
+      <Solvers props={props} stage={stage} />
+    </PlayScreen>
+  );
+}
+
+/** One short line on the reveal: how the round went for you. */
+function verdict(
+  view: WhoseEyesView,
+  stage: RevealStage,
+  playerId: string,
+  nameOf: (id: string) => string,
+): { text: string; points: number; tone: VerdictTone } {
+  const mine = stage.results.find((r) => r.playerId === playerId);
+  const first = stage.firstId;
+  if (!mine) {
+    return first
+      ? { text: `${nameOf(first)} got it first`, points: 0, tone: "info" }
+      : { text: "Nobody got it", points: 0, tone: "info" };
+  }
+  if (mine.correct && mine.points > 0) {
+    const text = first === playerId && stage.results.length > 1 ? "First!" : "You got it";
+    return { text, points: mine.points, tone: "good" };
+  }
+  if (mine.correct) {
+    // Speed: right, but someone was quicker.
+    return { text: `${nameOf(first!)} was quicker`, points: 0, tone: "late" };
+  }
+  if (view.mode === "speed" && first) {
+    return { text: `${nameOf(first)} got it first`, points: 0, tone: "bad" };
+  }
+  return { text: "Not this time", points: 0, tone: "bad" };
+}
+
+/** The whole photo and the name, with the photo's credit, and how the round went for you. */
+function Reveal(props: Props & { stage: RevealStage }) {
+  const { view, stage, playerId } = props;
+  const names = new Map(view.standings.map((s) => [s.playerId, s.nickname]));
+  const nameOf = (id: string) => (id === playerId ? "You" : (names.get(id) ?? ""));
+  const { text, points, tone } = verdict(view, stage, playerId, nameOf);
+  const got = stage.results.filter((r) => r.correct).sort((a, b) => a.usedMs! - b.usedMs!);
+
+  useEffect(() => {
+    if (stage.role === "spectator") return;
+    play(points > 0 ? "correct" : "wrong");
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the verdict is judged once, on entry
+  }, []);
+
+  const { credit } = stage;
+  return (
+    <PlayScreen
+      label={roundLabel(stage.round, view.rounds)}
+      latency={props.latency}
+      onQuit={props.onQuit}
+      game={GAME}
+      className="eyes-main eyes-reveal"
+    >
+      <div className="eyes-clock-space" aria-hidden="true">
+        <PlayTimer ms={0} totalMs={1} />
+      </div>
+      <Staged wide aside={<LiveBoard {...props} />}>
+        <div className="eyes-toast">
+          <PlayVerdict tone={tone} points={points}>
+            {text}
+          </PlayVerdict>
+        </div>
+        <figure className="eyes-photo-card">
+          <img className="eyes-photo" src={stage.photo} alt={stage.name} width={640} height={800} />
+          <figcaption>
+            <span className="eyes-name display">{stage.name}</span>
+            <span className="eyes-credit">
+              Photo:{" "}
+              {credit.source ? (
+                <a href={credit.source} target="_blank" rel="noopener noreferrer">
+                  {credit.author}
+                </a>
+              ) : (
+                credit.author
+              )}
+              ,{" "}
+              {credit.licenseUrl ? (
+                <a href={credit.licenseUrl} target="_blank" rel="noopener noreferrer license">
+                  {credit.license}
+                </a>
+              ) : (
+                credit.license
+              )}
+            </span>
+          </figcaption>
+        </figure>
+        {got.length > 0 && (
+          <ol className="eyes-got" aria-label="Who got it">
+            {got.map((r) => (
+              <li key={r.playerId}>
+                <span className="eyes-got-name">{nameOf(r.playerId)}</span>
+                <span className="eyes-got-time">{formatMs(r.usedMs!)}</span>
+              </li>
+            ))}
+          </ol>
+        )}
+      </Staged>
+    </PlayScreen>
+  );
+}
+
+/** The final scores: the podium and everyone's total. */
+function Results({ view, client, isHost, room, playerId, onQuit }: Props) {
+  const avatarFor = (id: string) => avatarOf(room, id);
+  const stayed = view.standings.filter((s) => !s.left);
+  const podium = stayed.slice(0, 3);
+  const usernames = room.players.flatMap((p) => (p.username ? [p.username] : []));
+  const me = view.me;
+  const topic = whoseEyesTopicName(view.topic);
+  const subtitle = `${topic} · ${whoseEyesModeName(view.mode)} · ${view.rounds} rounds`;
+  useEffect(() => play("fanfare"), []);
+
+  const text = me
+    ? `I named ${me.correct} of ${view.rounds} famous faces from just their eyes on Whose Eyes? (${topic}) on Whizard! Can you beat me?`
+    : "Can you name famous people from just their eyes? Play Whose Eyes? on Whizard!";
+  const { open: share, dialog: shareDialog } = useShareResults(
+    buildCard({
+      title: GAME_NAME,
+      subtitle,
+      art: ART,
+      colors: CATALOG.find((g) => g.id === GAME)?.colors ?? ["#ffb52c", "#3d1a6e"],
+      rows: stayed.map((s) => ({
+        playerId: s.playerId,
+        nickname: s.nickname,
+        avatar: avatarFor(s.playerId),
+        value: s.points,
+        label: `${s.correct} named`,
+        timeMs: null,
+      })),
+      me: playerId,
+      score: { value: me ? formatPoints(me.points) : "0", unit: "points" },
+      correct: me && me.played > 0 ? { got: me.correct, of: me.played } : null,
+      items: view.rounds,
+      facts: [
+        { icon: "👀", value: me ? String(me.correct) : "0", label: "Named" },
+        { icon: "⚡", value: me?.bestMs != null ? formatMs(me.bestMs) : "–", label: "Fastest" },
+        { icon: "🏆", value: me ? formatPoints(me.points) : "0", label: "Score" },
+      ],
+    }),
+    text,
+  );
+
+  return (
+    <div className="results">
+      <header className="results-bar">
+        <Brand />
+        <span className="bar-end">
+          <button className="btn bar-pill" onClick={share}>
+            <Icon name="share" size={20} />
+            <span>Share</span>
+          </button>
+          <button className="btn bar-pill" onClick={onQuit}>
+            <Icon name="home" size={20} />
+            <span>Home</span>
+          </button>
+        </span>
+      </header>
+
+      <div className="results-layout">
+        <section className="results-main">
+          <div className="results-head">
+            <h2 className="display results-title">Whose Eyes? Results</h2>
+            <span className="pill">
+              <Icon name="eye" size={18} />
+              {subtitle}
+            </span>
+          </div>
+
+          <Podium
+            entries={podium.map((s) => ({
+              playerId: s.playerId,
+              nickname: s.nickname,
+              label: formatPoints(s.points),
+              unit: "points",
+            }))}
+            avatarOf={avatarFor}
+          />
+
+          {isHost ? (
+            <div className="results-actions">
+              <button className="btn btn-primary" onClick={() => client.startGame()}>
+                <Icon name="play" size={20} fill />
+                Play Again
+              </button>
+              <button className="btn" onClick={() => client.backToLobby()}>
+                <Icon name="games" size={22} />
+                Change Settings
+              </button>
+            </div>
+          ) : (
+            <p className="muted center">Waiting for the host to start the next game.</p>
+          )}
+        </section>
+
+        <aside className="panel rankings" aria-labelledby="rankings-title">
+          <h2 className="rankings-title" id="rankings-title">
+            <Icon name="trophy" size={24} />
+            Final Rankings
+          </h2>
+          <ol className="board">
+            {view.standings.map((s) => (
+              <li
+                key={s.playerId}
+                className={[
+                  s.rank === 1 && !s.left ? "first" : "",
+                  s.playerId === playerId ? "me" : "",
+                  s.left ? "gone" : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+              >
+                <span className={`rank rank-${s.rank}`}>{s.rank}</span>
+                <Avatar id={avatarFor(s.playerId)} name={s.nickname} size={40} />
+                <span className="name">{s.nickname}</span>
+                <span className="pts">{formatPoints(s.points)}</span>
+              </li>
+            ))}
+          </ol>
+        </aside>
+      </div>
+
+      <AddFromGame usernames={usernames} />
+      {shareDialog}
+    </div>
+  );
+}

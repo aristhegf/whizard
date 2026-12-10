@@ -14,6 +14,8 @@ import {
   type ImpostorWord,
   type HowWellPack,
   type HowWellQuestion,
+  type WhoseEyesPerson,
+  type WhoseEyesTopic,
   type MindReaderSecret,
   type MindReaderSecretTopic,
   type MindReaderTopic,
@@ -59,6 +61,7 @@ import mindReaderFood from "./mindReader/food.json";
 import mindReaderPlaces from "./mindReader/places.json";
 import mindReaderThings from "./mindReader/things.json";
 import mostLikelyToFile from "./prompts/most-likely-to.json";
+import whoseEyesFile from "./whoseEyes/people.json";
 import {
   storedConnectionsSchema,
   storedEmojiFileSchema,
@@ -67,12 +70,14 @@ import {
   storedMindReaderFileSchema,
   storedMostLikelyToPromptSchema,
   storedQuestionSchema,
+  storedWhoseEyesSchema,
   storedWordSchema,
   type StoredConnections,
   type StoredHowWell,
   type StoredImpostorWord,
   type StoredMostLikelyToPrompt,
   type StoredQuestion,
+  type StoredWhoseEyes,
   type StoredWord,
 } from "./schema";
 import wordFile from "./words/words.json";
@@ -136,6 +141,21 @@ export const HOW_WELL_FILES: Record<HowWellPack, unknown> = {
 export const HOW_WELL_QUESTIONS: readonly StoredHowWell[] = Object.values(HOW_WELL_FILES).flatMap(
   (file) => z.array(storedHowWellSchema).parse(file),
 );
+
+/** Where Whose Eyes? pictures are served from: the web app's public folder. */
+export const WHOSE_EYES_ART_PATH = "/art/whose-eyes/";
+
+/** The famous people for Whose Eyes?, every topic in one file. */
+export const WHOSE_EYES_STORED: readonly StoredWhoseEyes[] = z
+  .array(storedWhoseEyesSchema)
+  .parse(whoseEyesFile);
+
+export const WHOSE_EYES_PEOPLE: readonly WhoseEyesPerson[] = WHOSE_EYES_STORED.map((p) => ({
+  ...p,
+  id: `whose-eyes-${p.id}`,
+  eyes: WHOSE_EYES_ART_PATH + p.eyes,
+  photo: WHOSE_EYES_ART_PATH + p.photo,
+}));
 
 /** Emoji Decoder's puzzles, one file per category. */
 export const EMOJI_FILES: Record<EmojiPuzzleCategory, unknown> = {
@@ -420,6 +440,22 @@ export function drawHowWell(
 }
 
 /**
+ * Whose Eyes?' famous people, one a round from the topic, never the same one twice in a game,
+ * the least seen first as with questions.
+ */
+export function drawWhoseEyes(
+  topic: WhoseEyesTopic,
+  count: number,
+  seed: number,
+  options: DrawOptions = {},
+  people: readonly WhoseEyesPerson[] = WHOSE_EYES_PEOPLE,
+): WhoseEyesPerson[] {
+  const rng = seededRng(seed);
+  const pool = people.filter((p) => p.topic === topic);
+  return shuffled(leastUsed(pool, rng, options).slice(0, count), rng);
+}
+
+/**
  * Emoji Decoder's puzzles, one per round at that round's level, from the category (or every
  * category for Mixed), the least used first, as with questions. Each comes with wrong answers
  * from its own category for Easy's multiple choice, none of them another round's answer or one
@@ -492,6 +528,8 @@ export function drawContent(
       return drawImpostorWords(request.pack, request.count, seed, options);
     case "how-well-questions":
       return drawHowWell(request.pack, request.count, seed, options);
+    case "whose-eyes-people":
+      return drawWhoseEyes(request.topic, request.count, seed, options);
     case "emoji-puzzles":
       return drawEmojiPuzzles(request.category, request.levels, seed, options);
     case "mind-reader-secrets":

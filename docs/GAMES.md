@@ -125,6 +125,19 @@ How well do your friends really know you? Each round one of you is in the spotli
 - **Points:** a right guess scores 750 to 1,000, more the faster it came; the subject scores 500 for everyone who guessed them right. If the subject doesn't answer in time, or leaves mid-round, the round is void and nobody scores
 - **Questions:** at least 50 in each pack, written for the game; a game never repeats one, and the draw avoids ones the players have seen lately
 
+### 👀 Whose Eyes?
+
+Only a strip of a famous person's eyes, cut from a photo. Who is it? The fastest to type the name wins, like the talk-show game.
+
+- **How it plays:** a 3-second get-ready, then everyone sees the same eyes and types a name. Typing is forgiving: case, accents, spaces and punctuation don't matter, any listed name counts (stage name, real name, well-known nicknames) and small typos pass in longer names (one in 5–8 letters, two in 9 or more; short names must be exact). Each player has 3 tries a round; wrong names are only ever shown to the player who typed them. The reveal (6 seconds) shows the whole photo, the name, its credit, and who got it, fastest first
+- **Modes:** **Classic** — everyone who names them scores, and the round ends when time runs out or everyone has got it or run out of tries. **Speed** — the first right answer the server hears takes the round and ends it there; nobody else scores
+- **Players:** 1 to 20, so it works solo
+- **Points:** 500 to 1,000 for a right answer, more the faster it came (timed as in the quiz). In Speed only the first scores
+- **Settings:** a topic (Nigerian Music, Nigerian Politics, Nollywood or Football); Classic or Speed; 5, 10 or 15 rounds; 10, 15 or 20 seconds a round
+- **People:** a starter set of 19 to 22 per topic (at least 15, the longest game) in `packages/content/src/whoseEyes/people.json`, with pictures in `apps/web/public/art/whose-eyes/`, all freely licensed from Wikimedia Commons and credited at the reveal. Admins add more under **Whose Eyes?** in the admin pages (`/admin/whose-eyes`): pick a photo, drag the box onto the eyes, give the names and the photo's credit; the browser cuts both pictures and the server keeps them in D1. A game draws from the starter set and the uploads together, with no repeats in a game, the least seen first
+- **No peeking:** before the reveal a player's screen only ever gets the eyes, under a file name or key that says nothing about who it is or where the whole photo is. The name, the photo and everyone's guesses arrive only at the reveal
+- **Comings and goings:** a newcomer joins from the next round (straight in during the get-ready); a round ends early if everyone left still in it is done
+
 ### 🔮 Mind Reader
 
 Guess the secret from five clues, revealed one at a time from vague to obvious: “It's an animal.” → “It can copy human speech.” → … → “It has a grey body and a bright red tail.” (an African grey parrot).
@@ -182,6 +195,7 @@ Each game is in exactly one category, never two (decided 2026-11-28). The All vi
 | Most Likely To           | Party & Social |
 | How Well Do You Know Me? | Couples        |
 | Impostor                 | Party & Social |
+| Whose Eyes?              | Party & Social |
 
 On the Games page, Quiz is a section rather than a tile: its tiles are the quiz's live topics (Bible, Quran, History, Music…), each starting a quiz room on that topic.
 
