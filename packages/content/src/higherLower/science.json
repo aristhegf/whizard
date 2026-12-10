@@ -1,0 +1,827 @@
+[
+  {
+    "id": "science-mountains",
+    "category": "science",
+    "label": "Height above sea level",
+    "prefix": "",
+    "suffix": "m",
+    "higher": "Higher",
+    "lower": "Lower",
+    "years": false,
+    "minRatio": 1.08,
+    "cards": [
+      {
+        "id": "science-mountains-mount-everest",
+        "name": "Mount Everest",
+        "detail": "Nepal / China",
+        "emoji": "⛰️",
+        "value": 8849,
+        "year": 2020,
+        "source": "Nepal–China joint survey (2020)"
+      },
+      {
+        "id": "science-mountains-k2",
+        "name": "K2",
+        "detail": "Pakistan / China",
+        "emoji": "⛰️",
+        "value": 8611,
+        "year": 2024,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "science-mountains-aconcagua",
+        "name": "Aconcagua",
+        "detail": "Argentina",
+        "emoji": "⛰️",
+        "value": 6961,
+        "year": 2024,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "science-mountains-denali",
+        "name": "Denali",
+        "detail": "United States",
+        "emoji": "⛰️",
+        "value": 6190,
+        "year": 2015,
+        "source": "US Geological Survey (2015)"
+      },
+      {
+        "id": "science-mountains-kilimanjaro",
+        "name": "Kilimanjaro",
+        "detail": "Tanzania",
+        "emoji": "⛰️",
+        "value": 5895,
+        "year": 2024,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "science-mountains-mount-elbrus",
+        "name": "Mount Elbrus",
+        "detail": "Russia",
+        "emoji": "⛰️",
+        "value": 5642,
+        "year": 2024,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "science-mountains-mount-kenya",
+        "name": "Mount Kenya",
+        "detail": "Kenya",
+        "emoji": "⛰️",
+        "value": 5199,
+        "year": 2024,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "science-mountains-margherita-peak-rwenzori",
+        "name": "Margherita Peak (Rwenzori)",
+        "detail": "Uganda / DR Congo",
+        "emoji": "⛰️",
+        "value": 5109,
+        "year": 2024,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "science-mountains-mont-blanc",
+        "name": "Mont Blanc",
+        "detail": "France / Italy",
+        "emoji": "⛰️",
+        "value": 4806,
+        "year": 2024,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "science-mountains-matterhorn",
+        "name": "Matterhorn",
+        "detail": "Switzerland / Italy",
+        "emoji": "⛰️",
+        "value": 4478,
+        "year": 2024,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "science-mountains-jebel-toubkal",
+        "name": "Jebel Toubkal",
+        "detail": "Morocco",
+        "emoji": "⛰️",
+        "value": 4167,
+        "year": 2024,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "science-mountains-mount-fuji",
+        "name": "Mount Fuji",
+        "detail": "Japan",
+        "emoji": "⛰️",
+        "value": 3776,
+        "year": 2024,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "science-mountains-mount-olympus",
+        "name": "Mount Olympus",
+        "detail": "Greece",
+        "emoji": "⛰️",
+        "value": 2918,
+        "year": 2024,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "science-mountains-chappal-waddi",
+        "name": "Chappal Waddi",
+        "detail": "Nigeria / Cameroon",
+        "emoji": "⛰️",
+        "value": 2419,
+        "year": 2024,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "science-mountains-mount-kosciuszko",
+        "name": "Mount Kosciuszko",
+        "detail": "Australia",
+        "emoji": "⛰️",
+        "value": 2228,
+        "year": 2024,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "science-mountains-ben-nevis",
+        "name": "Ben Nevis",
+        "detail": "Scotland",
+        "emoji": "⛰️",
+        "value": 1345,
+        "year": 2024,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "science-mountains-table-mountain",
+        "name": "Table Mountain",
+        "detail": "South Africa",
+        "emoji": "⛰️",
+        "value": 1085,
+        "year": 2024,
+        "source": "Encyclopaedia Britannica"
+      }
+    ]
+  },
+  {
+    "id": "science-tall-structures",
+    "category": "science",
+    "label": "Height",
+    "prefix": "",
+    "suffix": "m",
+    "higher": "Taller",
+    "lower": "Shorter",
+    "years": false,
+    "minRatio": 1.05,
+    "cards": [
+      {
+        "id": "science-tall-structures-burj-khalifa",
+        "name": "Burj Khalifa",
+        "detail": "Dubai",
+        "emoji": "🏙️",
+        "value": 828,
+        "year": 2010,
+        "source": "Council on Tall Buildings and Urban Habitat"
+      },
+      {
+        "id": "science-tall-structures-merdeka-118",
+        "name": "Merdeka 118",
+        "detail": "Kuala Lumpur",
+        "emoji": "🏙️",
+        "value": 679,
+        "year": 2023,
+        "source": "Council on Tall Buildings and Urban Habitat"
+      },
+      {
+        "id": "science-tall-structures-tokyo-skytree",
+        "name": "Tokyo Skytree",
+        "detail": "Tokyo",
+        "emoji": "🏙️",
+        "value": 634,
+        "year": 2012,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "science-tall-structures-shanghai-tower",
+        "name": "Shanghai Tower",
+        "detail": "Shanghai",
+        "emoji": "🏙️",
+        "value": 632,
+        "year": 2015,
+        "source": "Council on Tall Buildings and Urban Habitat"
+      },
+      {
+        "id": "science-tall-structures-lotte-world-tower",
+        "name": "Lotte World Tower",
+        "detail": "Seoul",
+        "emoji": "🏙️",
+        "value": 555,
+        "year": 2017,
+        "source": "Council on Tall Buildings and Urban Habitat"
+      },
+      {
+        "id": "science-tall-structures-cn-tower",
+        "name": "CN Tower",
+        "detail": "Toronto",
+        "emoji": "🏙️",
+        "value": 553,
+        "year": 1976,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "science-tall-structures-one-world-trade-center",
+        "name": "One World Trade Center",
+        "detail": "New York",
+        "emoji": "🏙️",
+        "value": 541,
+        "year": 2014,
+        "source": "Council on Tall Buildings and Urban Habitat"
+      },
+      {
+        "id": "science-tall-structures-taipei-101",
+        "name": "Taipei 101",
+        "detail": "Taipei",
+        "emoji": "🏙️",
+        "value": 508,
+        "year": 2004,
+        "source": "Council on Tall Buildings and Urban Habitat"
+      },
+      {
+        "id": "science-tall-structures-petronas-towers",
+        "name": "Petronas Towers",
+        "detail": "Kuala Lumpur",
+        "emoji": "🏙️",
+        "value": 452,
+        "year": 1998,
+        "source": "Council on Tall Buildings and Urban Habitat"
+      },
+      {
+        "id": "science-tall-structures-empire-state-building-to-the-antenna-tip",
+        "name": "Empire State Building (to the antenna tip)",
+        "detail": "New York",
+        "emoji": "🏙️",
+        "value": 443,
+        "year": 1931,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "science-tall-structures-eiffel-tower",
+        "name": "Eiffel Tower",
+        "detail": "Paris",
+        "emoji": "🏙️",
+        "value": 330,
+        "year": 2022,
+        "source": "Société d'Exploitation de la Tour Eiffel"
+      },
+      {
+        "id": "science-tall-structures-burj-al-arab",
+        "name": "Burj Al Arab",
+        "detail": "Dubai",
+        "emoji": "🏙️",
+        "value": 321,
+        "year": 1999,
+        "source": "Council on Tall Buildings and Urban Habitat"
+      },
+      {
+        "id": "science-tall-structures-gateway-arch",
+        "name": "Gateway Arch",
+        "detail": "St. Louis",
+        "emoji": "🏙️",
+        "value": 192,
+        "year": 1965,
+        "source": "US National Park Service"
+      },
+      {
+        "id": "science-tall-structures-washington-monument",
+        "name": "Washington Monument",
+        "detail": "Washington, D.C.",
+        "emoji": "🏙️",
+        "value": 169,
+        "year": 1884,
+        "source": "US National Park Service"
+      },
+      {
+        "id": "science-tall-structures-great-pyramid-of-giza-today",
+        "name": "Great Pyramid of Giza (today)",
+        "detail": "Giza, Egypt",
+        "emoji": "🏙️",
+        "value": 139,
+        "year": 2024,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "science-tall-structures-elizabeth-tower-big-ben",
+        "name": "Elizabeth Tower (Big Ben)",
+        "detail": "London",
+        "emoji": "🏙️",
+        "value": 96,
+        "year": 1859,
+        "source": "UK Parliament"
+      },
+      {
+        "id": "science-tall-structures-statue-of-liberty-with-pedestal",
+        "name": "Statue of Liberty (with pedestal)",
+        "detail": "New York",
+        "emoji": "🏙️",
+        "value": 93,
+        "year": 1886,
+        "source": "US National Park Service"
+      },
+      {
+        "id": "science-tall-structures-leaning-tower-of-pisa",
+        "name": "Leaning Tower of Pisa",
+        "detail": "Pisa",
+        "emoji": "🏙️",
+        "value": 56,
+        "year": 2024,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "science-tall-structures-christ-the-redeemer-statue",
+        "name": "Christ the Redeemer (statue)",
+        "detail": "Rio de Janeiro",
+        "emoji": "🏙️",
+        "value": 30,
+        "year": 1931,
+        "source": "Encyclopaedia Britannica"
+      }
+    ]
+  },
+  {
+    "id": "science-rivers",
+    "category": "science",
+    "label": "Length of the river",
+    "prefix": "",
+    "suffix": "km",
+    "higher": "Longer",
+    "lower": "Shorter",
+    "years": false,
+    "minRatio": 1.08,
+    "cards": [
+      {
+        "id": "science-rivers-nile",
+        "name": "Nile",
+        "detail": "Africa",
+        "emoji": "🌊",
+        "value": 6650,
+        "year": 2024,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "science-rivers-yangtze",
+        "name": "Yangtze",
+        "detail": "China",
+        "emoji": "🌊",
+        "value": 6300,
+        "year": 2024,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "science-rivers-yellow-river",
+        "name": "Yellow River",
+        "detail": "China",
+        "emoji": "🌊",
+        "value": 5464,
+        "year": 2024,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "science-rivers-congo",
+        "name": "Congo",
+        "detail": "Africa",
+        "emoji": "🌊",
+        "value": 4700,
+        "year": 2024,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "science-rivers-mekong",
+        "name": "Mekong",
+        "detail": "Asia",
+        "emoji": "🌊",
+        "value": 4350,
+        "year": 2024,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "science-rivers-niger",
+        "name": "Niger",
+        "detail": "West Africa",
+        "emoji": "🌊",
+        "value": 4180,
+        "year": 2024,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "science-rivers-volga",
+        "name": "Volga",
+        "detail": "Russia",
+        "emoji": "🌊",
+        "value": 3530,
+        "year": 2024,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "science-rivers-danube",
+        "name": "Danube",
+        "detail": "Europe",
+        "emoji": "🌊",
+        "value": 2850,
+        "year": 2024,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "science-rivers-ganges",
+        "name": "Ganges",
+        "detail": "India / Bangladesh",
+        "emoji": "🌊",
+        "value": 2510,
+        "year": 2024,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "science-rivers-orange",
+        "name": "Orange",
+        "detail": "Southern Africa",
+        "emoji": "🌊",
+        "value": 2200,
+        "year": 2024,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "science-rivers-limpopo",
+        "name": "Limpopo",
+        "detail": "Southern Africa",
+        "emoji": "🌊",
+        "value": 1750,
+        "year": 2024,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "science-rivers-benue",
+        "name": "Benue",
+        "detail": "Cameroon / Nigeria",
+        "emoji": "🌊",
+        "value": 1400,
+        "year": 2024,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "science-rivers-rhine",
+        "name": "Rhine",
+        "detail": "Europe",
+        "emoji": "🌊",
+        "value": 1230,
+        "year": 2024,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "science-rivers-seine",
+        "name": "Seine",
+        "detail": "France",
+        "emoji": "🌊",
+        "value": 777,
+        "year": 2024,
+        "source": "Encyclopaedia Britannica"
+      },
+      {
+        "id": "science-rivers-thames",
+        "name": "Thames",
+        "detail": "England",
+        "emoji": "🌊",
+        "value": 346,
+        "year": 2024,
+        "source": "Encyclopaedia Britannica"
+      }
+    ]
+  },
+  {
+    "id": "science-diameters",
+    "category": "science",
+    "label": "Diameter",
+    "prefix": "",
+    "suffix": "km",
+    "higher": "Bigger",
+    "lower": "Smaller",
+    "years": false,
+    "minRatio": 1.02,
+    "cards": [
+      {
+        "id": "science-diameters-the-sun",
+        "name": "The Sun",
+        "detail": "Our star",
+        "emoji": "☀️",
+        "value": 1392700,
+        "year": 2024,
+        "source": "NASA Planetary Fact Sheet"
+      },
+      {
+        "id": "science-diameters-jupiter",
+        "name": "Jupiter",
+        "detail": "Planet",
+        "emoji": "🪐",
+        "value": 139820,
+        "year": 2024,
+        "source": "NASA Planetary Fact Sheet"
+      },
+      {
+        "id": "science-diameters-saturn",
+        "name": "Saturn",
+        "detail": "Planet",
+        "emoji": "🪐",
+        "value": 116460,
+        "year": 2024,
+        "source": "NASA Planetary Fact Sheet"
+      },
+      {
+        "id": "science-diameters-uranus",
+        "name": "Uranus",
+        "detail": "Planet",
+        "emoji": "🔵",
+        "value": 50724,
+        "year": 2024,
+        "source": "NASA Planetary Fact Sheet"
+      },
+      {
+        "id": "science-diameters-neptune",
+        "name": "Neptune",
+        "detail": "Planet",
+        "emoji": "🔵",
+        "value": 49244,
+        "year": 2024,
+        "source": "NASA Planetary Fact Sheet"
+      },
+      {
+        "id": "science-diameters-earth",
+        "name": "Earth",
+        "detail": "Planet",
+        "emoji": "🌍",
+        "value": 12742,
+        "year": 2024,
+        "source": "NASA Planetary Fact Sheet"
+      },
+      {
+        "id": "science-diameters-venus",
+        "name": "Venus",
+        "detail": "Planet",
+        "emoji": "🟡",
+        "value": 12104,
+        "year": 2024,
+        "source": "NASA Planetary Fact Sheet"
+      },
+      {
+        "id": "science-diameters-mars",
+        "name": "Mars",
+        "detail": "Planet",
+        "emoji": "🔴",
+        "value": 6779,
+        "year": 2024,
+        "source": "NASA Planetary Fact Sheet"
+      },
+      {
+        "id": "science-diameters-mercury",
+        "name": "Mercury",
+        "detail": "Planet",
+        "emoji": "🌑",
+        "value": 4879,
+        "year": 2024,
+        "source": "NASA Planetary Fact Sheet"
+      },
+      {
+        "id": "science-diameters-the-moon",
+        "name": "The Moon",
+        "detail": "Earth's moon",
+        "emoji": "🌕",
+        "value": 3475,
+        "year": 2024,
+        "source": "NASA Planetary Fact Sheet"
+      },
+      {
+        "id": "science-diameters-pluto",
+        "name": "Pluto",
+        "detail": "Dwarf planet",
+        "emoji": "⚪",
+        "value": 2377,
+        "year": 2024,
+        "source": "NASA Planetary Fact Sheet"
+      }
+    ]
+  },
+  {
+    "id": "science-orbits",
+    "category": "science",
+    "label": "Days to go once round the Sun",
+    "prefix": "",
+    "suffix": "days",
+    "higher": "Longer",
+    "lower": "Shorter",
+    "years": false,
+    "minRatio": 1.0,
+    "cards": [
+      {
+        "id": "science-orbits-mercury",
+        "name": "Mercury",
+        "detail": "Planet",
+        "emoji": "🌑",
+        "value": 88,
+        "year": 2024,
+        "source": "NASA Planetary Fact Sheet"
+      },
+      {
+        "id": "science-orbits-venus",
+        "name": "Venus",
+        "detail": "Planet",
+        "emoji": "🟡",
+        "value": 225,
+        "year": 2024,
+        "source": "NASA Planetary Fact Sheet"
+      },
+      {
+        "id": "science-orbits-earth",
+        "name": "Earth",
+        "detail": "Planet",
+        "emoji": "🌍",
+        "value": 365,
+        "year": 2024,
+        "source": "NASA Planetary Fact Sheet"
+      },
+      {
+        "id": "science-orbits-mars",
+        "name": "Mars",
+        "detail": "Planet",
+        "emoji": "🔴",
+        "value": 687,
+        "year": 2024,
+        "source": "NASA Planetary Fact Sheet"
+      },
+      {
+        "id": "science-orbits-jupiter",
+        "name": "Jupiter",
+        "detail": "Planet",
+        "emoji": "🪐",
+        "value": 4333,
+        "year": 2024,
+        "source": "NASA Planetary Fact Sheet"
+      },
+      {
+        "id": "science-orbits-saturn",
+        "name": "Saturn",
+        "detail": "Planet",
+        "emoji": "🪐",
+        "value": 10759,
+        "year": 2024,
+        "source": "NASA Planetary Fact Sheet"
+      },
+      {
+        "id": "science-orbits-uranus",
+        "name": "Uranus",
+        "detail": "Planet",
+        "emoji": "🔵",
+        "value": 30687,
+        "year": 2024,
+        "source": "NASA Planetary Fact Sheet"
+      },
+      {
+        "id": "science-orbits-neptune",
+        "name": "Neptune",
+        "detail": "Planet",
+        "emoji": "🔵",
+        "value": 60190,
+        "year": 2024,
+        "source": "NASA Planetary Fact Sheet"
+      },
+      {
+        "id": "science-orbits-pluto",
+        "name": "Pluto",
+        "detail": "Dwarf planet",
+        "emoji": "⚪",
+        "value": 90560,
+        "year": 2024,
+        "source": "NASA Planetary Fact Sheet"
+      }
+    ]
+  },
+  {
+    "id": "science-speeds",
+    "category": "science",
+    "label": "Top speed",
+    "prefix": "",
+    "suffix": "km/h",
+    "higher": "Faster",
+    "lower": "Slower",
+    "years": false,
+    "minRatio": 1.1,
+    "cards": [
+      {
+        "id": "science-speeds-light-in-a-vacuum",
+        "name": "Light in a vacuum",
+        "detail": "Physics",
+        "emoji": "💨",
+        "value": 1079252849,
+        "year": 2024,
+        "source": "NIST (exact by definition)"
+      },
+      {
+        "id": "science-speeds-parker-solar-probe-record",
+        "name": "Parker Solar Probe (record)",
+        "detail": "Spacecraft",
+        "emoji": "💨",
+        "value": 692017,
+        "year": 2024,
+        "source": "NASA"
+      },
+      {
+        "id": "science-speeds-earth-going-round-the-sun",
+        "name": "Earth going round the Sun",
+        "detail": "Planet",
+        "emoji": "💨",
+        "value": 107000,
+        "year": 2024,
+        "source": "NASA Planetary Fact Sheet"
+      },
+      {
+        "id": "science-speeds-apollo-10-on-its-way-home-fastest-humans",
+        "name": "Apollo 10 on its way home (fastest humans)",
+        "detail": "Spacecraft",
+        "emoji": "💨",
+        "value": 39897,
+        "year": 1969,
+        "source": "Guinness World Records"
+      },
+      {
+        "id": "science-speeds-international-space-station",
+        "name": "International Space Station",
+        "detail": "Spacecraft",
+        "emoji": "💨",
+        "value": 28000,
+        "year": 2024,
+        "source": "NASA"
+      },
+      {
+        "id": "science-speeds-concorde-cruising",
+        "name": "Concorde cruising",
+        "detail": "Airliner",
+        "emoji": "💨",
+        "value": 2180,
+        "year": 2003,
+        "source": "British Airways"
+      },
+      {
+        "id": "science-speeds-sound-in-air-at-20-c",
+        "name": "Sound in air at 20 °C",
+        "detail": "Physics",
+        "emoji": "💨",
+        "value": 1235,
+        "year": 2024,
+        "source": "NASA Glenn Research Center"
+      },
+      {
+        "id": "science-speeds-bugatti-chiron-super-sport-300-record-run",
+        "name": "Bugatti Chiron Super Sport 300+ (record run)",
+        "detail": "Car",
+        "emoji": "💨",
+        "value": 490,
+        "year": 2019,
+        "source": "Guinness World Records"
+      },
+      {
+        "id": "science-speeds-peregrine-falcon-diving",
+        "name": "Peregrine falcon diving",
+        "detail": "Bird",
+        "emoji": "💨",
+        "value": 389,
+        "year": 2024,
+        "source": "National Geographic"
+      },
+      {
+        "id": "science-speeds-formula-1-fastest-race-lap-speed-monza",
+        "name": "Formula 1 fastest race lap speed (Monza)",
+        "detail": "Racing car",
+        "emoji": "💨",
+        "value": 372,
+        "year": 2005,
+        "source": "Formula 1"
+      },
+      {
+        "id": "science-speeds-shinkansen-bullet-train-in-service",
+        "name": "Shinkansen bullet train in service",
+        "detail": "Train",
+        "emoji": "💨",
+        "value": 320,
+        "year": 2013,
+        "source": "JR East"
+      },
+      {
+        "id": "science-speeds-usain-bolt-at-top-speed",
+        "name": "Usain Bolt at top speed",
+        "detail": "Human",
+        "emoji": "💨",
+        "value": 44.7,
+        "year": 2009,
+        "source": "World Athletics (Berlin 2009)"
+      }
+    ]
+  }
+]

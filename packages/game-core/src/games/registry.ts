@@ -1,6 +1,7 @@
 import { connectionsGame } from "./connections/connections";
 import { emojiDecoderGame } from "./emojiDecoder/emojiDecoder";
 import { impostorGame } from "./impostor/impostor";
+import { higherLowerGame } from "./higherLower/higherLower";
 import { howWellGame } from "./howWell/howWell";
 import { jigsawGame } from "./jigsaw/jigsaw";
 import { logicGame } from "./logic/logic";
@@ -28,6 +29,7 @@ export const GAMES = {
   "most-likely-to": mostLikelyToGame as unknown as AnyGameModule,
   impostor: impostorGame as unknown as AnyGameModule,
   "how-well": howWellGame as unknown as AnyGameModule,
+  "higher-lower": higherLowerGame as unknown as AnyGameModule,
   "whose-eyes": whoseEyesGame as unknown as AnyGameModule,
   "emoji-decoder": emojiDecoderGame as unknown as AnyGameModule,
   "mind-reader": mindReaderGame as unknown as AnyGameModule,

@@ -125,6 +125,18 @@ How well do your friends really know you? Each round one of you is in the spotli
 - **Points:** a right guess scores 750 to 1,000, more the faster it came; the subject scores 500 for everyone who guessed them right. If the subject doesn't answer in time, or leaves mid-round, the round is void and nobody scores
 - **Questions:** at least 50 in each pack, written for the game; a game never repeats one, and the draw avoids ones the players have seen lately
 
+### ⬆️ Higher or Lower
+
+One card shows a thing and its value — Nigeria's population is about 233 million — and the next card's value is hidden. Does Ghana have more people, or fewer? Everyone picks Higher or Lower before the clock runs out, then the hidden value counts up, and that card becomes the one everyone can see.
+
+- **How it plays:** all together, round by round. The picks are timed by the server and close early once everyone has picked; the hidden value (and its source) is never sent before the reveal. Up and Down arrow keys pick too
+- **Categories:** Mixed (a few rounds from each in turn), Countries (populations, areas), Football (international goals and caps, World Cup goals, record transfer fees), Music (weeks at No. 1 on the Billboard Hot 100, album years), Movies (box office, Oscars, running times), Nigeria (state areas, history, Nollywood), Science & nature (mountains, towers, rivers, planets, speeds)
+- **Players:** 1 to 20
+- **Modes:** Classic and Elimination. Classic with friends plays 10, 15 or 20 rounds: a wrong pick breaks your streak but you stay in. Alone, Classic is one life — the game goes on until your first wrong pick, and your best streak is kept on the device. Elimination (2 or more players): a wrong or missed pick puts you out, unless nobody got the round right; the last one in wins
+- **Points:** a right pick scores 500 to 1,000, more the faster it came; with friends, every right pick past the second in a row adds a 100-point streak bonus, up to 500
+- **Settings:** category, mode, rounds (Classic with friends), and 5, 8, 10 or 15 seconds to pick
+- **Cards:** over 500 in `packages/content/src/higherLower/`, each with the year of its figure (shown on the card) and its source (shown at the reveal). Cards come in decks measured the same way; the rounds chain from the room's seed, close values first, never two equal values, and never two too close to call once rounded (each deck sets the gap)
+
 ### 👀 Whose Eyes?
 
 Only a strip of a famous person's eyes, cut from a photo. Who is it? The fastest to type the name wins, like the talk-show game.
@@ -189,6 +201,7 @@ Each game is in exactly one category, never two (decided 2026-11-28). The All vi
 | Memory                   | Word & Skill   |
 | Logic                    | Brain Games    |
 | Connections              | Brain Games    |
+| Higher or Lower          | Brain Games    |
 | Mind Reader              | Brain Games    |
 | Reaction                 | Word & Skill   |
 | Spot It                  | Word & Skill   |
