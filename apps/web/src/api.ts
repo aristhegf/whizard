@@ -299,3 +299,40 @@ export const uploadTopicArt = async (id: string, picture: Blob): Promise<number>
   const body = (await response.json()) as { version: number };
   return body.version;
 };
+
+/** A famous person in Whose Eyes?, as the admin page lists them. */
+export interface AdminWhoseEyesPerson {
+  id: string;
+  topic: string;
+  name: string;
+  answers: string[];
+  eyes: string;
+  photo: string;
+  credit: { author: string; license: string; licenseUrl: string; source: string };
+  /** In the starter set that ships with the code: shown, but not changed here. */
+  starter: boolean;
+}
+
+export interface WhoseEyesUpload {
+  topic: string;
+  name: string;
+  also: string[];
+  author: string;
+  license: string;
+  licenseUrl: string;
+  source: string;
+  /** Base64 of the cropped pictures, JPEG or WebP. */
+  eyes: string;
+  photo: string;
+}
+
+export const fetchAdminWhoseEyes = () =>
+  adminGet<{ topics: { id: string; name: string }[]; people: AdminWhoseEyesPerson[] }>(
+    "whose-eyes",
+  );
+
+export const addWhoseEyesPerson = (input: WhoseEyesUpload) =>
+  adminPost<AdminWhoseEyesPerson>("whose-eyes", input);
+
+export const deleteWhoseEyesPerson = (id: string) =>
+  adminPost<void>(`whose-eyes/${encodeURIComponent(id)}`, undefined, "DELETE");

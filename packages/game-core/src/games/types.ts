@@ -8,6 +8,7 @@ import type { JigsawContentRequest } from "./jigsaw/settings";
 import type { MindReaderContentRequest } from "./mindReader/settings";
 import type { MostLikelyToContentRequest } from "./mostLikelyTo/settings";
 import type { QuizContentRequest } from "./quiz/settings";
+import type { WhoseEyesContentRequest } from "./whoseEyes/settings";
 import type { WordsContentRequest } from "./wordRush/settings";
 
 export interface GamePlayer {
@@ -25,6 +26,7 @@ export type ContentRequest =
   | ImpostorContentRequest
   | HowWellContentRequest
   | BluffContentRequest
+  | WhoseEyesContentRequest
   | EmojiDecoderContentRequest
   | MindReaderContentRequest;
 
