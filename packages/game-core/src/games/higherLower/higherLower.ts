@@ -119,7 +119,10 @@ export interface HigherLowerStanding {
 }
 
 /** The card whose value is hidden, as everyone sees it before the reveal. */
-export type HigherLowerHiddenCard = Omit<HigherLowerCard, "value" | "source">;
+export type HigherLowerHiddenCard = Omit<HigherLowerCard, "value" | "source" | "year"> & {
+  /** The card's year, or null in a deck of years, where the year is the hidden value itself. */
+  year: number | null;
+};
 
 /** One player's pick as the reveal shows it. */
 export interface HigherLowerPickResult {
@@ -312,13 +315,13 @@ export function standingsOf(state: HigherLowerState): HigherLowerStanding[] {
   }));
 }
 
-function hidden(card: HigherLowerCard): HigherLowerHiddenCard {
+function hidden(card: HigherLowerCard, metric: HigherLowerMetric): HigherLowerHiddenCard {
   return {
     id: card.id,
     name: card.name,
     detail: card.detail,
     emoji: card.emoji,
-    year: card.year,
+    year: metric.years ? null : card.year,
   };
 }
 
@@ -346,7 +349,7 @@ function viewFor(state: HigherLowerState, playerId: string): HigherLowerView {
       metric: round.metric,
       a: round.a,
       // Never the value, nor the source that might give it away.
-      b: hidden(round.b),
+      b: hidden(round.b, round.metric),
       fresh: previous?.b.id !== round.a.id,
       startsAt: state.startsAt,
       deadline: state.deadline,
