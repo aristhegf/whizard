@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import type { BluffContentRequest } from "./bluffMaster/settings";
 import type { ConnectionsContentRequest } from "./connections/settings";
 import type { HigherLowerContentRequest } from "./higherLower/settings";
 import type { EmojiDecoderContentRequest } from "./emojiDecoder/settings";
@@ -25,6 +26,7 @@ export type ContentRequest =
   | MostLikelyToContentRequest
   | ImpostorContentRequest
   | HowWellContentRequest
+  | BluffContentRequest
   | HigherLowerContentRequest
   | WhoseEyesContentRequest
   | EmojiDecoderContentRequest

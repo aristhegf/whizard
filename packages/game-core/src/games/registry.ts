@@ -1,3 +1,4 @@
+import { bluffMasterGame } from "./bluffMaster/bluffMaster";
 import { connectionsGame } from "./connections/connections";
 import { emojiDecoderGame } from "./emojiDecoder/emojiDecoder";
 import { impostorGame } from "./impostor/impostor";
@@ -29,6 +30,7 @@ export const GAMES = {
   "most-likely-to": mostLikelyToGame as unknown as AnyGameModule,
   impostor: impostorGame as unknown as AnyGameModule,
   "how-well": howWellGame as unknown as AnyGameModule,
+  "bluff-master": bluffMasterGame as unknown as AnyGameModule,
   "higher-lower": higherLowerGame as unknown as AnyGameModule,
   "whose-eyes": whoseEyesGame as unknown as AnyGameModule,
   "emoji-decoder": emojiDecoderGame as unknown as AnyGameModule,

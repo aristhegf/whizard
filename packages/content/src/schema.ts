@@ -1,4 +1,5 @@
 import {
+  BLUFF_TOPIC_IDS,
   CONNECTIONS_GROUP_SIZE,
   HIGHER_LOWER_CATEGORY_IDS,
   EMOJI_PUZZLE_CATEGORIES,
@@ -153,6 +154,26 @@ export const storedHowWellSchema = z
 
 export type StoredHowWell = z.infer<typeof storedHowWellSchema>;
 
+const bluffStatementSchema = z.object({
+  text: z.string().min(8).max(100),
+  /** For a truth, why it's true; for the lie, what's really so. */
+  note: z.string().min(8).max(130),
+});
+
+/** A Bluff Master set: two truths and a lie on one topic, with a source for the correction. */
+export const storedBluffSetSchema = z
+  .object({
+    id: z.string().regex(/^bluff-[a-z]+-\d{3}$/),
+    topic: z.enum(BLUFF_TOPIC_IDS).exclude(["mixed"]),
+    truths: z.tuple([bluffStatementSchema, bluffStatementSchema]),
+    lie: bluffStatementSchema,
+    source: z.string().min(3).max(80),
+  })
+  .refine((s) => s.id.startsWith(`bluff-${s.topic}-`), {
+    message: "A set's id must name its topic.",
+  });
+
+export type StoredBluffSet = z.infer<typeof storedBluffSetSchema>;
 /** A Higher or Lower card: a thing, its value, and the year and source of the figure. */
 export const storedHigherLowerCardSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),

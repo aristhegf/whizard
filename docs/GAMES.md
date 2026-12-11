@@ -125,6 +125,16 @@ How well do your friends really know you? Each round one of you is in the spotli
 - **Points:** a right guess scores 750 to 1,000, more the faster it came; the subject scores 500 for everyone who guessed them right. If the subject doesn't answer in time, or leaves mid-round, the round is void and nobody scores
 - **Questions:** at least 50 in each pack, written for the game; a game never repeats one, and the draw avoids ones the players have seen lately
 
+### 🤥 Bluff Master
+
+Two truths and a lie: spot the lie.
+
+- **Classic (1 to 20 players, works solo):** three statements on a topic — Human body, Animals, History, Nigeria, Science & space, Food, Around the world, or Mixed — two true and one false. Everyone picks the lie before the server-timed clock runs out (it closes early once everyone has picked). The reveal shows the lie and what's really so (with its source), one line on why each true one is true, and who picked what. A right pick scores 500 to 1,000, more the faster it came
+- **Your Own (3 or more players):** players take turns as the bluffer, in an order from the room's seed. The bluffer types two true things and one lie about themselves (4 to 90 characters each, checked against the blocked words, with tap-to-use ideas for anyone stuck); the server shuffles them. Everyone else votes for the lie. The bluffer scores 500 for each player fooled; voters score 500 to 1,000 for spotting it. The reveal shows each statement with the faces of who picked it, as Most Likely To's does. A bluffer who doesn't write in time, or leaves, loses the turn and nobody scores
+- **Settings:** mode; Classic's topic and 5, 10 or 15 rounds; Your Own's 1 or 2 turns each and 60, 90 or 120 seconds to write; 15, 20, 30 or 45 seconds to pick
+- **Fairness:** which statement is the lie never leaves the server before the reveal, except to the bluffer who wrote it
+- **Content:** 200 Classic sets in `packages/content/src/bluff/sets.json`, about 29 a topic, each lie with its correction and a source
+
 ### ⬆️ Higher or Lower
 
 One card shows a thing and its value — Nigeria's population is about 233 million — and the next card's value is hidden. Does Ghana have more people, or fewer? Everyone picks Higher or Lower before the clock runs out, then the hidden value counts up, and that card becomes the one everyone can see.
@@ -208,6 +218,7 @@ Each game is in exactly one category, never two (decided 2026-11-28). The All vi
 | Most Likely To           | Party & Social |
 | How Well Do You Know Me? | Couples        |
 | Impostor                 | Party & Social |
+| Bluff Master             | Party & Social |
 | Whose Eyes?              | Party & Social |
 
 On the Games page, Quiz is a section rather than a tile: its tiles are the quiz's live topics (Bible, Quran, History, Music…), each starting a quiz room on that topic.
