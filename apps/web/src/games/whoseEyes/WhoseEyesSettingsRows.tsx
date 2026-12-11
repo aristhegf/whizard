@@ -1,6 +1,7 @@
 import {
   WHOSE_EYES_ANSWER_SECONDS,
   WHOSE_EYES_MODES,
+  WHOSE_EYES_REVEALS,
   WHOSE_EYES_ROUNDS,
   WHOSE_EYES_TOPICS,
   whoseEyesSettingsSchema,
@@ -21,8 +22,14 @@ export const whoseEyesModeName = (mode: WhoseEyesMode) =>
   WHOSE_EYES_MODES.find((m) => m.id === mode)?.name ?? mode;
 
 /** The lobby's one line: "Classic, Nigerian Music, 10 rounds, 15s each". */
-export const whoseEyesSummary = ({ mode, topic, rounds, answerSeconds }: WhoseEyesSettings) =>
-  `${whoseEyesModeName(mode)}, ${whoseEyesTopicName(topic)}, ${rounds} rounds, ${answerSeconds}s each`;
+export const whoseEyesSummary = ({
+  mode,
+  topic,
+  rounds,
+  answerSeconds,
+  reveal,
+}: WhoseEyesSettings) =>
+  `${whoseEyesModeName(mode)}, ${whoseEyesTopicName(topic)}, ${rounds} rounds, ${answerSeconds}s each${reveal === "end" ? ", faces at the end" : ""}`;
 
 /**
  * Whose Eyes?' rows in the lobby's Room Settings list: the topic and the mode (the game's own
@@ -54,6 +61,14 @@ export function WhoseEyesSettingsRows({
         value={settings.mode}
         editable={editable}
         onChange={(mode) => onChange({ ...settings, mode })}
+      />
+      <ModeRow
+        modes={WHOSE_EYES_REVEALS}
+        value={settings.reveal}
+        label="Faces"
+        id="eyes-reveal"
+        editable={editable}
+        onChange={(reveal) => onChange({ ...settings, reveal })}
       />
       <LengthRow
         label="Rounds"

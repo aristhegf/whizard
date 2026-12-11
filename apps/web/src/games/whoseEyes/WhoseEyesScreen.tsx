@@ -46,6 +46,7 @@ interface Props {
 
 type GuessStage = Extract<WhoseEyesStage, { kind: "intro" | "answer" }>;
 type RevealStage = Extract<WhoseEyesStage, { kind: "reveal" }>;
+type ResultStage = Extract<WhoseEyesStage, { kind: "result" }>;
 
 const GAME = "whose-eyes";
 const GAME_NAME = "Whose Eyes?";
@@ -56,6 +57,8 @@ export function WhoseEyesScreen(props: Props) {
   switch (view.stage.kind) {
     case "done":
       return <Results {...props} />;
+    case "result":
+      return <RoundResult key={`r${view.stage.round}`} {...props} stage={view.stage} />;
     case "reveal":
       return <Reveal key={`r${view.stage.round}`} {...props} stage={view.stage} />;
     case "intro":
@@ -294,7 +297,7 @@ function Guess(props: Props & { stage: GuessStage }) {
 /** One short line on the reveal: how the round went for you. */
 function verdict(
   view: WhoseEyesView,
-  stage: RevealStage,
+  stage: RevealStage | ResultStage,
   playerId: string,
   nameOf: (id: string) => string,
 ): { text: string; points: number; tone: VerdictTone } {
@@ -317,6 +320,79 @@ function verdict(
     return { text: `${nameOf(first)} got it first`, points: 0, tone: "bad" };
   }
   return { text: "Not this time", points: 0, tone: "bad" };
+}
+
+/**
+ * With the faces kept for the end: how the round went for you, for a moment, without the name
+ * or the photo; then straight on to the next.
+ */
+function RoundResult(props: Props & { stage: ResultStage }) {
+  const { view, stage, playerId } = props;
+  const names = new Map(view.standings.map((s) => [s.playerId, s.nickname]));
+  const nameOf = (id: string) => (id === playerId ? "You" : (names.get(id) ?? ""));
+  const { text, points, tone } = verdict(view, stage, playerId, nameOf);
+
+  useEffect(() => {
+    if (stage.role === "spectator") return;
+    play(points > 0 ? "correct" : "wrong");
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the verdict is judged once, on entry
+  }, []);
+
+  return (
+    <PlayScreen
+      label={roundLabel(stage.round, view.rounds)}
+      latency={props.latency}
+      onQuit={props.onQuit}
+      game={GAME}
+      className="eyes-main eyes-reveal"
+    >
+      <div className="eyes-clock-space" aria-hidden="true">
+        <PlayTimer ms={0} totalMs={1} />
+      </div>
+      <Staged wide aside={<LiveBoard {...props} />}>
+        <div className="eyes-toast">
+          <PlayVerdict tone={tone} points={points}>
+            {text}
+          </PlayVerdict>
+        </div>
+        <p className="play-note eyes-later">
+          <Icon name="eye" size={18} />
+          Who it was comes at the end.
+        </p>
+      </Staged>
+    </PlayScreen>
+  );
+}
+
+/** Every face from the game, with the name, and whether you got it. */
+function Recap({ recap }: { recap: NonNullable<WhoseEyesView["recap"]> }) {
+  return (
+    <section className="eyes-recap" aria-labelledby="eyes-recap-title">
+      <h2 className="eyes-recap-title" id="eyes-recap-title">
+        <Icon name="eye" size={22} />
+        The faces
+      </h2>
+      <ol className="eyes-recap-grid">
+        {recap.map((face, i) => (
+          <li key={i} className={face.mine?.correct ? "got" : face.mine ? "missed" : undefined}>
+            <img src={face.photo} alt={face.name} width={640} height={800} loading="lazy" />
+            <span className="eyes-recap-name">{face.name}</span>
+            {face.mine && (
+              <span className="eyes-recap-mark">
+                <Icon name={face.mine.correct ? "check" : "close"} size={14} stroke={3} />
+                {face.mine.correct ? `+${formatPoints(face.mine.points)}` : "Missed"}
+              </span>
+            )}
+            {face.credit.author && (
+              <span className="eyes-recap-credit">
+                {face.credit.author}, {face.credit.license}
+              </span>
+            )}
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
 }
 
 /** The whole photo and the name, with the photo's credit, and how the round went for you. */
@@ -511,6 +587,8 @@ function Results({ view, client, isHost, room, playerId, onQuit }: Props) {
           </ol>
         </aside>
       </div>
+
+      {view.recap && view.recap.length > 0 && <Recap recap={view.recap} />}
 
       <AddFromGame usernames={usernames} />
       {shareDialog}
