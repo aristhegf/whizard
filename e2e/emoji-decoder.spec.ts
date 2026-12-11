@@ -61,3 +61,18 @@ test("medium: type the answer with the letter count shown, through to the result
 
   await expect(page.locator(".rounds-review li")).toHaveCount(5, { timeout: 15_000 });
 });
+
+test("sayings are filled in against their dashes, even on Easy", async ({ page }) => {
+  await openEmojiDecoder(page, "Ada");
+  await openSettings(page);
+  await chooseSetting(page, "Category", "sayings");
+  await chooseSetting(page, "Level", "easy");
+  await chooseSetting(page, "Rounds", "5");
+  await closeSheet(page);
+  await page.getByRole("button", { name: /play solo/i }).press("Enter");
+
+  await expect(page.getByRole("img", { name: /^Emojis: / })).toBeVisible({ timeout: 15_000 });
+  // The phrase's shape, word by word, and a field to type in; no answers to pick from.
+  await expect(page.locator(".emoji-letters")).toBeVisible();
+  await expect(page.getByRole("group", { name: "Answers" })).toHaveCount(0);
+});
