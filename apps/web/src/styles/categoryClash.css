@@ -1,0 +1,389 @@
+/* Category Clash ---------------------------------------------------------------------------- */
+
+/* Nothing here may widen the play column past the screen. */
+.clash-main {
+  min-width: 0;
+}
+
+/* The ask: the category in words and the letter in a big gold tile. */
+.clash-ask {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  max-width: 560px;
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(1.25rem, 5.5vw, 1.7rem);
+  line-height: 1.15;
+  text-align: right;
+}
+
+.clash-prompt {
+  min-width: 0;
+}
+
+.clash-beginning {
+  display: block;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.7em;
+}
+
+.clash-letter {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  background: var(--gold);
+  box-shadow: inset 0 -5px 0 var(--gold-deep);
+  color: #2a1400;
+  font-size: 2.4rem;
+  line-height: 1;
+}
+
+.clash-countdown .clash-ask {
+  margin-bottom: 12px;
+}
+
+/* The answer field, Add inside it, then your answers as chips you can take back. */
+.clash-form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  max-width: 560px;
+}
+
+.clash-field {
+  display: flex;
+  gap: 6px;
+  padding: 5px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--field);
+}
+
+.clash-field:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 35%, transparent);
+}
+
+.clash-field input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 1.1rem;
+  outline: none;
+}
+
+.clash-add {
+  flex: none;
+  min-width: 72px;
+  min-height: 46px;
+  border-radius: 999px;
+}
+
+.clash-note {
+  min-height: 1.3em;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.clash-mine,
+.clash-counts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 560px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.clash-mine li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 6px 6px 12px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--purple) 35%, var(--night-tile));
+  font-weight: 700;
+  animation: clash-chip-in 220ms ease-out;
+}
+
+.clash-remove {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 10%);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.clash-remove:focus-visible {
+  outline: 2px solid var(--focus);
+}
+
+@keyframes clash-chip-in {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+.clash-counts li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 3px;
+  border-radius: 999px;
+  background: var(--night-tile);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.clash-counts li.done {
+  background: color-mix(in oklab, var(--ok) 20%, var(--night-tile));
+}
+
+/* The vote: each answer that isn't on the list, with Counts / Doesn't. */
+.clash-votes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  max-width: 560px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.clash-votes li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 8px 8px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--night-tile);
+}
+
+.clash-vote-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.clash-vote-buttons {
+  display: flex;
+  flex: none;
+  gap: 6px;
+}
+
+.clash-vote {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.clash-vote.yes.picked {
+  border-color: var(--ok);
+  background: color-mix(in oklab, var(--ok) 30%, transparent);
+}
+
+.clash-vote.no.picked {
+  border-color: var(--bad);
+  background: color-mix(in oklab, var(--bad) 30%, transparent);
+}
+
+.clash-vote:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* The reveal: a card per player, their answers marked. */
+.clash-rule {
+  margin: 0;
+  color: var(--gold);
+}
+
+.clash-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 8px;
+  width: 100%;
+  max-width: 720px;
+}
+
+.clash-card {
+  padding: 10px 12px;
+  text-align: left;
+  border-radius: var(--radius-sm);
+  background: var(--night-tile);
+  animation: clash-chip-in 300ms ease-out;
+}
+
+.clash-card.me {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.clash-card header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.clash-card .name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.clash-card .pts {
+  color: var(--gold);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.clash-card ul {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.clash-answer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.92rem;
+}
+
+.clash-answer-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.clash-answer-status {
+  flex: none;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.clash-answer.valid .clash-answer-status {
+  color: var(--ok);
+}
+
+.clash-answer.repeat {
+  color: var(--muted);
+}
+
+.clash-answer.rejected .clash-answer-text {
+  color: var(--bad-text);
+  text-decoration: line-through;
+}
+
+.clash-answer.rejected .clash-answer-status {
+  color: var(--bad-text);
+}
+
+.clash-examples {
+  display: flex;
+  gap: 8px;
+  max-width: 560px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.clash-examples svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--gold);
+}
+
+/* The end: each round's letter, category and how you did. */
+.clash-review {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 10px;
+  list-style: none;
+}
+
+.clash-review li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.clash-review-letter {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--gold);
+  color: #2a1400;
+  font-weight: 800;
+}
+
+.clash-review-prompt {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.clash-review-how {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+@media (max-height: 700px) {
+  .clash-letter {
+    width: 52px;
+    height: 52px;
+    font-size: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clash-mine li,
+  .clash-card {
+    animation: none;
+  }
+}
