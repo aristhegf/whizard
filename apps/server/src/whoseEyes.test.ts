@@ -1,8 +1,9 @@
+import { WHOSE_EYES_PEOPLE } from "@whizard/content";
 import { describe, expect, it, vi } from "vitest";
 import type { Env } from "./env";
 import { createSession } from "./sessions";
 import { addUser, testDb } from "./testDb";
-import { nameClash, pictureType, uploadedPeople } from "./whoseEyes";
+import { extraPhotos, nameClash, pictureType, uploadedPeople, withPictures } from "./whoseEyes";
 
 // The Worker's Durable Object base isn't Node's to load; the routes under test never touch one.
 vi.mock("cloudflare:workers", () => ({ DurableObject: class {} }));
@@ -134,6 +135,71 @@ describe("whose eyes uploads", () => {
     expect(await errorOf(again)).toContain("Ada Test-Star");
     // The same name is fine in another topic.
     expect((await post(env, headers, person({ topic: "football" }))).status).toBe(201);
+  });
+
+  it("adds more photos of a starter person, and a game can show any of them", async () => {
+    const { env, headers } = await adminEnv();
+    const tiwa = "whose-eyes-music-tiwa-savage";
+    const add = () =>
+      call(env, `/api/admin/whose-eyes/${tiwa}/photos`, {
+        method: "POST",
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify({ eyes: WEBP, photo: JPEG }),
+      });
+    const first = (await (await add()).json()) as { id: string; eyes: string; photo: string };
+    await add();
+    expect(first.eyes).toMatch(/^\/api\/whose-eyes\/pictures\/[0-9a-f]{32}$/);
+    expect((await call(env, first.eyes)).headers.get("Content-Type")).toBe("image/webp");
+
+    const list = (await (await call(env, "/api/admin/whose-eyes", { headers })).json()) as {
+      people: { id: string; photos: { id: string }[] }[];
+    };
+    expect(list.people.find((p) => p.id === tiwa)?.photos).toHaveLength(2);
+
+    // Over many games, every one of her three photos turns up.
+    const extras = await extraPhotos(env, { topic: "nigerian-music" });
+    const tiwaPerson = WHOSE_EYES_PEOPLE.find((p) => p.id === tiwa)!;
+    const shown = new Set<string>();
+    for (let seed = 1; seed <= 60; seed++)
+      shown.add(withPictures([tiwaPerson], extras, seed)[0]!.eyes);
+    expect(shown.size).toBe(3);
+    expect(shown.has(tiwaPerson.eyes)).toBe(true);
+    // An added photo has no credit; her own keeps hers.
+    const other = withPictures([tiwaPerson], extras, 1)[0]!;
+    if (other.eyes !== tiwaPerson.eyes) expect(other.credit.author).toBe("");
+
+    // Removing one leaves the other.
+    const gone = await call(env, `/api/admin/whose-eyes/photos/${first.id}`, {
+      method: "DELETE",
+      headers,
+    });
+    expect(gone.status).toBe(204);
+    expect((await call(env, first.eyes)).status).toBe(404);
+    expect((await extraPhotos(env, { personId: tiwa })).get(tiwa)).toHaveLength(1);
+  });
+
+  it("adds photos to an upload, and they go when the person does", async () => {
+    const { env, headers } = await adminEnv();
+    const someone = (await (await post(env, headers, person())).json()) as { id: string };
+    const added = await call(env, `/api/admin/whose-eyes/${someone.id}/photos`, {
+      method: "POST",
+      headers: { ...headers, "Content-Type": "application/json" },
+      body: JSON.stringify({ eyes: WEBP, photo: JPEG }),
+    });
+    expect(added.status).toBe(201);
+    const photo = (await added.json()) as { eyes: string };
+    await call(env, `/api/admin/whose-eyes/${someone.id}`, { method: "DELETE", headers });
+    expect((await call(env, photo.eyes)).status).toBe(404);
+  });
+
+  it("refuses a photo for someone who isn't in the game", async () => {
+    const { env, headers } = await adminEnv();
+    const response = await call(env, "/api/admin/whose-eyes/whose-eyes-nobody/photos", {
+      method: "POST",
+      headers: { ...headers, "Content-Type": "application/json" },
+      body: JSON.stringify({ eyes: WEBP, photo: JPEG }),
+    });
+    expect(response.status).toBe(404);
   });
 
   it("is for admins only", async () => {

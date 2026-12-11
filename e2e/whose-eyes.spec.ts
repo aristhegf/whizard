@@ -253,4 +253,34 @@ test("an admin adds a famous person from a photo, and takes them out again", asy
   await row.getByRole("button", { name: "Remove", exact: true }).click();
   await expect(page.locator(".eyes-admin-row", { hasText: name })).toHaveCount(0);
   expect((await page.request.get(src)).status()).toBe(404);
+
+  // More photos of someone already in: press their name, add a photo, and it's counted.
+  const osimhen = page.locator(".eyes-admin-row", { hasText: "Victor Osimhen" });
+  await osimhen.getByRole("button", { name: "Add photos of Victor Osimhen" }).click();
+  await expect(page.getByRole("heading", { name: "Add A Photo Of Victor Osimhen" })).toBeVisible();
+  // Only the photo to pick: no topic or names to fill in.
+  await expect(page.getByRole("combobox", { name: "Topic" })).toHaveCount(0);
+  await expect(page.getByLabel("Name", { exact: true })).toHaveCount(0);
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles("apps/web/public/art/whose-eyes/504e343b858419c1.webp");
+  await expect(page.locator(".eyes-crop-frame")).toHaveAttribute("data-eyes", "eyes", {
+    timeout: 30_000,
+  });
+  await page.getByRole("button", { name: "Add photo", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("Photo added");
+  const photos = page.getByRole("list", { name: "Victor Osimhen’s photos" }).locator("li");
+  await expect(photos).toHaveCount(2);
+  await expect(osimhen).toContainText("2 photos");
+
+  // And out again.
+  await page.getByRole("button", { name: "Remove photo 2" }).click();
+  await page
+    .getByRole("list", { name: "Victor Osimhen’s photos" })
+    .getByRole("button", { name: "Remove", exact: true })
+    .click();
+  await expect(photos).toHaveCount(1);
+  await expect(osimhen).toContainText("1 photo");
+  await page.getByRole("button", { name: "New person" }).click();
+  await expect(page.getByRole("heading", { name: "Add A Famous Person" })).toBeVisible();
 });

@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from "react";
 import {
   addWhoseEyesPerson,
+  addWhoseEyesPhoto,
   deleteWhoseEyesPerson,
+  deleteWhoseEyesPhoto,
   fetchAdminWhoseEyes,
   type AdminWhoseEyesPerson,
 } from "../api";
@@ -107,6 +109,10 @@ export function WhoseEyes() {
   const [problem, setProblem] = useState<string | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
   const [showing, setShowing] = useState("nigerian-music");
+  // Adding photos to someone already in, by their id; null while adding a new person.
+  const [forId, setForId] = useState<string | null>(null);
+  const forPerson = forId ? (people.find((p) => p.id === forId) ?? null) : null;
+  const formTop = useRef<HTMLElement>(null);
   const file = useRef<HTMLInputElement>(null);
 
   const reload = () =>
@@ -165,20 +171,25 @@ export function WhoseEyes() {
         cut(image, eyes, EYES_SIZE),
         cut(image, photoBox, PHOTO_SIZE),
       ]);
-      const person = await addWhoseEyesPerson({
-        topic: draft.topic,
-        name: draft.name.trim(),
-        also: draft.also
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean),
-        eyes: eyesData,
-        photo: photoData,
-      });
-      setSaved(`${person.name} added. They’re in new games straight away.`);
-      setDraft(emptyDraft(draft.topic));
+      if (forPerson) {
+        await addWhoseEyesPhoto(forPerson.id, { eyes: eyesData, photo: photoData });
+        setSaved(`Photo added. Games now pick from all of ${forPerson.name}’s photos.`);
+      } else {
+        const person = await addWhoseEyesPerson({
+          topic: draft.topic,
+          name: draft.name.trim(),
+          also: draft.also
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean),
+          eyes: eyesData,
+          photo: photoData,
+        });
+        setSaved(`${person.name} added. They’re in new games straight away.`);
+        setDraft(emptyDraft(draft.topic));
+        setShowing(draft.topic);
+      }
       setPicked(null);
-      setShowing(draft.topic);
       if (file.current) file.current.value = "";
       void reload();
     } catch (cause) {
@@ -189,28 +200,42 @@ export function WhoseEyes() {
   };
 
   const set = (key: keyof Draft) => (value: string) => setDraft((d) => ({ ...d, [key]: value }));
+  /** Switches the form between adding a new person and adding photos of someone already in. */
+  const addingTo = (id: string | null) => {
+    setForId(id);
+    setPicked(null);
+    setProblem(null);
+    setSaved(null);
+    if (file.current) file.current.value = "";
+    formTop.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+  };
   const inTopic = people.filter((p) => p.topic === showing);
 
   return (
     <div className="admin-grid">
-      <section className="panel admin-panel span-6" aria-labelledby="eyes-form-title">
+      <section ref={formTop} className="panel admin-panel span-6" aria-labelledby="eyes-form-title">
         <PanelHead
           id="eyes-form-title"
           icon="plus"
-          title="Add A Famous Person"
+          title={forPerson ? `Add A Photo Of ${forPerson.name}` : "Add A Famous Person"}
           subtitle="Pick a clear photo of their face: the box finds the eyes, and the 4:5 frame is the photo shown after. Drag either if it's off."
         />
+        {forPerson && (
+          <PersonPhotos person={forPerson} onBack={() => addingTo(null)} onChange={reload} />
+        )}
         <form className="question-form" onSubmit={(e) => void submit(e)}>
-          <label className="form-field">
-            <span className="form-label">Topic</span>
-            <select value={draft.topic} onChange={(e) => set("topic")(e.target.value)}>
-              {topics.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
-                </option>
-              ))}
-            </select>
-          </label>
+          {!forPerson && (
+            <label className="form-field">
+              <span className="form-label">Topic</span>
+              <select value={draft.topic} onChange={(e) => set("topic")(e.target.value)}>
+                {topics.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <label className="form-field">
             <span className="form-label">Photo</span>
             <input
@@ -227,24 +252,28 @@ export function WhoseEyes() {
               onPhoto={(photo) => setPicked((now) => now && { ...now, photo })}
             />
           )}
-          <label className="form-field">
-            <span className="form-label">Name</span>
-            <input
-              value={draft.name}
-              maxLength={60}
-              required
-              placeholder="Burna Boy"
-              onChange={(e) => set("name")(e.target.value)}
-            />
-          </label>
-          <label className="form-field">
-            <span className="form-label">Other names that count</span>
-            <input
-              value={draft.also}
-              placeholder="Burna, Damini Ogulu, Odogwu"
-              onChange={(e) => set("also")(e.target.value)}
-            />
-          </label>
+          {!forPerson && (
+            <>
+              <label className="form-field">
+                <span className="form-label">Name</span>
+                <input
+                  value={draft.name}
+                  maxLength={60}
+                  required
+                  placeholder="Burna Boy"
+                  onChange={(e) => set("name")(e.target.value)}
+                />
+              </label>
+              <label className="form-field">
+                <span className="form-label">Other names that count</span>
+                <input
+                  value={draft.also}
+                  placeholder="Burna, Damini Ogulu, Odogwu"
+                  onChange={(e) => set("also")(e.target.value)}
+                />
+              </label>
+            </>
+          )}
           {problem && (
             <p className="error" role="alert">
               {problem}
@@ -257,7 +286,7 @@ export function WhoseEyes() {
           )}
           <div className="form-actions">
             <button className="btn btn-primary" disabled={busy}>
-              {busy ? "Saving…" : "Add person"}
+              {busy ? "Saving…" : forPerson ? "Add photo" : "Add person"}
             </button>
           </div>
         </form>
@@ -290,7 +319,16 @@ export function WhoseEyes() {
         )}
         <ul className="eyes-admin-list">
           {inTopic.map((p) => (
-            <PersonLine key={p.id} person={p} onGone={() => void reload()} />
+            <PersonLine
+              key={p.id}
+              person={p}
+              chosen={p.id === forId}
+              onChoose={() => addingTo(p.id)}
+              onGone={() => {
+                if (p.id === forId) addingTo(null);
+                void reload();
+              }}
+            />
           ))}
         </ul>
       </section>
@@ -509,7 +547,98 @@ function Cropper({
   );
 }
 
-function PersonLine({ person, onGone }: { person: AdminWhoseEyesPerson; onGone: () => void }) {
+/**
+ * The person the form is adding photos to: every photo a game can pick for them, their own
+ * first, and a way back to adding someone new. Added photos can be taken out one by one.
+ */
+function PersonPhotos({
+  person,
+  onBack,
+  onChange,
+}: {
+  person: AdminWhoseEyesPerson;
+  onBack: () => void;
+  onChange: () => Promise<void> | void;
+}) {
+  const [problem, setProblem] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState<string | null>(null);
+  const remove = async (id: string) => {
+    setProblem(null);
+    try {
+      await deleteWhoseEyesPhoto(id);
+      setConfirming(null);
+      await onChange();
+    } catch (cause) {
+      setProblem(errorText(cause));
+    }
+  };
+  const count = person.photos.length + 1;
+  return (
+    <div className="eyes-person-photos">
+      <button type="button" className="btn eyes-back" onClick={onBack}>
+        <Icon name="arrowLeft" size={18} />
+        New person
+      </button>
+      <p className="muted small">
+        {count === 1 ? "1 photo" : `${count} photos`}. Each game shows one of them, picked at
+        random.
+      </p>
+      <ul className="eyes-photo-list" aria-label={`${person.name}’s photos`}>
+        <li>
+          <img src={person.eyes} alt="" width={160} height={48} />
+          <span className="muted small">Original</span>
+        </li>
+        {person.photos.map((photo, i) => (
+          <li key={photo.id}>
+            <img src={photo.eyes} alt="" width={160} height={48} loading="lazy" />
+            {confirming === photo.id ? (
+              <span className="eyes-admin-actions">
+                <button
+                  type="button"
+                  className="btn btn-danger"
+                  onClick={() => void remove(photo.id)}
+                >
+                  Remove
+                </button>
+                <button type="button" className="btn" onClick={() => setConfirming(null)}>
+                  Keep
+                </button>
+              </span>
+            ) : (
+              <button
+                type="button"
+                className="btn icon-btn"
+                aria-label={`Remove photo ${i + 2}`}
+                onClick={() => setConfirming(photo.id)}
+              >
+                <Icon name="close" size={16} />
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+      {problem && (
+        <p className="error" role="alert">
+          {problem}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function PersonLine({
+  person,
+  chosen,
+  onChoose,
+  onGone,
+}: {
+  person: AdminWhoseEyesPerson;
+  /** The form is adding photos to them. */
+  chosen: boolean;
+  /** Adds photos to them. */
+  onChoose: () => void;
+  onGone: () => void;
+}) {
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -525,10 +654,22 @@ function PersonLine({ person, onGone }: { person: AdminWhoseEyesPerson; onGone: 
     }
   };
   return (
-    <li className="eyes-admin-row">
+    <li className={`eyes-admin-row${chosen ? " chosen" : ""}`}>
       <img src={person.eyes} alt="" loading="lazy" width={160} height={48} />
       <span className="name-text">
-        <strong>{person.name}</strong>
+        <button
+          type="button"
+          className="eyes-person-name"
+          aria-label={`Add photos of ${person.name}`}
+          aria-pressed={chosen}
+          onClick={onChoose}
+        >
+          <strong>{person.name}</strong>
+          <span className="eyes-photo-count">
+            <Icon name="plus" size={14} />
+            {person.photos.length + 1} {person.photos.length === 0 ? "photo" : "photos"}
+          </span>
+        </button>
         <span>{person.answers.slice(1).join(", ") || "No other names"}</span>
         {person.credit.author && (
           <span className="muted small">
