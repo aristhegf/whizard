@@ -3,8 +3,12 @@ import {
   EYES_ASPECT,
   MIN_EYES_WIDTH,
   PHOTO_ASPECT,
+  EYES_SPAN,
   clampBox,
   eyesBoxAt,
+  eyesBoxFromEyes,
+  MIN_PHOTO_WIDTH,
+  photoBoxAt,
   initialEyesBox,
   photoBoxFor,
   type Box,
@@ -63,5 +67,41 @@ describe("eyes crop", () => {
       width: 200,
       height: 200,
     });
+  });
+});
+
+describe("eyes crop from a face detector", () => {
+  it("centres the strip between the eyes, a little above, a few gaps wide", () => {
+    const box = eyesBoxFromEyes({ x: 400, y: 500 }, { x: 600, y: 500 }, 1000, 1250);
+    expect(box.width).toBeCloseTo(200 * EYES_SPAN);
+    expect(box.x + box.width / 2).toBeCloseTo(500);
+    expect(box.y + box.height / 2).toBeCloseTo(500 - 24);
+    // Both eyes are inside it.
+    for (const x of [400, 600]) {
+      expect(x).toBeGreaterThan(box.x);
+      expect(x).toBeLessThan(box.x + box.width);
+    }
+  });
+
+  it("keeps to the picture for a face at its edge", () => {
+    const box = eyesBoxFromEyes({ x: 20, y: 30 }, { x: 120, y: 30 }, 800, 600);
+    expect(box.x).toBe(0);
+    expect(box.y).toBe(0);
+  });
+});
+
+describe("the reveal photo box", () => {
+  it("is 4:5, centred where asked, and inside the picture", () => {
+    const box = photoBoxAt(500, 400, 400, 1000, 1000);
+    expect(box.width / box.height).toBeCloseTo(PHOTO_ASPECT);
+    expect(box.x + box.width / 2).toBeCloseTo(500);
+    expect(box.y + box.height / 2).toBeCloseTo(400);
+    const edge = photoBoxAt(10, 990, 400, 1000, 1000);
+    expect(inside(edge, 1000, 1000)).toBe(true);
+  });
+
+  it("never grows past the picture nor shrinks below the minimum", () => {
+    expect(photoBoxAt(500, 500, 5000, 1000, 600).height).toBeCloseTo(600);
+    expect(photoBoxAt(500, 500, 10, 1000, 1000).width).toBe(MIN_PHOTO_WIDTH);
   });
 });

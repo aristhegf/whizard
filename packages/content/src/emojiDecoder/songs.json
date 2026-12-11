@@ -66,13 +66,6 @@
     },
     {
       "level": "easy",
-      "emojis": "💧💃",
-      "answer": "Water",
-      "aliases": [],
-      "how": "Dancing to water = Water"
-    },
-    {
-      "level": "easy",
       "emojis": "🌍👸",
       "answer": "African Queen",
       "aliases": [],
@@ -98,27 +91,6 @@
       "answer": "Last Last",
       "aliases": [],
       "how": "The end, the end = Last Last"
-    },
-    {
-      "level": "medium",
-      "emojis": "🍂⬇️",
-      "answer": "Fall",
-      "aliases": [],
-      "how": "Falling leaves = Fall"
-    },
-    {
-      "level": "medium",
-      "emojis": "🏃💨",
-      "answer": "Rush",
-      "aliases": [],
-      "how": "Running in a rush = Rush"
-    },
-    {
-      "level": "medium",
-      "emojis": "🤒🔥",
-      "answer": "Fever",
-      "aliases": [],
-      "how": "Sick and burning up = Fever"
     },
     {
       "level": "medium",
@@ -192,13 +164,6 @@
     },
     {
       "level": "hard",
-      "emojis": "🦙🏔️",
-      "answer": "Peru",
-      "aliases": [],
-      "how": "A llama in the Andes = Peru"
-    },
-    {
-      "level": "hard",
       "emojis": "⚽🌍⏰",
       "answer": "Waka Waka",
       "aliases": ["waka waka this time for africa", "this time for africa"],
@@ -227,13 +192,6 @@
     },
     {
       "level": "hard",
-      "emojis": "🙋🙋🌍",
-      "answer": "We Are the World",
-      "aliases": [],
-      "how": "We (all of us) + the world = We Are the World"
-    },
-    {
-      "level": "hard",
       "emojis": "🛣️🔥",
       "answer": "Highway to Hell",
       "aliases": [],
@@ -245,6 +203,34 @@
       "answer": "Hotline Bling",
       "aliases": [],
       "how": "Hot + line (phone) + bling = Hotline Bling"
+    },
+    {
+      "level": "easy",
+      "emojis": "💃👑",
+      "answer": "Dancing Queen",
+      "aliases": [],
+      "how": "Dancing + a queen's crown = Dancing Queen"
+    },
+    {
+      "level": "easy",
+      "emojis": "🚀👨",
+      "answer": "Rocket Man",
+      "aliases": [],
+      "how": "Rocket + man = Rocket Man"
+    },
+    {
+      "level": "medium",
+      "emojis": "🤔📢",
+      "answer": "Thinking Out Loud",
+      "aliases": ["Thinking Out Aloud"],
+      "how": "Thinking + said out loud = Thinking Out Loud"
+    },
+    {
+      "level": "medium",
+      "emojis": "🙈💡",
+      "answer": "Blinding Lights",
+      "aliases": ["Blinding Light"],
+      "how": "Eyes covered from bright lights = Blinding Lights"
     }
   ]
 }
