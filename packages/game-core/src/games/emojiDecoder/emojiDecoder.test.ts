@@ -70,6 +70,34 @@ describe("emoji decoder", () => {
     expect(hard.kind === "puzzle" && hard.puzzle.help).toBe("none");
   });
 
+  it("shows a saying as dashes at every level, never as choices", () => {
+    for (const level of ["easy", "medium", "hard"] as const) {
+      const state = emojiDecoderGame.setup({
+        settings: { ...SETTINGS, theme: "sayings" },
+        players: [{ id: "ada", nickname: "ADA" }],
+        content: [
+          {
+            ...puzzle(level, 1),
+            category: "sayings",
+            answer: "Piece of cake",
+            emojis: "🧩🍰",
+          },
+        ],
+        seed: 2,
+        now: T0,
+      });
+      const stage = stageOf(state);
+      expect(stage.kind === "puzzle" && stage.puzzle.help, level).toBe("letters");
+      expect(
+        stage.kind === "puzzle" && stage.puzzle.help === "letters" && stage.puzzle.words,
+      ).toEqual([5, 2, 4]);
+      // Typed, not picked: any answer may be tried.
+      expect("rejected" in guess(state as EmojiDecoderSpeedState, "Easy peasy", START + 1000)).toBe(
+        false,
+      );
+    }
+  });
+
   it("never sends the answer while the puzzle is open", () => {
     const text = JSON.stringify(emojiDecoderGame.viewFor(setup(["hard"]), "ada"));
     expect(text).not.toContain("Lion King");
