@@ -876,6 +876,18 @@
   filter: drop-shadow(0 10px 16px rgb(0 0 0 / 45%));
 }
 
+/* A game with its own cover: the picture fills the frame. */
+.picker-art.cover {
+  overflow: hidden;
+}
+
+.picker-art.cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: none;
+}
+
 .picker-name {
   padding-inline: 4px;
   font-family: var(--display);

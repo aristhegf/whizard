@@ -22,6 +22,11 @@ export interface CatalogGame {
   /** The game's one category: a game is in exactly one, never two. */
   groups: [GameGroup];
   art: string;
+  /**
+   * A full 16:10 picture for the game's card, edge to edge, in place of the drawn landscape
+   * with `art` on it. `/art/covers/<id>.webp` (1280 wide) with a 640-wide `-640` beside it.
+   */
+  cover?: string;
   /** The glyph on the card's badge. */
   icon: IconName;
   /** Top and bottom of the card's colour wash. */
@@ -33,6 +38,12 @@ export interface CatalogGame {
 }
 
 /** Whether people can play it yet. */
+/** A cover's smaller copy, for small cards and phones: `/art/covers/x.webp` → `x-640.webp`. */
+export const coverSmall = (cover: string) => cover.replace(/\.webp$/, "-640.webp");
+
+/** Both of a cover's sizes, for an `<img srcSet>`. */
+export const coverSrcSet = (cover: string) => `${coverSmall(cover)} 640w, ${cover} 1280w`;
+
 export const isPlayable = (game: CatalogGame) => game.href !== null || !!game.starts;
 
 export const CATALOG: CatalogGame[] = [
@@ -56,6 +67,7 @@ export const CATALOG: CatalogGame[] = [
     players: "1-20 players",
     groups: ["puzzle"],
     art: "/art/games/jigsaw.webp",
+    cover: "/art/covers/jigsaw.webp",
     icon: "puzzle",
     colors: ["#ffb52c", "#3d1a6e"],
     href: "/games/jigsaw",
@@ -211,6 +223,7 @@ export const CATALOG: CatalogGame[] = [
     players: "4-12 players",
     groups: ["party"],
     art: "/art/games/impostor.webp",
+    cover: "/art/covers/impostor.webp",
     icon: "shield",
     colors: ["#5b3cf0", "#171456"],
     href: null,
