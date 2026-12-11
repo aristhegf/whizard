@@ -53,7 +53,7 @@ import { Tooltip } from "@/components/motion/tooltip";
 import { useAccount } from "./account";
 import { PingFriendsDialog } from "./FriendsScreen";
 import { ProfileDialog } from "./ProfileDialog";
-import { CATALOG, GAME_GROUPS, isPlayable, type CatalogGame } from "./catalog";
+import { CATALOG, GAME_GROUPS, coverSmall, isPlayable, type CatalogGame } from "./catalog";
 import { ConnectionsScreen } from "./games/connections/ConnectionsScreen";
 import {
   ConnectionsSettingsRows,
@@ -805,7 +805,10 @@ function Lobby({
     (jigsaw?.picture === "photo" && jigsaw.photo
       ? photoPicture(room.code, jigsaw.photo).src
       : jigsaw && JIGSAW_PICTURES.find((p) => p.id === jigsaw.picture)?.src) ||
+    game?.cover ||
     (game?.art ?? "/art/games/quiz.webp");
+  // A full picture (the jigsaw's own, or a game's cover) fills the frame; art sits in it.
+  const fullPicture = !!jigsaw || !!game?.cover;
   const summary = settingsSummary({
     gameId,
     settings,
@@ -850,14 +853,14 @@ function Lobby({
   );
 
   const gameArt = (
-    <span className={jigsaw ? "summary-art picture" : "summary-art"}>
+    <span className={fullPicture ? "summary-art picture" : "summary-art"}>
       <img src={art} alt="" />
     </span>
   );
 
   const gameCard = (className: string) => (
     <div className={`panel lobby-game ${className}`}>
-      <div className={jigsaw ? "game-cover picture" : "game-cover"} style={wash(game)}>
+      <div className={fullPicture ? "game-cover picture" : "game-cover"} style={wash(game)}>
         <img src={art} alt="" />
         {className !== "in-sheet" && changeTopic}
       </div>
@@ -1677,8 +1680,12 @@ function GameCarousel({ value, onPick }: { value: string; onPick: (game: string)
               style={wash(g)}
               onClick={() => onPick(g.id)}
             >
-              <span className="picker-art">
-                <img src={g.art} alt="" />
+              <span className={g.cover ? "picker-art cover" : "picker-art"}>
+                {g.cover ? (
+                  <img src={coverSmall(g.cover)} alt="" loading="lazy" />
+                ) : (
+                  <img src={g.art} alt="" />
+                )}
               </span>
               <span className="picker-name">{g.name}</span>
               <span className="picker-desc" id={`picker-desc-${g.id}`}>
