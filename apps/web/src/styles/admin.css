@@ -2279,3 +2279,88 @@
     animation: none;
   }
 }
+
+/* A person's name in the list: pressing it adds photos of them. */
+.eyes-person-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.eyes-person-name strong {
+  text-decoration: underline;
+  text-decoration-color: rgb(255 255 255 / 30%);
+  text-underline-offset: 3px;
+}
+
+.eyes-person-name:hover strong,
+.eyes-person-name:focus-visible strong {
+  text-decoration-color: #ffb52c;
+}
+
+.eyes-photo-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgb(255 181 44 / 14%);
+  color: #ffcf6b;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.eyes-admin-row.chosen {
+  border-radius: 12px;
+  background: rgb(255 181 44 / 8%);
+  box-shadow: 0 0 0 2px rgb(255 181 44 / 50%);
+}
+
+/* The person the form is adding photos to: all their photos, then the upload. */
+.eyes-person-photos {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 14px;
+}
+
+.eyes-back {
+  justify-self: start;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 14px;
+}
+
+.eyes-photo-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.eyes-photo-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.eyes-photo-list img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 10 / 3;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--night-tile);
+}

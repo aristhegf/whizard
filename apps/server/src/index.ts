@@ -1,4 +1,11 @@
-import { addWhoseEyes, deleteWhoseEyes, getWhoseEyesPicture, listWhoseEyes } from "./whoseEyes";
+import {
+  addWhoseEyes,
+  addWhoseEyesPhoto,
+  deleteWhoseEyes,
+  deleteWhoseEyesPhoto,
+  getWhoseEyesPicture,
+  listWhoseEyes,
+} from "./whoseEyes";
 import {
   DEFAULT_QUIZ_SETTINGS,
   gameModule,
@@ -354,6 +361,8 @@ const ROUTES: [Method, RegExp, Handler][] = [
   ["GET", /^\/api\/admin\/whose-eyes$/, listWhoseEyes],
   ["POST", /^\/api\/admin\/whose-eyes$/, addWhoseEyes],
   ["DELETE", /^\/api\/admin\/whose-eyes\/([^/]+)$/, deleteWhoseEyes],
+  ["POST", /^\/api\/admin\/whose-eyes\/([^/]+)\/photos$/, addWhoseEyesPhoto],
+  ["DELETE", /^\/api\/admin\/whose-eyes\/photos\/([^/]+)$/, deleteWhoseEyesPhoto],
   ["GET", /^\/api\/admin\/payments$/, getAdminPayments],
   ["POST", /^\/api\/admin\/payments$/, recordPayment],
   ["POST", /^\/api\/admin\/pro$/, giveProFree],

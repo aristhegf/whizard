@@ -1,5 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
-import { uploadedPeople } from "./whoseEyes";
+import { extraPhotos, uploadedPeople, withPictures } from "./whoseEyes";
 import { WHOSE_EYES_PEOPLE, drawContent, drawWhoseEyes } from "@whizard/content";
 import {
   applyGameAction,
@@ -583,8 +583,14 @@ export class Room extends DurableObject<Env> {
     }
 
     // Whose Eyes? draws from the starter set and the people admins added to the topic.
-    const uploaded =
-      request?.kind === "whose-eyes-people" ? await uploadedPeople(this.env, request.topic) : [];
+    // Each comes with one of their photos, picked at random from their own and any added since.
+    const [uploaded, extras] =
+      request?.kind === "whose-eyes-people"
+        ? await Promise.all([
+            uploadedPeople(this.env, request.topic),
+            extraPhotos(this.env, { topic: request.topic }),
+          ])
+        : [[], new Map()];
 
     let drawn: string[] = [];
     const started = await this.handleGame(ws, (state, playerId, now) =>
@@ -601,7 +607,7 @@ export class Room extends DurableObject<Env> {
             ...uploaded,
           ]);
           drawn = people.map((p) => p.id);
-          return people;
+          return withPictures(people, extras, seed);
         }
         const content = drawContent(
           req,
