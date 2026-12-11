@@ -5,6 +5,7 @@ import {
   deleteWhoseEyesPhoto,
   getWhoseEyesPicture,
   listWhoseEyes,
+  updateWhoseEyesNames,
 } from "./whoseEyes";
 import {
   DEFAULT_QUIZ_SETTINGS,
@@ -361,6 +362,7 @@ const ROUTES: [Method, RegExp, Handler][] = [
   ["GET", /^\/api\/admin\/whose-eyes$/, listWhoseEyes],
   ["POST", /^\/api\/admin\/whose-eyes$/, addWhoseEyes],
   ["DELETE", /^\/api\/admin\/whose-eyes\/([^/]+)$/, deleteWhoseEyes],
+  ["PATCH", /^\/api\/admin\/whose-eyes\/([^/]+)$/, updateWhoseEyesNames],
   ["POST", /^\/api\/admin\/whose-eyes\/([^/]+)\/photos$/, addWhoseEyesPhoto],
   ["DELETE", /^\/api\/admin\/whose-eyes\/photos\/([^/]+)$/, deleteWhoseEyesPhoto],
   ["GET", /^\/api\/admin\/payments$/, getAdminPayments],

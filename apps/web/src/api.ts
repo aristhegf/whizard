@@ -329,8 +329,16 @@ export const fetchAdminWhoseEyes = () =>
     "whose-eyes",
   );
 
+/**
+ * Adds someone new, or, when the name is someone already in the topic, adds the photo to them
+ * (with any new names of theirs): `added` says which.
+ */
 export const addWhoseEyesPerson = (input: WhoseEyesUpload) =>
-  adminPost<AdminWhoseEyesPerson>("whose-eyes", input);
+  adminPost<{ added: "person" | "photo"; person: AdminWhoseEyesPerson }>("whose-eyes", input);
+
+/** An uploaded person's other names, replacing the ones before. */
+export const updateWhoseEyesNames = (id: string, also: string[]) =>
+  adminPost<AdminWhoseEyesPerson>(`whose-eyes/${encodeURIComponent(id)}`, { also }, "PATCH");
 
 export const deleteWhoseEyesPerson = (id: string) =>
   adminPost<void>(`whose-eyes/${encodeURIComponent(id)}`, undefined, "DELETE");

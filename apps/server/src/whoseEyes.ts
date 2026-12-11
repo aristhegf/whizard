@@ -259,6 +259,58 @@ export function nameClash(
   return null;
 }
 
+/**
+ * Who a new person's name already belongs to in the topic, if anyone: their name typed as the
+ * new one would pass for it, or the other way round. A photo for them goes to that person.
+ */
+export function samePerson(
+  name: string,
+  others: readonly WhoseEyesPerson[],
+): WhoseEyesPerson | null {
+  return (
+    others.find(
+      (other) => matchesAnswer(name, other.answers) || matchesAnswer(other.name, [name]),
+    ) ?? null
+  );
+}
+
+/** Stores another photo of someone already in, starter set or upload. */
+async function insertPhoto(
+  env: Env,
+  userId: string,
+  person: WhoseEyesPerson,
+  [eyes, eyesType]: [Uint8Array, string],
+  [photo, photoType]: [Uint8Array, string],
+): Promise<WhoseEyesExtraPhoto> {
+  const id = randomKey().slice(0, 16);
+  const [eyesKey, photoKey] = [randomKey(), randomKey()];
+  const db = env.DB;
+  await db.batch([
+    db
+      .prepare(
+        `INSERT INTO whose_eyes_photos
+          (id, person_id, topic, eyes_key, eyes, eyes_type, photo_key, photo, photo_type,
+           created_at, created_by)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .bind(
+        id,
+        person.id,
+        person.topic,
+        eyesKey,
+        eyes,
+        eyesType,
+        photoKey,
+        photo,
+        photoType,
+        Date.now(),
+        userId,
+      ),
+    logAdmin(db, userId, "whose-eyes:photo-add", `${person.id}/${id}`),
+  ]);
+  return { id, eyes: PICTURE_PATH + eyesKey, photo: PICTURE_PATH + photoKey };
+}
+
 /** `POST /api/admin/whose-eyes`: adds a person with their two cropped pictures. */
 export async function addWhoseEyes(context: RequestContext): Promise<Response> {
   requireSameOrigin(context);
@@ -283,12 +335,38 @@ export async function addWhoseEyes(context: RequestContext): Promise<Response> {
     ...WHOSE_EYES_PEOPLE.filter((p) => p.topic === input.topic),
     ...(await uploadedPeople(env, input.topic)),
   ];
-  const clash = nameClash(answers, others);
+  const pictures: [[Uint8Array, string], [Uint8Array, string]] = [
+    [eyes, eyesType],
+    [photo, photoType],
+  ];
+
+  // Someone already in: the photo goes to them, and any new names of theirs with it.
+  const same = samePerson(input.name, others);
+  if (same) {
+    const added = await insertPhoto(env, user.id, same, ...pictures);
+    let person: WhoseEyesPerson = same;
+    if (same.id.startsWith("whose-eyes-up-")) {
+      const rest = others.filter((o) => o.id !== same.id);
+      const fresh = answers.filter((a) => !matchesAnswer(a, same.answers) && !nameClash([a], rest));
+      if (fresh.length > 0)
+        person = await saveAnswers(env, user.id, same, [...same.answers, ...fresh]);
+    }
+    return Response.json(
+      {
+        added: "photo",
+        person: { ...person, starter: !same.id.startsWith("whose-eyes-up-") },
+        photo: added,
+      },
+      { status: 201, headers: NO_STORE },
+    );
+  }
+
+  const clash = clashOf(answers, others);
   if (clash) {
     throw new HttpError(
       409,
       "name_clash",
-      `Those names are too close to ${clash}, who is already in this topic.`,
+      `“${clash.answer}” is too close to ${clash.person}, who is already in this topic. Leave it out.`,
     );
   }
 
@@ -327,9 +405,84 @@ export async function addWhoseEyes(context: RequestContext): Promise<Response> {
     .bind(id)
     .first<PersonRow>();
   return Response.json(
-    { ...personOf(row!), starter: false, photos: [] },
+    { added: "person", person: { ...personOf(row!), starter: false, photos: [] } },
     { status: 201, headers: NO_STORE },
   );
+}
+
+/** Which of these names passes for someone else in the topic, and whose it is, if any. */
+export function clashOf(
+  answers: readonly string[],
+  others: readonly WhoseEyesPerson[],
+): { answer: string; person: string } | null {
+  for (const answer of answers) {
+    const person = nameClash([answer], others);
+    if (person) return { answer, person };
+  }
+  return null;
+}
+
+/** Saves an uploaded person's names, the display name first, and gives them back as games see them. */
+async function saveAnswers(
+  env: Env,
+  userId: string,
+  person: WhoseEyesPerson,
+  answers: string[],
+): Promise<WhoseEyesPerson> {
+  const id = person.id.slice("whose-eyes-up-".length);
+  const db = env.DB;
+  await db.batch([
+    db
+      .prepare("UPDATE whose_eyes_people SET answers = ? WHERE id = ?")
+      .bind(JSON.stringify(answers), id),
+    logAdmin(db, userId, "whose-eyes:names", id),
+  ]);
+  return { ...person, answers };
+}
+
+const namesSchema = z.object({
+  /** Every other name that counts, besides the display name, replacing the ones before. */
+  also: z
+    .array(text(NAME_MAX, `Other names can be up to ${NAME_MAX} characters.`))
+    .max(ANSWERS_MAX, `Up to ${ANSWERS_MAX} other names.`),
+});
+
+/** `PATCH /api/admin/whose-eyes/:id`: an uploaded person's other names. */
+export async function updateWhoseEyesNames(context: RequestContext): Promise<Response> {
+  requireSameOrigin(context);
+  const { user } = await requireAdmin(context);
+  const { env } = context;
+  const personId = decodeURIComponent(context.params[0] ?? "");
+  const person = await personById(env, personId);
+  if (!person) throw new HttpError(404, "not_found", "That person isn’t in Whose Eyes?.");
+  if (!personId.startsWith("whose-eyes-up-")) {
+    throw new HttpError(403, "starter", "The starter set’s names ship with the site.");
+  }
+  let body: unknown;
+  try {
+    body = await context.request.json();
+  } catch {
+    throw new HttpError(400, "bad_request", "That wasn’t valid JSON.");
+  }
+  const parsed = namesSchema.safeParse(body);
+  if (!parsed.success) {
+    throw new HttpError(400, "invalid_names", parsed.error.issues[0]?.message ?? "Check them.");
+  }
+  const also = [...new Set(parsed.data.also)].filter((a) => a !== person.name);
+  const others = [
+    ...WHOSE_EYES_PEOPLE.filter((p) => p.topic === person.topic),
+    ...(await uploadedPeople(env, person.topic)),
+  ].filter((o) => o.id !== person.id);
+  const clash = clashOf(also, others);
+  if (clash) {
+    throw new HttpError(
+      409,
+      "name_clash",
+      `“${clash.answer}” is too close to ${clash.person}, who is already in this topic.`,
+    );
+  }
+  const saved = await saveAnswers(env, user.id, person, [person.name, ...also]);
+  return Response.json(saved, { headers: NO_STORE });
 }
 
 const photoSchema = z.object({
@@ -366,39 +519,13 @@ export async function addWhoseEyesPhoto(context: RequestContext): Promise<Respon
   if (!parsed.success) {
     throw new HttpError(400, "invalid_photo", parsed.error.issues[0]?.message ?? "Check it.");
   }
-  const [eyes, eyesType] = decodePicture(parsed.data.eyes, EYES_MAX_BYTES, "eyes picture");
-  const [photo, photoType] = decodePicture(parsed.data.photo, PHOTO_MAX_BYTES, "photo");
-  const id = randomKey().slice(0, 16);
-  const [eyesKey, photoKey] = [randomKey(), randomKey()];
-  const db = env.DB;
-  await db.batch([
-    db
-      .prepare(
-        `INSERT INTO whose_eyes_photos
-          (id, person_id, topic, eyes_key, eyes, eyes_type, photo_key, photo, photo_type,
-           created_at, created_by)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      )
-      .bind(
-        id,
-        person.id,
-        person.topic,
-        eyesKey,
-        eyes,
-        eyesType,
-        photoKey,
-        photo,
-        photoType,
-        Date.now(),
-        user.id,
-      ),
-    logAdmin(db, user.id, "whose-eyes:photo-add", `${person.id}/${id}`),
-  ]);
-  const added: WhoseEyesExtraPhoto = {
-    id,
-    eyes: PICTURE_PATH + eyesKey,
-    photo: PICTURE_PATH + photoKey,
-  };
+  const added = await insertPhoto(
+    env,
+    user.id,
+    person,
+    decodePicture(parsed.data.eyes, EYES_MAX_BYTES, "eyes picture"),
+    decodePicture(parsed.data.photo, PHOTO_MAX_BYTES, "photo"),
+  );
   return Response.json(added, { status: 201, headers: NO_STORE });
 }
 
