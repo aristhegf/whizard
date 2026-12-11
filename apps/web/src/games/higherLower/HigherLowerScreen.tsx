@@ -235,9 +235,11 @@ function Card({
       <p className={`hl-value${value === null ? " hidden" : ""}`} aria-live="off">
         {value ?? "?"}
       </p>
-      <p className="hl-year">
-        <span className="pill">{card.year}</span>
-      </p>
+      {card.year !== null && (
+        <p className="hl-year">
+          <span className="pill">{card.year}</span>
+        </p>
+      )}
       {source && <p className="hl-source">Source: {source}</p>}
     </article>
   );
