@@ -12,6 +12,8 @@ import {
   IMPOSTOR_GUESS_OPTIONS,
   type ImpostorPack,
   type ImpostorWord,
+  type HigherLowerCategory,
+  type HigherLowerRound,
   type HowWellPack,
   type HowWellQuestion,
   type WhoseEyesPerson,
@@ -48,6 +50,12 @@ import popCulture from "./questions/pop-culture.json";
 import quran from "./questions/quran.json";
 import science from "./questions/science.json";
 import connectionsFile from "./connections/puzzles.json";
+import hlCountries from "./higherLower/countries.json";
+import hlFootball from "./higherLower/football.json";
+import hlMovies from "./higherLower/movies.json";
+import hlMusic from "./higherLower/music.json";
+import hlNigeria from "./higherLower/nigeria.json";
+import hlScience from "./higherLower/science.json";
 import emojiFood from "./emojiDecoder/food.json";
 import emojiMovies from "./emojiDecoder/movies.json";
 import emojiNaija from "./emojiDecoder/naija.json";
@@ -68,6 +76,7 @@ import mostLikelyToFile from "./prompts/most-likely-to.json";
 import whoseEyesFile from "./whoseEyes/people.json";
 import {
   storedConnectionsSchema,
+  storedHigherLowerDeckSchema,
   storedEmojiFileSchema,
   storedHowWellSchema,
   storedCategoryListSchema,
@@ -78,6 +87,8 @@ import {
   storedWhoseEyesSchema,
   storedWordSchema,
   type StoredConnections,
+  type StoredHigherLowerCard,
+  type StoredHigherLowerDeck,
   type StoredHowWell,
   type StoredImpostorWord,
   type StoredMostLikelyToPrompt,
@@ -153,6 +164,19 @@ export const HOW_WELL_QUESTIONS: readonly StoredHowWell[] = Object.values(HOW_WE
   (file) => z.array(storedHowWellSchema).parse(file),
 );
 
+/** Higher or Lower's decks, one file per category. */
+export const HIGHER_LOWER_FILES: Record<Exclude<HigherLowerCategory, "mixed">, unknown> = {
+  countries: hlCountries,
+  football: hlFootball,
+  music: hlMusic,
+  movies: hlMovies,
+  nigeria: hlNigeria,
+  science: hlScience,
+};
+
+export const HIGHER_LOWER_DECKS: readonly StoredHigherLowerDeck[] = Object.values(
+  HIGHER_LOWER_FILES,
+).flatMap((file) => z.array(storedHigherLowerDeckSchema).parse(file));
 /** Where Whose Eyes? pictures are served from: the web app's public folder. */
 export const WHOSE_EYES_ART_PATH = "/art/whose-eyes/";
 
@@ -502,6 +526,84 @@ export function drawHowWell(
   return shuffled(leastUsed(pool, rng, options).slice(0, count), rng);
 }
 
+/** Rounds in a row from one deck before the chain moves to another: alone, and in Mixed. */
+const HIGHER_LOWER_RUN = 6;
+const HIGHER_LOWER_MIXED_RUN = 4;
+
+/** Whether two cards make a fair round: different values, far enough apart to call. */
+export function fairPair(
+  deck: StoredHigherLowerDeck,
+  a: StoredHigherLowerCard,
+  b: StoredHigherLowerCard,
+) {
+  if (a.value === b.value) return false;
+  if (deck.years) return true;
+  return Math.max(a.value, b.value) / Math.min(a.value, b.value) >= deck.minRatio;
+}
+
+/** How alike two values are, 0 for the same: close ones make the best rounds. */
+function distance(deck: StoredHigherLowerDeck, a: number, b: number) {
+  return deck.years ? Math.abs(a - b) / 15 : Math.abs(Math.log(a / b)) / Math.log(3);
+}
+
+/**
+ * Higher or Lower's rounds as one chain: each round's hidden card is the next round's open one.
+ * A run of rounds keeps to one deck, the next card picked from the least used ones close in
+ * value (within about three times, or fifteen years) wherever there is one, never an equal
+ * value, then the chain starts afresh in another deck. One category's decks take turns; Mixed
+ * takes every category's in turn. No card is used twice in a game.
+ */
+export function drawHigherLower(
+  category: HigherLowerCategory,
+  count: number,
+  seed: number,
+  options: DrawOptions = {},
+  decks: readonly StoredHigherLowerDeck[] = HIGHER_LOWER_DECKS,
+): HigherLowerRound[] {
+  const rng = seededRng(seed);
+  const pool = shuffled(
+    decks.filter((d) => category === "mixed" || d.category === category),
+    rng,
+  );
+  const run = category === "mixed" ? HIGHER_LOWER_MIXED_RUN : HIGHER_LOWER_RUN;
+  const used = new Set<string>();
+  const rounds: HigherLowerRound[] = [];
+  let idle = 0;
+  for (let turn = 0; rounds.length < count && idle < pool.length; turn++) {
+    const deck = pool[turn % pool.length]!;
+    const metric = {
+      id: deck.id,
+      label: deck.label,
+      prefix: deck.prefix,
+      suffix: deck.suffix,
+      higher: deck.higher,
+      lower: deck.lower,
+      years: deck.years,
+    };
+    const fresh = leastUsed(
+      deck.cards.filter((c) => !used.has(c.id)),
+      rng,
+      options,
+    );
+    let a = fresh.find((card) => fresh.some((b) => fairPair(deck, card, b)));
+    let added = 0;
+    while (a && added < run && rounds.length < count) {
+      used.add(a.id);
+      const from = a;
+      const fair = fresh.filter((c) => !used.has(c.id) && fairPair(deck, from, c));
+      const near = fair.filter((c) => distance(deck, from.value, c.value) <= 1);
+      const b = (near.length > 0 ? near : fair)[0];
+      if (!b) break;
+      used.add(b.id);
+      rounds.push({ id: b.id, metric, a: from, b });
+      added++;
+      a = b;
+    }
+    idle = added > 0 ? 0 : idle + 1;
+  }
+  return rounds;
+}
+
 /**
  * Whose Eyes?' famous people, one a round from the topic, never the same one twice in a game,
  * the least seen first as with questions.
@@ -591,6 +693,8 @@ export function drawContent(
       return drawImpostorWords(request.pack, request.count, seed, options);
     case "how-well-questions":
       return drawHowWell(request.pack, request.count, seed, options);
+    case "higher-lower-rounds":
+      return drawHigherLower(request.category, request.count, seed, options);
     case "whose-eyes-people":
       return drawWhoseEyes(request.topic, request.count, seed, options);
     case "emoji-puzzles":

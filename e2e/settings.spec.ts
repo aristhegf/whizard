@@ -164,7 +164,7 @@ for (const viewport of [
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Brain Games");
     // Logic, Connections and Mind Reader.
     await expect(page.getByRole("list", { name: "Brain Games" }).getByRole("listitem")).toHaveCount(
-      3,
+      4,
     );
   });
 }
