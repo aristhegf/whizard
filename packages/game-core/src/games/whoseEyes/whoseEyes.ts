@@ -27,6 +27,8 @@ import {
 export const WHOSE_EYES_INTRO_MS = 3000;
 /** How long the whole photo and the name stay up. */
 export const WHOSE_EYES_REVEAL_MS = 6000;
+/** With the faces kept for the end: how long the round's result shows before the next one. */
+export const WHOSE_EYES_RESULT_MS = 1500;
 /** A right answer: the whole window scores the floor, an instant one the top. */
 export const WHOSE_EYES_POINTS_MIN = 500;
 export const WHOSE_EYES_POINTS_MAX = 1000;
@@ -145,7 +147,30 @@ export type WhoseEyesStage =
       firstId: string | null;
       endsAt: number;
     }
+  /**
+   * With the faces kept for the end: how the round went, without the name or the photo, for a
+   * moment before the next round.
+   */
+  | {
+      kind: "result";
+      round: number;
+      role: WhoseEyesRole;
+      results: WhoseEyesResult[];
+      firstId: string | null;
+      endsAt: number;
+    }
   | { kind: "done" };
+
+/** One round's face, for the results: everyone sees them all once the game is over. */
+export interface WhoseEyesRecap {
+  name: string;
+  eyes: string;
+  photo: string;
+  credit: WhoseEyesCredit;
+  firstId: string | null;
+  /** How it went for this player; null if they weren't in that round. */
+  mine: { correct: boolean; points: number } | null;
+}
 
 export interface WhoseEyesView {
   game: "whose-eyes";
@@ -161,6 +186,10 @@ export interface WhoseEyesView {
   standings: WhoseEyesStanding[];
   playerCount: number;
   final: boolean;
+  /** When the faces are shown: after each round, or all at the end. */
+  reveal: WhoseEyesSettings["reveal"];
+  /** Every round's face, once the game is over; null until then. */
+  recap: WhoseEyesRecap[] | null;
 }
 
 const reject = (message: string): Rejection => ({ rejected: message });
@@ -248,7 +277,8 @@ function resolve(state: WhoseEyesState, now: number): WhoseEyesState {
     ...state,
     history: [...state.history.slice(0, -1), { ...round, over: true, players, points }],
     phase: "reveal",
-    revealEndsAt: now + WHOSE_EYES_REVEAL_MS,
+    revealEndsAt:
+      now + (state.settings.reveal === "end" ? WHOSE_EYES_RESULT_MS : WHOSE_EYES_REVEAL_MS),
   };
 }
 
@@ -308,6 +338,37 @@ export function standingsOf(state: WhoseEyesState): WhoseEyesStanding[] {
 
 // Views --------------------------------------------------------------------------------------
 
+/** Everyone's go at a round that's over: whether they got it, how fast, and what it scored. */
+const resultsOf = (round: WhoseEyesRound): WhoseEyesResult[] =>
+  round.players.map((id) => {
+    const solvedMs = round.attempts[id]?.solvedMs ?? null;
+    return {
+      playerId: id,
+      correct: solvedMs !== null,
+      usedMs: solvedMs,
+      points: round.points[id] ?? 0,
+    };
+  });
+
+/** Every round's face and how it went for this player, for the results. */
+function recapFor(state: WhoseEyesState, playerId: string): WhoseEyesRecap[] {
+  return state.history
+    .filter((round) => round.over)
+    .map((round) => ({
+      name: round.person.name,
+      eyes: round.person.eyes,
+      photo: round.person.photo,
+      credit: round.person.credit,
+      firstId: round.solvedOrder[0] ?? null,
+      mine: round.players.includes(playerId)
+        ? {
+            correct: round.attempts[playerId]?.solvedMs != null,
+            points: round.points[playerId] ?? 0,
+          }
+        : null,
+    }));
+}
+
 function stageFor(state: WhoseEyesState, playerId: string): WhoseEyesStage {
   const round = state.history.at(-1);
   if (state.finishedAt !== null || !round) return { kind: "done" };
@@ -315,25 +376,25 @@ function stageFor(state: WhoseEyesState, playerId: string): WhoseEyesStage {
   const player = state.players.find((p) => p.id === playerId);
 
   if (state.phase === "reveal") {
+    const results = resultsOf(round);
+    const role = round.players.includes(playerId) ? "player" : "spectator";
+    const firstId = round.solvedOrder[0] ?? null;
+    const endsAt = state.revealEndsAt ?? 0;
+    // Kept for the end: how it went, but not who it was.
+    if (state.settings.reveal === "end") {
+      return { kind: "result", round: index, role, results, firstId, endsAt };
+    }
     return {
       kind: "reveal",
       round: index,
-      role: round.players.includes(playerId) ? "player" : "spectator",
+      role,
       name: round.person.name,
       eyes: round.person.eyes,
       photo: round.person.photo,
       credit: round.person.credit,
-      results: round.players.map((id) => {
-        const solvedMs = round.attempts[id]?.solvedMs ?? null;
-        return {
-          playerId: id,
-          correct: solvedMs !== null,
-          usedMs: solvedMs,
-          points: round.points[id] ?? 0,
-        };
-      }),
-      firstId: round.solvedOrder[0] ?? null,
-      endsAt: state.revealEndsAt ?? 0,
+      results,
+      firstId,
+      endsAt,
     };
   }
 
@@ -375,6 +436,8 @@ function viewFor(state: WhoseEyesState, playerId: string): WhoseEyesView {
     standings,
     playerCount: state.players.length,
     final: state.finishedAt !== null,
+    reveal: state.settings.reveal,
+    recap: state.finishedAt !== null ? recapFor(state, playerId) : null,
   };
 }
 

@@ -2200,8 +2200,8 @@
 
 .eyes-crop-frame {
   position: relative;
-  width: 100%;
-  max-height: 60vh;
+  /* Its width and shape come from the photo (inline): never stretched, never too tall. */
+  margin-inline: auto;
   overflow: hidden;
   border-radius: 14px;
   cursor: grab;
@@ -2224,9 +2224,22 @@
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: fill;
-  filter: brightness(0.45);
+  filter: brightness(0.35);
   pointer-events: none;
+}
+
+/* The 4:5 photo shown after the round: lighter than the rest, with a dashed edge. */
+.eyes-crop-photo {
+  position: absolute;
+  border: 2px dashed rgb(255 255 255 / 85%);
+  border-radius: 6px;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  transition:
+    left 240ms ease-out,
+    top 240ms ease-out,
+    width 240ms ease-out,
+    height 240ms ease-out;
 }
 
 /* Everything outside the eyes is dimmed, so the strip reads as players will see it. */
@@ -2255,12 +2268,13 @@
 }
 
 /* Once the admin has hold of it, the box follows the pointer without lag. */
-.eyes-crop-frame:active .eyes-crop-box {
+.eyes-crop-frame:active :is(.eyes-crop-box, .eyes-crop-photo) {
   transition: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .eyes-crop-box {
+  .eyes-crop-box,
+  .eyes-crop-photo {
     transition: none;
     animation: none;
   }

@@ -7,6 +7,8 @@ import {
   clampBox,
   eyesBoxAt,
   eyesBoxFromEyes,
+  MIN_PHOTO_WIDTH,
+  photoBoxAt,
   initialEyesBox,
   photoBoxFor,
   type Box,
@@ -85,5 +87,21 @@ describe("eyes crop from a face detector", () => {
     const box = eyesBoxFromEyes({ x: 20, y: 30 }, { x: 120, y: 30 }, 800, 600);
     expect(box.x).toBe(0);
     expect(box.y).toBe(0);
+  });
+});
+
+describe("the reveal photo box", () => {
+  it("is 4:5, centred where asked, and inside the picture", () => {
+    const box = photoBoxAt(500, 400, 400, 1000, 1000);
+    expect(box.width / box.height).toBeCloseTo(PHOTO_ASPECT);
+    expect(box.x + box.width / 2).toBeCloseTo(500);
+    expect(box.y + box.height / 2).toBeCloseTo(400);
+    const edge = photoBoxAt(10, 990, 400, 1000, 1000);
+    expect(inside(edge, 1000, 1000)).toBe(true);
+  });
+
+  it("never grows past the picture nor shrinks below the minimum", () => {
+    expect(photoBoxAt(500, 500, 5000, 1000, 600).height).toBeCloseTo(600);
+    expect(photoBoxAt(500, 500, 10, 1000, 1000).width).toBe(MIN_PHOTO_WIDTH);
   });
 });

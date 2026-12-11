@@ -117,6 +117,38 @@ test("Speed with two: the first right name takes the round and ends it", async (
   await expect(ada.getByLabel("Who got it")).toContainText("Tolu");
 });
 
+test("faces at the end: rounds run straight on, then every face is shown with the results", async ({
+  page,
+}) => {
+  await openWhoseEyes(page, "Ada");
+  await openSettings(page);
+  await chooseSetting(page, "Topic", "nollywood");
+  await chooseSetting(page, "Rounds", "5");
+  await chooseSetting(page, "Faces", "end");
+  await closeSheet(page);
+  await expect(page.locator(".summary")).toContainText("faces at the end");
+  await page.getByRole("button", { name: /play solo/i }).press("Enter");
+
+  const named: string[] = [];
+  for (let round = 1; round <= 5; round++) {
+    await expect(page.getByText(`Round ${round} of 5`)).toBeVisible({ timeout: 12_000 });
+    const person = await whoIsShown(page);
+    named.push(person.name);
+    await guess(page, person.name);
+    // How it went, but not who it was: no name, no photo.
+    await expect(page.getByText("Who it was comes at the end.")).toBeVisible({ timeout: 8_000 });
+    await expect(page.locator(".eyes-photo-card")).toHaveCount(0);
+    await expect(page.locator("body")).not.toContainText(person.name);
+  }
+  await expect(page.getByRole("heading", { name: "Whose Eyes? Results" })).toBeVisible({
+    timeout: 12_000,
+  });
+  const faces = page.locator(".eyes-recap-grid li");
+  await expect(faces).toHaveCount(5);
+  for (const name of named) await expect(page.locator(".eyes-recap")).toContainText(name);
+  await expect(page.locator(".eyes-recap-grid li.got")).toHaveCount(5);
+});
+
 test("an admin adds a famous person from a photo, and takes them out again", async ({
   browser,
 }) => {
@@ -158,9 +190,35 @@ test("an admin adds a famous person from a photo, and takes them out again", asy
   expect(found.y).toBeLessThan(0.55);
   // Scrolling over it resizes it.
   const before = (await eyesBox.boundingBox())!.width;
-  await frame.hover();
+  const eb = (await eyesBox.boundingBox())!;
+  await page.mouse.move(eb.x + eb.width / 2, eb.y + eb.height / 2);
   await page.mouse.wheel(0, -300);
   await expect.poll(async () => (await eyesBox.boundingBox())!.width).toBeGreaterThan(before);
+
+  // The 4:5 photo shown after the round is framed around the eyes, and can be dragged on its own.
+  const photoBox = page.locator(".eyes-crop-photo");
+  // The whole cropper in view, so the pointer can reach every part of it.
+  await frame.evaluate((el) => el.scrollIntoView({ block: "start" }));
+  const pb = (await photoBox.boundingBox())!;
+  expect(pb.width / pb.height).toBeCloseTo(4 / 5, 1);
+  // The photo isn't stretched: the area keeps the picture's own shape (640 by 800).
+  const fb = (await frame.boundingBox())!;
+  expect(fb.width / fb.height).toBeCloseTo(640 / 800, 1);
+  // This photo is 4:5 already, so the frame fills it: scroll over the frame to shrink it first.
+  await page.mouse.move(pb.x + pb.width / 2, pb.y + 20);
+  for (let i = 0; i < 4; i++) await page.mouse.wheel(0, 200);
+  await expect.poll(async () => (await photoBox.boundingBox())!.width).toBeLessThan(pb.width);
+  await page.waitForTimeout(400); // the frame glides to its new size
+  const small = (await photoBox.boundingBox())!;
+  const eyesBefore = (await eyesBox.boundingBox())!;
+  // Hold it above the eyes (inside the frame, outside the eyes box) and drag it down.
+  await page.mouse.move(small.x + small.width / 2, small.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(small.x + small.width / 2, small.y + 50, { steps: 4 });
+  await page.mouse.up();
+  await expect.poll(async () => (await photoBox.boundingBox())!.y).toBeGreaterThan(small.y);
+  // The eyes stay where they were.
+  expect((await eyesBox.boundingBox())!.y).toBeCloseTo(eyesBefore.y, 0);
 
   // No face to find: the box stays on its guess, ready to drag.
   await page.locator('input[type="file"]').setInputFiles("e2e/fixtures/photo.jpg");

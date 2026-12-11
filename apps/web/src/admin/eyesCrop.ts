@@ -82,3 +82,22 @@ export function eyesBoxFromEyes(
   const cy = (a.y + b.y) / 2 - gap * 0.12;
   return eyesBoxAt(cx, cy, gap * EYES_SPAN, width, height);
 }
+
+/** The smallest reveal photo allowed, so it isn't blown up from a few pixels. */
+export const MIN_PHOTO_WIDTH = 160;
+
+/** A 4:5 reveal photo box of the given width (kept to the picture), centred on a point. */
+export function photoBoxAt(
+  cx: number,
+  cy: number,
+  boxWidth: number,
+  width: number,
+  height: number,
+): Box {
+  const w = Math.max(
+    Math.min(boxWidth, width, height * PHOTO_ASPECT),
+    Math.min(MIN_PHOTO_WIDTH, width, height * PHOTO_ASPECT),
+  );
+  const h = w / PHOTO_ASPECT;
+  return clampBox({ x: cx - w / 2, y: cy - h / 2, width: w, height: h }, width, height);
+}

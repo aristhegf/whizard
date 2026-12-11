@@ -271,3 +271,97 @@
 .eyes-main .play-stage.fit-board .play-area {
   align-items: center;
 }
+
+/* With the faces kept for the end: a note under the round's result. */
+.eyes-later {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* The results: every face from the game, with the name, and whether you got it. */
+.eyes-recap {
+  width: min(100%, 1180px);
+  margin: 28px auto 0;
+  padding: 0 16px;
+}
+
+.eyes-recap-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  font-size: 1.3rem;
+}
+
+.eyes-recap-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 480px) {
+  .eyes-recap-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
+.eyes-recap-grid li {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--night-tile);
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 10%);
+}
+
+.eyes-recap-grid li.got {
+  box-shadow: 0 0 0 2px var(--ok);
+}
+
+.eyes-recap-grid img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+
+.eyes-recap-name {
+  padding: 8px 10px 2px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.eyes-recap-mark {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgb(10 4 30 / 78%);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.got .eyes-recap-mark {
+  background: var(--ok);
+  color: #062b1d;
+}
+
+.eyes-recap-credit {
+  padding: 0 10px 8px;
+  color: var(--dim);
+  font-size: 0.62rem;
+  line-height: 1.3;
+}

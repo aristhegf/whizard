@@ -12,6 +12,7 @@ import {
   WHOSE_EYES_MAX_TRIES,
   WHOSE_EYES_POINTS_MAX,
   WHOSE_EYES_POINTS_MIN,
+  WHOSE_EYES_RESULT_MS,
   WHOSE_EYES_REVEAL_MS,
   whoseEyesGame,
   whoseEyesPoints,
@@ -25,6 +26,7 @@ const CLASSIC: WhoseEyesSettings = {
   topic: "nigerian-music",
   rounds: 5,
   answerSeconds: 10,
+  reveal: "each",
 };
 const SPEED: WhoseEyesSettings = { ...CLASSIC, mode: "speed" };
 const ANSWER_MS = CLASSIC.answerSeconds * 1000;
@@ -258,6 +260,44 @@ describe("whose eyes", () => {
     expect(state.phase).toBe("reveal");
     state = whoseEyesGame.onPlayerLeft(state, "ada", state.answerStartsAt + 3000);
     expect(whoseEyesGame.isFinished(state)).toBe(true);
+  });
+
+  it("keeps the faces for the end when asked: a moment's result, then the next round", () => {
+    let state = tick(setup(["ada", "bo"], { ...CLASSIC, reveal: "end" }), T0 + WHOSE_EYES_INTRO_MS);
+    state = guess(state, "ada", "Burna");
+    state = tick(state, state.answerEndsAt);
+    const result = viewOf(state, "ada").stage;
+    expect(result).toMatchObject({ kind: "result", firstId: "ada" });
+    // Neither the name nor the photo yet.
+    expect(JSON.stringify(viewOf(state, "bo"))).not.toContain("Burna");
+    expect(JSON.stringify(viewOf(state, "bo"))).not.toContain("/photo/0.webp");
+    expect(state.revealEndsAt).toBe(state.answerEndsAt + WHOSE_EYES_RESULT_MS);
+    state = tick(state, state.revealEndsAt!);
+    expect(viewOf(state, "ada").stage.kind).toBe("intro");
+  });
+
+  it("shows every face, and how each went, once the game is over", () => {
+    let state = setup(["ada"], { ...CLASSIC, rounds: 5, reveal: "end" });
+    for (let round = 0; round < 5; round++) {
+      state = tick(state, state.answerStartsAt);
+      if (round % 2 === 0)
+        state = guess(state, "ada", NAMES[round]![0]!, state.answerStartsAt + 500);
+      else state = tick(state, state.answerEndsAt);
+      state = tick(state, state.revealEndsAt!);
+    }
+    expect(whoseEyesGame.isFinished(state)).toBe(true);
+    const { recap } = viewOf(state, "ada");
+    expect(recap).toHaveLength(5);
+    expect(recap![0]).toMatchObject({ name: "Burna Boy", photo: "/photo/0.webp" });
+    expect(recap!.map((r) => r.mine?.correct)).toEqual([true, false, true, false, true]);
+    // Nothing until then.
+    expect(viewOf(setup(), "ada").recap).toBeNull();
+  });
+
+  it("shows the faces after each round unless told otherwise, as rooms made before did", () => {
+    const { reveal, ...older } = DEFAULT_WHOSE_EYES_SETTINGS;
+    void reveal;
+    expect(whoseEyesSettingsSchema.parse(older).reveal).toBe("each");
   });
 
   it("scores between the floor and the top", () => {
