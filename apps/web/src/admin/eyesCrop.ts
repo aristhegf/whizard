@@ -63,3 +63,41 @@ export function photoBoxFor(eyes: Box, width: number, height: number): Box {
   const cy = eyes.y + eyes.height / 2;
   return clampBox({ x: cx - w / 2, y: cy - h * 0.4, width: w, height: h }, width, height);
 }
+
+/** How wide the strip is next to the gap between the eyes: they sit about 30% in from each end. */
+export const EYES_SPAN = 2.5;
+
+/**
+ * The strip around two eyes a face detector found: centred between them, a little above, so
+ * the eyebrows are in and the nose stays out, and as wide as `EYES_SPAN` gaps.
+ */
+export function eyesBoxFromEyes(
+  a: { x: number; y: number },
+  b: { x: number; y: number },
+  width: number,
+  height: number,
+): Box {
+  const gap = Math.hypot(a.x - b.x, a.y - b.y);
+  const cx = (a.x + b.x) / 2;
+  const cy = (a.y + b.y) / 2 - gap * 0.12;
+  return eyesBoxAt(cx, cy, gap * EYES_SPAN, width, height);
+}
+
+/** The smallest reveal photo allowed, so it isn't blown up from a few pixels. */
+export const MIN_PHOTO_WIDTH = 160;
+
+/** A 4:5 reveal photo box of the given width (kept to the picture), centred on a point. */
+export function photoBoxAt(
+  cx: number,
+  cy: number,
+  boxWidth: number,
+  width: number,
+  height: number,
+): Box {
+  const w = Math.max(
+    Math.min(boxWidth, width, height * PHOTO_ASPECT),
+    Math.min(MIN_PHOTO_WIDTH, width, height * PHOTO_ASPECT),
+  );
+  const h = w / PHOTO_ASPECT;
+  return clampBox({ x: cx - w / 2, y: cy - h / 2, width: w, height: h }, width, height);
+}

@@ -3,6 +3,7 @@ import {
   WHOSE_EYES_TOPIC_IDS,
   WHOSE_EYES_TOPICS,
   matchesAnswer,
+  seededRng,
   type WhoseEyesPerson,
   type WhoseEyesTopic,
 } from "@whizard/game-core";
@@ -94,10 +95,16 @@ export async function uploadedPeople(env: Env, topic: string): Promise<WhoseEyes
 export async function getWhoseEyesPicture({ env, params }: RequestContext): Promise<Response> {
   const key = params[0] ?? "";
   if (!KEY.test(key)) throw new HttpError(404, "not_found", "No such picture.");
+  // A person's own pictures, or one of the photos added to them later.
   const row = await env.DB.prepare(
     `SELECT CASE WHEN eyes_key = ?1 THEN eyes ELSE photo END AS data,
             CASE WHEN eyes_key = ?1 THEN eyes_type ELSE photo_type END AS type
-       FROM whose_eyes_people WHERE eyes_key = ?1 OR photo_key = ?1`,
+       FROM whose_eyes_people WHERE eyes_key = ?1 OR photo_key = ?1
+     UNION ALL
+     SELECT CASE WHEN eyes_key = ?1 THEN eyes ELSE photo END AS data,
+            CASE WHEN eyes_key = ?1 THEN eyes_type ELSE photo_type END AS type
+       FROM whose_eyes_photos WHERE eyes_key = ?1 OR photo_key = ?1
+     LIMIT 1`,
   )
     .bind(key)
     .first<{ data: ArrayBuffer | Uint8Array | number[]; type: string }>();
@@ -113,9 +120,78 @@ export async function getWhoseEyesPicture({ env, params }: RequestContext): Prom
   });
 }
 
+/** A photo added to a person after they were: their eyes and the reveal photo, by URL. */
+export interface WhoseEyesExtraPhoto {
+  id: string;
+  eyes: string;
+  photo: string;
+}
+
+/** The photos added to people, by person id: every person in a topic, or just one person. */
+export async function extraPhotos(
+  env: Env,
+  where: { topic: string } | { personId: string } | "all",
+): Promise<Map<string, WhoseEyesExtraPhoto[]>> {
+  const byPerson = new Map<string, WhoseEyesExtraPhoto[]>();
+  try {
+    const sql = "SELECT id, person_id, eyes_key, photo_key FROM whose_eyes_photos";
+    const statement =
+      where === "all"
+        ? env.DB.prepare(`${sql} ORDER BY created_at`)
+        : "topic" in where
+          ? env.DB.prepare(`${sql} WHERE topic = ? ORDER BY created_at`).bind(where.topic)
+          : env.DB.prepare(`${sql} WHERE person_id = ? ORDER BY created_at`).bind(where.personId);
+    const { results } = await statement.all<{
+      id: string;
+      person_id: string;
+      eyes_key: string;
+      photo_key: string;
+    }>();
+    for (const row of results) {
+      const list = byPerson.get(row.person_id) ?? [];
+      list.push({
+        id: row.id,
+        eyes: PICTURE_PATH + row.eyes_key,
+        photo: PICTURE_PATH + row.photo_key,
+      });
+      byPerson.set(row.person_id, list);
+    }
+  } catch (error) {
+    // A game still starts with everyone's own photo if D1 can't be read.
+    console.error("whose eyes photos", error);
+  }
+  return byPerson;
+}
+
+/**
+ * Each drawn person with one of their photos, picked at random from their own and any added
+ * since, so the same face comes round looking different. Added photos carry no credit.
+ */
+export function withPictures(
+  people: readonly WhoseEyesPerson[],
+  extras: ReadonlyMap<string, readonly WhoseEyesExtraPhoto[]>,
+  seed: number,
+): WhoseEyesPerson[] {
+  const rng = seededRng(seed);
+  return people.map((person) => {
+    const more = extras.get(person.id) ?? [];
+    const pick = Math.floor(rng() * (more.length + 1));
+    if (pick === 0) return person;
+    const photo = more[pick - 1]!;
+    return {
+      ...person,
+      eyes: photo.eyes,
+      photo: photo.photo,
+      credit: { author: "", license: "", licenseUrl: "", source: "" },
+    };
+  });
+}
+
 /** One row of the admin list: the starter set's people can't be changed, uploads can. */
 export interface AdminWhoseEyesPerson extends WhoseEyesPerson {
   starter: boolean;
+  /** Photos added to them since: a game picks from these and their own. */
+  photos: WhoseEyesExtraPhoto[];
 }
 
 /** `GET /api/admin/whose-eyes`: every person in every topic, starter set and uploads. */
@@ -124,10 +200,11 @@ export async function listWhoseEyes(context: RequestContext): Promise<Response> 
   const { results } = await context.env.DB.prepare(
     `SELECT ${COLUMNS} FROM whose_eyes_people ORDER BY created_at`,
   ).all<PersonRow>();
+  const extras = await extraPhotos(context.env, "all");
   const people: AdminWhoseEyesPerson[] = [
     ...WHOSE_EYES_PEOPLE.map((p) => ({ ...p, starter: true })),
     ...results.map((row) => ({ ...personOf(row), starter: false })),
-  ];
+  ].map((p) => ({ ...p, photos: extras.get(p.id) ?? [] }));
   return Response.json({ topics: WHOSE_EYES_TOPICS, people }, { headers: NO_STORE });
 }
 
@@ -140,10 +217,12 @@ const uploadSchema = z.object({
   also: z
     .array(text(NAME_MAX, `Other names can be up to ${NAME_MAX} characters.`))
     .max(ANSWERS_MAX),
-  author: text(200, "Say who took the photo."),
-  license: text(60, "Say what licence the photo is under."),
-  licenseUrl: z.union([z.literal(""), z.url("The licence link isn’t a web address.")]),
-  source: z.union([z.literal(""), z.url("The source link isn’t a web address.")]),
+  // A photo's credit is optional: the admin page doesn't ask for one. Left out, the reveal
+  // shows none.
+  author: z.string().trim().max(200, "The credit can be up to 200 characters.").default(""),
+  license: z.string().trim().max(60, "The licence can be up to 60 characters.").default(""),
+  licenseUrl: z.union([z.literal(""), z.url("The licence link isn’t a web address.")]).default(""),
+  source: z.union([z.literal(""), z.url("The source link isn’t a web address.")]).default(""),
   /** Base64 of the cropped pictures, JPEG or WebP. */
   eyes: z.base64("The eyes picture didn’t come through."),
   photo: z.base64("The photo didn’t come through."),
@@ -247,7 +326,92 @@ export async function addWhoseEyes(context: RequestContext): Promise<Response> {
     .prepare(`SELECT ${COLUMNS} FROM whose_eyes_people WHERE id = ?`)
     .bind(id)
     .first<PersonRow>();
-  return Response.json({ ...personOf(row!), starter: false }, { status: 201, headers: NO_STORE });
+  return Response.json(
+    { ...personOf(row!), starter: false, photos: [] },
+    { status: 201, headers: NO_STORE },
+  );
+}
+
+const photoSchema = z.object({
+  /** Base64 of the cropped pictures, JPEG or WebP. */
+  eyes: z.base64("The eyes picture didn’t come through."),
+  photo: z.base64("The photo didn’t come through."),
+});
+
+/** The person a photo is being added to: in the starter set, or an upload. */
+async function personById(env: Env, id: string): Promise<WhoseEyesPerson | null> {
+  const starter = WHOSE_EYES_PEOPLE.find((p) => p.id === id);
+  if (starter) return starter;
+  if (!id.startsWith("whose-eyes-up-")) return null;
+  const row = await env.DB.prepare(`SELECT ${COLUMNS} FROM whose_eyes_people WHERE id = ?`)
+    .bind(id.slice("whose-eyes-up-".length))
+    .first<PersonRow>();
+  return row ? personOf(row) : null;
+}
+
+/** `POST /api/admin/whose-eyes/:personId/photos`: another photo of someone already in. */
+export async function addWhoseEyesPhoto(context: RequestContext): Promise<Response> {
+  requireSameOrigin(context);
+  const { user } = await requireAdmin(context);
+  const { env } = context;
+  const person = await personById(env, decodeURIComponent(context.params[0] ?? ""));
+  if (!person) throw new HttpError(404, "not_found", "That person isn’t in Whose Eyes?.");
+  let body: unknown;
+  try {
+    body = await context.request.json();
+  } catch {
+    throw new HttpError(400, "bad_request", "That wasn’t valid JSON.");
+  }
+  const parsed = photoSchema.safeParse(body);
+  if (!parsed.success) {
+    throw new HttpError(400, "invalid_photo", parsed.error.issues[0]?.message ?? "Check it.");
+  }
+  const [eyes, eyesType] = decodePicture(parsed.data.eyes, EYES_MAX_BYTES, "eyes picture");
+  const [photo, photoType] = decodePicture(parsed.data.photo, PHOTO_MAX_BYTES, "photo");
+  const id = randomKey().slice(0, 16);
+  const [eyesKey, photoKey] = [randomKey(), randomKey()];
+  const db = env.DB;
+  await db.batch([
+    db
+      .prepare(
+        `INSERT INTO whose_eyes_photos
+          (id, person_id, topic, eyes_key, eyes, eyes_type, photo_key, photo, photo_type,
+           created_at, created_by)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .bind(
+        id,
+        person.id,
+        person.topic,
+        eyesKey,
+        eyes,
+        eyesType,
+        photoKey,
+        photo,
+        photoType,
+        Date.now(),
+        user.id,
+      ),
+    logAdmin(db, user.id, "whose-eyes:photo-add", `${person.id}/${id}`),
+  ]);
+  const added: WhoseEyesExtraPhoto = {
+    id,
+    eyes: PICTURE_PATH + eyesKey,
+    photo: PICTURE_PATH + photoKey,
+  };
+  return Response.json(added, { status: 201, headers: NO_STORE });
+}
+
+/** `DELETE /api/admin/whose-eyes/photos/:id`: takes out a photo added to someone. */
+export async function deleteWhoseEyesPhoto(context: RequestContext): Promise<Response> {
+  requireSameOrigin(context);
+  const { user } = await requireAdmin(context);
+  const id = decodeURIComponent(context.params[0] ?? "");
+  const db = context.env.DB;
+  const result = await db.prepare("DELETE FROM whose_eyes_photos WHERE id = ?").bind(id).run();
+  if (!result.meta.changes) throw new HttpError(404, "not_found", "That photo isn’t there.");
+  await logAdmin(db, user.id, "whose-eyes:photo-delete", id).run();
+  return new Response(null, { status: 204, headers: NO_STORE });
 }
 
 /** `DELETE /api/admin/whose-eyes/:id`: takes out a person an admin added. */
@@ -261,6 +425,10 @@ export async function deleteWhoseEyes(context: RequestContext): Promise<Response
   if (!result.meta.changes) {
     throw new HttpError(404, "not_found", "That person isn’t in the uploads.");
   }
-  await logAdmin(db, user.id, "whose-eyes:delete", id).run();
+  // Their added photos go with them.
+  await db.batch([
+    db.prepare("DELETE FROM whose_eyes_photos WHERE person_id = ?").bind(`whose-eyes-up-${id}`),
+    logAdmin(db, user.id, "whose-eyes:delete", id),
+  ]);
   return new Response(null, { status: 204, headers: NO_STORE });
 }

@@ -71,7 +71,13 @@ export type EmojiDecoderEliminationView = RoundsKnockoutView<
 >;
 export type EmojiDecoderView = EmojiDecoderSpeedView | EmojiDecoderEliminationView;
 
-/** The letter count Medium shows: letters and digits of each word, as the answer is written. */
+/**
+ * Sayings are always filled in against their dashes, whatever the level: a long phrase from a
+ * few emojis needs its shape to be fair, and a multiple choice would give it away.
+ */
+export const alwaysDashes = (category: EmojiPuzzleCategory) => category === "sayings";
+
+/** The letter count Medium (and every saying) shows: letters and digits of each word, as the answer is written. */
 export const wordLengths = (answer: string) =>
   answer
     .normalize("NFKD")
@@ -97,7 +103,7 @@ const rules = roundsGame({
     content.map((puzzle) => ({
       ...puzzle,
       choices:
-        puzzle.level === "easy"
+        puzzle.level === "easy" && !alwaysDashes(puzzle.category)
           ? shuffled([puzzle.answer, ...puzzle.decoys.slice(0, EMOJI_DECODER_CHOICES - 1)], rng)
           : [],
     })),
@@ -114,7 +120,7 @@ const rules = roundsGame({
   puzzleView: (puzzle): EmojiPuzzleView => {
     const base = { emojis: puzzle.emojis, category: puzzle.category, level: puzzle.level };
     if (puzzle.choices.length > 0) return { ...base, help: "choices", choices: puzzle.choices };
-    if (puzzle.level === "medium") {
+    if (puzzle.level === "medium" || alwaysDashes(puzzle.category)) {
       return { ...base, help: "letters", words: wordLengths(puzzle.answer) };
     }
     return { ...base, help: "none" };

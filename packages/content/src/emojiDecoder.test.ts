@@ -36,8 +36,15 @@ const AFTER_UNICODE_13: [number, number][] = [
  */
 const LOOKS_DIFFERENT = new Set([0x1f52b]);
 
+/**
+ * ZWJ sequences let through one by one: each is from Emoji 12.1 or earlier and shows as one
+ * picture on every current phone. 👩‍🦳 is the "hair" in Port Harcourt (port + hair + court).
+ */
+const ALLOWED_SEQUENCES = ["👩\u200d🦳"];
+
 function emojiProblems(emojis: string): string[] {
   const problems: string[] = [];
+  for (const sequence of ALLOWED_SEQUENCES) emojis = emojis.split(sequence).join("");
   for (const char of emojis) {
     const cp = char.codePointAt(0)!;
     if (cp === 0x200d) problems.push("a ZWJ sequence (Unicode 13.1+ or uneven support)");

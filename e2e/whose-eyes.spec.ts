@@ -117,6 +117,38 @@ test("Speed with two: the first right name takes the round and ends it", async (
   await expect(ada.getByLabel("Who got it")).toContainText("Tolu");
 });
 
+test("faces at the end: rounds run straight on, then every face is shown with the results", async ({
+  page,
+}) => {
+  await openWhoseEyes(page, "Ada");
+  await openSettings(page);
+  await chooseSetting(page, "Topic", "nollywood");
+  await chooseSetting(page, "Rounds", "5");
+  await chooseSetting(page, "Faces", "end");
+  await closeSheet(page);
+  await expect(page.locator(".summary")).toContainText("faces at the end");
+  await page.getByRole("button", { name: /play solo/i }).press("Enter");
+
+  const named: string[] = [];
+  for (let round = 1; round <= 5; round++) {
+    await expect(page.getByText(`Round ${round} of 5`)).toBeVisible({ timeout: 12_000 });
+    const person = await whoIsShown(page);
+    named.push(person.name);
+    await guess(page, person.name);
+    // How it went, but not who it was: no name, no photo.
+    await expect(page.getByText("Who it was comes at the end.")).toBeVisible({ timeout: 8_000 });
+    await expect(page.locator(".eyes-photo-card")).toHaveCount(0);
+    await expect(page.locator("body")).not.toContainText(person.name);
+  }
+  await expect(page.getByRole("heading", { name: "Whose Eyes? Results" })).toBeVisible({
+    timeout: 12_000,
+  });
+  const faces = page.locator(".eyes-recap-grid li");
+  await expect(faces).toHaveCount(5);
+  for (const name of named) await expect(page.locator(".eyes-recap")).toContainText(name);
+  await expect(page.locator(".eyes-recap-grid li.got")).toHaveCount(5);
+});
+
 test("an admin adds a famous person from a photo, and takes them out again", async ({
   browser,
 }) => {
@@ -137,21 +169,73 @@ test("an admin adds a famous person from a photo, and takes them out again", asy
 
   // Football, so the games above, on other topics, never draw this test's person.
   await page.getByRole("combobox", { name: "Topic" }).selectOption("football");
-  await page.locator('input[type="file"]').setInputFiles("e2e/fixtures/photo.jpg");
-  await expect(page.locator(".eyes-crop-frame img")).toBeVisible();
-  // Drag the box a little: the previews follow.
   const frame = page.locator(".eyes-crop-frame");
+  const eyesBox = page.locator(".eyes-crop-box");
+  /** The box's middle, as a share of the photo across and down. */
+  const boxMiddle = async () => {
+    const [f, b] = [(await frame.boundingBox())!, (await eyesBox.boundingBox())!];
+    return { x: (b.x + b.width / 2 - f.x) / f.width, y: (b.y + b.height / 2 - f.y) / f.height };
+  };
+
+  // A real face: the box goes onto the eyes by itself, with no button to press.
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles("apps/web/public/art/whose-eyes/504e343b858419c1.webp");
+  await expect(frame).toHaveAttribute("data-eyes", "eyes", { timeout: 30_000 });
+  await page.waitForTimeout(400); // the box glides there
+  const found = await boxMiddle();
+  expect(found.x).toBeGreaterThan(0.3);
+  expect(found.x).toBeLessThan(0.7);
+  expect(found.y).toBeGreaterThan(0.2);
+  expect(found.y).toBeLessThan(0.55);
+  // Scrolling over it resizes it.
+  const before = (await eyesBox.boundingBox())!.width;
+  const eb = (await eyesBox.boundingBox())!;
+  await page.mouse.move(eb.x + eb.width / 2, eb.y + eb.height / 2);
+  await page.mouse.wheel(0, -300);
+  await expect.poll(async () => (await eyesBox.boundingBox())!.width).toBeGreaterThan(before);
+
+  // The 4:5 photo shown after the round is framed around the eyes, and can be dragged on its own.
+  const photoBox = page.locator(".eyes-crop-photo");
+  // The whole cropper in view, so the pointer can reach every part of it.
+  await frame.evaluate((el) => el.scrollIntoView({ block: "start" }));
+  const pb = (await photoBox.boundingBox())!;
+  expect(pb.width / pb.height).toBeCloseTo(4 / 5, 1);
+  // The photo isn't stretched: the area keeps the picture's own shape (640 by 800).
+  const fb = (await frame.boundingBox())!;
+  expect(fb.width / fb.height).toBeCloseTo(640 / 800, 1);
+  // This photo is 4:5 already, so the frame fills it: scroll over the frame to shrink it first.
+  await page.mouse.move(pb.x + pb.width / 2, pb.y + 20);
+  for (let i = 0; i < 4; i++) await page.mouse.wheel(0, 200);
+  await expect.poll(async () => (await photoBox.boundingBox())!.width).toBeLessThan(pb.width);
+  await page.waitForTimeout(400); // the frame glides to its new size
+  const small = (await photoBox.boundingBox())!;
+  const eyesBefore = (await eyesBox.boundingBox())!;
+  // Hold it above the eyes (inside the frame, outside the eyes box) and drag it down.
+  await page.mouse.move(small.x + small.width / 2, small.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(small.x + small.width / 2, small.y + 50, { steps: 4 });
+  await page.mouse.up();
+  await expect.poll(async () => (await photoBox.boundingBox())!.y).toBeGreaterThan(small.y);
+  // The eyes stay where they were.
+  expect((await eyesBox.boundingBox())!.y).toBeCloseTo(eyesBefore.y, 0);
+
+  // No face to find: the box stays on its guess, ready to drag.
+  await page.locator('input[type="file"]').setInputFiles("e2e/fixtures/photo.jpg");
+  await expect(frame).toHaveAttribute("data-eyes", "guess", { timeout: 30_000 });
   const box = (await frame.boundingBox())!;
+  const start = await boxMiddle();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.38);
   await page.mouse.down();
-  await page.mouse.move(box.x + box.width / 2 + 20, box.y + box.height * 0.42, { steps: 4 });
+  await page.mouse.move(box.x + box.width / 2 + 40, box.y + box.height * 0.45, { steps: 4 });
   await page.mouse.up();
+  await expect.poll(async () => (await boxMiddle()).x).toBeGreaterThan(start.x);
 
   const name = `Test Star ${username.slice(-6)}`;
   await page.getByLabel("Name", { exact: true }).fill(name);
   await page.getByLabel("Other names that count").fill("Testy, The Star");
-  await page.getByLabel("Photo by").fill("E2E Photographer");
-  await page.getByLabel("Licence", { exact: true }).fill("Own photo");
+  // There's nothing to fill in about the photo's credit.
+  await expect(page.getByLabel("Photo by")).toHaveCount(0);
   await page.getByRole("button", { name: "Add person" }).click();
   await expect(page.getByRole("status")).toContainText(`${name} added`);
 
@@ -169,4 +253,34 @@ test("an admin adds a famous person from a photo, and takes them out again", asy
   await row.getByRole("button", { name: "Remove", exact: true }).click();
   await expect(page.locator(".eyes-admin-row", { hasText: name })).toHaveCount(0);
   expect((await page.request.get(src)).status()).toBe(404);
+
+  // More photos of someone already in: press their name, add a photo, and it's counted.
+  const osimhen = page.locator(".eyes-admin-row", { hasText: "Victor Osimhen" });
+  await osimhen.getByRole("button", { name: "Add photos of Victor Osimhen" }).click();
+  await expect(page.getByRole("heading", { name: "Add A Photo Of Victor Osimhen" })).toBeVisible();
+  // Only the photo to pick: no topic or names to fill in.
+  await expect(page.getByRole("combobox", { name: "Topic" })).toHaveCount(0);
+  await expect(page.getByLabel("Name", { exact: true })).toHaveCount(0);
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles("apps/web/public/art/whose-eyes/504e343b858419c1.webp");
+  await expect(page.locator(".eyes-crop-frame")).toHaveAttribute("data-eyes", "eyes", {
+    timeout: 30_000,
+  });
+  await page.getByRole("button", { name: "Add photo", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("Photo added");
+  const photos = page.getByRole("list", { name: "Victor Osimhen’s photos" }).locator("li");
+  await expect(photos).toHaveCount(2);
+  await expect(osimhen).toContainText("2 photos");
+
+  // And out again.
+  await page.getByRole("button", { name: "Remove photo 2" }).click();
+  await page
+    .getByRole("list", { name: "Victor Osimhen’s photos" })
+    .getByRole("button", { name: "Remove", exact: true })
+    .click();
+  await expect(photos).toHaveCount(1);
+  await expect(osimhen).toContainText("1 photo");
+  await page.getByRole("button", { name: "New person" }).click();
+  await expect(page.getByRole("heading", { name: "Add A Famous Person" })).toBeVisible();
 });

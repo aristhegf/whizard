@@ -311,16 +311,14 @@ export interface AdminWhoseEyesPerson {
   credit: { author: string; license: string; licenseUrl: string; source: string };
   /** In the starter set that ships with the code: shown, but not changed here. */
   starter: boolean;
+  /** Photos added to them since; a game picks from these and their own. */
+  photos: WhoseEyesExtraPhoto[];
 }
 
 export interface WhoseEyesUpload {
   topic: string;
   name: string;
   also: string[];
-  author: string;
-  license: string;
-  licenseUrl: string;
-  source: string;
   /** Base64 of the cropped pictures, JPEG or WebP. */
   eyes: string;
   photo: string;
@@ -336,3 +334,17 @@ export const addWhoseEyesPerson = (input: WhoseEyesUpload) =>
 
 export const deleteWhoseEyesPerson = (id: string) =>
   adminPost<void>(`whose-eyes/${encodeURIComponent(id)}`, undefined, "DELETE");
+
+/** A photo added to a Whose Eyes? person after they were. */
+export interface WhoseEyesExtraPhoto {
+  id: string;
+  eyes: string;
+  photo: string;
+}
+
+/** Another photo of someone already in Whose Eyes?: a game picks from all of theirs. */
+export const addWhoseEyesPhoto = (personId: string, pictures: { eyes: string; photo: string }) =>
+  adminPost<WhoseEyesExtraPhoto>(`whose-eyes/${encodeURIComponent(personId)}/photos`, pictures);
+
+export const deleteWhoseEyesPhoto = (id: string) =>
+  adminPost<void>(`whose-eyes/photos/${encodeURIComponent(id)}`, undefined, "DELETE");
