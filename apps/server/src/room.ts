@@ -128,6 +128,7 @@ function historyCategory(request: ContentRequest): string {
   if (request.kind === "impostor-words") return "impostor";
   if (request.kind === "how-well-questions") return "how-well";
   if (request.kind === "bluff-sets") return "bluff-master";
+  if (request.kind === "higher-lower-rounds") return "higher-lower";
   if (request.kind === "whose-eyes-people") return `whose-eyes:${request.topic}`;
   if (request.kind === "emoji-puzzles") return "emoji-decoder";
   if (request.kind === "mind-reader-secrets") return "mind-reader";

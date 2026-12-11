@@ -1,6 +1,7 @@
 import {
   BLUFF_TOPIC_IDS,
   CONNECTIONS_GROUP_SIZE,
+  HIGHER_LOWER_CATEGORY_IDS,
   EMOJI_PUZZLE_CATEGORIES,
   IMPOSTOR_CATEGORY_IDS,
   HOW_WELL_NAME_PLACEHOLDER,
@@ -173,6 +174,43 @@ export const storedBluffSetSchema = z
   });
 
 export type StoredBluffSet = z.infer<typeof storedBluffSetSchema>;
+/** A Higher or Lower card: a thing, its value, and the year and source of the figure. */
+export const storedHigherLowerCardSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  name: z.string().min(1).max(60),
+  detail: z.string().min(1).max(60).nullable(),
+  emoji: z.string().min(1).max(16),
+  value: z.number().positive(),
+  /** The year the figure is for, shown on the card. */
+  year: z.number().int().min(1800).max(2026),
+  /** Where the figure can be checked: "UN World Population Prospects 2024". */
+  source: z.string().min(3).max(80),
+});
+
+/**
+ * A Higher or Lower deck: cards measured the same way (populations, goals, release years), so
+ * any two of them can be compared. `minRatio` keeps apart figures too close to call fairly once
+ * rounded: 1.1 never pairs values within 10% of each other.
+ */
+export const storedHigherLowerDeckSchema = z
+  .object({
+    id: z.string().regex(/^[a-z0-9-]+$/),
+    category: z.enum(HIGHER_LOWER_CATEGORY_IDS).exclude(["mixed"]),
+    label: z.string().min(1).max(50),
+    prefix: z.string().max(2),
+    suffix: z.string().max(12),
+    higher: z.string().min(1).max(16),
+    lower: z.string().min(1).max(16),
+    years: z.boolean(),
+    minRatio: z.number().min(1).max(2),
+    cards: z.array(storedHigherLowerCardSchema).min(8),
+  })
+  .refine((d) => d.cards.every((c) => c.id.startsWith(`${d.id}-`)), {
+    message: "Every card's id must start with its deck's.",
+  });
+
+export type StoredHigherLowerDeck = z.infer<typeof storedHigherLowerDeckSchema>;
+export type StoredHigherLowerCard = z.infer<typeof storedHigherLowerCardSchema>;
 /** A famous person for Whose Eyes?, as stored: the pictures by file name in /art/whose-eyes/. */
 export const storedWhoseEyesSchema = z.object({
   id: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)+$/),
