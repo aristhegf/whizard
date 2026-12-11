@@ -249,6 +249,31 @@ test("an admin adds a famous person from a photo, and takes them out again", asy
   expect(picture.ok()).toBe(true);
   expect(picture.headers()["content-type"]).toMatch(/^image\/(webp|jpeg)$/);
 
+  // The list runs A to Z, starter set and uploads together.
+  const names = await page.locator(".eyes-admin-row .eyes-person-name strong").allTextContents();
+  expect(names).toEqual(
+    [...names].sort((x, y) => x.localeCompare(y, undefined, { sensitivity: "base" })),
+  );
+
+  // Adding them again, by name, adds the photo to them rather than refusing or doubling them.
+  await page.getByRole("combobox", { name: "Topic" }).selectOption("football");
+  await page.locator('input[type="file"]').setInputFiles("e2e/fixtures/photo.jpg");
+  await expect(frame).toHaveAttribute("data-eyes", "guess", { timeout: 30_000 });
+  await page.getByLabel("Name", { exact: true }).fill(name);
+  await page.getByRole("button", { name: "Add person" }).click();
+  await expect(page.getByRole("status")).toContainText(`${name} was already in`);
+  await expect(page.getByRole("heading", { name: `Add A Photo Of ${name}` })).toBeVisible();
+  await expect(row).toContainText("2 photos");
+  await expect(page.locator(".eyes-admin-row", { hasText: name })).toHaveCount(1);
+
+  // Their other names can be changed, there and then.
+  const others = page.locator(".eyes-names-edit").getByLabel("Other names that count");
+  await expect(others).toHaveValue("Testy, The Star");
+  await others.fill("Testy, The Star, Mr Test");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByText("Names saved.")).toBeVisible();
+  await expect(row).toContainText("Mr Test");
+
   await row.getByRole("button", { name: `Remove ${name}` }).click();
   await row.getByRole("button", { name: "Remove", exact: true }).click();
   await expect(page.locator(".eyes-admin-row", { hasText: name })).toHaveCount(0);

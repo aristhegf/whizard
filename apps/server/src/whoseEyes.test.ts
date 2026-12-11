@@ -52,6 +52,10 @@ const post = (env: Env, headers: Record<string, string>, body: unknown) =>
     body: JSON.stringify(body),
   });
 
+/** The person a new upload made, out of the response's envelope. */
+const personIn = async <T>(response: Response) =>
+  ((await response.json()) as { added: string; person: T }).person;
+
 const errorOf = async (response: Response) =>
   ((await response.json()) as { error: { message: string } }).error.message;
 
@@ -67,7 +71,7 @@ describe("whose eyes uploads", () => {
     const { env, headers } = await adminEnv();
     const response = await post(env, headers, person());
     expect(response.status).toBe(201);
-    const added = (await response.json()) as { id: string; eyes: string; photo: string };
+    const added = await personIn<{ id: string; eyes: string; photo: string }>(response);
     expect(added.eyes).toMatch(/^\/api\/whose-eyes\/pictures\/[0-9a-f]{32}$/);
     expect(added.eyes).not.toBe(added.photo);
     expect(added.eyes).not.toContain(added.id.replace("whose-eyes-up-", ""));
@@ -98,16 +102,13 @@ describe("whose eyes uploads", () => {
     void [author, license, licenseUrl, source];
     const response = await post(env, headers, bare);
     expect(response.status).toBe(201);
-    const added = (await response.json()) as { credit: Record<string, string> };
+    const added = await personIn<{ credit: Record<string, string> }>(response);
     expect(added.credit).toEqual({ author: "", license: "", licenseUrl: "", source: "" });
   });
 
   it("deletes an upload, and its pictures go with it", async () => {
     const { env, headers } = await adminEnv();
-    const added = (await (await post(env, headers, person())).json()) as {
-      id: string;
-      eyes: string;
-    };
+    const added = await personIn<{ id: string; eyes: string }>(await post(env, headers, person()));
     const gone = await call(env, `/api/admin/whose-eyes/${added.id}`, {
       method: "DELETE",
       headers,
@@ -127,14 +128,68 @@ describe("whose eyes uploads", () => {
     expect((await post(env, headers, person({ eyes: huge }))).status).toBe(413);
   });
 
-  it("refuses names that would be taken for someone already in the topic", async () => {
+  it("adds the photo to someone already in, instead of a second of them", async () => {
     const { env, headers } = await adminEnv();
-    await post(env, headers, person());
-    const again = await post(env, headers, person({ name: "Ada Test Star", also: [] }));
-    expect(again.status).toBe(409);
-    expect(await errorOf(again)).toContain("Ada Test-Star");
+    const first = await personIn<{ id: string }>(await post(env, headers, person()));
+    // The same person, the name typed a little differently, with a new name of theirs.
+    const again = await post(env, headers, person({ name: "Ada Test Star", also: ["Ada T"] }));
+    expect(again.status).toBe(201);
+    const body = (await again.json()) as {
+      added: string;
+      person: { id: string; answers: string[] };
+      photo: { eyes: string };
+    };
+    expect(body.added).toBe("photo");
+    expect(body.person.id).toBe(first.id);
+    expect(body.person.answers).toContain("Ada T");
+    expect((await call(env, body.photo.eyes)).status).toBe(200);
+    expect(await uploadedPeople(env, "nollywood")).toHaveLength(1);
+    // A starter person too: Omah Lay is in the starter set.
+    const omah = await post(env, headers, person({ topic: "nigerian-music", name: "Omah Lay" }));
+    const omahBody = (await omah.json()) as { added: string; person: { id: string } };
+    expect(omahBody).toMatchObject({ added: "photo", person: { id: "whose-eyes-music-omah-lay" } });
+  });
+
+  it("refuses another name of theirs that's someone else's, naming it", async () => {
+    const { env, headers } = await adminEnv();
+    const clash = await post(
+      env,
+      headers,
+      person({ topic: "nigerian-politics", name: "Mikel Obi Junior", also: ["Obi"] }),
+    );
+    expect(clash.status).toBe(409);
+    expect(await errorOf(clash)).toContain("“Obi” is too close to Peter Obi");
     // The same name is fine in another topic.
     expect((await post(env, headers, person({ topic: "football" }))).status).toBe(201);
+  });
+
+  it("edits an upload's other names, refusing someone else's", async () => {
+    const { env, headers } = await adminEnv();
+    const someone = await personIn<{ id: string }>(await post(env, headers, person()));
+    const patch = (also: string[]) =>
+      call(env, `/api/admin/whose-eyes/${someone.id}`, {
+        method: "PATCH",
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify({ also }),
+      });
+    const saved = await patch(["Ada", "The Star of Lagos"]);
+    expect(saved.status).toBe(200);
+    expect(((await saved.json()) as { answers: string[] }).answers).toEqual([
+      "Ada Test-Star",
+      "Ada",
+      "The Star of Lagos",
+    ]);
+    expect((await uploadedPeople(env, "nollywood"))[0]!.answers).toContain("The Star of Lagos");
+    // Genevieve Nnaji is in Nollywood's starter set.
+    const taken = await patch(["Genevieve"]);
+    expect(taken.status).toBe(409);
+    // The starter set's names aren't edited here.
+    const starter = await call(env, "/api/admin/whose-eyes/whose-eyes-music-tiwa-savage", {
+      method: "PATCH",
+      headers: { ...headers, "Content-Type": "application/json" },
+      body: JSON.stringify({ also: ["Tiwa"] }),
+    });
+    expect(starter.status).toBe(403);
   });
 
   it("adds more photos of a starter person, and a game can show any of them", async () => {
@@ -180,7 +235,7 @@ describe("whose eyes uploads", () => {
 
   it("adds photos to an upload, and they go when the person does", async () => {
     const { env, headers } = await adminEnv();
-    const someone = (await (await post(env, headers, person())).json()) as { id: string };
+    const someone = await personIn<{ id: string }>(await post(env, headers, person()));
     const added = await call(env, `/api/admin/whose-eyes/${someone.id}/photos`, {
       method: "POST",
       headers: { ...headers, "Content-Type": "application/json" },
