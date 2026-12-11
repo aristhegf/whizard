@@ -63,3 +63,22 @@ export function photoBoxFor(eyes: Box, width: number, height: number): Box {
   const cy = eyes.y + eyes.height / 2;
   return clampBox({ x: cx - w / 2, y: cy - h * 0.4, width: w, height: h }, width, height);
 }
+
+/** How wide the strip is next to the gap between the eyes: they sit about 30% in from each end. */
+export const EYES_SPAN = 2.5;
+
+/**
+ * The strip around two eyes a face detector found: centred between them, a little above, so
+ * the eyebrows are in and the nose stays out, and as wide as `EYES_SPAN` gaps.
+ */
+export function eyesBoxFromEyes(
+  a: { x: number; y: number },
+  b: { x: number; y: number },
+  width: number,
+  height: number,
+): Box {
+  const gap = Math.hypot(a.x - b.x, a.y - b.y);
+  const cx = (a.x + b.x) / 2;
+  const cy = (a.y + b.y) / 2 - gap * 0.12;
+  return eyesBoxAt(cx, cy, gap * EYES_SPAN, width, height);
+}

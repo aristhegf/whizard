@@ -355,24 +355,26 @@ function Reveal(props: Props & { stage: RevealStage }) {
           <img className="eyes-photo" src={stage.photo} alt={stage.name} width={640} height={800} />
           <figcaption>
             <span className="eyes-name display">{stage.name}</span>
-            <span className="eyes-credit">
-              Photo:{" "}
-              {credit.source ? (
-                <a href={credit.source} target="_blank" rel="noopener noreferrer">
-                  {credit.author}
-                </a>
-              ) : (
-                credit.author
-              )}
-              ,{" "}
-              {credit.licenseUrl ? (
-                <a href={credit.licenseUrl} target="_blank" rel="noopener noreferrer license">
-                  {credit.license}
-                </a>
-              ) : (
-                credit.license
-              )}
-            </span>
+            {credit.author && (
+              <span className="eyes-credit">
+                Photo:{" "}
+                {credit.source ? (
+                  <a href={credit.source} target="_blank" rel="noopener noreferrer">
+                    {credit.author}
+                  </a>
+                ) : (
+                  credit.author
+                )}
+                ,{" "}
+                {credit.licenseUrl ? (
+                  <a href={credit.licenseUrl} target="_blank" rel="noopener noreferrer license">
+                    {credit.license}
+                  </a>
+                ) : (
+                  credit.license
+                )}
+              </span>
+            )}
           </figcaption>
         </figure>
         {got.length > 0 && (

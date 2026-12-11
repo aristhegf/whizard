@@ -140,10 +140,12 @@ const uploadSchema = z.object({
   also: z
     .array(text(NAME_MAX, `Other names can be up to ${NAME_MAX} characters.`))
     .max(ANSWERS_MAX),
-  author: text(200, "Say who took the photo."),
-  license: text(60, "Say what licence the photo is under."),
-  licenseUrl: z.union([z.literal(""), z.url("The licence link isn’t a web address.")]),
-  source: z.union([z.literal(""), z.url("The source link isn’t a web address.")]),
+  // A photo's credit is optional: the admin page doesn't ask for one. Left out, the reveal
+  // shows none.
+  author: z.string().trim().max(200, "The credit can be up to 200 characters.").default(""),
+  license: z.string().trim().max(60, "The licence can be up to 60 characters.").default(""),
+  licenseUrl: z.union([z.literal(""), z.url("The licence link isn’t a web address.")]).default(""),
+  source: z.union([z.literal(""), z.url("The source link isn’t a web address.")]).default(""),
   /** Base64 of the cropped pictures, JPEG or WebP. */
   eyes: z.base64("The eyes picture didn’t come through."),
   photo: z.base64("The photo didn’t come through."),

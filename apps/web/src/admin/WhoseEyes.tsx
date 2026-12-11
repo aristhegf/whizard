@@ -12,38 +12,35 @@ import {
   EYES_SIZE,
   PHOTO_SIZE,
   eyesBoxAt,
+  eyesBoxFromEyes,
   initialEyesBox,
   photoBoxFor,
   type Box,
 } from "./eyesCrop";
+import { findEyes } from "./faceDetect";
 import { PanelHead } from "./parts";
 
-/** A photo the admin picked, decoded, with where the eyes are in its own pixels. */
+/**
+ * A photo the admin picked, decoded, with the eyes box in its own pixels: first a guess, then
+ * where the face detector found the eyes, unless the admin has already moved it.
+ */
 interface Picked {
   url: string;
   image: HTMLImageElement;
   eyes: Box;
+  /** Looking for the face; the eyes were found; or no face was found, so it's the guess. */
+  found: "looking" | "eyes" | "guess";
+  /** The admin has moved or resized the box: the detector mustn't move it after that. */
+  moved: boolean;
 }
 
 interface Draft {
   topic: string;
   name: string;
   also: string;
-  author: string;
-  license: string;
-  licenseUrl: string;
-  source: string;
 }
 
-const emptyDraft = (topic: string): Draft => ({
-  topic,
-  name: "",
-  also: "",
-  author: "",
-  license: "",
-  licenseUrl: "",
-  source: "",
-});
+const emptyDraft = (topic: string): Draft => ({ topic, name: "", also: "" });
 
 /** Cuts one box out of the photo at a fixed size, as WebP, or JPEG where WebP can't be made. */
 async function cut(image: HTMLImageElement, box: Box, size: typeof EYES_SIZE): Promise<string> {
@@ -73,7 +70,13 @@ function loadImage(file: File): Promise<Picked> {
   return new Promise((resolve, reject) => {
     const image = new Image();
     image.onload = () =>
-      resolve({ url, image, eyes: initialEyesBox(image.naturalWidth, image.naturalHeight) });
+      resolve({
+        url,
+        image,
+        eyes: initialEyesBox(image.naturalWidth, image.naturalHeight),
+        found: "looking",
+        moved: false,
+      });
     image.onerror = () => {
       URL.revokeObjectURL(url);
       reject(new Error("That file isn’t a picture this browser can open."));
@@ -115,11 +118,24 @@ export function WhoseEyes() {
     if (!chosen) return;
     setProblem(null);
     setSaved(null);
+    let photo: Picked;
     try {
-      setPicked(await loadImage(chosen));
+      photo = await loadImage(chosen);
     } catch (cause) {
       setProblem(errorText(cause));
+      return;
     }
+    setPicked(photo);
+    // Then straight onto the eyes, unless the admin got there first.
+    const eyes = await findEyes(photo.image);
+    const { naturalWidth: w, naturalHeight: h } = photo.image;
+    setPicked((now) => {
+      if (now?.url !== photo.url) return now;
+      if (!eyes) return { ...now, found: "guess" };
+      return now.moved
+        ? { ...now, found: "eyes" }
+        : { ...now, found: "eyes", eyes: eyesBoxFromEyes(eyes[0], eyes[1], w, h) };
+    });
   };
 
   const submit = async (event: FormEvent) => {
@@ -145,10 +161,6 @@ export function WhoseEyes() {
           .split(",")
           .map((s) => s.trim())
           .filter(Boolean),
-        author: draft.author.trim(),
-        license: draft.license.trim(),
-        licenseUrl: draft.licenseUrl.trim(),
-        source: draft.source.trim(),
         eyes: eyesData,
         photo: photoData,
       });
@@ -175,7 +187,7 @@ export function WhoseEyes() {
           id="eyes-form-title"
           icon="plus"
           title="Add A Famous Person"
-          subtitle="Only use photos you’re allowed to: your own, or freely licensed ones you credit."
+          subtitle="Pick a clear photo of their face: the box finds the eyes. Drag it if it's off."
         />
         <form className="question-form" onSubmit={(e) => void submit(e)}>
           <label className="form-field">
@@ -196,12 +208,12 @@ export function WhoseEyes() {
               accept="image/jpeg,image/png,image/webp"
               onChange={(e) => void choose(e.target.files?.[0] ?? null)}
             />
-            <span className="form-hint">
-              A clear photo of their face, looking at the camera, eyes open.
-            </span>
           </label>
           {picked && (
-            <Cropper picked={picked} onChange={(eyes) => setPicked({ ...picked, eyes })} />
+            <Cropper
+              picked={picked}
+              onChange={(eyes) => setPicked({ ...picked, eyes, moved: true })}
+            />
           )}
           <label className="form-field">
             <span className="form-label">Name</span>
@@ -219,46 +231,6 @@ export function WhoseEyes() {
               value={draft.also}
               placeholder="Burna, Damini Ogulu, Odogwu"
               onChange={(e) => set("also")(e.target.value)}
-            />
-            <span className="form-hint">
-              Separate with commas. Small typos are let through anyway.
-            </span>
-          </label>
-          <div className="form-row two">
-            <label className="form-field">
-              <span className="form-label">Photo by</span>
-              <input
-                value={draft.author}
-                maxLength={200}
-                required
-                onChange={(e) => set("author")(e.target.value)}
-              />
-            </label>
-            <label className="form-field">
-              <span className="form-label">Licence</span>
-              <input
-                value={draft.license}
-                maxLength={60}
-                required
-                placeholder="CC BY-SA 4.0"
-                onChange={(e) => set("license")(e.target.value)}
-              />
-            </label>
-          </div>
-          <label className="form-field">
-            <span className="form-label">Where the photo is from (link)</span>
-            <input
-              type="url"
-              value={draft.source}
-              onChange={(e) => set("source")(e.target.value)}
-            />
-          </label>
-          <label className="form-field">
-            <span className="form-label">Licence link</span>
-            <input
-              type="url"
-              value={draft.licenseUrl}
-              onChange={(e) => set("licenseUrl")(e.target.value)}
             />
           </label>
           {problem && (
@@ -315,8 +287,19 @@ export function WhoseEyes() {
 }
 
 /**
- * The picked photo with the eyes box over it: drag the box onto the eyes, and size it with the
- * slider. The previews show exactly what players will see.
+ * A CSS background position (as a percentage) that shows the part of a picture starting at
+ * `start` through a window `size` wide, of a picture `total` wide.
+ */
+const backgroundAt = (start: number, size: number, total: number) =>
+  total > size ? `${(start / (total - size)) * 100}%` : "0%";
+
+/** How much one wheel notch, pinch step or key press grows or shrinks the box. */
+const RESIZE_STEP = 1.08;
+
+/**
+ * The picked photo with the eyes box on it, placed by the face detector: drag it to move it,
+ * scroll or pinch to resize it. The arrow keys move it and + and − resize it, for a keyboard.
+ * The box is exactly what players see; the reveal photo is framed around it.
  */
 function Cropper({ picked, onChange }: { picked: Picked; onChange: (eyes: Box) => void }) {
   const { image, eyes } = picked;
@@ -324,120 +307,140 @@ function Cropper({ picked, onChange }: { picked: Picked; onChange: (eyes: Box) =
   const height = image.naturalHeight;
   const frame = useRef<HTMLDivElement>(null);
   const drag = useRef<{ dx: number; dy: number } | null>(null);
-  const eyesPreview = useRef<HTMLCanvasElement>(null);
-  const photoPreview = useRef<HTMLCanvasElement>(null);
-  const photo = photoBoxFor(eyes, width, height);
+  // Fingers on the photo, for a pinch: where each is, by pointer id.
+  const fingers = useRef(new Map<number, { x: number; y: number }>());
+  const pinch = useRef<{ gap: number; width: number } | null>(null);
+  const centre = { x: eyes.x + eyes.width / 2, y: eyes.y + eyes.height / 2 };
+  const resize = (by: number) =>
+    onChange(eyesBoxAt(centre.x, centre.y, eyes.width * by, width, height));
 
+  // The wheel resizes the box rather than scrolling the page (React's wheel events can't stop that).
+  const latest = useRef({ eyes, onChange });
   useEffect(() => {
-    const paint = (canvas: HTMLCanvasElement | null, box: Box) => {
-      const context = canvas?.getContext("2d");
-      if (!canvas || !context) return;
-      context.drawImage(
-        image,
-        box.x,
-        box.y,
-        box.width,
-        box.height,
-        0,
-        0,
-        canvas.width,
-        canvas.height,
+    latest.current = { eyes, onChange };
+  });
+  useEffect(() => {
+    const el = frame.current;
+    if (!el) return;
+    const wheel = (event: WheelEvent) => {
+      event.preventDefault();
+      const { eyes: box, onChange: change } = latest.current;
+      const by = event.deltaY < 0 ? RESIZE_STEP : 1 / RESIZE_STEP;
+      change(
+        eyesBoxAt(box.x + box.width / 2, box.y + box.height / 2, box.width * by, width, height),
       );
     };
-    paint(eyesPreview.current, eyes);
-    paint(photoPreview.current, photo);
-  }, [image, eyes, photo]);
+    el.addEventListener("wheel", wheel, { passive: false });
+    return () => el.removeEventListener("wheel", wheel);
+  }, [width, height]);
 
   /** Where a pointer is, in the photo's own pixels. */
-  const at = (event: PointerEvent) => {
+  const at = (event: { clientX: number; clientY: number }) => {
     const rect = frame.current!.getBoundingClientRect();
     return {
       x: ((event.clientX - rect.left) / rect.width) * width,
       y: ((event.clientY - rect.top) / rect.height) * height,
     };
   };
-  const centre = { x: eyes.x + eyes.width / 2, y: eyes.y + eyes.height / 2 };
+  const gapOf = () => {
+    const [a, b] = [...fingers.current.values()];
+    return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
+  };
   const percent = (value: number, of: number) => `${(value / of) * 100}%`;
 
+  const down = (event: PointerEvent<HTMLDivElement>) => {
+    event.currentTarget.setPointerCapture(event.pointerId);
+    fingers.current.set(event.pointerId, at(event));
+    if (fingers.current.size === 2) {
+      drag.current = null;
+      pinch.current = { gap: gapOf(), width: eyes.width };
+      return;
+    }
+    const p = at(event);
+    const inside =
+      p.x >= eyes.x && p.x <= eyes.x + eyes.width && p.y >= eyes.y && p.y <= eyes.y + eyes.height;
+    // A press outside the box brings it there.
+    if (!inside) onChange(eyesBoxAt(p.x, p.y, eyes.width, width, height));
+    drag.current = inside ? { dx: centre.x - p.x, dy: centre.y - p.y } : { dx: 0, dy: 0 };
+  };
+  const move = (event: PointerEvent<HTMLDivElement>) => {
+    if (!fingers.current.has(event.pointerId)) return;
+    fingers.current.set(event.pointerId, at(event));
+    if (pinch.current) {
+      const gap = gapOf();
+      if (pinch.current.gap > 0 && gap > 0) {
+        onChange(
+          eyesBoxAt(
+            centre.x,
+            centre.y,
+            (pinch.current.width * gap) / pinch.current.gap,
+            width,
+            height,
+          ),
+        );
+      }
+      return;
+    }
+    if (!drag.current) return;
+    const p = at(event);
+    onChange(eyesBoxAt(p.x + drag.current.dx, p.y + drag.current.dy, eyes.width, width, height));
+  };
+  const up = (event: PointerEvent<HTMLDivElement>) => {
+    fingers.current.delete(event.pointerId);
+    if (fingers.current.size < 2) pinch.current = null;
+    if (fingers.current.size === 0) drag.current = null;
+  };
+
+  const nudge = eyes.width * 0.04;
   return (
-    <div className="eyes-cropper">
-      <div
-        ref={frame}
-        className="eyes-crop-frame"
-        style={{ aspectRatio: `${width} / ${height}` }}
-        onPointerDown={(event) => {
-          const p = at(event);
-          drag.current = { dx: centre.x - p.x, dy: centre.y - p.y };
-          // A press outside the box jumps it there.
-          if (
-            p.x < eyes.x ||
-            p.x > eyes.x + eyes.width ||
-            p.y < eyes.y ||
-            p.y > eyes.y + eyes.height
-          ) {
-            drag.current = { dx: 0, dy: 0 };
-            onChange(eyesBoxAt(p.x, p.y, eyes.width, width, height));
-          }
-          event.currentTarget.setPointerCapture(event.pointerId);
+    <div
+      ref={frame}
+      className="eyes-crop-frame"
+      data-eyes={picked.found}
+      style={{ aspectRatio: `${width} / ${height}` }}
+      role="application"
+      tabIndex={0}
+      aria-label="Eyes box. Drag to move, scroll or pinch to resize. Arrow keys move it, plus and minus resize it."
+      aria-busy={picked.found === "looking"}
+      onPointerDown={down}
+      onPointerMove={move}
+      onPointerUp={up}
+      onPointerCancel={up}
+      onKeyDown={(event) => {
+        const moves: Record<string, [number, number]> = {
+          ArrowLeft: [-nudge, 0],
+          ArrowRight: [nudge, 0],
+          ArrowUp: [0, -nudge],
+          ArrowDown: [0, nudge],
+        };
+        const step = moves[event.key];
+        if (step) {
+          onChange(eyesBoxAt(centre.x + step[0], centre.y + step[1], eyes.width, width, height));
+        } else if (event.key === "+" || event.key === "=") {
+          resize(RESIZE_STEP);
+        } else if (event.key === "-" || event.key === "_") {
+          resize(1 / RESIZE_STEP);
+        } else {
+          return;
+        }
+        event.preventDefault();
+      }}
+    >
+      <img src={picked.url} alt="The photo being cropped" draggable={false} />
+      <span
+        className="eyes-crop-box"
+        aria-hidden="true"
+        style={{
+          left: percent(eyes.x, width),
+          top: percent(eyes.y, height),
+          width: percent(eyes.width, width),
+          height: percent(eyes.height, height),
+          // The same photo, undimmed, lined up with the one under it.
+          backgroundImage: `url(${picked.url})`,
+          backgroundSize: `${(width / eyes.width) * 100}% ${(height / eyes.height) * 100}%`,
+          backgroundPosition: `${backgroundAt(eyes.x, eyes.width, width)} ${backgroundAt(eyes.y, eyes.height, height)}`,
         }}
-        onPointerMove={(event) => {
-          if (!drag.current) return;
-          const p = at(event);
-          onChange(
-            eyesBoxAt(p.x + drag.current.dx, p.y + drag.current.dy, eyes.width, width, height),
-          );
-        }}
-        onPointerUp={() => (drag.current = null)}
-        onPointerCancel={() => (drag.current = null)}
-      >
-        <img src={picked.url} alt="The photo being cropped" draggable={false} />
-        <span
-          className="eyes-crop-photo"
-          aria-hidden="true"
-          style={{
-            left: percent(photo.x, width),
-            top: percent(photo.y, height),
-            width: percent(photo.width, width),
-            height: percent(photo.height, height),
-          }}
-        />
-        <span
-          className="eyes-crop-box"
-          aria-hidden="true"
-          style={{
-            left: percent(eyes.x, width),
-            top: percent(eyes.y, height),
-            width: percent(eyes.width, width),
-            height: percent(eyes.height, height),
-          }}
-        />
-      </div>
-      <label className="form-field">
-        <span className="form-label">Eyes box size</span>
-        <input
-          type="range"
-          min={Math.min(120, width)}
-          max={Math.min(width, height * (10 / 3))}
-          value={Math.round(eyes.width)}
-          onChange={(e) =>
-            onChange(eyesBoxAt(centre.x, centre.y, Number(e.target.value), width, height))
-          }
-        />
-        <span className="form-hint">
-          Drag the yellow box onto the eyes, brows included, nose left out. The dashed frame is the
-          photo shown at the reveal.
-        </span>
-      </label>
-      <div className="eyes-crop-previews">
-        <figure>
-          <canvas ref={eyesPreview} width={EYES_SIZE.width / 2} height={EYES_SIZE.height / 2} />
-          <figcaption>What players guess from</figcaption>
-        </figure>
-        <figure>
-          <canvas ref={photoPreview} width={PHOTO_SIZE.width / 4} height={PHOTO_SIZE.height / 4} />
-          <figcaption>The reveal</figcaption>
-        </figure>
-      </div>
+      />
     </div>
   );
 }
@@ -463,9 +466,11 @@ function PersonLine({ person, onGone }: { person: AdminWhoseEyesPerson; onGone: 
       <span className="name-text">
         <strong>{person.name}</strong>
         <span>{person.answers.slice(1).join(", ") || "No other names"}</span>
-        <span className="muted small">
-          {person.credit.author} · {person.credit.license}
-        </span>
+        {person.credit.author && (
+          <span className="muted small">
+            {person.credit.author} · {person.credit.license}
+          </span>
+        )}
         {problem && (
           <span className="error" role="alert">
             {problem}
