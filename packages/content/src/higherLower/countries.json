@@ -1,0 +1,1180 @@
+[
+  {
+    "id": "countries-population",
+    "category": "countries",
+    "label": "Population",
+    "prefix": "",
+    "suffix": "people",
+    "higher": "More people",
+    "lower": "Fewer people",
+    "years": false,
+    "minRatio": 1.1,
+    "cards": [
+      {
+        "id": "countries-population-india",
+        "name": "India",
+        "detail": "Asia",
+        "emoji": "🇮🇳",
+        "value": 1451000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-china",
+        "name": "China",
+        "detail": "Asia",
+        "emoji": "🇨🇳",
+        "value": 1419000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-united-states",
+        "name": "United States",
+        "detail": "North America",
+        "emoji": "🇺🇸",
+        "value": 345000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-indonesia",
+        "name": "Indonesia",
+        "detail": "Asia",
+        "emoji": "🇮🇩",
+        "value": 283000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-pakistan",
+        "name": "Pakistan",
+        "detail": "Asia",
+        "emoji": "🇵🇰",
+        "value": 251000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-nigeria",
+        "name": "Nigeria",
+        "detail": "Africa",
+        "emoji": "🇳🇬",
+        "value": 233000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-brazil",
+        "name": "Brazil",
+        "detail": "South America",
+        "emoji": "🇧🇷",
+        "value": 212000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-bangladesh",
+        "name": "Bangladesh",
+        "detail": "Asia",
+        "emoji": "🇧🇩",
+        "value": 174000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-russia",
+        "name": "Russia",
+        "detail": "Europe and Asia",
+        "emoji": "🇷🇺",
+        "value": 145000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-ethiopia",
+        "name": "Ethiopia",
+        "detail": "Africa",
+        "emoji": "🇪🇹",
+        "value": 132000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-mexico",
+        "name": "Mexico",
+        "detail": "North America",
+        "emoji": "🇲🇽",
+        "value": 131000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-japan",
+        "name": "Japan",
+        "detail": "Asia",
+        "emoji": "🇯🇵",
+        "value": 124000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-egypt",
+        "name": "Egypt",
+        "detail": "Africa",
+        "emoji": "🇪🇬",
+        "value": 116000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-dr-congo",
+        "name": "DR Congo",
+        "detail": "Africa",
+        "emoji": "🇨🇩",
+        "value": 109000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-vietnam",
+        "name": "Vietnam",
+        "detail": "Asia",
+        "emoji": "🇻🇳",
+        "value": 101000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-iran",
+        "name": "Iran",
+        "detail": "Asia",
+        "emoji": "🇮🇷",
+        "value": 91000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-turkey",
+        "name": "Turkey",
+        "detail": "Europe and Asia",
+        "emoji": "🇹🇷",
+        "value": 87000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-germany",
+        "name": "Germany",
+        "detail": "Europe",
+        "emoji": "🇩🇪",
+        "value": 84000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-thailand",
+        "name": "Thailand",
+        "detail": "Asia",
+        "emoji": "🇹🇭",
+        "value": 72000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-united-kingdom",
+        "name": "United Kingdom",
+        "detail": "Europe",
+        "emoji": "🇬🇧",
+        "value": 69000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-france",
+        "name": "France",
+        "detail": "Europe",
+        "emoji": "🇫🇷",
+        "value": 66000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-south-africa",
+        "name": "South Africa",
+        "detail": "Africa",
+        "emoji": "🇿🇦",
+        "value": 64000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-italy",
+        "name": "Italy",
+        "detail": "Europe",
+        "emoji": "🇮🇹",
+        "value": 59000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-kenya",
+        "name": "Kenya",
+        "detail": "Africa",
+        "emoji": "🇰🇪",
+        "value": 56000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-colombia",
+        "name": "Colombia",
+        "detail": "South America",
+        "emoji": "🇨🇴",
+        "value": 53000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-south-korea",
+        "name": "South Korea",
+        "detail": "Asia",
+        "emoji": "🇰🇷",
+        "value": 52000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-uganda",
+        "name": "Uganda",
+        "detail": "Africa",
+        "emoji": "🇺🇬",
+        "value": 50000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-spain",
+        "name": "Spain",
+        "detail": "Europe",
+        "emoji": "🇪🇸",
+        "value": 48000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-algeria",
+        "name": "Algeria",
+        "detail": "Africa",
+        "emoji": "🇩🇿",
+        "value": 47000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-argentina",
+        "name": "Argentina",
+        "detail": "South America",
+        "emoji": "🇦🇷",
+        "value": 45000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-canada",
+        "name": "Canada",
+        "detail": "North America",
+        "emoji": "🇨🇦",
+        "value": 40000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-morocco",
+        "name": "Morocco",
+        "detail": "Africa",
+        "emoji": "🇲🇦",
+        "value": 38000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-angola",
+        "name": "Angola",
+        "detail": "Africa",
+        "emoji": "🇦🇴",
+        "value": 38000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-poland",
+        "name": "Poland",
+        "detail": "Europe",
+        "emoji": "🇵🇱",
+        "value": 38000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-ghana",
+        "name": "Ghana",
+        "detail": "Africa",
+        "emoji": "🇬🇭",
+        "value": 34000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-saudi-arabia",
+        "name": "Saudi Arabia",
+        "detail": "Asia",
+        "emoji": "🇸🇦",
+        "value": 34000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-peru",
+        "name": "Peru",
+        "detail": "South America",
+        "emoji": "🇵🇪",
+        "value": 34000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-cote-d-ivoire",
+        "name": "Côte d'Ivoire",
+        "detail": "Africa",
+        "emoji": "🇨🇮",
+        "value": 32000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-cameroon",
+        "name": "Cameroon",
+        "detail": "Africa",
+        "emoji": "🇨🇲",
+        "value": 29000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-niger",
+        "name": "Niger",
+        "detail": "Africa",
+        "emoji": "🇳🇪",
+        "value": 27000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-australia",
+        "name": "Australia",
+        "detail": "Oceania",
+        "emoji": "🇦🇺",
+        "value": 27000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-mali",
+        "name": "Mali",
+        "detail": "Africa",
+        "emoji": "🇲🇱",
+        "value": 24000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-malawi",
+        "name": "Malawi",
+        "detail": "Africa",
+        "emoji": "🇲🇼",
+        "value": 22000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-zambia",
+        "name": "Zambia",
+        "detail": "Africa",
+        "emoji": "🇿🇲",
+        "value": 21000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-senegal",
+        "name": "Senegal",
+        "detail": "Africa",
+        "emoji": "🇸🇳",
+        "value": 19000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-netherlands",
+        "name": "Netherlands",
+        "detail": "Europe",
+        "emoji": "🇳🇱",
+        "value": 18000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-zimbabwe",
+        "name": "Zimbabwe",
+        "detail": "Africa",
+        "emoji": "🇿🇼",
+        "value": 17000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-rwanda",
+        "name": "Rwanda",
+        "detail": "Africa",
+        "emoji": "🇷🇼",
+        "value": 14000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-benin",
+        "name": "Benin",
+        "detail": "Africa",
+        "emoji": "🇧🇯",
+        "value": 14000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-tunisia",
+        "name": "Tunisia",
+        "detail": "Africa",
+        "emoji": "🇹🇳",
+        "value": 12000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-sweden",
+        "name": "Sweden",
+        "detail": "Europe",
+        "emoji": "🇸🇪",
+        "value": 10600000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-portugal",
+        "name": "Portugal",
+        "detail": "Europe",
+        "emoji": "🇵🇹",
+        "value": 10400000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-togo",
+        "name": "Togo",
+        "detail": "Africa",
+        "emoji": "🇹🇬",
+        "value": 9500000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-sierra-leone",
+        "name": "Sierra Leone",
+        "detail": "Africa",
+        "emoji": "🇸🇱",
+        "value": 8600000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-singapore",
+        "name": "Singapore",
+        "detail": "Asia",
+        "emoji": "🇸🇬",
+        "value": 5800000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-liberia",
+        "name": "Liberia",
+        "detail": "Africa",
+        "emoji": "🇱🇷",
+        "value": 5600000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-ireland",
+        "name": "Ireland",
+        "detail": "Europe",
+        "emoji": "🇮🇪",
+        "value": 5300000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-new-zealand",
+        "name": "New Zealand",
+        "detail": "Oceania",
+        "emoji": "🇳🇿",
+        "value": 5200000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-qatar",
+        "name": "Qatar",
+        "detail": "Asia",
+        "emoji": "🇶🇦",
+        "value": 3000000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-jamaica",
+        "name": "Jamaica",
+        "detail": "North America",
+        "emoji": "🇯🇲",
+        "value": 2800000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-the-gambia",
+        "name": "The Gambia",
+        "detail": "Africa",
+        "emoji": "🇬🇲",
+        "value": 2800000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-botswana",
+        "name": "Botswana",
+        "detail": "Africa",
+        "emoji": "🇧🇼",
+        "value": 2500000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-mauritius",
+        "name": "Mauritius",
+        "detail": "Africa",
+        "emoji": "🇲🇺",
+        "value": 1300000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      },
+      {
+        "id": "countries-population-cape-verde",
+        "name": "Cape Verde",
+        "detail": "Africa",
+        "emoji": "🇨🇻",
+        "value": 520000,
+        "year": 2024,
+        "source": "UN World Population Prospects 2024"
+      }
+    ]
+  },
+  {
+    "id": "countries-area",
+    "category": "countries",
+    "label": "Total area",
+    "prefix": "",
+    "suffix": "km²",
+    "higher": "Bigger",
+    "lower": "Smaller",
+    "years": false,
+    "minRatio": 1.1,
+    "cards": [
+      {
+        "id": "countries-area-russia",
+        "name": "Russia",
+        "detail": null,
+        "emoji": "🇷🇺",
+        "value": 17098000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-canada",
+        "name": "Canada",
+        "detail": null,
+        "emoji": "🇨🇦",
+        "value": 9985000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-united-states",
+        "name": "United States",
+        "detail": null,
+        "emoji": "🇺🇸",
+        "value": 9834000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-china",
+        "name": "China",
+        "detail": null,
+        "emoji": "🇨🇳",
+        "value": 9597000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-brazil",
+        "name": "Brazil",
+        "detail": null,
+        "emoji": "🇧🇷",
+        "value": 8516000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-australia",
+        "name": "Australia",
+        "detail": null,
+        "emoji": "🇦🇺",
+        "value": 7741000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-india",
+        "name": "India",
+        "detail": null,
+        "emoji": "🇮🇳",
+        "value": 3287000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-argentina",
+        "name": "Argentina",
+        "detail": null,
+        "emoji": "🇦🇷",
+        "value": 2780000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-kazakhstan",
+        "name": "Kazakhstan",
+        "detail": null,
+        "emoji": "🇰🇿",
+        "value": 2725000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-algeria",
+        "name": "Algeria",
+        "detail": null,
+        "emoji": "🇩🇿",
+        "value": 2382000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-dr-congo",
+        "name": "DR Congo",
+        "detail": null,
+        "emoji": "🇨🇩",
+        "value": 2345000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-saudi-arabia",
+        "name": "Saudi Arabia",
+        "detail": null,
+        "emoji": "🇸🇦",
+        "value": 2150000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-mexico",
+        "name": "Mexico",
+        "detail": null,
+        "emoji": "🇲🇽",
+        "value": 1964000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-indonesia",
+        "name": "Indonesia",
+        "detail": null,
+        "emoji": "🇮🇩",
+        "value": 1905000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-sudan",
+        "name": "Sudan",
+        "detail": null,
+        "emoji": "🇸🇩",
+        "value": 1861000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-libya",
+        "name": "Libya",
+        "detail": null,
+        "emoji": "🇱🇾",
+        "value": 1760000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-iran",
+        "name": "Iran",
+        "detail": null,
+        "emoji": "🇮🇷",
+        "value": 1648000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-mongolia",
+        "name": "Mongolia",
+        "detail": null,
+        "emoji": "🇲🇳",
+        "value": 1564000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-peru",
+        "name": "Peru",
+        "detail": null,
+        "emoji": "🇵🇪",
+        "value": 1285000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-chad",
+        "name": "Chad",
+        "detail": null,
+        "emoji": "🇹🇩",
+        "value": 1284000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-niger",
+        "name": "Niger",
+        "detail": null,
+        "emoji": "🇳🇪",
+        "value": 1267000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-angola",
+        "name": "Angola",
+        "detail": null,
+        "emoji": "🇦🇴",
+        "value": 1247000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-mali",
+        "name": "Mali",
+        "detail": null,
+        "emoji": "🇲🇱",
+        "value": 1240000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-south-africa",
+        "name": "South Africa",
+        "detail": null,
+        "emoji": "🇿🇦",
+        "value": 1219000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-colombia",
+        "name": "Colombia",
+        "detail": null,
+        "emoji": "🇨🇴",
+        "value": 1139000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-ethiopia",
+        "name": "Ethiopia",
+        "detail": null,
+        "emoji": "🇪🇹",
+        "value": 1104000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-egypt",
+        "name": "Egypt",
+        "detail": null,
+        "emoji": "🇪🇬",
+        "value": 1001000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-tanzania",
+        "name": "Tanzania",
+        "detail": null,
+        "emoji": "🇹🇿",
+        "value": 947000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-nigeria",
+        "name": "Nigeria",
+        "detail": null,
+        "emoji": "🇳🇬",
+        "value": 924000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-namibia",
+        "name": "Namibia",
+        "detail": null,
+        "emoji": "🇳🇦",
+        "value": 824000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-mozambique",
+        "name": "Mozambique",
+        "detail": null,
+        "emoji": "🇲🇿",
+        "value": 799000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-turkey",
+        "name": "Turkey",
+        "detail": null,
+        "emoji": "🇹🇷",
+        "value": 784000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-zambia",
+        "name": "Zambia",
+        "detail": null,
+        "emoji": "🇿🇲",
+        "value": 753000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-somalia",
+        "name": "Somalia",
+        "detail": null,
+        "emoji": "🇸🇴",
+        "value": 638000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-madagascar",
+        "name": "Madagascar",
+        "detail": null,
+        "emoji": "🇲🇬",
+        "value": 587000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-kenya",
+        "name": "Kenya",
+        "detail": null,
+        "emoji": "🇰🇪",
+        "value": 580000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-botswana",
+        "name": "Botswana",
+        "detail": null,
+        "emoji": "🇧🇼",
+        "value": 582000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-france",
+        "name": "France",
+        "detail": null,
+        "emoji": "🇫🇷",
+        "value": 552000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-spain",
+        "name": "Spain",
+        "detail": null,
+        "emoji": "🇪🇸",
+        "value": 506000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-cameroon",
+        "name": "Cameroon",
+        "detail": null,
+        "emoji": "🇨🇲",
+        "value": 475000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-sweden",
+        "name": "Sweden",
+        "detail": null,
+        "emoji": "🇸🇪",
+        "value": 450000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-zimbabwe",
+        "name": "Zimbabwe",
+        "detail": null,
+        "emoji": "🇿🇼",
+        "value": 391000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-japan",
+        "name": "Japan",
+        "detail": null,
+        "emoji": "🇯🇵",
+        "value": 378000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-germany",
+        "name": "Germany",
+        "detail": null,
+        "emoji": "🇩🇪",
+        "value": 357000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-cote-d-ivoire",
+        "name": "Côte d'Ivoire",
+        "detail": null,
+        "emoji": "🇨🇮",
+        "value": 322000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-italy",
+        "name": "Italy",
+        "detail": null,
+        "emoji": "🇮🇹",
+        "value": 301000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-burkina-faso",
+        "name": "Burkina Faso",
+        "detail": null,
+        "emoji": "🇧🇫",
+        "value": 274000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-gabon",
+        "name": "Gabon",
+        "detail": null,
+        "emoji": "🇬🇦",
+        "value": 268000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-united-kingdom",
+        "name": "United Kingdom",
+        "detail": null,
+        "emoji": "🇬🇧",
+        "value": 244000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-ghana",
+        "name": "Ghana",
+        "detail": null,
+        "emoji": "🇬🇭",
+        "value": 239000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-senegal",
+        "name": "Senegal",
+        "detail": null,
+        "emoji": "🇸🇳",
+        "value": 197000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-tunisia",
+        "name": "Tunisia",
+        "detail": null,
+        "emoji": "🇹🇳",
+        "value": 164000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-bangladesh",
+        "name": "Bangladesh",
+        "detail": null,
+        "emoji": "🇧🇩",
+        "value": 148000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-malawi",
+        "name": "Malawi",
+        "detail": null,
+        "emoji": "🇲🇼",
+        "value": 118000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-benin",
+        "name": "Benin",
+        "detail": null,
+        "emoji": "🇧🇯",
+        "value": 115000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-liberia",
+        "name": "Liberia",
+        "detail": null,
+        "emoji": "🇱🇷",
+        "value": 111000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-sierra-leone",
+        "name": "Sierra Leone",
+        "detail": null,
+        "emoji": "🇸🇱",
+        "value": 72000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-togo",
+        "name": "Togo",
+        "detail": null,
+        "emoji": "🇹🇬",
+        "value": 57000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-rwanda",
+        "name": "Rwanda",
+        "detail": null,
+        "emoji": "🇷🇼",
+        "value": 26000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-the-gambia",
+        "name": "The Gambia",
+        "detail": null,
+        "emoji": "🇬🇲",
+        "value": 11300,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-jamaica",
+        "name": "Jamaica",
+        "detail": null,
+        "emoji": "🇯🇲",
+        "value": 11000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-cape-verde",
+        "name": "Cape Verde",
+        "detail": null,
+        "emoji": "🇨🇻",
+        "value": 4000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-mauritius",
+        "name": "Mauritius",
+        "detail": null,
+        "emoji": "🇲🇺",
+        "value": 2000,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      },
+      {
+        "id": "countries-area-singapore",
+        "name": "Singapore",
+        "detail": null,
+        "emoji": "🇸🇬",
+        "value": 730,
+        "year": 2024,
+        "source": "CIA World Factbook"
+      }
+    ]
+  }
+]

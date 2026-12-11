@@ -1,6 +1,7 @@
 import type { z } from "zod";
 import type { CategoryClashContentRequest } from "./categoryClash/settings";
 import type { ConnectionsContentRequest } from "./connections/settings";
+import type { HigherLowerContentRequest } from "./higherLower/settings";
 import type { EmojiDecoderContentRequest } from "./emojiDecoder/settings";
 import type { ImpostorContentRequest } from "./impostor/settings";
 import type { HowWellContentRequest } from "./howWell/settings";
@@ -26,6 +27,7 @@ export type ContentRequest =
   | MostLikelyToContentRequest
   | ImpostorContentRequest
   | HowWellContentRequest
+  | HigherLowerContentRequest
   | WhoseEyesContentRequest
   | EmojiDecoderContentRequest
   | MindReaderContentRequest

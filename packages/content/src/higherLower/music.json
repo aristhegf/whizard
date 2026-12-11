@@ -1,0 +1,658 @@
+[
+  {
+    "id": "music-hot100-weeks",
+    "category": "music",
+    "label": "Weeks at No. 1 on the Billboard Hot 100",
+    "prefix": "",
+    "suffix": "weeks",
+    "higher": "More weeks",
+    "lower": "Fewer weeks",
+    "years": false,
+    "minRatio": 1.0,
+    "cards": [
+      {
+        "id": "music-hot100-weeks-old-town-road",
+        "name": "Old Town Road",
+        "detail": "Lil Nas X ft. Billy Ray Cyrus",
+        "emoji": "🎵",
+        "value": 19,
+        "year": 2019,
+        "source": "Billboard"
+      },
+      {
+        "id": "music-hot100-weeks-a-bar-song-tipsy",
+        "name": "A Bar Song (Tipsy)",
+        "detail": "Shaboozey",
+        "emoji": "🎵",
+        "value": 19,
+        "year": 2024,
+        "source": "Billboard"
+      },
+      {
+        "id": "music-hot100-weeks-despacito",
+        "name": "Despacito",
+        "detail": "Luis Fonsi & Daddy Yankee ft. Justin Bieber",
+        "emoji": "🎵",
+        "value": 16,
+        "year": 2017,
+        "source": "Billboard"
+      },
+      {
+        "id": "music-hot100-weeks-one-sweet-day",
+        "name": "One Sweet Day",
+        "detail": "Mariah Carey & Boyz II Men",
+        "emoji": "🎵",
+        "value": 16,
+        "year": 1995,
+        "source": "Billboard"
+      },
+      {
+        "id": "music-hot100-weeks-last-night",
+        "name": "Last Night",
+        "detail": "Morgan Wallen",
+        "emoji": "🎵",
+        "value": 16,
+        "year": 2023,
+        "source": "Billboard"
+      },
+      {
+        "id": "music-hot100-weeks-as-it-was",
+        "name": "As It Was",
+        "detail": "Harry Styles",
+        "emoji": "🎵",
+        "value": 15,
+        "year": 2022,
+        "source": "Billboard"
+      },
+      {
+        "id": "music-hot100-weeks-uptown-funk",
+        "name": "Uptown Funk",
+        "detail": "Mark Ronson ft. Bruno Mars",
+        "emoji": "🎵",
+        "value": 14,
+        "year": 2015,
+        "source": "Billboard"
+      },
+      {
+        "id": "music-hot100-weeks-we-belong-together",
+        "name": "We Belong Together",
+        "detail": "Mariah Carey",
+        "emoji": "🎵",
+        "value": 14,
+        "year": 2005,
+        "source": "Billboard"
+      },
+      {
+        "id": "music-hot100-weeks-i-will-always-love-you",
+        "name": "I Will Always Love You",
+        "detail": "Whitney Houston",
+        "emoji": "🎵",
+        "value": 14,
+        "year": 1992,
+        "source": "Billboard"
+      },
+      {
+        "id": "music-hot100-weeks-macarena-bayside-boys-mix",
+        "name": "Macarena (Bayside Boys Mix)",
+        "detail": "Los del Río",
+        "emoji": "🎵",
+        "value": 14,
+        "year": 1996,
+        "source": "Billboard"
+      },
+      {
+        "id": "music-hot100-weeks-i-gotta-feeling",
+        "name": "I Gotta Feeling",
+        "detail": "Black Eyed Peas",
+        "emoji": "🎵",
+        "value": 14,
+        "year": 2009,
+        "source": "Billboard"
+      },
+      {
+        "id": "music-hot100-weeks-end-of-the-road",
+        "name": "End of the Road",
+        "detail": "Boyz II Men",
+        "emoji": "🎵",
+        "value": 13,
+        "year": 1992,
+        "source": "Billboard"
+      },
+      {
+        "id": "music-hot100-weeks-smooth",
+        "name": "Smooth",
+        "detail": "Santana ft. Rob Thomas",
+        "emoji": "🎵",
+        "value": 12,
+        "year": 1999,
+        "source": "Billboard"
+      },
+      {
+        "id": "music-hot100-weeks-shape-of-you",
+        "name": "Shape of You",
+        "detail": "Ed Sheeran",
+        "emoji": "🎵",
+        "value": 12,
+        "year": 2017,
+        "source": "Billboard"
+      },
+      {
+        "id": "music-hot100-weeks-see-you-again",
+        "name": "See You Again",
+        "detail": "Wiz Khalifa ft. Charlie Puth",
+        "emoji": "🎵",
+        "value": 12,
+        "year": 2015,
+        "source": "Billboard"
+      },
+      {
+        "id": "music-hot100-weeks-lose-yourself",
+        "name": "Lose Yourself",
+        "detail": "Eminem",
+        "emoji": "🎵",
+        "value": 12,
+        "year": 2002,
+        "source": "Billboard"
+      },
+      {
+        "id": "music-hot100-weeks-yeah",
+        "name": "Yeah!",
+        "detail": "Usher ft. Lil Jon & Ludacris",
+        "emoji": "🎵",
+        "value": 12,
+        "year": 2004,
+        "source": "Billboard"
+      },
+      {
+        "id": "music-hot100-weeks-god-s-plan",
+        "name": "God's Plan",
+        "detail": "Drake",
+        "emoji": "🎵",
+        "value": 11,
+        "year": 2018,
+        "source": "Billboard"
+      },
+      {
+        "id": "music-hot100-weeks-happy",
+        "name": "Happy",
+        "detail": "Pharrell Williams",
+        "emoji": "🎵",
+        "value": 10,
+        "year": 2014,
+        "source": "Billboard"
+      },
+      {
+        "id": "music-hot100-weeks-hello",
+        "name": "Hello",
+        "detail": "Adele",
+        "emoji": "🎵",
+        "value": 10,
+        "year": 2015,
+        "source": "Billboard"
+      },
+      {
+        "id": "music-hot100-weeks-butter",
+        "name": "Butter",
+        "detail": "BTS",
+        "emoji": "🎵",
+        "value": 10,
+        "year": 2021,
+        "source": "Billboard"
+      },
+      {
+        "id": "music-hot100-weeks-gold-digger",
+        "name": "Gold Digger",
+        "detail": "Kanye West ft. Jamie Foxx",
+        "emoji": "🎵",
+        "value": 10,
+        "year": 2005,
+        "source": "Billboard"
+      },
+      {
+        "id": "music-hot100-weeks-hey-jude",
+        "name": "Hey Jude",
+        "detail": "The Beatles",
+        "emoji": "🎵",
+        "value": 9,
+        "year": 1968,
+        "source": "Billboard"
+      },
+      {
+        "id": "music-hot100-weeks-in-da-club",
+        "name": "In da Club",
+        "detail": "50 Cent",
+        "emoji": "🎵",
+        "value": 9,
+        "year": 2003,
+        "source": "Billboard"
+      },
+      {
+        "id": "music-hot100-weeks-crazy-in-love",
+        "name": "Crazy in Love",
+        "detail": "Beyoncé ft. Jay-Z",
+        "emoji": "🎵",
+        "value": 8,
+        "year": 2003,
+        "source": "Billboard"
+      },
+      {
+        "id": "music-hot100-weeks-anti-hero",
+        "name": "Anti-Hero",
+        "detail": "Taylor Swift",
+        "emoji": "🎵",
+        "value": 8,
+        "year": 2022,
+        "source": "Billboard"
+      },
+      {
+        "id": "music-hot100-weeks-flowers",
+        "name": "Flowers",
+        "detail": "Miley Cyrus",
+        "emoji": "🎵",
+        "value": 8,
+        "year": 2023,
+        "source": "Billboard"
+      },
+      {
+        "id": "music-hot100-weeks-drivers-license",
+        "name": "Drivers License",
+        "detail": "Olivia Rodrigo",
+        "emoji": "🎵",
+        "value": 8,
+        "year": 2021,
+        "source": "Billboard"
+      },
+      {
+        "id": "music-hot100-weeks-rockstar",
+        "name": "Rockstar",
+        "detail": "Post Malone ft. 21 Savage",
+        "emoji": "🎵",
+        "value": 8,
+        "year": 2017,
+        "source": "Billboard"
+      },
+      {
+        "id": "music-hot100-weeks-billie-jean",
+        "name": "Billie Jean",
+        "detail": "Michael Jackson",
+        "emoji": "🎵",
+        "value": 7,
+        "year": 1983,
+        "source": "Billboard"
+      },
+      {
+        "id": "music-hot100-weeks-umbrella",
+        "name": "Umbrella",
+        "detail": "Rihanna ft. Jay-Z",
+        "emoji": "🎵",
+        "value": 7,
+        "year": 2007,
+        "source": "Billboard"
+      },
+      {
+        "id": "music-hot100-weeks-rolling-in-the-deep",
+        "name": "Rolling in the Deep",
+        "detail": "Adele",
+        "emoji": "🎵",
+        "value": 7,
+        "year": 2011,
+        "source": "Billboard"
+      },
+      {
+        "id": "music-hot100-weeks-thank-u-next",
+        "name": "Thank U, Next",
+        "detail": "Ariana Grande",
+        "emoji": "🎵",
+        "value": 7,
+        "year": 2019,
+        "source": "Billboard"
+      },
+      {
+        "id": "music-hot100-weeks-someone-like-you",
+        "name": "Someone Like You",
+        "detail": "Adele",
+        "emoji": "🎵",
+        "value": 5,
+        "year": 2011,
+        "source": "Billboard"
+      },
+      {
+        "id": "music-hot100-weeks-single-ladies-put-a-ring-on-it",
+        "name": "Single Ladies (Put a Ring on It)",
+        "detail": "Beyoncé",
+        "emoji": "🎵",
+        "value": 4,
+        "year": 2008,
+        "source": "Billboard"
+      },
+      {
+        "id": "music-hot100-weeks-blinding-lights",
+        "name": "Blinding Lights",
+        "detail": "The Weeknd",
+        "emoji": "🎵",
+        "value": 4,
+        "year": 2020,
+        "source": "Billboard"
+      },
+      {
+        "id": "music-hot100-weeks-shake-it-off",
+        "name": "Shake It Off",
+        "detail": "Taylor Swift",
+        "emoji": "🎵",
+        "value": 4,
+        "year": 2014,
+        "source": "Billboard"
+      },
+      {
+        "id": "music-hot100-weeks-dynamite",
+        "name": "Dynamite",
+        "detail": "BTS",
+        "emoji": "🎵",
+        "value": 3,
+        "year": 2020,
+        "source": "Billboard"
+      },
+      {
+        "id": "music-hot100-weeks-beat-it",
+        "name": "Beat It",
+        "detail": "Michael Jackson",
+        "emoji": "🎵",
+        "value": 3,
+        "year": 1983,
+        "source": "Billboard"
+      },
+      {
+        "id": "music-hot100-weeks-bad-guy",
+        "name": "Bad Guy",
+        "detail": "Billie Eilish",
+        "emoji": "🎵",
+        "value": 1,
+        "year": 2019,
+        "source": "Billboard"
+      }
+    ]
+  },
+  {
+    "id": "music-album-years",
+    "category": "music",
+    "label": "Year the album came out",
+    "prefix": "",
+    "suffix": "",
+    "higher": "Later",
+    "lower": "Earlier",
+    "years": true,
+    "minRatio": 1.0,
+    "cards": [
+      {
+        "id": "music-album-years-sgt-pepper-s-lonely-hearts-club-band",
+        "name": "Sgt. Pepper's Lonely Hearts Club Band",
+        "detail": "The Beatles",
+        "emoji": "💿",
+        "value": 1967,
+        "year": 1967,
+        "source": "Original release (Discogs)"
+      },
+      {
+        "id": "music-album-years-abbey-road",
+        "name": "Abbey Road",
+        "detail": "The Beatles",
+        "emoji": "💿",
+        "value": 1969,
+        "year": 1969,
+        "source": "Original release (Discogs)"
+      },
+      {
+        "id": "music-album-years-the-dark-side-of-the-moon",
+        "name": "The Dark Side of the Moon",
+        "detail": "Pink Floyd",
+        "emoji": "💿",
+        "value": 1973,
+        "year": 1973,
+        "source": "Original release (Discogs)"
+      },
+      {
+        "id": "music-album-years-rumours",
+        "name": "Rumours",
+        "detail": "Fleetwood Mac",
+        "emoji": "💿",
+        "value": 1977,
+        "year": 1977,
+        "source": "Original release (Discogs)"
+      },
+      {
+        "id": "music-album-years-exodus",
+        "name": "Exodus",
+        "detail": "Bob Marley & the Wailers",
+        "emoji": "💿",
+        "value": 1977,
+        "year": 1977,
+        "source": "Original release (Discogs)"
+      },
+      {
+        "id": "music-album-years-off-the-wall",
+        "name": "Off the Wall",
+        "detail": "Michael Jackson",
+        "emoji": "💿",
+        "value": 1979,
+        "year": 1979,
+        "source": "Original release (Discogs)"
+      },
+      {
+        "id": "music-album-years-back-in-black",
+        "name": "Back in Black",
+        "detail": "AC/DC",
+        "emoji": "💿",
+        "value": 1980,
+        "year": 1980,
+        "source": "Original release (Discogs)"
+      },
+      {
+        "id": "music-album-years-thriller",
+        "name": "Thriller",
+        "detail": "Michael Jackson",
+        "emoji": "💿",
+        "value": 1982,
+        "year": 1982,
+        "source": "Original release (Discogs)"
+      },
+      {
+        "id": "music-album-years-juju-music",
+        "name": "Juju Music",
+        "detail": "King Sunny Adé",
+        "emoji": "💿",
+        "value": 1982,
+        "year": 1982,
+        "source": "Original release (Discogs)"
+      },
+      {
+        "id": "music-album-years-purple-rain",
+        "name": "Purple Rain",
+        "detail": "Prince",
+        "emoji": "💿",
+        "value": 1984,
+        "year": 1984,
+        "source": "Original release (Discogs)"
+      },
+      {
+        "id": "music-album-years-bad",
+        "name": "Bad",
+        "detail": "Michael Jackson",
+        "emoji": "💿",
+        "value": 1987,
+        "year": 1987,
+        "source": "Original release (Discogs)"
+      },
+      {
+        "id": "music-album-years-nevermind",
+        "name": "Nevermind",
+        "detail": "Nirvana",
+        "emoji": "💿",
+        "value": 1991,
+        "year": 1991,
+        "source": "Original release (Discogs)"
+      },
+      {
+        "id": "music-album-years-the-miseducation-of-lauryn-hill",
+        "name": "The Miseducation of Lauryn Hill",
+        "detail": "Lauryn Hill",
+        "emoji": "💿",
+        "value": 1998,
+        "year": 1998,
+        "source": "Original release (Discogs)"
+      },
+      {
+        "id": "music-album-years-the-marshall-mathers-lp",
+        "name": "The Marshall Mathers LP",
+        "detail": "Eminem",
+        "emoji": "💿",
+        "value": 2000,
+        "year": 2000,
+        "source": "Original release (Discogs)"
+      },
+      {
+        "id": "music-album-years-face-2-face",
+        "name": "Face 2 Face",
+        "detail": "2Face Idibia",
+        "emoji": "💿",
+        "value": 2004,
+        "year": 2004,
+        "source": "Original release (Discogs)"
+      },
+      {
+        "id": "music-album-years-asa",
+        "name": "Aṣa",
+        "detail": "Aṣa",
+        "emoji": "💿",
+        "value": 2007,
+        "year": 2007,
+        "source": "Original release (Discogs)"
+      },
+      {
+        "id": "music-album-years-21",
+        "name": "21",
+        "detail": "Adele",
+        "emoji": "💿",
+        "value": 2011,
+        "year": 2011,
+        "source": "Original release (Discogs)"
+      },
+      {
+        "id": "music-album-years-superstar",
+        "name": "Superstar",
+        "detail": "Wizkid",
+        "emoji": "💿",
+        "value": 2011,
+        "year": 2011,
+        "source": "Original release (Discogs)"
+      },
+      {
+        "id": "music-album-years-omo-baba-olowo",
+        "name": "Omo Baba Olowo",
+        "detail": "Davido",
+        "emoji": "💿",
+        "value": 2012,
+        "year": 2012,
+        "source": "Original release (Discogs)"
+      },
+      {
+        "id": "music-album-years-1989",
+        "name": "1989",
+        "detail": "Taylor Swift",
+        "emoji": "💿",
+        "value": 2014,
+        "year": 2014,
+        "source": "Original release (Discogs)"
+      },
+      {
+        "id": "music-album-years-ayo",
+        "name": "Ayo",
+        "detail": "Wizkid",
+        "emoji": "💿",
+        "value": 2014,
+        "year": 2014,
+        "source": "Original release (Discogs)"
+      },
+      {
+        "id": "music-album-years-25",
+        "name": "25",
+        "detail": "Adele",
+        "emoji": "💿",
+        "value": 2015,
+        "year": 2015,
+        "source": "Original release (Discogs)"
+      },
+      {
+        "id": "music-album-years-lemonade",
+        "name": "Lemonade",
+        "detail": "Beyoncé",
+        "emoji": "💿",
+        "value": 2016,
+        "year": 2016,
+        "source": "Original release (Discogs)"
+      },
+      {
+        "id": "music-album-years-outside",
+        "name": "Outside",
+        "detail": "Burna Boy",
+        "emoji": "💿",
+        "value": 2018,
+        "year": 2018,
+        "source": "Original release (Discogs)"
+      },
+      {
+        "id": "music-album-years-african-giant",
+        "name": "African Giant",
+        "detail": "Burna Boy",
+        "emoji": "💿",
+        "value": 2019,
+        "year": 2019,
+        "source": "Original release (Discogs)"
+      },
+      {
+        "id": "music-album-years-made-in-lagos",
+        "name": "Made in Lagos",
+        "detail": "Wizkid",
+        "emoji": "💿",
+        "value": 2020,
+        "year": 2020,
+        "source": "Original release (Discogs)"
+      },
+      {
+        "id": "music-album-years-love-damini",
+        "name": "Love, Damini",
+        "detail": "Burna Boy",
+        "emoji": "💿",
+        "value": 2022,
+        "year": 2022,
+        "source": "Original release (Discogs)"
+      },
+      {
+        "id": "music-album-years-rave-roses",
+        "name": "Rave & Roses",
+        "detail": "Rema",
+        "emoji": "💿",
+        "value": 2022,
+        "year": 2022,
+        "source": "Original release (Discogs)"
+      },
+      {
+        "id": "music-album-years-timeless",
+        "name": "Timeless",
+        "detail": "Davido",
+        "emoji": "💿",
+        "value": 2023,
+        "year": 2023,
+        "source": "Original release (Discogs)"
+      },
+      {
+        "id": "music-album-years-born-in-the-wild",
+        "name": "Born in the Wild",
+        "detail": "Tems",
+        "emoji": "💿",
+        "value": 2024,
+        "year": 2024,
+        "source": "Original release (Discogs)"
+      }
+    ]
+  }
+]

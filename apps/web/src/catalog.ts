@@ -169,6 +169,18 @@ export const CATALOG: CatalogGame[] = [
     starts: "spot-it",
   },
   {
+    id: "higher-lower",
+    name: "Higher or Lower",
+    description: "Is the next one higher or lower? Keep your streak alive",
+    players: "1-20 players",
+    groups: ["brain"],
+    art: "/art/games/higher-lower.webp",
+    icon: "chart",
+    colors: ["#ffb020", "#3a1160"],
+    href: null,
+    starts: "higher-lower",
+  },
+  {
     id: "most-likely-to",
     name: "Most Likely To",
     description: "Hilarious questions about your group",

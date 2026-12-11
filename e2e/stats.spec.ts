@@ -76,6 +76,7 @@ test("the stats page shows what the community plays", async ({ page }) => {
     "Mind Reader",
     "Emoji Decoder",
     "Whose Eyes?",
+    "Higher or Lower",
     "Word Chain",
     "Category Clash",
   ]) {
