@@ -9,6 +9,7 @@ import type { MindReaderContentRequest } from "./mindReader/settings";
 import type { MostLikelyToContentRequest } from "./mostLikelyTo/settings";
 import type { QuizContentRequest } from "./quiz/settings";
 import type { WhoseEyesContentRequest } from "./whoseEyes/settings";
+import type { WordChainContentRequest } from "./wordChain/settings";
 import type { WordsContentRequest } from "./wordRush/settings";
 
 export interface GamePlayer {
@@ -28,7 +29,8 @@ export type ContentRequest =
   | HigherLowerContentRequest
   | WhoseEyesContentRequest
   | EmojiDecoderContentRequest
-  | MindReaderContentRequest;
+  | MindReaderContentRequest
+  | WordChainContentRequest;
 
 /** How a finished game went, for match history. The same shape for every game. */
 export interface GameSummary {

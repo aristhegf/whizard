@@ -21,6 +21,10 @@ import {
   type MindReaderSecret,
   type MindReaderSecretTopic,
   type MindReaderTopic,
+  type WordChainAnswer,
+  type WordChainContent,
+  type WordChainMode,
+  type WordChainPack,
   jigsawContentId,
   pickJigsawPicture,
   seededRng,
@@ -75,6 +79,7 @@ import {
   storedHigherLowerDeckSchema,
   storedEmojiFileSchema,
   storedHowWellSchema,
+  storedCategoryListSchema,
   storedImpostorCategorySchema,
   storedMindReaderFileSchema,
   storedMostLikelyToPromptSchema,
@@ -92,9 +97,15 @@ import {
   type StoredWord,
 } from "./schema";
 import wordFile from "./words/words.json";
+import animalsList from "./categories/animals.json";
+import countriesList from "./categories/countries.json";
+import foodsList from "./categories/foods.json";
+import nigerianCitiesList from "./categories/nigerian-cities.json";
+import chainStarters from "./wordChain/starters.json";
 
 export * from "./quality";
 export * from "./schema";
+export { loadEnglishWords } from "./dictionary";
 
 /** One file per category. They ship with the Worker until reports and history need D1. */
 export const QUESTION_FILES: Record<ShippedTopicId, unknown> = {
@@ -222,6 +233,58 @@ export const MIND_READER_SECRETS: readonly MindReaderSecret[] = Object.values(
     ...s,
   }));
 });
+
+/**
+ * Lists of answers by category, shared by the games that need them (Word Chain's Category
+ * Chain). An entry is written "Answer|alias|alias".
+ */
+export const CATEGORY_FILES: Record<string, unknown> = {
+  animals: animalsList,
+  countries: countriesList,
+  foods: foodsList,
+  "nigerian-cities": nigerianCitiesList,
+};
+
+export interface CategoryList {
+  id: string;
+  name: string;
+  answers: WordChainAnswer[];
+}
+
+export const CATEGORY_LISTS: Readonly<Record<string, CategoryList>> = Object.fromEntries(
+  Object.entries(CATEGORY_FILES).map(([id, file]) => {
+    const list = storedCategoryListSchema.parse(file);
+    const answers = list.answers.map((entry) => {
+      const [answer, ...aliases] = entry.split("|").map((part) => part.trim());
+      return { answer: answer!, aliases };
+    });
+    return [id, { id: list.id, name: list.name, answers }];
+  }),
+);
+
+export const WORD_CHAIN_STARTERS: readonly string[] = z.array(z.string()).parse(chainStarters);
+
+/**
+ * Word Chain's start: a common word for Last Letter, the least used lately; for Category Chain,
+ * one of the category's own answers, and the category's whole list to check words against.
+ */
+export function drawWordChain(
+  mode: WordChainMode,
+  pack: WordChainPack,
+  seed: number,
+  options: DrawOptions = {},
+): WordChainContent[] {
+  const rng = seededRng(seed);
+  if (mode === "category") {
+    const list = CATEGORY_LISTS[pack]!;
+    const singleWord = list.answers.filter((a) => /^[A-Za-z]+$/.test(a.answer));
+    const starter = shuffled(singleWord.length > 0 ? singleWord : list.answers, rng)[0]!;
+    return [{ id: `word-chain-${pack}`, starter: starter.answer, answers: list.answers }];
+  }
+  const pool = WORD_CHAIN_STARTERS.map((word) => ({ id: `word-chain-${word}` }));
+  const pick = leastUsed(pool, rng, options)[0]!;
+  return [{ id: pick.id, starter: pick.id.slice("word-chain-".length), answers: [] }];
+}
 
 export type QuestionCounts = Partial<Record<QuizCategory, Record<QuizDifficulty, number>>>;
 
@@ -638,5 +701,7 @@ export function drawContent(
       return drawEmojiPuzzles(request.category, request.levels, seed, options);
     case "mind-reader-secrets":
       return drawMindReader(request.topic, request.levels, seed, options);
+    case "word-chain":
+      return drawWordChain(request.mode, request.pack, seed, options);
   }
 }
