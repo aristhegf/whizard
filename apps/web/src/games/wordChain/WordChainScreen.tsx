@@ -254,15 +254,18 @@ function Turn(props: Props & { stage: TurnStage }) {
             {stage.letter ? `A word starting with ${stage.letter}` : "A word"}
           </label>
           <div ref={field} className={`t-input chain-field${mine ? "" : " waiting"}`}>
-            <span className="chain-prefix" aria-hidden="true">
-              {stage.letter?.toUpperCase() ?? ""}
-            </span>
             <input
               ref={input}
               id="chain-word"
               value={typed}
               maxLength={30}
-              placeholder={mine ? "Your word…" : "Get one ready…"}
+              placeholder={
+                mine
+                  ? stage.letter
+                    ? `Word starting with ${stage.letter.toUpperCase()}…`
+                    : "Type any word…"
+                  : "Get one ready…"
+              }
               autoFocus
               autoComplete="off"
               autoCapitalize="none"
