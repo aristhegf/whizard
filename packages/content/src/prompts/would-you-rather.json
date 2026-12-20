@@ -1,0 +1,545 @@
+[
+  {
+    "id": "wyr-classic-001",
+    "pack": "classic",
+    "a": "Always speak in rhymes",
+    "b": "Always sing instead of talking"
+  },
+  {
+    "id": "wyr-classic-002",
+    "pack": "classic",
+    "a": "Never use a phone again",
+    "b": "Never watch movies or shows again"
+  },
+  {
+    "id": "wyr-classic-003",
+    "pack": "classic",
+    "a": "Fly at walking speed",
+    "b": "Run at 100 km/h"
+  },
+  {
+    "id": "wyr-classic-004",
+    "pack": "classic",
+    "a": "Always be 10 minutes late",
+    "b": "Always be 30 minutes early"
+  },
+  {
+    "id": "wyr-classic-005",
+    "pack": "classic",
+    "a": "Only eat sweet food for a year",
+    "b": "Only eat spicy food for a year"
+  },
+  {
+    "id": "wyr-classic-006",
+    "pack": "classic",
+    "a": "Read minds on command",
+    "b": "Turn invisible for 10 minutes a day"
+  },
+  {
+    "id": "wyr-classic-007",
+    "pack": "classic",
+    "a": "Have free flights anywhere forever",
+    "b": "Have free food anywhere forever"
+  },
+  {
+    "id": "wyr-classic-008",
+    "pack": "classic",
+    "a": "Live without music forever",
+    "b": "Live without the internet for 2 years"
+  },
+  {
+    "id": "wyr-classic-009",
+    "pack": "classic",
+    "a": "Speak every human language fluently",
+    "b": "Talk to all animals"
+  },
+  {
+    "id": "wyr-classic-010",
+    "pack": "classic",
+    "a": "Never need to sleep again",
+    "b": "Never feel tired after working out"
+  },
+  {
+    "id": "wyr-classic-011",
+    "pack": "classic",
+    "a": "Be famous on TikTok for something silly",
+    "b": "Be secretly rich and unknown"
+  },
+  {
+    "id": "wyr-classic-012",
+    "pack": "classic",
+    "a": "Always know when someone is lying",
+    "b": "Always get away with every lie"
+  },
+  {
+    "id": "wyr-classic-013",
+    "pack": "classic",
+    "a": "Have a rewind button for 10 seconds",
+    "b": "Have a pause button for 10 seconds"
+  },
+  {
+    "id": "wyr-classic-014",
+    "pack": "classic",
+    "a": "Live in a beachfront house",
+    "b": "Live in a mountain penthouse"
+  },
+  {
+    "id": "wyr-classic-015",
+    "pack": "classic",
+    "a": "Win a championship with your squad",
+    "b": "Win an individual MVP award"
+  },
+  {
+    "id": "wyr-classic-016",
+    "pack": "classic",
+    "a": "Have 100% battery forever on every device",
+    "b": "Have blazing-fast Wi-Fi everywhere on Earth"
+  },
+  {
+    "id": "wyr-classic-017",
+    "pack": "classic",
+    "a": "Only wear one colour for the rest of your life",
+    "b": "Let your best friend pick your outfits forever"
+  },
+  {
+    "id": "wyr-classic-018",
+    "pack": "classic",
+    "a": "Explore the deep ocean",
+    "b": "Travel to outer space"
+  },
+  {
+    "id": "wyr-classic-019",
+    "pack": "classic",
+    "a": "Be the funniest person in every room",
+    "b": "Be the smartest person in every room"
+  },
+  {
+    "id": "wyr-classic-020",
+    "pack": "classic",
+    "a": "Never get stuck in traffic again",
+    "b": "Never wait in a queue again"
+  },
+  {
+    "id": "wyr-classic-021",
+    "pack": "classic",
+    "a": "Master any instrument in one day",
+    "b": "Master any sport in one day"
+  },
+  {
+    "id": "wyr-classic-022",
+    "pack": "classic",
+    "a": "Have unlimited free concert tickets",
+    "b": "Have unlimited free cinema & gaming passes"
+  },
+  {
+    "id": "wyr-classic-023",
+    "pack": "classic",
+    "a": "Wake up in a random country every Sunday",
+    "b": "Never leave your home city again"
+  },
+  {
+    "id": "wyr-classic-024",
+    "pack": "classic",
+    "a": "Always have exact change in your pocket",
+    "b": "Always find the best parking spot"
+  },
+  {
+    "id": "wyr-classic-025",
+    "pack": "classic",
+    "a": "Have a photographic memory",
+    "b": "Be able to forget awkward moments on command"
+  },
+
+  {
+    "id": "wyr-chaotic-001",
+    "pack": "chaotic",
+    "a": "Send your last 5 screenshots to the family group chat",
+    "b": "Let the squad read your search history aloud"
+  },
+  {
+    "id": "wyr-chaotic-002",
+    "pack": "chaotic",
+    "a": "Have your laugh sound like a car horn",
+    "b": "Sneeze glitter every single time"
+  },
+  {
+    "id": "wyr-chaotic-003",
+    "pack": "chaotic",
+    "a": "Fight 1 horse-sized duck",
+    "b": "Fight 50 duck-sized horses"
+  },
+  {
+    "id": "wyr-chaotic-004",
+    "pack": "chaotic",
+    "a": "Accidentally like a 4-year-old photo of your crush",
+    "b": "Send a voice note ranting about someone to that person"
+  },
+  {
+    "id": "wyr-chaotic-005",
+    "pack": "chaotic",
+    "a": "Have theme music play whenever you enter a room",
+    "b": "Have a narrator describe everything you do out loud"
+  },
+  {
+    "id": "wyr-chaotic-006",
+    "pack": "chaotic",
+    "a": "Only communicate in memes and GIFs for a week",
+    "b": "Only communicate in voice notes for a week"
+  },
+  {
+    "id": "wyr-chaotic-007",
+    "pack": "chaotic",
+    "a": "Drop your phone in a bowl of soup",
+    "b": "Step in a puddle wearing brand-new white sneakers"
+  },
+  {
+    "id": "wyr-chaotic-008",
+    "pack": "chaotic",
+    "a": "Have autocorrect change 'okay' to 'bestie slay'",
+    "b": "End every text with three skull emojis for a month"
+  },
+  {
+    "id": "wyr-chaotic-009",
+    "pack": "chaotic",
+    "a": "Swap phones with your best friend for 24 hours",
+    "b": "Swap wardrobes with your parents for a week"
+  },
+  {
+    "id": "wyr-chaotic-010",
+    "pack": "chaotic",
+    "a": "Eat jollof rice with a fork forever",
+    "b": "Eat ice cream with chopsticks forever"
+  },
+  {
+    "id": "wyr-chaotic-011",
+    "pack": "chaotic",
+    "a": "Always shout the first word of every sentence",
+    "b": "Whisper the last word of every sentence"
+  },
+  {
+    "id": "wyr-chaotic-012",
+    "pack": "chaotic",
+    "a": "Have a pet dragon the size of a cat",
+    "b": "Have a pet giraffe the size of a dog"
+  },
+  {
+    "id": "wyr-chaotic-013",
+    "pack": "chaotic",
+    "a": "Get locked in a mall overnight with the squad",
+    "b": "Get locked in a theme park overnight with the squad"
+  },
+  {
+    "id": "wyr-chaotic-014",
+    "pack": "chaotic",
+    "a": "Your crush sees your Notes app",
+    "b": "Your teacher sees your group chat"
+  },
+  {
+    "id": "wyr-chaotic-015",
+    "pack": "chaotic",
+    "a": "Never be able to use emojis again",
+    "b": "Only be able to type in ALL CAPS forever"
+  },
+  {
+    "id": "wyr-chaotic-016",
+    "pack": "chaotic",
+    "a": "Forget everyone's name for a day",
+    "b": "Forget your own birthday every year"
+  },
+  {
+    "id": "wyr-chaotic-017",
+    "pack": "chaotic",
+    "a": "Have eyebrows that glow in the dark",
+    "b": "Have hair that changes colour with your mood"
+  },
+  {
+    "id": "wyr-chaotic-018",
+    "pack": "chaotic",
+    "a": "Live inside your favourite video game for a week",
+    "b": "Bring your favourite fictional character to real life"
+  },
+  {
+    "id": "wyr-chaotic-019",
+    "pack": "chaotic",
+    "a": "Always trip slightly when walking past your crush",
+    "b": "Always have your voice crack when saying hi"
+  },
+  {
+    "id": "wyr-chaotic-020",
+    "pack": "chaotic",
+    "a": "Be chased by an angry goose every morning",
+    "b": "Have a pigeon follow you everywhere you go"
+  },
+  {
+    "id": "wyr-chaotic-021",
+    "pack": "chaotic",
+    "a": "Only watch 15-second clips forever",
+    "b": "Only watch 4-hour movies forever"
+  },
+  {
+    "id": "wyr-chaotic-022",
+    "pack": "chaotic",
+    "a": "Have your phone read your texts out loud in public",
+    "b": "Have your alarm play your most embarrassing song at max volume"
+  },
+  {
+    "id": "wyr-chaotic-023",
+    "pack": "chaotic",
+    "a": "Be stuck on a 10-hour road trip with zero music",
+    "b": "Listen to one song on repeat for the whole trip"
+  },
+  {
+    "id": "wyr-chaotic-024",
+    "pack": "chaotic",
+    "a": "Wear mismatched shoes for a month",
+    "b": "Wear your shirt inside out for a week"
+  },
+  {
+    "id": "wyr-chaotic-025",
+    "pack": "chaotic",
+    "a": "Every joke you tell gets a fake drumroll",
+    "b": "Every time you sit down it plays a vine boom"
+  },
+
+  {
+    "id": "wyr-couples-001",
+    "pack": "couples",
+    "a": "Go on a spontaneous midnight road trip",
+    "b": "Have a cozy movie-marathon night in"
+  },
+  {
+    "id": "wyr-couples-002",
+    "pack": "couples",
+    "a": "Cook a messy dinner together from scratch",
+    "b": "Dress up fancy for a surprise restaurant"
+  },
+  {
+    "id": "wyr-couples-003",
+    "pack": "couples",
+    "a": "Know your partner's exact mood instantly",
+    "b": "Always know the perfect gift to get them"
+  },
+  {
+    "id": "wyr-couples-004",
+    "pack": "couples",
+    "a": "Share one playlist forever",
+    "b": "Share one streaming account forever"
+  },
+  {
+    "id": "wyr-couples-005",
+    "pack": "couples",
+    "a": "Receive a handwritten love letter",
+    "b": "Receive a surprise 3-minute voice note"
+  },
+  {
+    "id": "wyr-couples-006",
+    "pack": "couples",
+    "a": "Match outfits in public once a week",
+    "b": "Have cute couple nicknames everyone hears"
+  },
+  {
+    "id": "wyr-couples-007",
+    "pack": "couples",
+    "a": "Travel the world together on a budget",
+    "b": "Take one luxury vacation every year"
+  },
+  {
+    "id": "wyr-couples-008",
+    "pack": "couples",
+    "a": "Win a couples game night together",
+    "b": "Beat each other in a fierce 1v1 rematch"
+  },
+  {
+    "id": "wyr-couples-009",
+    "pack": "couples",
+    "a": "Always be the first to say sorry",
+    "b": "Always be the first to plan the date"
+  },
+  {
+    "id": "wyr-couples-010",
+    "pack": "couples",
+    "a": "Have a sunset picnic by the water",
+    "b": "Stargaze on a rooftop with snacks"
+  },
+  {
+    "id": "wyr-couples-011",
+    "pack": "couples",
+    "a": "Text all day long",
+    "b": "Have one long late-night call every evening"
+  },
+  {
+    "id": "wyr-couples-012",
+    "pack": "couples",
+    "a": "Learn to dance together",
+    "b": "Take a pottery or painting class together"
+  },
+  {
+    "id": "wyr-couples-013",
+    "pack": "couples",
+    "a": "Relive your first date again",
+    "b": "Fast-forward to see your life 10 years from now"
+  },
+  {
+    "id": "wyr-couples-014",
+    "pack": "couples",
+    "a": "Always steal fries off their plate",
+    "b": "Always steal their hoodies"
+  },
+  {
+    "id": "wyr-couples-015",
+    "pack": "couples",
+    "a": "Double date with your funniest friends",
+    "b": "Keep the whole weekend just the two of you"
+  },
+  {
+    "id": "wyr-couples-016",
+    "pack": "couples",
+    "a": "Have a surprise birthday party",
+    "b": "Have a surprise weekend getaway"
+  },
+  {
+    "id": "wyr-couples-017",
+    "pack": "couples",
+    "a": "Adopt a chaotic puppy together",
+    "b": "Adopt a super chill cat together"
+  },
+  {
+    "id": "wyr-couples-018",
+    "pack": "couples",
+    "a": "Have your partner pick every movie for a month",
+    "b": "Have your partner pick every meal for a month"
+  },
+  {
+    "id": "wyr-couples-019",
+    "pack": "couples",
+    "a": "Sing karaoke as a duet in front of strangers",
+    "b": "Do a viral dance challenge together on camera"
+  },
+  {
+    "id": "wyr-couples-020",
+    "pack": "couples",
+    "a": "Always remember every anniversary date",
+    "b": "Always make ordinary Tuesdays feel special"
+  },
+
+  {
+    "id": "wyr-deep-001",
+    "pack": "deep",
+    "a": "Know the exact date of your biggest success",
+    "b": "Keep the future a complete mystery"
+  },
+  {
+    "id": "wyr-deep-002",
+    "pack": "deep",
+    "a": "Travel 100 years into the past",
+    "b": "Travel 100 years into the future"
+  },
+  {
+    "id": "wyr-deep-003",
+    "pack": "deep",
+    "a": "Be remembered in history books",
+    "b": "Live a wildly happy life nobody writes about"
+  },
+  {
+    "id": "wyr-deep-004",
+    "pack": "deep",
+    "a": "Have one extra hour in every day",
+    "b": "Have one extra day in every weekend"
+  },
+  {
+    "id": "wyr-deep-005",
+    "pack": "deep",
+    "a": "Know the truth behind every unsolved mystery",
+    "b": "Know whether aliens exist right now"
+  },
+  {
+    "id": "wyr-deep-006",
+    "pack": "deep",
+    "a": "Start life over at age 10 with everything you know",
+    "b": "Get 10 million dollars right now"
+  },
+  {
+    "id": "wyr-deep-007",
+    "pack": "deep",
+    "a": "Always make the logical choice",
+    "b": "Always follow your gut instinct"
+  },
+  {
+    "id": "wyr-deep-008",
+    "pack": "deep",
+    "a": "See every stat about your life (steps, laughs, hours)",
+    "b": "See how many people secretly admire you"
+  },
+  {
+    "id": "wyr-deep-009",
+    "pack": "deep",
+    "a": "Live to 150 in great health",
+    "b": "Live to 85 with limitless energy every day"
+  },
+  {
+    "id": "wyr-deep-010",
+    "pack": "deep",
+    "a": "Be able to pause time for everyone else",
+    "b": "Be able to teleport anywhere you've been"
+  },
+  {
+    "id": "wyr-deep-011",
+    "pack": "deep",
+    "a": "Have a conversation with your future self",
+    "b": "Have a conversation with your 8-year-old self"
+  },
+  {
+    "id": "wyr-deep-012",
+    "pack": "deep",
+    "a": "Never feel fear again",
+    "b": "Never feel embarrassment again"
+  },
+  {
+    "id": "wyr-deep-013",
+    "pack": "deep",
+    "a": "Live in a world where nobody can lie",
+    "b": "Live in a world where nobody can keep secrets"
+  },
+  {
+    "id": "wyr-deep-014",
+    "pack": "deep",
+    "a": "Change one decision from your past",
+    "b": "Guarantee one dream comes true in the future"
+  },
+  {
+    "id": "wyr-deep-015",
+    "pack": "deep",
+    "a": "Know what everyone really thinks of you",
+    "b": "Never care what anyone thinks of you"
+  },
+  {
+    "id": "wyr-deep-016",
+    "pack": "deep",
+    "a": "Be the main character in an action movie",
+    "b": "Be the genius sidekick who saves the day"
+  },
+  {
+    "id": "wyr-deep-017",
+    "pack": "deep",
+    "a": "Discover a brand-new planet",
+    "b": "Invent something that helps a billion people"
+  },
+  {
+    "id": "wyr-deep-018",
+    "pack": "deep",
+    "a": "Have every book you read become a vivid movie in your head",
+    "b": "Control every dream you have at night"
+  },
+  {
+    "id": "wyr-deep-019",
+    "pack": "deep",
+    "a": "Live in a floating city in the clouds",
+    "b": "Live in an underwater glass city"
+  },
+  {
+    "id": "wyr-deep-020",
+    "pack": "deep",
+    "a": "Have unlimited curiosity",
+    "b": "Have unlimited confidence"
+  }
+]

@@ -3,6 +3,11 @@ import { CUSTOM_AVATAR_MAX_LENGTH } from "./accounts";
 
 export const PROTOCOL_VERSION = 10;
 
+/** Live emoji reactions players can throw in a room (lobby, mid-game, or results). */
+export const REACTION_EMOJIS = ["🔥", "😂", "💀", "😱", "🧢", "👏", "❤️", "🤯"] as const;
+export type ReactionEmoji = (typeof REACTION_EMOJIS)[number];
+const reactionEmojiSchema = z.enum(REACTION_EMOJIS);
+
 /** The most a player may send in one message. Server messages can be far bigger: a finished
  * game's review or a full lobby easily passes this, so they have their own, looser cap. */
 export const MAX_MESSAGE_BYTES = 4096;
@@ -51,6 +56,13 @@ const playerSnapshotSchema = z.object({
   avatar: z.string().nullable(),
 });
 
+export const nightScoreSchema = z.object({
+  playerId: z.string(),
+  nickname: z.string(),
+  wins: z.number().int(),
+  games: z.number().int(),
+});
+
 export const roomSnapshotSchema = z.object({
   code: z.string(),
   hostId: z.string().nullable(),
@@ -61,6 +73,10 @@ export const roomSnapshotSchema = z.object({
   settings: z.object({ maxPlayers: z.number().int(), lateJoin: z.boolean() }),
   /** Players who quit the current game and wait in the lobby for the next one. */
   sittingOut: z.array(z.string()),
+  /** Queued games for Game Night Playlist mode. */
+  playlist: z.array(z.string()).default([]),
+  /** Cumulative wins across games played in this room. */
+  nightScores: z.array(nightScoreSchema).default([]),
 });
 
 export const clientMessageSchema = z.discriminatedUnion("type", [
@@ -97,6 +113,12 @@ export const clientMessageSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("quitGame") }),
   /** Go back into the running game after quitting it, with your score. */
   z.object({ type: z.literal("rejoinGame") }),
+  /** Throw a live emoji reaction into the room. */
+  z.object({ type: z.literal("react"), emoji: reactionEmojiSchema }),
+  /** Host only: set the Game Night playlist queue. */
+  z.object({ type: z.literal("setPlaylist"), games: z.array(z.string().max(32)).max(8) }),
+  /** Host only: advance to the next game in the playlist. */
+  z.object({ type: z.literal("nextPlaylistGame") }),
 ]);
 
 export const serverMessageSchema = z.discriminatedUnion("type", [
@@ -110,6 +132,14 @@ export const serverMessageSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("room"), room: roomSnapshotSchema }),
   z.object({ type: z.literal("game"), view: z.unknown() }),
   z.object({ type: z.literal("pong"), t: z.number(), serverTime: z.number() }),
+  z.object({
+    type: z.literal("reaction"),
+    id: z.string(),
+    playerId: z.string(),
+    nickname: z.string(),
+    emoji: reactionEmojiSchema,
+    at: z.number(),
+  }),
   z.object({
     type: z.literal("error"),
     code: z.enum(Object.values(ErrorCode) as [ErrorCode, ...ErrorCode[]]),

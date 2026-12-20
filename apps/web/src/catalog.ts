@@ -210,6 +210,18 @@ export const CATALOG: CatalogGame[] = [
     starts: "most-likely-to",
   },
   {
+    id: "would-you-rather",
+    name: "Would You Rather",
+    description: "Two wild choices — pick a side and see how the room splits",
+    players: "2-20 players",
+    groups: ["party"],
+    art: "/art/games/most-likely-to.webp",
+    icon: "users",
+    colors: ["#ff4f8b", "#241975"],
+    href: null,
+    starts: "would-you-rather",
+  },
+  {
     id: "bluff-master",
     name: "Bluff Master",
     description: "Two truths and a lie: can you spot the bluff?",
@@ -282,6 +294,18 @@ export const CATALOG: CatalogGame[] = [
     colors: ["#5b3cf0", "#171456"],
     href: null,
     starts: "impostor",
+  },
+  {
+    id: "draw-and-guess",
+    name: "Draw & Guess",
+    description: "Sketch the secret word fast while your friends race to guess it",
+    players: "2-16 players",
+    groups: ["party"],
+    art: "/art/games/jigsaw.webp",
+    icon: "pencil",
+    colors: ["#ff9e2c", "#2d1266"],
+    href: null,
+    starts: "draw-and-guess",
   },
 ];
 

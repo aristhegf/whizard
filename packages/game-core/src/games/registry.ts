@@ -1,6 +1,7 @@
 import { bluffMasterGame } from "./bluffMaster/bluffMaster";
 import { categoryClashGame } from "./categoryClash/categoryClash";
 import { connectionsGame } from "./connections/connections";
+import { drawAndGuessGame } from "./drawAndGuess/drawAndGuess";
 import { emojiDecoderGame } from "./emojiDecoder/emojiDecoder";
 import { impostorGame } from "./impostor/impostor";
 import { higherLowerGame } from "./higherLower/higherLower";
@@ -15,6 +16,7 @@ import { reactionGame } from "./reaction/reaction";
 import { spotItGame } from "./spotIt/spotIt";
 import { whoseEyesGame } from "./whoseEyes/whoseEyes";
 import { wordChainGame } from "./wordChain/wordChain";
+import { wouldYouRatherGame } from "./wouldYouRather/wouldYouRather";
 import { predictMeGame } from "./predictMe/predictMe";
 import { wordRushGame } from "./wordRush/wordRush";
 import type { GameModule } from "./types";
@@ -40,6 +42,8 @@ export const GAMES = {
   "mind-reader": mindReaderGame as unknown as AnyGameModule,
   "word-chain": wordChainGame as unknown as AnyGameModule,
   "category-clash": categoryClashGame as unknown as AnyGameModule,
+  "would-you-rather": wouldYouRatherGame as unknown as AnyGameModule,
+  "draw-and-guess": drawAndGuessGame as unknown as AnyGameModule,
   "predict-me": predictMeGame as unknown as AnyGameModule,
 } as const;
 
