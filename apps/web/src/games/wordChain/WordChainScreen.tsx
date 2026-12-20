@@ -225,7 +225,7 @@ function Turn(props: Props & { stage: TurnStage }) {
       onQuit={props.onQuit}
       game={GAME}
       className="chain-main"
-      side={<PlayBoard rows={rowsOf(props)} playerId={playerId} medals />}
+      side={view.solo ? undefined : <PlayBoard rows={rowsOf(props)} playerId={playerId} medals />}
     >
       <PlayTimer ms={timerMs(remaining)} low={remaining < 3000} totalMs={total} />
       <div className={`chain-turn${mine ? " mine" : ""}`} aria-live="assertive" aria-atomic="true">
