@@ -110,6 +110,18 @@ export const CATALOG: CatalogGame[] = [
     starts: "logic",
   },
   {
+    id: "patterns",
+    name: "Pattern / Sequences",
+    description: "Crack the number or visual pattern before the clock runs out",
+    players: "1-20 players",
+    groups: ["brain"],
+    art: "/art/games/logic.webp",
+    icon: "bulb",
+    colors: ["#06b6d4", "#1e1b4b"],
+    href: null,
+    starts: "patterns",
+  },
+  {
     id: "connections",
     name: "Connections",
     description: "Find the four groups hiding in sixteen words",

@@ -31,6 +31,7 @@ import {
   type WouldYouRatherView,
   type DrawAndGuessView,
   type PredictMeView,
+  type PatternsView,
   type MostLikelyToView,
   type QuizSettings,
   type ReactionView,
@@ -136,6 +137,12 @@ import {
   parsePredictMeSettings,
   predictMeSummary,
 } from "./games/predictMe/PredictMeSettingsRows";
+import { PatternsScreen } from "./games/patterns/PatternsScreen";
+import {
+  PatternsSettingsRows,
+  parsePatternsSettings,
+  patternsSummary,
+} from "./games/patterns/PatternsSettingsRows";
 import {
   WordChainSettingsRows,
   parseWordChainSettings,
@@ -242,7 +249,8 @@ export function RoomScreen({ code }: { code: string }) {
         | CategoryClashView
         | WouldYouRatherView
         | DrawAndGuessView
-        | PredictMeView)
+        | PredictMeView
+        | PatternsView)
     : null;
   // Leaving mid-game can't be undone, so it asks first while you're still playing: in a
   // jigsaw until you finish, in Elimination only while you're still in it.
@@ -274,7 +282,8 @@ export function RoomScreen({ code }: { code: string }) {
     } else if (
       view.game === "how-well" ||
       view.game === "whose-eyes" ||
-      view.game === "draw-and-guess"
+      view.game === "draw-and-guess" ||
+      view.game === "patterns"
     ) {
       midGame = view.stage.kind !== "done";
     } else if (view.game === "bluff-master") {
@@ -389,6 +398,8 @@ export function RoomScreen({ code }: { code: string }) {
           <DrawAndGuessScreen {...gameProps} view={view} />
         ) : view?.game === "predict-me" ? (
           <PredictMeScreen {...gameProps} view={view} />
+        ) : view?.game === "patterns" ? (
+          <PatternsScreen {...gameProps} view={view} />
         ) : view && view.game !== "quiz" && "mode" in view ? (
           <RoundsEliminationScreen {...gameProps} view={view} />
         ) : view && view.game !== "quiz" ? (
@@ -720,6 +731,7 @@ function settingsSummary({
   wouldYouRather,
   drawAndGuess,
   predictMe,
+  patterns,
 }: {
   gameId: string;
   settings: ReturnType<typeof parseQuizSettings> | null;
@@ -742,6 +754,7 @@ function settingsSummary({
   wouldYouRather: ReturnType<typeof parseWouldYouRatherSettings> | null;
   drawAndGuess: ReturnType<typeof parseDrawAndGuessSettings> | null;
   predictMe: ReturnType<typeof parsePredictMeSettings> | null;
+  patterns: ReturnType<typeof parsePatternsSettings> | null;
 }): string | null {
   // The jigsaw's own line is written with dots, for the pages that list it; here it's a list.
   if (jigsaw) return levelSummary(jigsaw).replaceAll(" · ", ", ");
@@ -780,6 +793,7 @@ function settingsSummary({
   if (wouldYouRather) return wouldYouRatherSummary(wouldYouRather);
   if (drawAndGuess) return drawAndGuessSummary(drawAndGuess);
   if (predictMe) return predictMeSummary(predictMe);
+  if (patterns) return patternsSummary(patterns);
   if (rounds) {
     const each =
       rounds.mode === "elimination"
@@ -856,6 +870,7 @@ function Lobby({
   const drawAndGuess =
     gameId === "draw-and-guess" ? parseDrawAndGuessSettings(room.game.settings) : null;
   const predictMe = gameId === "predict-me" ? parsePredictMeSettings(room.game.settings) : null;
+  const patterns = gameId === "patterns" ? parsePatternsSettings(room.game.settings) : null;
   const connected = room.players.filter((p) => p.connected);
   const alone = connected.length <= 1;
   const elimination =
@@ -951,6 +966,7 @@ function Lobby({
     wouldYouRather,
     drawAndGuess,
     predictMe,
+    patterns,
   });
   const kind = GAME_GROUPS.find((g) => g.id === game?.groups[0]);
 
@@ -1167,6 +1183,13 @@ function Lobby({
       {predictMe && (
         <PredictMeSettingsRows
           settings={predictMe}
+          editable={canEdit}
+          onChange={(next) => client.configure(next)}
+        />
+      )}
+      {patterns && (
+        <PatternsSettingsRows
+          settings={patterns}
           editable={canEdit}
           onChange={(next) => client.configure(next)}
         />
