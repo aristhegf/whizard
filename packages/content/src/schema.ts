@@ -247,3 +247,18 @@ export const storedMindReaderFileSchema = z.object({
 });
 
 export type StoredMindReaderEntry = z.infer<typeof storedMindReaderEntrySchema>;
+
+/** A list of answers for a category, as written in `categories/<id>.json`. */
+export const storedCategoryListSchema = z.object({
+  id: z.string().regex(/^[a-z-]+$/),
+  name: z.string().min(1),
+  /** "Answer|alias|alias". */
+  answers: z
+    .array(
+      z
+        .string()
+        .min(2)
+        .regex(/^[^|]+(\|[^|]+)*$/),
+    )
+    .min(50),
+});

@@ -12,9 +12,7 @@
   },
   "dependencies": {
     "@whizard/game-core": "workspace:*",
-    "zod": "^4.6.5"
-  },
-  "devDependencies": {
+    "zod": "^4.6.5",
     "an-array-of-english-words": "2.0.0"
   }
 }
