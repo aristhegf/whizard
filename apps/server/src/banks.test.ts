@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Env } from "./env";
 import { forgetSettings } from "./settings";
 import { createSession } from "./sessions";
-import { addUser, testDb } from "./testDb";
+import { addUser, grantPro, testDb } from "./testDb";
 import { forgetTopics } from "./topics";
 
 // The Worker's Durable Object base isn't Node's to load; the routes under test never touch one.
@@ -23,10 +23,17 @@ async function call(
   return app.fetch(new Request(`http://localhost${path}`, init), env, ctx);
 }
 
-/** A signed-in player's request, as the banks page would send it. */
-async function playerEnv(id: string): Promise<{ env: Env; headers: Record<string, string> }> {
+/**
+ * A signed-in player's request, as the banks page would send it. Making a bank is Pro, so the
+ * player is Pro unless the test says otherwise.
+ */
+async function playerEnv(
+  id: string,
+  { pro = true }: { pro?: boolean } = {},
+): Promise<{ env: Env; headers: Record<string, string> }> {
   const env = { DB: await testDb() } as unknown as Env;
   await addUser(env.DB, id);
+  if (pro) await grantPro(env.DB, id);
   const cookie = (await createSession(env, id, Date.now())).split(";")[0]!;
   return { env, headers: { Cookie: cookie, Origin: "http://localhost" } };
 }
@@ -174,6 +181,65 @@ describe("owning a bank", () => {
     });
     expect(created.status).toBe(400);
     expect((await errorOf(created)).message).toBe("The bank’s name can’t be empty.");
+  });
+});
+
+describe("making a bank is Pro", () => {
+  it("refuses a free player a new bank with the import endpoints' Pro error", async () => {
+    const { env, headers } = await playerEnv("ada", { pro: false });
+    const created = await call(env, "/api/banks", {
+      method: "POST",
+      ...jsonBody(headers, { name: "Science mix" }),
+    });
+    expect(created.status).toBe(403);
+    expect((await errorOf(created)).code).toBe("pro_required");
+    const listed = (await (await call(env, "/api/banks", { headers })).json()) as {
+      banks: unknown[];
+    };
+    expect(listed.banks).toEqual([]);
+  });
+
+  it("refuses a free player a copy of a community bank", async () => {
+    const { env, headers: adaHeaders } = await playerEnv("ada");
+    const id = await makeBank(env, adaHeaders, "WAEC Chemistry");
+    await call(env, `/api/banks/${id}`, {
+      method: "PATCH",
+      ...jsonBody(adaHeaders, { isPublic: true }),
+    });
+    await addUser(env.DB, "tolu");
+    const toluCookie = (await createSession(env, "tolu", Date.now())).split(";")[0]!;
+    const toluHeaders = { Cookie: toluCookie, Origin: "http://localhost" };
+
+    const fork = await call(env, `/api/banks/${id}/fork`, { method: "POST", headers: toluHeaders });
+    expect(fork.status).toBe(403);
+    expect((await errorOf(fork)).code).toBe("pro_required");
+    const listed = (await (await call(env, "/api/banks", { headers: toluHeaders })).json()) as {
+      banks: unknown[];
+    };
+    expect(listed.banks).toEqual([]);
+    // The community bank itself stays free to read (and so to practise).
+    expect((await call(env, `/api/banks/${id}`, { headers: toluHeaders })).status).toBe(200);
+  });
+
+  it("leaves a lapsed player's own banks fully theirs", async () => {
+    const { env, headers } = await playerEnv("ada");
+    const id = await makeBank(env, headers);
+    // Pro runs out.
+    await env.DB.prepare("DELETE FROM pro_memberships WHERE user_id = ?").bind("ada").run();
+
+    expect((await call(env, `/api/banks/${id}`, { headers })).status).toBe(200);
+    const added = await call(env, `/api/banks/${id}/questions`, {
+      method: "POST",
+      ...jsonBody(headers, question()),
+    });
+    expect(added.status).toBe(201);
+    const renamed = await call(env, `/api/banks/${id}`, {
+      method: "PATCH",
+      ...jsonBody(headers, { name: "Still mine" }),
+    });
+    expect(renamed.status).toBe(200);
+    const removed = await call(env, `/api/banks/${id}`, { method: "DELETE", headers });
+    expect(removed.status).toBe(200);
   });
 });
 
@@ -457,6 +523,7 @@ describe("advanced bank management", () => {
   it("discovers public banks and respects privacy", async () => {
     const { env, headers: adaHeaders } = await playerEnv("ada");
     await addUser(env.DB, "tolu");
+    await grantPro(env.DB, "tolu");
     const toluCookie = (await createSession(env, "tolu", Date.now())).split(";")[0]!;
     const toluHeaders = { Cookie: toluCookie, Origin: "http://localhost" };
 
@@ -503,6 +570,7 @@ describe("advanced bank management", () => {
   it("forks a public bank into own collection with all questions", async () => {
     const { env, headers: adaHeaders } = await playerEnv("ada");
     await addUser(env.DB, "tolu");
+    await grantPro(env.DB, "tolu");
     const toluCookie = (await createSession(env, "tolu", Date.now())).split(";")[0]!;
     const toluHeaders = { Cookie: toluCookie, Origin: "http://localhost" };
 

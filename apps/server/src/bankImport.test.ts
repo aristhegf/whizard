@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Env } from "./env";
 import { forgetSettings } from "./settings";
 import { createSession } from "./sessions";
-import { addUser, testDb } from "./testDb";
+import { addUser, grantPro, testDb } from "./testDb";
 import { forgetTopics } from "./topics";
 
 // The Worker's Durable Object base isn't Node's to load; the routes under test never touch one.
@@ -153,7 +153,10 @@ describe("staging a CSV import", () => {
     await addUser(env.DB, "freebie");
     const cookie = (await createSession(env, "freebie", Date.now())).split(";")[0]!;
     const headers = { Cookie: cookie, Origin: "http://localhost" };
+    // A bank made while Pro, kept after Pro ran out: still theirs, but importing into it is Pro.
+    await grantPro(env.DB, "freebie");
     const bankId = await makeBank(env, headers);
+    await env.DB.prepare("DELETE FROM pro_memberships WHERE user_id = ?").bind("freebie").run();
     const res = await call(env, `/api/banks/${bankId}/imports`, {
       method: "POST",
       ...jsonBody(headers, { csv: "question,option1,option2,option3,option4,answer\nQ,A,B,C,D,A" }),

@@ -23,6 +23,7 @@ import { requireUser } from "./account";
 import type { Env } from "./env";
 import { HttpError, requireSameOrigin, withinLimit, type RequestContext } from "./http";
 import { plainProblems } from "./adminQuestions";
+import { isProUser } from "./payments";
 
 /**
  * A signed-in player's own question banks: private rows in `user_banks`, kept apart from the
@@ -196,11 +197,26 @@ export async function listPublicBanks(context: RequestContext): Promise<Response
   );
 }
 
+/**
+ * Making a bank of your own (a new one, or a copy of a community bank) is Whizard Pro. Same 403
+ * `pro_required` the import endpoints answer with, so the web shows one Pro prompt for both. Banks
+ * a free player already has stay theirs to view, practise, edit and delete.
+ */
+export async function requireProToCreate(context: RequestContext, userId: string): Promise<void> {
+  if (await isProUser(context.env.DB, userId)) return;
+  throw new HttpError(
+    403,
+    "pro_required",
+    "Creating your own quizzes and uploading question papers is a Whizard Pro feature. Subscribe to Pro to make a bank.",
+  );
+}
+
 /** `POST /api/banks` with `{ name, exam?, subject?, isPublic? }`: a new, empty bank. */
 export async function createBank(context: RequestContext): Promise<Response> {
   requireSameOrigin(context);
   const { user } = await requireUser(context);
   await withinWriteLimit(context);
+  await requireProToCreate(context, user.id);
   const input = await readBody<BankCreate>(context, bankCreateSchema, "invalid_bank");
 
   const { n } = (await context.env.DB.prepare(
@@ -342,6 +358,7 @@ export async function forkBank(context: RequestContext): Promise<Response> {
   requireSameOrigin(context);
   const { user } = await requireUser(context);
   await withinWriteLimit(context);
+  await requireProToCreate(context, user.id);
 
   const bankId = decodeURIComponent(context.params[0] ?? "");
   const source = await context.env.DB.prepare(

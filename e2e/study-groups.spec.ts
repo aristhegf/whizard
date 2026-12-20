@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { signUp, uniqueUsername, withPasskeys } from "./passkeys";
+import { signUp, signUpPro, uniqueUsername, withPasskeys } from "./passkeys";
 
 test.describe.configure({ timeout: 90_000 });
 
@@ -11,7 +11,7 @@ test("tutor creates study group, assigns question bank, and invites student", as
   await withPasskeys(tutorPage);
 
   const tutorUsername = uniqueUsername();
-  await signUp(tutorPage, tutorUsername, "Prof Tutor");
+  await signUpPro(tutorPage, tutorUsername, "Prof Tutor");
 
   // 1. Tutor creates a question bank
   await tutorPage.goto("/banks?new=1");
