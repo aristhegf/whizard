@@ -468,42 +468,36 @@
   }
 }
 
-/* The name, over the bottom of the picture: shown under the pointer or the keyboard. */
+/* The name, over the bottom of the picture: always visible so every game is recognisable at a glance. */
 .wx-tile-name {
   position: absolute;
   inset: auto 0 0;
   z-index: 15;
-  padding: 22px 12px 10px;
-  background: linear-gradient(0deg, rgb(10 4 30 / 85%), transparent);
+  padding: 22px 12px 9px;
+  background: linear-gradient(
+    0deg,
+    rgb(10 4 30 / 88%) 0%,
+    rgb(10 4 30 / 42%) 58%,
+    transparent 100%
+  );
   color: #fff;
   font-family: var(--display);
-  font-size: 1rem;
+  font-size: 0.96rem;
   font-weight: 800;
   line-height: 1.15;
-  text-shadow: 0 1px 4px rgb(0 0 0 / 50%);
-  opacity: 0;
-  translate: 0 8px;
-  transition:
-    opacity 160ms ease,
-    translate 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  text-shadow: 0 1px 4px rgb(0 0 0 / 60%);
   pointer-events: none;
 }
 
-@media (hover: hover) {
-  .wx-card:hover .wx-tile-name {
-    opacity: 1;
-    translate: 0 0;
+@media (max-width: 599px) {
+  .wx-tile-name {
+    padding: 16px 8px 7px;
+    font-size: 0.84rem;
   }
 }
 
-.wx-card:has(:focus-visible) .wx-tile-name {
-  opacity: 1;
-  translate: 0 0;
-}
-
-/* The heart in the top-right corner: its own button, above the tile's play button. On a
-   computer it shows under the pointer or the keyboard, and stays once the game is a favourite;
-   on a touch screen it's always there, small. */
+/* The heart in the top-right corner: its own button, above the tile's play button. Always shown
+   so players can favourite any game without hunting for it on hover. */
 .wx-fav {
   position: absolute;
   top: 6px;
@@ -548,16 +542,6 @@
 }
 
 @media (hover: hover) {
-  .wx-fav {
-    opacity: 0;
-  }
-
-  .wx-card:hover .wx-fav,
-  .wx-card:has(:focus-visible) .wx-fav,
-  .wx-fav[aria-pressed="true"] {
-    opacity: 1;
-  }
-
   .wx-fav:hover {
     transform: scale(1.1);
   }
