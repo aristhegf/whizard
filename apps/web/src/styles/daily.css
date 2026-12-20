@@ -1,0 +1,276 @@
+/* Whizard Daily Challenge (/daily) */
+
+.daily-shell {
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 20px 16px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.daily-head {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.daily-title {
+  margin: 4px 0 0;
+  font-family: var(--poster, inherit);
+  font-size: clamp(1.75rem, 4.5vw, 2.4rem);
+  line-height: 1.08;
+}
+
+.daily-sub {
+  margin: 0;
+  color: rgb(255 255 255 / 72%);
+  max-width: 44ch;
+  font-size: 0.95rem;
+}
+
+.daily-streak-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.daily-streak-pill {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgb(255 176 46 / 18%);
+  border: 1px solid rgb(255 212 63 / 42%);
+  color: var(--gold, #ffd43f);
+  font-weight: 700;
+  font-size: 0.86rem;
+}
+
+.daily-best {
+  font-size: 0.84rem;
+  color: rgb(255 255 255 / 62%);
+}
+
+.daily-dots {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.daily-dot {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 0.88rem;
+  background: rgb(255 255 255 / 8%);
+  border: 1px solid rgb(255 255 255 / 14%);
+  color: rgb(255 255 255 / 60%);
+}
+
+.daily-dot.now {
+  border-color: var(--gold, #ffd43f);
+  color: var(--gold, #ffd43f);
+  box-shadow: 0 0 18px rgb(255 212 63 / 28%);
+}
+
+.daily-dot.first {
+  background: #22c55e;
+  border-color: #4ade80;
+  color: #062511;
+}
+
+.daily-dot.second {
+  background: #eab308;
+  border-color: #facc15;
+  color: #2b1d02;
+}
+
+.daily-dot.miss {
+  background: #ef4444;
+  border-color: #f87171;
+  color: #fff;
+}
+
+.daily-card {
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.daily-card.shake {
+  animation: daily-shake 360ms ease;
+}
+
+@keyframes daily-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-7px);
+  }
+  50% {
+    transform: translateX(7px);
+  }
+  75% {
+    transform: translateX(-4px);
+  }
+}
+
+.daily-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.85rem;
+}
+
+.daily-cat {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 10%);
+  font-weight: 700;
+}
+
+.daily-tries {
+  color: rgb(255 255 255 / 72%);
+  font-weight: 600;
+}
+
+.daily-emojis {
+  margin: 8px 0;
+  text-align: center;
+  font-size: clamp(2.8rem, 9vw, 4.2rem);
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+}
+
+.daily-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.daily-choice {
+  padding: 14px 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.daily-choice.wrong {
+  opacity: 0.4;
+  text-decoration: line-through;
+}
+
+.daily-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.daily-shape {
+  margin: 0;
+  text-align: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1.15rem;
+  letter-spacing: 0.14em;
+  color: rgb(255 255 255 / 78%);
+}
+
+.daily-input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.daily-input {
+  flex: 1 1 auto;
+}
+
+.daily-wrongs {
+  margin: 0;
+  font-size: 0.86rem;
+  color: #fca5a5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.daily-wrong-word {
+  opacity: 0.85;
+}
+
+.daily-giveup {
+  align-self: center;
+  font-size: 0.85rem;
+  color: rgb(255 255 255 / 62%);
+}
+
+.daily-done {
+  text-align: center;
+}
+
+.daily-grid {
+  margin: 0;
+  font-size: 2rem;
+  letter-spacing: 0.12em;
+}
+
+.daily-score {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+.daily-share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.daily-recap {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+}
+
+.daily-recap-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 5%);
+}
+
+.daily-recap-sq {
+  font-size: 1.1rem;
+}
+
+.daily-recap-emoji {
+  font-size: 1.4rem;
+  min-width: 72px;
+}
+
+.daily-recap-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+@media (max-width: 520px) {
+  .daily-choices {
+    grid-template-columns: 1fr;
+  }
+}

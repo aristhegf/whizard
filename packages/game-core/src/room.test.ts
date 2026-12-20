@@ -12,6 +12,8 @@ import {
   leaveRoom,
   markDisconnected,
   nextDeadline,
+  recordNightScores,
+  setPlaylist,
   settle,
   toSnapshot,
   updatePlayer,
@@ -225,8 +227,33 @@ describe("toSnapshot", () => {
       game: { id: "quiz", settings: DEFAULT_QUIZ_SETTINGS },
       settings: { maxPlayers: MAX_PLAYERS, lateJoin: true },
       sittingOut: [],
+      playlist: [],
+      nightScores: [],
     });
     expect(JSON.stringify(snapshot)).not.toContain("token");
+  });
+
+  it("lets only the host set a playlist and tallies nightScores across multiplayer wins", () => {
+    const { state, connected } = roomWith("Ada", "Tolu");
+    expect(setPlaylist(state, "p2", ["impostor"])).toEqual({ ok: false, error: "not_host" });
+    const queued = setPlaylist(state, "p1", ["impostor", "most-likely-to"]);
+    if (!queued.ok) throw new Error(queued.error);
+    const tallied = recordNightScores(queued.state, {
+      category: null,
+      difficulty: null,
+      mode: "classic",
+      rounds: 5,
+      players: [
+        { playerId: "p2", placing: 1, score: 500, correct: null },
+        { playerId: "p1", placing: 2, score: 300, correct: null },
+      ],
+    });
+    const snap = toSnapshot(tallied, connected);
+    expect(snap.playlist).toEqual(["impostor", "most-likely-to"]);
+    expect(snap.nightScores).toEqual([
+      { playerId: "p2", nickname: "Tolu", wins: 1, games: 1 },
+      { playerId: "p1", nickname: "Ada", wins: 0, games: 1 },
+    ]);
   });
 });
 

@@ -24,6 +24,14 @@ describe("parseClientMessage", () => {
     expect(parseClientMessage(encode({ type: "endRoom" }))).toEqual({ type: "endRoom" });
   });
 
+  it("accepts live emoji reactions and rejects unknown emojis", () => {
+    expect(parseClientMessage(encode({ type: "react", emoji: "🔥" }))).toEqual({
+      type: "react",
+      emoji: "🔥",
+    });
+    expect(parseClientMessage(JSON.stringify({ type: "react", emoji: "💣" }))).toBeNull();
+  });
+
   it("rejects unknown message types", () => {
     expect(parseClientMessage(JSON.stringify({ type: "hack" }))).toBeNull();
   });
@@ -69,6 +77,18 @@ describe("parseServerMessage", () => {
     expect(parseServerMessage(encode(pong))).toEqual(pong);
   });
 
+  it("round-trips a live reaction", () => {
+    const reaction = {
+      type: "reaction",
+      id: "r1",
+      playerId: "p1",
+      nickname: "Ada",
+      emoji: "🔥",
+      at: 42,
+    } as const;
+    expect(parseServerMessage(encode(reaction))).toEqual(reaction);
+  });
+
   it("round-trips a welcome", () => {
     const welcome: ServerMessage = {
       type: "welcome",
@@ -82,6 +102,8 @@ describe("parseServerMessage", () => {
         game: { id: "quiz", settings: { count: 10 } },
         settings: { maxPlayers: 20, lateJoin: false },
         sittingOut: [],
+        playlist: [],
+        nightScores: [],
       },
       serverTime: 123,
     };
