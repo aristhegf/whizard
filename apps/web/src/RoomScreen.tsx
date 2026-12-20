@@ -8,6 +8,7 @@ import {
   LEVEL_NAMES,
   MAX_PLAYERS,
   mostLikelyToGame,
+  predictMeGame,
   NICKNAME_INPUT_MAX_LENGTH,
   QUIZ_VARIANTS,
   ROUNDS_MODES,
@@ -25,6 +26,7 @@ import {
   type MindReaderView,
   type WordChainView,
   type CategoryClashView,
+  type PredictMeView,
   type MostLikelyToView,
   type QuizSettings,
   type ReactionView,
@@ -112,6 +114,12 @@ import {
   categoryClashSummary,
   parseCategoryClashSettings,
 } from "./games/categoryClash/CategoryClashSettingsRows";
+import { PredictMeScreen } from "./games/predictMe/PredictMeScreen";
+import {
+  PredictMeSettingsRows,
+  parsePredictMeSettings,
+  predictMeSummary,
+} from "./games/predictMe/PredictMeSettingsRows";
 import {
   WordChainSettingsRows,
   parseWordChainSettings,
@@ -213,7 +221,8 @@ export function RoomScreen({ code }: { code: string }) {
         | EmojiDecoderView
         | MindReaderView
         | WordChainView
-        | CategoryClashView)
+        | CategoryClashView
+        | PredictMeView)
     : null;
   // Leaving mid-game can't be undone, so it asks first while you're still playing: in a
   // jigsaw until you finish, in Elimination only while you're still in it.
@@ -236,7 +245,7 @@ export function RoomScreen({ code }: { code: string }) {
       midGame = view.stage.kind !== "done" && view.stage.kind !== "watching";
     } else if (view.game === "word-chain") {
       midGame = view.stage.kind !== "done" && !view.watching && !view.me?.out;
-    } else if (view.game === "most-likely-to") {
+    } else if (view.game === "most-likely-to" || view.game === "predict-me") {
       midGame = view.stage.kind !== "done" && view.status !== "watching";
     } else if (view.game === "how-well" || view.game === "whose-eyes") {
       midGame = view.stage.kind !== "done";
@@ -346,6 +355,8 @@ export function RoomScreen({ code }: { code: string }) {
           <WordChainScreen {...gameProps} view={view} />
         ) : view?.game === "category-clash" ? (
           <CategoryClashScreen {...gameProps} view={view} />
+        ) : view?.game === "predict-me" ? (
+          <PredictMeScreen {...gameProps} view={view} />
         ) : view && view.game !== "quiz" && "mode" in view ? (
           <RoundsEliminationScreen {...gameProps} view={view} />
         ) : view && view.game !== "quiz" ? (
@@ -670,6 +681,7 @@ function settingsSummary({
   mindReader,
   wordChain,
   categoryClash,
+  predictMe,
 }: {
   gameId: string;
   settings: ReturnType<typeof parseQuizSettings> | null;
@@ -689,6 +701,7 @@ function settingsSummary({
   mindReader: ReturnType<typeof parseMindReaderSettings> | null;
   wordChain: ReturnType<typeof parseWordChainSettings> | null;
   categoryClash: ReturnType<typeof parseCategoryClashSettings> | null;
+  predictMe: ReturnType<typeof parsePredictMeSettings> | null;
 }): string | null {
   // The jigsaw's own line is written with dots, for the pages that list it; here it's a list.
   if (jigsaw) return levelSummary(jigsaw).replaceAll(" · ", ", ");
@@ -724,6 +737,7 @@ function settingsSummary({
   if (mindReader) return mindReaderSummary(mindReader);
   if (wordChain) return wordChainSummary(wordChain);
   if (categoryClash) return categoryClashSummary(categoryClash);
+  if (predictMe) return predictMeSummary(predictMe);
   if (rounds) {
     const each =
       rounds.mode === "elimination"
@@ -795,6 +809,7 @@ function Lobby({
   const wordChain = gameId === "word-chain" ? parseWordChainSettings(room.game.settings) : null;
   const categoryClash =
     gameId === "category-clash" ? parseCategoryClashSettings(room.game.settings) : null;
+  const predictMe = gameId === "predict-me" ? parsePredictMeSettings(room.game.settings) : null;
   const connected = room.players.filter((p) => p.connected);
   const alone = connected.length <= 1;
   const elimination =
@@ -818,7 +833,9 @@ function Lobby({
             ? HOW_WELL_MIN_PLAYERS
             : mostLikelyTo
               ? mostLikelyToGame.minPlayers
-              : 1;
+              : predictMe
+                ? predictMeGame.minPlayers
+                : 1;
   const needMore = Math.max(0, fewest - connected.length);
   const url = `${location.origin}${roomPath(room.code)}`;
   // Arriving from Ping on the friends page opens the invites, where that ping goes out.
@@ -881,6 +898,7 @@ function Lobby({
     mindReader,
     wordChain,
     categoryClash,
+    predictMe,
   });
   const kind = GAME_GROUPS.find((g) => g.id === game?.groups[0]);
 
@@ -1076,6 +1094,13 @@ function Lobby({
       {categoryClash && (
         <CategoryClashSettingsRows
           settings={categoryClash}
+          editable={canEdit}
+          onChange={(next) => client.configure(next)}
+        />
+      )}
+      {predictMe && (
+        <PredictMeSettingsRows
+          settings={predictMe}
           editable={canEdit}
           onChange={(next) => client.configure(next)}
         />
