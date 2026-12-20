@@ -1,5 +1,6 @@
 import type { z } from "zod";
 import type { BluffContentRequest } from "./bluffMaster/settings";
+import type { CategoryClashContentRequest } from "./categoryClash/settings";
 import type { ConnectionsContentRequest } from "./connections/settings";
 import type { HigherLowerContentRequest } from "./higherLower/settings";
 import type { EmojiDecoderContentRequest } from "./emojiDecoder/settings";
@@ -32,7 +33,8 @@ export type ContentRequest =
   | WhoseEyesContentRequest
   | EmojiDecoderContentRequest
   | MindReaderContentRequest
-  | WordChainContentRequest;
+  | WordChainContentRequest
+  | CategoryClashContentRequest;
 
 /** How a finished game went, for match history. The same shape for every game. */
 export interface GameSummary {
