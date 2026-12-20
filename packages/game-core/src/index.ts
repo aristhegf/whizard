@@ -734,3 +734,27 @@ export {
   type CategoryClashSettings,
   type CategoryPack,
 } from "./games/categoryClash/settings";
+export {
+  PATTERNS_COUNTDOWN_MS,
+  PATTERNS_REVEAL_MS,
+  PATTERNS_STREAK_BONUS,
+  generatePattern,
+  patternsActionSchema,
+  patternsGame,
+  type PatternsAction,
+  type PatternsPick,
+  type PatternsStage,
+  type PatternsStanding,
+  type PatternsState,
+  type PatternsView,
+} from "./games/patterns/patterns";
+export {
+  DEFAULT_PATTERNS_SETTINGS,
+  PATTERNS_LEVELS,
+  PATTERNS_ROUNDS,
+  PATTERNS_SECONDS,
+  patternsSettingsSchema,
+  type PatternPuzzle,
+  type PatternsLevel,
+  type PatternsSettings,
+} from "./games/patterns/settings";
