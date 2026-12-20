@@ -135,6 +135,7 @@ function historyCategory(request: ContentRequest): string {
   if (request.kind === "mind-reader-secrets") return "mind-reader";
   if (request.kind === "word-chain") return "word-chain";
   if (request.kind === "category-clash") return "category-clash";
+  if (request.kind === "would-you-rather-prompts") return "would-you-rather";
   return request.kind === "connections-puzzle" ? "connections" : "word-rush";
 }
 

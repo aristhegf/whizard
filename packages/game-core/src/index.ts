@@ -734,3 +734,31 @@ export {
   type CategoryClashSettings,
   type CategoryPack,
 } from "./games/categoryClash/settings";
+export {
+  WOULD_YOU_RATHER_COUNTDOWN_MS,
+  WOULD_YOU_RATHER_MAJORITY_POINTS,
+  WOULD_YOU_RATHER_REVEAL_MS,
+  WOULD_YOU_RATHER_SPLIT_POINTS,
+  wouldYouRatherActionSchema,
+  wouldYouRatherGame,
+  type WouldYouRatherAction,
+  type WouldYouRatherRecap,
+  type WouldYouRatherRoundResult,
+  type WouldYouRatherSide,
+  type WouldYouRatherStage,
+  type WouldYouRatherStanding,
+  type WouldYouRatherState,
+  type WouldYouRatherView,
+} from "./games/wouldYouRather/wouldYouRather";
+export {
+  DEFAULT_WOULD_YOU_RATHER_SETTINGS,
+  WOULD_YOU_RATHER_PACKS,
+  WOULD_YOU_RATHER_PACK_IDS,
+  WOULD_YOU_RATHER_ROUNDS,
+  WOULD_YOU_RATHER_VOTE_SECONDS,
+  wouldYouRatherSettingsSchema,
+  type WouldYouRatherContentRequest,
+  type WouldYouRatherPack,
+  type WouldYouRatherPrompt,
+  type WouldYouRatherSettings,
+} from "./games/wouldYouRather/settings";
