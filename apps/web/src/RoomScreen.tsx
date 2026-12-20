@@ -1,5 +1,6 @@
 import {
   ELIMINATION_MIN_PLAYERS,
+  BLUFF_OWN_MIN_PLAYERS,
   emojiCategoryName,
   HOW_WELL_MIN_PLAYERS,
   JIGSAW_PICTURES,
@@ -13,6 +14,7 @@ import {
   reactionLevelName,
   type AnyQuizView,
   type ConnectionsView,
+  type BluffView,
   type HigherLowerView,
   type EmojiDecoderView,
   type HowWellView,
@@ -55,7 +57,7 @@ import { Tooltip } from "@/components/motion/tooltip";
 import { useAccount } from "./account";
 import { PingFriendsDialog } from "./FriendsScreen";
 import { ProfileDialog } from "./ProfileDialog";
-import { CATALOG, GAME_GROUPS, isPlayable, type CatalogGame } from "./catalog";
+import { CATALOG, GAME_GROUPS, coverSmall, isPlayable, type CatalogGame } from "./catalog";
 import { ConnectionsScreen } from "./games/connections/ConnectionsScreen";
 import {
   ConnectionsSettingsRows,
@@ -83,6 +85,12 @@ import {
   impostorSummary,
   parseImpostorSettings,
 } from "./games/impostor/ImpostorSettingsRows";
+import { BluffScreen } from "./games/bluffMaster/BluffScreen";
+import {
+  BluffSettingsRows,
+  bluffSummary,
+  parseBluffSettings,
+} from "./games/bluffMaster/BluffSettingsRows";
 import { HigherLowerScreen } from "./games/higherLower/HigherLowerScreen";
 import {
   HigherLowerSettingsRows,
@@ -199,6 +207,7 @@ export function RoomScreen({ code }: { code: string }) {
         | MostLikelyToView
         | ImpostorView
         | HowWellView
+        | BluffView
         | HigherLowerView
         | WhoseEyesView
         | EmojiDecoderView
@@ -231,6 +240,8 @@ export function RoomScreen({ code }: { code: string }) {
       midGame = view.stage.kind !== "done" && view.status !== "watching";
     } else if (view.game === "how-well" || view.game === "whose-eyes") {
       midGame = view.stage.kind !== "done";
+    } else if (view.game === "bluff-master") {
+      midGame = !["done", "watching", "queued"].includes(view.stage.kind);
     } else if (view.game === "higher-lower") {
       midGame = view.stage.kind === "pick" || view.stage.kind === "reveal";
     } else {
@@ -323,6 +334,8 @@ export function RoomScreen({ code }: { code: string }) {
           <ImpostorScreen {...gameProps} view={view} />
         ) : view?.game === "how-well" ? (
           <HowWellScreen {...gameProps} view={view} />
+        ) : view?.game === "bluff-master" ? (
+          <BluffScreen {...gameProps} view={view} />
         ) : view?.game === "higher-lower" ? (
           <HigherLowerScreen {...gameProps} view={view} />
         ) : view?.game === "whose-eyes" ? (
@@ -650,6 +663,7 @@ function settingsSummary({
   mostLikelyTo,
   impostor,
   howWell,
+  bluff,
   higherLower,
   players,
   whoseEyes,
@@ -668,6 +682,7 @@ function settingsSummary({
   mostLikelyTo: ReturnType<typeof parseMostLikelyToSettings> | null;
   impostor: ReturnType<typeof parseImpostorSettings> | null;
   howWell: ReturnType<typeof parseHowWellSettings> | null;
+  bluff: ReturnType<typeof parseBluffSettings> | null;
   higherLower: ReturnType<typeof parseHigherLowerSettings> | null;
   players: number;
   whoseEyes: ReturnType<typeof parseWhoseEyesSettings> | null;
@@ -703,6 +718,7 @@ function settingsSummary({
   }
   if (impostor) return impostorSummary(impostor);
   if (howWell) return howWellSummary(howWell);
+  if (bluff) return bluffSummary(bluff);
   if (higherLower) return higherLowerSummary(higherLower, players);
   if (whoseEyes) return whoseEyesSummary(whoseEyes);
   if (mindReader) return mindReaderSummary(mindReader);
@@ -771,6 +787,7 @@ function Lobby({
     gameId === "most-likely-to" ? parseMostLikelyToSettings(room.game.settings) : null;
   const impostor = gameId === "impostor" ? parseImpostorSettings(room.game.settings) : null;
   const howWell = gameId === "how-well" ? parseHowWellSettings(room.game.settings) : null;
+  const bluff = gameId === "bluff-master" ? parseBluffSettings(room.game.settings) : null;
   const higherLower =
     gameId === "higher-lower" ? parseHigherLowerSettings(room.game.settings) : null;
   const whoseEyes = gameId === "whose-eyes" ? parseWhoseEyesSettings(room.game.settings) : null;
@@ -790,15 +807,18 @@ function Lobby({
   const oneRival = higherLower?.mode === "elimination";
   // Elimination needs a crowd; How Well needs someone to guess; Most Likely To needs someone to
   // vote for besides you.
-  const fewest = oneRival
-    ? 2
-    : elimination
-      ? ELIMINATION_MIN_PLAYERS
-      : howWell
-        ? HOW_WELL_MIN_PLAYERS
-        : mostLikelyTo
-          ? mostLikelyToGame.minPlayers
-          : 1;
+  const fewest =
+    bluff?.mode === "own"
+      ? BLUFF_OWN_MIN_PLAYERS
+      : oneRival
+        ? 2
+        : elimination
+          ? ELIMINATION_MIN_PLAYERS
+          : howWell
+            ? HOW_WELL_MIN_PLAYERS
+            : mostLikelyTo
+              ? mostLikelyToGame.minPlayers
+              : 1;
   const needMore = Math.max(0, fewest - connected.length);
   const url = `${location.origin}${roomPath(room.code)}`;
   // Arriving from Ping on the friends page opens the invites, where that ping goes out.
@@ -838,7 +858,10 @@ function Lobby({
     (jigsaw?.picture === "photo" && jigsaw.photo
       ? photoPicture(room.code, jigsaw.photo).src
       : jigsaw && JIGSAW_PICTURES.find((p) => p.id === jigsaw.picture)?.src) ||
+    game?.cover ||
     (game?.art ?? "/art/games/quiz.webp");
+  // A full picture (the jigsaw's own, or a game's cover) fills the frame; art sits in it.
+  const fullPicture = !!jigsaw || !!game?.cover;
   const summary = settingsSummary({
     gameId,
     settings,
@@ -851,6 +874,7 @@ function Lobby({
     mostLikelyTo,
     impostor,
     howWell,
+    bluff,
     higherLower,
     players: connected.length,
     whoseEyes,
@@ -885,14 +909,14 @@ function Lobby({
   );
 
   const gameArt = (
-    <span className={jigsaw ? "summary-art picture" : "summary-art"}>
+    <span className={fullPicture ? "summary-art picture" : "summary-art"}>
       <img src={art} alt="" />
     </span>
   );
 
   const gameCard = (className: string) => (
     <div className={`panel lobby-game ${className}`}>
-      <div className={jigsaw ? "game-cover picture" : "game-cover"} style={wash(game)}>
+      <div className={fullPicture ? "game-cover picture" : "game-cover"} style={wash(game)}>
         <img src={art} alt="" />
         {className !== "in-sheet" && changeTopic}
       </div>
@@ -1017,6 +1041,13 @@ function Lobby({
       {howWell && (
         <HowWellSettingsRows
           settings={howWell}
+          editable={canEdit}
+          onChange={(next) => client.configure(next)}
+        />
+      )}
+      {bluff && (
+        <BluffSettingsRows
+          settings={bluff}
           editable={canEdit}
           onChange={(next) => client.configure(next)}
         />
@@ -1726,8 +1757,12 @@ function GameCarousel({ value, onPick }: { value: string; onPick: (game: string)
               style={wash(g)}
               onClick={() => onPick(g.id)}
             >
-              <span className="picker-art">
-                <img src={g.art} alt="" />
+              <span className={g.cover ? "picker-art cover" : "picker-art"}>
+                {g.cover ? (
+                  <img src={coverSmall(g.cover)} alt="" loading="lazy" />
+                ) : (
+                  <img src={g.art} alt="" />
+                )}
               </span>
               <span className="picker-name">{g.name}</span>
               <span className="picker-desc" id={`picker-desc-${g.id}`}>

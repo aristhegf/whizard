@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Env } from "./env";
 import { forgetSettings } from "./settings";
 import { createSession } from "./sessions";
-import { addUser, testDb } from "./testDb";
+import { addUser, grantPro, testDb } from "./testDb";
 
 interface Completion {
   user: { username: string };
@@ -52,6 +52,8 @@ async function call(
 async function playerEnv(id: string): Promise<{ env: Env; headers: Record<string, string> }> {
   const env = { DB: await testDb() } as unknown as Env;
   await addUser(env.DB, id);
+  // Making a bank is Pro; the tutors here are authors.
+  await grantPro(env.DB, id);
   const cookie = (await createSession(env, id, Date.now())).split(";")[0]!;
   return { env, headers: { Cookie: cookie, Origin: "http://localhost" } };
 }
@@ -192,6 +194,7 @@ describe("Study Group Assignments & Links", () => {
 
     // Creating another user's private bank
     await addUser(env.DB, "other_author");
+    await grantPro(env.DB, "other_author");
     const otherCookie = (await createSession(env, "other_author", Date.now())).split(";")[0]!;
     const otherHeaders = { Cookie: otherCookie, Origin: "http://localhost" };
     const privateBankId = await makeBank(env, otherHeaders, "Private Vault", false);

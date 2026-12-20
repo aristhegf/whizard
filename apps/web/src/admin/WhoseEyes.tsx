@@ -4,6 +4,7 @@ import {
   addWhoseEyesPhoto,
   deleteWhoseEyesPerson,
   deleteWhoseEyesPhoto,
+  updateWhoseEyesNames,
   fetchAdminWhoseEyes,
   type AdminWhoseEyesPerson,
 } from "../api";
@@ -175,7 +176,7 @@ export function WhoseEyes() {
         await addWhoseEyesPhoto(forPerson.id, { eyes: eyesData, photo: photoData });
         setSaved(`Photo added. Games now pick from all of ${forPerson.name}’s photos.`);
       } else {
-        const person = await addWhoseEyesPerson({
+        const { added, person } = await addWhoseEyesPerson({
           topic: draft.topic,
           name: draft.name.trim(),
           also: draft.also
@@ -185,9 +186,15 @@ export function WhoseEyes() {
           eyes: eyesData,
           photo: photoData,
         });
-        setSaved(`${person.name} added. They’re in new games straight away.`);
         setDraft(emptyDraft(draft.topic));
-        setShowing(draft.topic);
+        setShowing(person.topic);
+        if (added === "photo") {
+          // Already in: the photo went to them. Show them, with all their photos.
+          setForId(person.id);
+          setSaved(`${person.name} was already in, so the photo was added to them.`);
+        } else {
+          setSaved(`${person.name} added. They’re in new games straight away.`);
+        }
       }
       setPicked(null);
       if (file.current) file.current.value = "";
@@ -209,7 +216,10 @@ export function WhoseEyes() {
     if (file.current) file.current.value = "";
     formTop.current?.scrollIntoView({ block: "start", behavior: "smooth" });
   };
-  const inTopic = people.filter((p) => p.topic === showing);
+  // A to Z, starter set and uploads together, so anyone is easy to find.
+  const inTopic = people
+    .filter((p) => p.topic === showing)
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
 
   return (
     <div className="admin-grid">
@@ -579,6 +589,7 @@ function PersonPhotos({
         <Icon name="arrowLeft" size={18} />
         New person
       </button>
+      <OtherNames key={person.id} person={person} onSaved={onChange} />
       <p className="muted small">
         {count === 1 ? "1 photo" : `${count} photos`}. Each game shows one of them, picked at
         random.
@@ -620,6 +631,84 @@ function PersonPhotos({
       {problem && (
         <p className="error" role="alert">
           {problem}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/**
+ * The other names that count for a person: editable for an upload (saved with Save), shown as
+ * they are for the starter set, whose names ship with the site.
+ */
+function OtherNames({
+  person,
+  onSaved,
+}: {
+  person: AdminWhoseEyesPerson;
+  onSaved: () => Promise<void> | void;
+}) {
+  const current = person.answers.slice(1).join(", ");
+  const [text, setText] = useState(current);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+  if (person.starter) {
+    return (
+      <p className="muted small">
+        Other names: {current || "none"}. The starter set’s names ship with the site.
+      </p>
+    );
+  }
+  const save = async () => {
+    setBusy(true);
+    setProblem(null);
+    setSaved(false);
+    try {
+      const also = text
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      await updateWhoseEyesNames(person.id, also);
+      setSaved(true);
+      await onSaved();
+    } catch (cause) {
+      setProblem(errorText(cause));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="eyes-names-edit">
+      <label className="form-field">
+        <span className="form-label">Other names that count</span>
+        <span className="eyes-names-row">
+          <input
+            value={text}
+            placeholder="Separate with commas"
+            onChange={(e) => {
+              setText(e.target.value);
+              setSaved(false);
+            }}
+          />
+          <button
+            type="button"
+            className="btn"
+            disabled={busy || text.trim() === current}
+            onClick={() => void save()}
+          >
+            {busy ? "Saving…" : "Save"}
+          </button>
+        </span>
+      </label>
+      {problem && (
+        <p className="error" role="alert">
+          {problem}
+        </p>
+      )}
+      {saved && (
+        <p className="form-saved" role="status">
+          Names saved.
         </p>
       )}
     </div>

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { accountMenu } from "./menu";
-import { signUp, uniqueUsername, withPasskeys } from "./passkeys";
+import { grantPro, signUp, signUpPro, uniqueUsername, withPasskeys } from "./passkeys";
 
 test.describe.configure({ timeout: 90_000 });
 
@@ -54,7 +54,7 @@ test("offers a guest the way in before their banks", async ({ page }) => {
 
 test("makes a bank, writes a question, renames and clears up after itself", async ({ page }) => {
   await withPasskeys(page);
-  await signUp(page, uniqueUsername());
+  await signUpPro(page, uniqueUsername());
 
   // The banks live in the menu under the avatar.
   await accountMenu(page).click();
@@ -132,9 +132,50 @@ test("makes a bank, writes a question, renames and clears up after itself", asyn
   await expect(page.getByText("No banks yet.")).toBeVisible();
 });
 
-test("selects questions and deletes them together", async ({ page }) => {
+test("a free account is offered Pro instead of a new bank, and makes none", async ({ page }) => {
   await withPasskeys(page);
   await signUp(page, uniqueUsername());
+  await page.goto("/banks");
+  await expect(page.getByText("No banks yet.")).toBeVisible();
+
+  // The pill carries the crown, and pressing it shows the Pro prompt rather than the form.
+  const newBank = page.getByRole("button", { name: "New bank Pro" });
+  await expect(newBank).toBeVisible();
+  await newBank.click();
+  const pro = page.getByRole("dialog", { name: "Make your own quizzes with Pro" });
+  await expect(pro).toBeVisible();
+  await expect(pro).toContainText("create your own quizzes and upload question papers");
+  await expect(pro.getByRole("link", { name: "Subscribe to Pro" })).toHaveAttribute(
+    "href",
+    "/pricing",
+  );
+  await pro.getByRole("button", { name: "Not now" }).click();
+  await expect(pro).toBeHidden();
+  await expect(page).toHaveURL(/\/banks$/);
+
+  // Importing is the same.
+  await page.getByRole("button", { name: /Import a Word, CSV or text file/ }).click();
+  await expect(pro).toBeVisible();
+  await pro.getByRole("button", { name: "Not now" }).click();
+
+  // The form, reached by its address, doesn't make one either.
+  await page.goto("/banks?new=1");
+  await page.getByLabel("Name").fill("Sneaky bank");
+  await page.getByRole("button", { name: "Create bank", exact: true }).click();
+  await expect(pro).toBeVisible();
+  await expect(page).toHaveURL(/\/banks\?new=1$/);
+
+  // Nor does the API.
+  const direct = await page.request.post("/api/banks", { data: { name: "Direct bank" } });
+  expect(direct.status()).toBe(403);
+  expect(
+    ((await (await page.request.get("/api/banks")).json()) as { banks: unknown[] }).banks,
+  ).toHaveLength(0);
+});
+
+test("selects questions and deletes them together", async ({ page }) => {
+  await withPasskeys(page);
+  await signUpPro(page, uniqueUsername());
   await makeBank(page, "Bulk tidy");
   const url = page.url();
   const id = /\/banks\/(b_[A-Za-z0-9_-]+)/.exec(url)![1]!;
@@ -156,7 +197,7 @@ test("selects questions and deletes them together", async ({ page }) => {
 
 test("starts solo practice room from a custom bank", async ({ page }) => {
   await withPasskeys(page);
-  await signUp(page, uniqueUsername());
+  await signUpPro(page, uniqueUsername());
 
   await makeBank(page, "Physics Drills");
   await expect(page.getByRole("button", { name: "Practise", exact: true })).toBeDisabled();
@@ -192,7 +233,7 @@ test("starts solo practice room from a custom bank", async ({ page }) => {
 test("publishes a bank to community, discovers it, and forks it", async ({ page, browser }) => {
   await withPasskeys(page);
   const author = uniqueUsername();
-  await signUp(page, author);
+  await signUpPro(page, author);
 
   const bankTitle = `Chemistry ${Math.random().toString(36).slice(2, 8)}`;
   await makeBank(page, bankTitle, "JAMB", "Chemistry");
@@ -239,6 +280,18 @@ test("publishes a bank to community, discovers it, and forks it", async ({ page,
     await expect(secondPage.getByText("Right answer: 6", { exact: true })).toBeVisible();
     await expect(secondPage.getByRole("button", { name: "More" })).toHaveCount(0);
 
+    // Copying a community bank is Pro: a free student is shown the way to it, and gets no copy.
+    await secondPage.getByRole("button", { name: "Copy to my banks" }).click();
+    const pro = secondPage.getByRole("dialog", { name: "Make your own quizzes with Pro" });
+    await expect(pro).toBeVisible();
+    await pro.getByRole("button", { name: "Not now" }).click();
+    await expect(pro).toBeHidden();
+    expect(
+      ((await (await secondPage.request.get("/api/banks")).json()) as { banks: unknown[] }).banks,
+    ).toHaveLength(0);
+
+    grantPro(student);
+    await secondPage.reload();
     await secondPage.getByRole("button", { name: "Copy to my banks" }).click();
     await expect(
       secondPage.getByText(new RegExp(`Copied as “${bankTitle} \\(Copy\\)”`, "i")),

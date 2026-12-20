@@ -1,0 +1,3802 @@
+[
+  {
+    "id": "bluff-body-001",
+    "topic": "body",
+    "truths": [
+      {
+        "text": "An adult skeleton has 206 bones.",
+        "note": "Babies start with around 300; many fuse as they grow."
+      },
+      {
+        "text": "The stapes, in the middle ear, is the smallest bone in the body.",
+        "note": "It's only about 3 mm long."
+      }
+    ],
+    "lie": {
+      "text": "Your heart sits on the right side of your chest.",
+      "note": "It sits in the middle of the chest, tilted slightly to the left."
+    },
+    "source": "British Heart Foundation"
+  },
+  {
+    "id": "bluff-body-002",
+    "topic": "body",
+    "truths": [
+      {
+        "text": "The femur (thigh bone) is the longest bone in the body.",
+        "note": "It's roughly a quarter of an adult's height."
+      },
+      {
+        "text": "A full adult set of teeth is 32, wisdom teeth included.",
+        "note": "That's 16 on top and 16 on the bottom."
+      }
+    ],
+    "lie": {
+      "text": "Adults have 42 teeth.",
+      "note": "A full adult set is 32 teeth."
+    },
+    "source": "NHS"
+  },
+  {
+    "id": "bluff-body-003",
+    "topic": "body",
+    "truths": [
+      {
+        "text": "Red blood cells have no nucleus.",
+        "note": "It leaves more room for haemoglobin, which carries oxygen."
+      },
+      {
+        "text": "An adult has about 5 litres of blood.",
+        "note": "That's roughly 7% of body weight."
+      }
+    ],
+    "lie": {
+      "text": "Blood is blue in your veins until it meets air.",
+      "note": "Blood is always red; veins only look blue through the skin."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-body-004",
+    "topic": "body",
+    "truths": [
+      {
+        "text": "Your skin is your body's largest organ.",
+        "note": "On an adult it covers about 2 square metres."
+      },
+      {
+        "text": "You shed tens of thousands of skin cells every minute.",
+        "note": "The outer layer renews itself about every month."
+      }
+    ],
+    "lie": {
+      "text": "Fingernails keep growing after you die.",
+      "note": "The skin dries and pulls back, which only makes nails look longer."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-body-005",
+    "topic": "body",
+    "truths": [
+      {
+        "text": "Your heart beats about 100,000 times a day.",
+        "note": "At around 70 beats a minute, that adds up to about 100,000."
+      },
+      {
+        "text": "The left side of the heart pumps blood to the whole body.",
+        "note": "The right side pumps it only to the lungs."
+      }
+    ],
+    "lie": {
+      "text": "The human heart has six chambers.",
+      "note": "It has four: two atria and two ventricles."
+    },
+    "source": "NHS"
+  },
+  {
+    "id": "bluff-body-006",
+    "topic": "body",
+    "truths": [
+      {
+        "text": "Smell plays a big part in how food tastes.",
+        "note": "That's why food tastes dull with a blocked nose."
+      },
+      {
+        "text": "The tongue can sense sweet, sour, salty, bitter and umami.",
+        "note": "These are the five basic tastes."
+      }
+    ],
+    "lie": {
+      "text": "Each part of your tongue can taste only one flavour.",
+      "note": "The 'tongue map' is a myth: every area senses all the basic tastes."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-body-007",
+    "topic": "body",
+    "truths": [
+      {
+        "text": "The image on your retina is upside down; your brain flips it.",
+        "note": "The eye's lens projects the scene inverted."
+      },
+      {
+        "text": "The cornea has no blood vessels.",
+        "note": "It gets oxygen from the air and from tears."
+      }
+    ],
+    "lie": {
+      "text": "People blink about once a minute.",
+      "note": "Most people blink about 15 to 20 times a minute."
+    },
+    "source": "American Academy of Ophthalmology"
+  },
+  {
+    "id": "bluff-body-008",
+    "topic": "body",
+    "truths": [
+      {
+        "text": "Your small intestine is about 6 metres long.",
+        "note": "It's folded up to fit inside your belly."
+      },
+      {
+        "text": "Saliva starts breaking down starch in your mouth.",
+        "note": "It contains an enzyme called amylase."
+      }
+    ],
+    "lie": {
+      "text": "Swallowed chewing gum stays in your stomach for seven years.",
+      "note": "Swallowed gum passes through the gut in a few days."
+    },
+    "source": "Mayo Clinic"
+  },
+  {
+    "id": "bluff-body-009",
+    "topic": "body",
+    "truths": [
+      {
+        "text": "Your brain uses about a fifth of your body's energy.",
+        "note": "Yet it's only about 2% of your weight."
+      },
+      {
+        "text": "Nerves carry messages as tiny electrical signals.",
+        "note": "They can travel at over 100 metres a second."
+      }
+    ],
+    "lie": {
+      "text": "Humans use only 10% of their brains.",
+      "note": "Brain scans show activity across almost all of the brain."
+    },
+    "source": "Scientific American"
+  },
+  {
+    "id": "bluff-body-010",
+    "topic": "body",
+    "truths": [
+      {
+        "text": "O negative blood can be given to almost anyone.",
+        "note": "It's known as the universal red-cell donor type."
+      },
+      {
+        "text": "Your blood group is inherited from your parents.",
+        "note": "You get one gene for it from each parent."
+      }
+    ],
+    "lie": {
+      "text": "Your blood group changes every few years.",
+      "note": "It stays the same for life, except after rare treatments like a bone-marrow transplant."
+    },
+    "source": "NHS Blood and Transplant"
+  },
+  {
+    "id": "bluff-body-011",
+    "topic": "body",
+    "truths": [
+      {
+        "text": "A newborn's kneecaps are soft cartilage, not bone.",
+        "note": "They harden into bone in early childhood."
+      },
+      {
+        "text": "Your nose and outer ears are shaped by cartilage.",
+        "note": "Cartilage is firm but bendy, unlike bone."
+      }
+    ],
+    "lie": {
+      "text": "Bones are solid all the way through.",
+      "note": "Many bones have spongy bone and marrow inside."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-body-012",
+    "topic": "body",
+    "truths": [
+      {
+        "text": "Your right lung is bigger than your left.",
+        "note": "The left lung leaves room for the heart."
+      },
+      {
+        "text": "Air is mostly nitrogen.",
+        "note": "It's about 78% nitrogen and 21% oxygen."
+      }
+    ],
+    "lie": {
+      "text": "The air you breathe in is mostly oxygen.",
+      "note": "Air is only about 21% oxygen; most of it is nitrogen."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-body-013",
+    "topic": "body",
+    "truths": [
+      {
+        "text": "Fresh sweat has almost no smell.",
+        "note": "Body odour comes from bacteria breaking sweat down on the skin."
+      },
+      {
+        "text": "You have millions of sweat glands.",
+        "note": "An adult has between two and four million."
+      }
+    ],
+    "lie": {
+      "text": "Your palms have no sweat glands.",
+      "note": "The palms and soles have some of the most sweat glands on the body."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-body-014",
+    "topic": "body",
+    "truths": [
+      {
+        "text": "Hair is made mostly of a protein called keratin.",
+        "note": "Nails are made of keratin too."
+      },
+      {
+        "text": "The hair on your head grows about 1 cm a month.",
+        "note": "That's roughly 15 cm a year."
+      }
+    ],
+    "lie": {
+      "text": "Shaving makes hair grow back thicker.",
+      "note": "Shaving cuts hair bluntly but doesn't change its thickness or speed."
+    },
+    "source": "Mayo Clinic"
+  },
+  {
+    "id": "bluff-body-015",
+    "topic": "body",
+    "truths": [
+      {
+        "text": "The liver can regrow after part of it is removed.",
+        "note": "That's why living people can donate part of theirs."
+      },
+      {
+        "text": "The liver is the largest organ inside the body.",
+        "note": "An adult's weighs about 1.5 kg."
+      }
+    ],
+    "lie": {
+      "text": "Your kidneys sit just behind your belly button.",
+      "note": "They sit at the back, either side of the spine, under the ribs."
+    },
+    "source": "NHS"
+  },
+  {
+    "id": "bluff-body-016",
+    "topic": "body",
+    "truths": [
+      {
+        "text": "Identical twins have different fingerprints.",
+        "note": "Small differences in the womb shape each print."
+      },
+      {
+        "text": "Fingerprints form before you are born.",
+        "note": "They're set within the first months in the womb."
+      }
+    ],
+    "lie": {
+      "text": "Your fingerprints change pattern as you grow older.",
+      "note": "The pattern stays the same for life; it only gets bigger."
+    },
+    "source": "FBI"
+  },
+  {
+    "id": "bluff-body-017",
+    "topic": "body",
+    "truths": [
+      {
+        "text": "Arteries carry blood away from the heart.",
+        "note": "Veins carry it back."
+      },
+      {
+        "text": "Capillaries are the body's thinnest blood vessels.",
+        "note": "Their walls are just one cell thick."
+      }
+    ],
+    "lie": {
+      "text": "Veins are the body's thickest-walled blood vessels.",
+      "note": "Arteries have thicker, more muscular walls, to take the heart's pressure."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-body-018",
+    "topic": "body",
+    "truths": [
+      {
+        "text": "Muscles can pull but not push.",
+        "note": "That's why they work in pairs, like the biceps and triceps."
+      },
+      {
+        "text": "The heart is made of a muscle found nowhere else in the body.",
+        "note": "It's called cardiac muscle."
+      }
+    ],
+    "lie": {
+      "text": "The tongue is the body's strongest muscle.",
+      "note": "It's a popular myth; the jaw's masseter is usually named the strongest by force."
+    },
+    "source": "Library of Congress"
+  },
+  {
+    "id": "bluff-body-019",
+    "topic": "body",
+    "truths": [
+      {
+        "text": "Stomach acid is mostly hydrochloric acid.",
+        "note": "It helps break down food and kill germs."
+      },
+      {
+        "text": "Your appendix is attached to your large intestine.",
+        "note": "It's a small pouch near where the small and large intestines meet."
+      }
+    ],
+    "lie": {
+      "text": "Food drops from your mouth to your stomach in under a second.",
+      "note": "Muscles squeeze it down the food pipe over several seconds."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-body-020",
+    "topic": "body",
+    "truths": [
+      {
+        "text": "Goosebumps come from tiny muscles at the base of your hairs.",
+        "note": "They tighten and lift each hair."
+      },
+      {
+        "text": "Hiccups are sudden spasms of the diaphragm.",
+        "note": "The 'hic' is your vocal cords snapping shut."
+      }
+    ],
+    "lie": {
+      "text": "Cracking your knuckles causes arthritis.",
+      "note": "Studies have found no link; the pop is gas bubbles in the joint fluid."
+    },
+    "source": "Harvard Health Publishing"
+  },
+  {
+    "id": "bluff-body-021",
+    "topic": "body",
+    "truths": [
+      {
+        "text": "Fingernails grow faster than toenails.",
+        "note": "Fingernails grow about 3 mm a month, toenails about 1 mm."
+      },
+      {
+        "text": "You're a little taller in the morning than at night.",
+        "note": "The discs in your spine squash slightly during the day."
+      }
+    ],
+    "lie": {
+      "text": "Your height is fixed from about the age of 10.",
+      "note": "Most people keep growing until their late teens."
+    },
+    "source": "NHS"
+  },
+  {
+    "id": "bluff-body-022",
+    "topic": "body",
+    "truths": [
+      {
+        "text": "The body has about as many bacteria as human cells.",
+        "note": "A 2016 estimate put it at roughly one to one."
+      },
+      {
+        "text": "Most of your body's bacteria live in your gut.",
+        "note": "They help digest food and train the immune system."
+      }
+    ],
+    "lie": {
+      "text": "All bacteria make you ill.",
+      "note": "Most are harmless, and many are helpful."
+    },
+    "source": "NHS"
+  },
+  {
+    "id": "bluff-body-023",
+    "topic": "body",
+    "truths": [
+      {
+        "text": "Bone marrow makes your blood cells.",
+        "note": "Billions of new ones every day."
+      },
+      {
+        "text": "Platelets help your blood clot.",
+        "note": "They plug cuts and stop bleeding."
+      }
+    ],
+    "lie": {
+      "text": "White blood cells carry oxygen around the body.",
+      "note": "Red blood cells carry oxygen; white cells fight infection."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-body-024",
+    "topic": "body",
+    "truths": [
+      {
+        "text": "Your ears help you balance.",
+        "note": "Fluid in the inner ear senses movement."
+      },
+      {
+        "text": "Earwax helps protect your ears.",
+        "note": "It traps dust and fights germs."
+      }
+    ],
+    "lie": {
+      "text": "Cotton buds are the safest way to clean inside your ears.",
+      "note": "Doctors advise against them: they push wax deeper and can hurt the eardrum."
+    },
+    "source": "NHS"
+  },
+  {
+    "id": "bluff-body-025",
+    "topic": "body",
+    "truths": [
+      {
+        "text": "The cornea is one of the few body parts that can be transplanted from a donor without matching.",
+        "note": "It has no blood supply, so rejection is rare."
+      },
+      {
+        "text": "The pupil gets bigger in the dark.",
+        "note": "It lets more light into the eye."
+      }
+    ],
+    "lie": {
+      "text": "Reading in dim light permanently damages your eyes.",
+      "note": "It can tire your eyes, but doesn't cause lasting harm."
+    },
+    "source": "American Academy of Ophthalmology"
+  },
+  {
+    "id": "bluff-body-026",
+    "topic": "body",
+    "truths": [
+      {
+        "text": "Humans have a tailbone.",
+        "note": "It's called the coccyx, at the bottom of the spine."
+      },
+      {
+        "text": "Your spine has 33 vertebrae at birth.",
+        "note": "Some of them fuse together as you grow."
+      }
+    ],
+    "lie": {
+      "text": "Giraffes have more neck bones than humans.",
+      "note": "Both have seven neck bones; a giraffe's are just much longer."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-body-027",
+    "topic": "body",
+    "truths": [
+      {
+        "text": "Sneezes can shoot droplets several metres.",
+        "note": "That's why you should sneeze into a tissue or your elbow."
+      },
+      {
+        "text": "Your heart rate goes up when you exercise.",
+        "note": "Muscles need more oxygen, so the heart pumps faster."
+      }
+    ],
+    "lie": {
+      "text": "Your heart stops when you sneeze.",
+      "note": "It keeps beating; the rhythm can change for a moment."
+    },
+    "source": "Library of Congress"
+  },
+  {
+    "id": "bluff-body-028",
+    "topic": "body",
+    "truths": [
+      {
+        "text": "Sickle cell disease is inherited.",
+        "note": "It's passed on through genes from both parents."
+      },
+      {
+        "text": "Having the sickle cell trait (AS) gives some protection against malaria.",
+        "note": "That's why the trait is common in West Africa."
+      }
+    ],
+    "lie": {
+      "text": "You can catch sickle cell disease from someone who has it.",
+      "note": "It isn't contagious; it's inherited from your parents."
+    },
+    "source": "World Health Organization"
+  },
+  {
+    "id": "bluff-animals-001",
+    "topic": "animals",
+    "truths": [
+      {
+        "text": "An octopus has three hearts.",
+        "note": "Two pump blood through the gills, one round the body."
+      },
+      {
+        "text": "Octopus blood is blue.",
+        "note": "It uses copper, not iron, to carry oxygen."
+      }
+    ],
+    "lie": {
+      "text": "An octopus has ten arms.",
+      "note": "An octopus has eight arms."
+    },
+    "source": "Smithsonian Ocean"
+  },
+  {
+    "id": "bluff-animals-002",
+    "topic": "animals",
+    "truths": [
+      {
+        "text": "A group of lions is called a pride.",
+        "note": "Most of the hunting is done by the lionesses."
+      },
+      {
+        "text": "A lion's roar can be heard up to 8 km away.",
+        "note": "It helps a pride mark its territory."
+      }
+    ],
+    "lie": {
+      "text": "Lions live mainly in thick rainforests.",
+      "note": "Lions live mostly on open savannah and grassland."
+    },
+    "source": "National Geographic"
+  },
+  {
+    "id": "bluff-animals-003",
+    "topic": "animals",
+    "truths": [
+      {
+        "text": "Elephants can't jump.",
+        "note": "Their legs are built for carrying weight, not springing."
+      },
+      {
+        "text": "An elephant's trunk has tens of thousands of muscles.",
+        "note": "It can pick up a single peanut or lift a log."
+      }
+    ],
+    "lie": {
+      "text": "Elephants drink water through their trunks like a straw.",
+      "note": "They suck water into the trunk, then squirt it into their mouths."
+    },
+    "source": "San Diego Zoo Wildlife Alliance"
+  },
+  {
+    "id": "bluff-animals-004",
+    "topic": "animals",
+    "truths": [
+      {
+        "text": "A cheetah is the fastest land animal.",
+        "note": "It can sprint at around 100 km/h in short bursts."
+      },
+      {
+        "text": "Cheetahs can't roar.",
+        "note": "They chirp, purr and hiss instead."
+      }
+    ],
+    "lie": {
+      "text": "Cheetahs can run at top speed for hours.",
+      "note": "They can only keep up a sprint for a few hundred metres."
+    },
+    "source": "Smithsonian's National Zoo"
+  },
+  {
+    "id": "bluff-animals-005",
+    "topic": "animals",
+    "truths": [
+      {
+        "text": "Bats are mammals.",
+        "note": "They give birth to live young and feed them milk."
+      },
+      {
+        "text": "Bats are the only mammals that can truly fly.",
+        "note": "Flying squirrels only glide."
+      }
+    ],
+    "lie": {
+      "text": "Bats are blind.",
+      "note": "All bats can see, and many see well."
+    },
+    "source": "Bat Conservation International"
+  },
+  {
+    "id": "bluff-animals-006",
+    "topic": "animals",
+    "truths": [
+      {
+        "text": "A giraffe's tongue can be about 50 cm long.",
+        "note": "It helps them pull leaves off thorny trees."
+      },
+      {
+        "text": "Giraffes sleep only a few hours a day.",
+        "note": "Often in short naps, some standing up."
+      }
+    ],
+    "lie": {
+      "text": "Giraffes have no voice at all.",
+      "note": "They make sounds, including low hums at night."
+    },
+    "source": "BMC Research Notes (2015)"
+  },
+  {
+    "id": "bluff-animals-007",
+    "topic": "animals",
+    "truths": [
+      {
+        "text": "Penguins can't fly.",
+        "note": "Their wings have become flippers for swimming."
+      },
+      {
+        "text": "Emperor penguin dads keep the egg warm on their feet.",
+        "note": "For about two months, through the Antarctic winter."
+      }
+    ],
+    "lie": {
+      "text": "Penguins live at the North Pole.",
+      "note": "Wild penguins live almost only in the Southern Hemisphere."
+    },
+    "source": "British Antarctic Survey"
+  },
+  {
+    "id": "bluff-animals-008",
+    "topic": "animals",
+    "truths": [
+      {
+        "text": "Snakes smell with their tongues.",
+        "note": "The forked tongue carries scent to an organ in the mouth."
+      },
+      {
+        "text": "Snakes have no eyelids.",
+        "note": "A clear scale protects each eye instead."
+      }
+    ],
+    "lie": {
+      "text": "All snakes are venomous.",
+      "note": "Most snakes are not venomous."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-animals-009",
+    "topic": "animals",
+    "truths": [
+      {
+        "text": "Camels store fat in their humps.",
+        "note": "The fat is an energy reserve for lean times."
+      },
+      {
+        "text": "A thirsty camel can drink over 100 litres in minutes.",
+        "note": "It can then go days without water."
+      }
+    ],
+    "lie": {
+      "text": "A camel's hump is full of water.",
+      "note": "It's full of fat, not water."
+    },
+    "source": "San Diego Zoo Wildlife Alliance"
+  },
+  {
+    "id": "bluff-animals-010",
+    "topic": "animals",
+    "truths": [
+      {
+        "text": "Hippos can't swim.",
+        "note": "They walk or bounce along the bottom instead."
+      },
+      {
+        "text": "A hippo's skin makes its own red-tinted sunscreen.",
+        "note": "It's sometimes called 'blood sweat', but it isn't blood."
+      }
+    ],
+    "lie": {
+      "text": "Hippos are plant-eaters that are harmless to people.",
+      "note": "They mostly eat grass, but they're among Africa's most dangerous animals."
+    },
+    "source": "National Geographic"
+  },
+  {
+    "id": "bluff-animals-011",
+    "topic": "animals",
+    "truths": [
+      {
+        "text": "A honeybee's wings beat over 200 times a second.",
+        "note": "That's what makes the buzz."
+      },
+      {
+        "text": "Honeybees communicate with a 'waggle dance'.",
+        "note": "It tells other bees where to find food."
+      }
+    ],
+    "lie": {
+      "text": "Ostriches bury their heads in the sand when scared.",
+      "note": "It's a myth; they lie low or run, and turn their eggs in the nest."
+    },
+    "source": "San Diego Zoo Wildlife Alliance"
+  },
+  {
+    "id": "bluff-animals-012",
+    "topic": "animals",
+    "truths": [
+      {
+        "text": "Sharks have no bones.",
+        "note": "Their skeletons are made of cartilage."
+      },
+      {
+        "text": "Some sharks must keep swimming to breathe.",
+        "note": "Water has to keep flowing over their gills."
+      }
+    ],
+    "lie": {
+      "text": "Sharks are mammals.",
+      "note": "Sharks are fish."
+    },
+    "source": "NOAA Fisheries"
+  },
+  {
+    "id": "bluff-animals-013",
+    "topic": "animals",
+    "truths": [
+      {
+        "text": "Dolphins are mammals.",
+        "note": "They breathe air and feed their calves milk."
+      },
+      {
+        "text": "Dolphins sleep with half their brain at a time.",
+        "note": "The other half stays alert to breathe."
+      }
+    ],
+    "lie": {
+      "text": "Dolphins breathe through gills like fish.",
+      "note": "They breathe air through a blowhole."
+    },
+    "source": "NOAA Fisheries"
+  },
+  {
+    "id": "bluff-animals-014",
+    "topic": "animals",
+    "truths": [
+      {
+        "text": "A chameleon's tongue can be longer than its body.",
+        "note": "It shoots out in a fraction of a second."
+      },
+      {
+        "text": "A chameleon's eyes can move separately.",
+        "note": "It can look in two directions at once."
+      }
+    ],
+    "lie": {
+      "text": "Chameleons change colour mainly to match their background.",
+      "note": "They change colour mostly to signal mood and control temperature."
+    },
+    "source": "National Geographic"
+  },
+  {
+    "id": "bluff-animals-015",
+    "topic": "animals",
+    "truths": [
+      {
+        "text": "A blue whale is the largest animal that has ever lived.",
+        "note": "Larger than any known dinosaur."
+      },
+      {
+        "text": "A blue whale's heart is about the size of a small car.",
+        "note": "It can weigh around 180 kg."
+      }
+    ],
+    "lie": {
+      "text": "Blue whales eat mostly big fish and seals.",
+      "note": "They eat tiny shrimp-like krill, tonnes a day."
+    },
+    "source": "NOAA Fisheries"
+  },
+  {
+    "id": "bluff-animals-016",
+    "topic": "animals",
+    "truths": [
+      {
+        "text": "Owls can't move their eyes.",
+        "note": "They turn their heads instead, up to 270 degrees."
+      },
+      {
+        "text": "Many owls fly almost silently.",
+        "note": "Soft feather edges muffle the sound."
+      }
+    ],
+    "lie": {
+      "text": "Owls can turn their heads all the way round, 360 degrees.",
+      "note": "They can turn about 270 degrees."
+    },
+    "source": "Johns Hopkins Medicine"
+  },
+  {
+    "id": "bluff-animals-017",
+    "topic": "animals",
+    "truths": [
+      {
+        "text": "Crocodiles swallow stones.",
+        "note": "They may help with digestion and diving."
+      },
+      {
+        "text": "A crocodile can go months without eating.",
+        "note": "Its slow metabolism saves energy."
+      }
+    ],
+    "lie": {
+      "text": "Crocodiles cry because they feel sad.",
+      "note": "They have tear glands to keep their eyes wet, not because of feelings."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-animals-018",
+    "topic": "animals",
+    "truths": [
+      {
+        "text": "Ants can carry many times their own body weight.",
+        "note": "Some kinds can lift 10 to 50 times their weight."
+      },
+      {
+        "text": "Termites build mounds with built-in air flow.",
+        "note": "Tunnels keep the inside cool."
+      }
+    ],
+    "lie": {
+      "text": "Ants have lungs.",
+      "note": "Ants breathe through tiny holes in their bodies called spiracles."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-animals-019",
+    "topic": "animals",
+    "truths": [
+      {
+        "text": "Gorillas are mostly vegetarian.",
+        "note": "They eat leaves, stems and fruit."
+      },
+      {
+        "text": "Gorillas live in family groups led by a silverback.",
+        "note": "He's the big adult male."
+      }
+    ],
+    "lie": {
+      "text": "Gorillas are the most common great apes in Africa's cities.",
+      "note": "They live only in forests of central Africa, and all are endangered."
+    },
+    "source": "WWF"
+  },
+  {
+    "id": "bluff-animals-020",
+    "topic": "animals",
+    "truths": [
+      {
+        "text": "Male seahorses give birth.",
+        "note": "The female lays eggs in the male's pouch."
+      },
+      {
+        "text": "Seahorses are fish.",
+        "note": "They breathe with gills and have fins."
+      }
+    ],
+    "lie": {
+      "text": "Seahorses are fast, strong swimmers.",
+      "note": "They're among the slowest fish in the sea."
+    },
+    "source": "National Geographic"
+  },
+  {
+    "id": "bluff-animals-021",
+    "topic": "animals",
+    "truths": [
+      {
+        "text": "A cow has one stomach with four parts.",
+        "note": "The parts break down tough grass."
+      },
+      {
+        "text": "Cows chew the cud.",
+        "note": "They bring food back up to chew it again."
+      }
+    ],
+    "lie": {
+      "text": "Bulls charge because the colour red makes them angry.",
+      "note": "Bulls are colour-blind to red; it's the cape's movement they react to."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-animals-022",
+    "topic": "animals",
+    "truths": [
+      {
+        "text": "Flamingos get their pink colour from their food.",
+        "note": "Pigments in shrimp and algae turn their feathers pink."
+      },
+      {
+        "text": "Flamingos often stand on one leg.",
+        "note": "Even asleep, it seems to take little effort."
+      }
+    ],
+    "lie": {
+      "text": "Flamingos are born bright pink.",
+      "note": "Chicks are born grey or white and turn pink later."
+    },
+    "source": "San Diego Zoo Wildlife Alliance"
+  },
+  {
+    "id": "bluff-animals-023",
+    "topic": "animals",
+    "truths": [
+      {
+        "text": "A goldfish can remember things for months.",
+        "note": "They can be trained to respond to sounds and colours."
+      },
+      {
+        "text": "Clownfish can change from male to female.",
+        "note": "The biggest fish in a group becomes the female."
+      }
+    ],
+    "lie": {
+      "text": "A goldfish's memory lasts only three seconds.",
+      "note": "Studies show goldfish remember things for months."
+    },
+    "source": "BBC Science Focus"
+  },
+  {
+    "id": "bluff-animals-024",
+    "topic": "animals",
+    "truths": [
+      {
+        "text": "Spiders are not insects.",
+        "note": "Spiders have eight legs; insects have six."
+      },
+      {
+        "text": "Spider silk is very strong for its weight.",
+        "note": "Weight for weight, it's stronger than steel."
+      }
+    ],
+    "lie": {
+      "text": "All spiders spin webs to catch food.",
+      "note": "Many hunt instead, like jumping spiders and wolf spiders."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-animals-025",
+    "topic": "animals",
+    "truths": [
+      {
+        "text": "Pangolins are covered in scales.",
+        "note": "They're made of keratin, like our nails."
+      },
+      {
+        "text": "A pangolin curls into a ball when threatened.",
+        "note": "Its scales make an armour."
+      }
+    ],
+    "lie": {
+      "text": "Pangolins are a kind of reptile.",
+      "note": "Pangolins are mammals."
+    },
+    "source": "WWF"
+  },
+  {
+    "id": "bluff-animals-026",
+    "topic": "animals",
+    "truths": [
+      {
+        "text": "Tortoises can live for over 100 years.",
+        "note": "Some giant tortoises have passed 150."
+      },
+      {
+        "text": "A tortoise's shell is part of its skeleton.",
+        "note": "It's joined to its spine and ribs."
+      }
+    ],
+    "lie": {
+      "text": "A tortoise can crawl out of its shell.",
+      "note": "The shell is fused to its skeleton; it can't leave it."
+    },
+    "source": "San Diego Zoo Wildlife Alliance"
+  },
+  {
+    "id": "bluff-animals-027",
+    "topic": "animals",
+    "truths": [
+      {
+        "text": "Kangaroos can't walk backwards easily.",
+        "note": "Their tail and big feet make it hard."
+      },
+      {
+        "text": "A newborn kangaroo is about the size of a jelly bean.",
+        "note": "It grows in its mother's pouch."
+      }
+    ],
+    "lie": {
+      "text": "Kangaroos are found wild in Africa.",
+      "note": "Wild kangaroos live only in Australia and New Guinea."
+    },
+    "source": "Australian Museum"
+  },
+  {
+    "id": "bluff-animals-028",
+    "topic": "animals",
+    "truths": [
+      {
+        "text": "Mosquitoes that bite are females.",
+        "note": "They need blood to make eggs."
+      },
+      {
+        "text": "Mosquitoes find people partly by the carbon dioxide we breathe out.",
+        "note": "They can sense it from metres away."
+      }
+    ],
+    "lie": {
+      "text": "Mosquitoes spread malaria through their eggs to humans.",
+      "note": "Malaria spreads through the bite of an infected female mosquito."
+    },
+    "source": "World Health Organization"
+  },
+  {
+    "id": "bluff-animals-029",
+    "topic": "animals",
+    "truths": [
+      {
+        "text": "A rooster crows even without seeing daylight.",
+        "note": "It has an inner body clock."
+      },
+      {
+        "text": "Chickens are descended from wild jungle fowl.",
+        "note": "The red junglefowl of Asia."
+      }
+    ],
+    "lie": {
+      "text": "Chickens can't fly at all.",
+      "note": "Chickens can fly short distances, often up into trees."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-history-001",
+    "topic": "history",
+    "truths": [
+      {
+        "text": "The Great Pyramid of Giza was built about 4,500 years ago.",
+        "note": "For the pharaoh Khufu, around 2560 BC."
+      },
+      {
+        "text": "The Great Pyramid was the tallest human-made structure for over 3,800 years.",
+        "note": "Until England's Lincoln Cathedral spire topped it around 1311."
+      }
+    ],
+    "lie": {
+      "text": "The Great Pyramid was built for Tutankhamun.",
+      "note": "It was built for Khufu; Tutankhamun lived over 1,000 years later."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-history-002",
+    "topic": "history",
+    "truths": [
+      {
+        "text": "Mansa Musa ruled the Mali Empire in the 1300s.",
+        "note": "He's often called one of the richest people in history."
+      },
+      {
+        "text": "Timbuktu was a great centre of learning.",
+        "note": "Its libraries held thousands of manuscripts."
+      }
+    ],
+    "lie": {
+      "text": "Mansa Musa travelled to Mecca alone and in secret.",
+      "note": "He travelled with a huge caravan in 1324 and gave away so much gold it changed prices in Cairo."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-history-003",
+    "topic": "history",
+    "truths": [
+      {
+        "text": "Napoleon was about average height for his time.",
+        "note": "He was around 1.69 m tall."
+      },
+      {
+        "text": "Napoleon was defeated at Waterloo in 1815.",
+        "note": "By British, Dutch and Prussian armies."
+      }
+    ],
+    "lie": {
+      "text": "Napoleon was unusually short, at about 1.2 metres.",
+      "note": "He was about 1.69 m, average for a Frenchman then."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-history-004",
+    "topic": "history",
+    "truths": [
+      {
+        "text": "The Berlin Wall fell in 1989.",
+        "note": "Germany reunited the next year."
+      },
+      {
+        "text": "The Cold War was between the USA and the Soviet Union.",
+        "note": "It lasted from the late 1940s to 1991."
+      }
+    ],
+    "lie": {
+      "text": "The Berlin Wall stood for over 100 years.",
+      "note": "It stood for 28 years, from 1961 to 1989."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-history-005",
+    "topic": "history",
+    "truths": [
+      {
+        "text": "The Titanic sank in 1912.",
+        "note": "On its first voyage, after hitting an iceberg."
+      },
+      {
+        "text": "More than 1,500 people died when the Titanic sank.",
+        "note": "There weren't enough lifeboats for everyone."
+      }
+    ],
+    "lie": {
+      "text": "The Titanic sank in the Pacific Ocean.",
+      "note": "It sank in the North Atlantic."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-history-006",
+    "topic": "history",
+    "truths": [
+      {
+        "text": "Nelson Mandela was in prison for 27 years.",
+        "note": "He was freed in 1990."
+      },
+      {
+        "text": "Mandela became South Africa's first Black president in 1994.",
+        "note": "After the first all-race elections."
+      }
+    ],
+    "lie": {
+      "text": "Mandela won the Nobel Peace Prize alone.",
+      "note": "He shared the 1993 prize with F. W. de Klerk."
+    },
+    "source": "Nobel Prize"
+  },
+  {
+    "id": "bluff-history-007",
+    "topic": "history",
+    "truths": [
+      {
+        "text": "Ghana won its independence in 1957.",
+        "note": "Led by Kwame Nkrumah."
+      },
+      {
+        "text": "The Organisation of African Unity was founded in 1963.",
+        "note": "In Addis Ababa; it became the African Union in 2002."
+      }
+    ],
+    "lie": {
+      "text": "Ethiopia was a British colony for over 50 years.",
+      "note": "Ethiopia was never colonised; Italy occupied it only from 1936 to 1941."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-history-008",
+    "topic": "history",
+    "truths": [
+      {
+        "text": "The first person in space was Yuri Gagarin.",
+        "note": "He orbited Earth in 1961."
+      },
+      {
+        "text": "Neil Armstrong was the first person to walk on the Moon.",
+        "note": "In July 1969, on Apollo 11."
+      }
+    ],
+    "lie": {
+      "text": "The first Moon landing was in 1959.",
+      "note": "It was in 1969."
+    },
+    "source": "NASA"
+  },
+  {
+    "id": "bluff-history-009",
+    "topic": "history",
+    "truths": [
+      {
+        "text": "The printing press with movable type spread from Germany in the 1400s.",
+        "note": "Johannes Gutenberg's press, around 1440."
+      },
+      {
+        "text": "The Gutenberg Bible was one of the first big printed books in Europe.",
+        "note": "Printed in the 1450s."
+      }
+    ],
+    "lie": {
+      "text": "Books did not exist before the printing press.",
+      "note": "Books were copied by hand for centuries before printing."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-history-010",
+    "topic": "history",
+    "truths": [
+      {
+        "text": "The Roman Empire's capital moved to Constantinople.",
+        "note": "Emperor Constantine founded it in 330 AD."
+      },
+      {
+        "text": "Latin was the language of ancient Rome.",
+        "note": "Many modern languages grew from it."
+      }
+    ],
+    "lie": {
+      "text": "The Romans built the Great Wall of China.",
+      "note": "It was built by Chinese dynasties over many centuries."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-history-011",
+    "topic": "history",
+    "truths": [
+      {
+        "text": "The First World War began in 1914.",
+        "note": "It ended in 1918."
+      },
+      {
+        "text": "Over a million African soldiers and carriers served in the First World War.",
+        "note": "Many were carriers in East Africa."
+      }
+    ],
+    "lie": {
+      "text": "The Second World War began in 1925.",
+      "note": "It began in 1939."
+    },
+    "source": "Imperial War Museums"
+  },
+  {
+    "id": "bluff-history-012",
+    "topic": "history",
+    "truths": [
+      {
+        "text": "Vikings came from Scandinavia.",
+        "note": "Today's Norway, Sweden and Denmark."
+      },
+      {
+        "text": "Vikings reached North America about 500 years before Columbus.",
+        "note": "At L'Anse aux Meadows, Canada, around 1000 AD."
+      }
+    ],
+    "lie": {
+      "text": "Vikings wore horned helmets into battle.",
+      "note": "No horned battle helmets have been found; the idea comes from 1800s costumes."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-history-013",
+    "topic": "history",
+    "truths": [
+      {
+        "text": "Ancient Egyptians wrote in hieroglyphs.",
+        "note": "A mix of picture-signs and sound-signs."
+      },
+      {
+        "text": "The Rosetta Stone helped scholars read hieroglyphs.",
+        "note": "It has the same text in three scripts."
+      }
+    ],
+    "lie": {
+      "text": "Cleopatra was Egyptian by family.",
+      "note": "She came from the Ptolemies, a Greek-Macedonian family."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-history-014",
+    "topic": "history",
+    "truths": [
+      {
+        "text": "The Great Zimbabwe ruins were built by Africans in the Middle Ages.",
+        "note": "The Shona people, from about the 11th century."
+      },
+      {
+        "text": "Zimbabwe is named after Great Zimbabwe.",
+        "note": "'Zimbabwe' means 'houses of stone'."
+      }
+    ],
+    "lie": {
+      "text": "Great Zimbabwe was built by the ancient Romans.",
+      "note": "It was built by the ancestors of the Shona people."
+    },
+    "source": "UNESCO"
+  },
+  {
+    "id": "bluff-history-015",
+    "topic": "history",
+    "truths": [
+      {
+        "text": "Martin Luther King Jr. gave his 'I Have a Dream' speech in 1963.",
+        "note": "At the March on Washington."
+      },
+      {
+        "text": "Martin Luther King Jr. won the Nobel Peace Prize.",
+        "note": "In 1964, aged 35."
+      }
+    ],
+    "lie": {
+      "text": "Martin Luther King Jr. was the first Black US president.",
+      "note": "He was a civil-rights leader; Barack Obama was the first Black US president, in 2009."
+    },
+    "source": "Nobel Prize"
+  },
+  {
+    "id": "bluff-history-016",
+    "topic": "history",
+    "truths": [
+      {
+        "text": "The Kingdom of Benin made famous bronze sculptures.",
+        "note": "Many were taken by British troops in 1897."
+      },
+      {
+        "text": "Some of the Benin Bronzes have been returned to Nigeria.",
+        "note": "Germany and others began returning them in 2022."
+      }
+    ],
+    "lie": {
+      "text": "The Benin Bronzes come from the modern country of Benin.",
+      "note": "They come from the Kingdom of Benin, in today's Edo State, Nigeria."
+    },
+    "source": "British Museum"
+  },
+  {
+    "id": "bluff-history-017",
+    "topic": "history",
+    "truths": [
+      {
+        "text": "Albert Einstein won the Nobel Prize in Physics.",
+        "note": "In 1921, for explaining the photoelectric effect."
+      },
+      {
+        "text": "Einstein published his theory of special relativity in 1905.",
+        "note": "The same year as E = mc²."
+      }
+    ],
+    "lie": {
+      "text": "Einstein won his Nobel Prize for the theory of relativity.",
+      "note": "He won it for the photoelectric effect."
+    },
+    "source": "Nobel Prize"
+  },
+  {
+    "id": "bluff-history-018",
+    "topic": "history",
+    "truths": [
+      {
+        "text": "The Ashanti Empire was in today's Ghana.",
+        "note": "Its capital was Kumasi."
+      },
+      {
+        "text": "The Golden Stool is the sacred symbol of the Asante people.",
+        "note": "It's said to hold the nation's soul."
+      }
+    ],
+    "lie": {
+      "text": "The Ashanti Empire was in East Africa.",
+      "note": "It was in West Africa, in today's Ghana."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-history-019",
+    "topic": "history",
+    "truths": [
+      {
+        "text": "The Wright brothers flew the first powered aeroplane in 1903.",
+        "note": "At Kitty Hawk, North Carolina."
+      },
+      {
+        "text": "The first flight lasted about 12 seconds.",
+        "note": "It covered 37 metres."
+      }
+    ],
+    "lie": {
+      "text": "The first aeroplane flight crossed the Atlantic.",
+      "note": "The first flight lasted 12 seconds; the Atlantic was first flown non-stop in 1919."
+    },
+    "source": "Smithsonian National Air and Space Museum"
+  },
+  {
+    "id": "bluff-history-020",
+    "topic": "history",
+    "truths": [
+      {
+        "text": "Queen Elizabeth II reigned for 70 years.",
+        "note": "From 1952 to 2022, the longest of any British monarch."
+      },
+      {
+        "text": "Charles III became king in 2022.",
+        "note": "After the death of his mother."
+      }
+    ],
+    "lie": {
+      "text": "Queen Elizabeth II was the first female ruler of Britain.",
+      "note": "Earlier queens include Elizabeth I and Victoria."
+    },
+    "source": "The Royal Household"
+  },
+  {
+    "id": "bluff-history-021",
+    "topic": "history",
+    "truths": [
+      {
+        "text": "The Suez Canal opened in 1869.",
+        "note": "It links the Mediterranean and the Red Sea."
+      },
+      {
+        "text": "Egypt nationalised the Suez Canal in 1956.",
+        "note": "Under President Gamal Abdel Nasser."
+      }
+    ],
+    "lie": {
+      "text": "The Suez Canal links the Atlantic and Pacific Oceans.",
+      "note": "That's the Panama Canal; Suez links the Mediterranean and Red Seas."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-history-022",
+    "topic": "history",
+    "truths": [
+      {
+        "text": "The ancient Olympic Games began in Greece.",
+        "note": "At Olympia, traditionally in 776 BC."
+      },
+      {
+        "text": "The modern Olympics started in 1896.",
+        "note": "In Athens."
+      }
+    ],
+    "lie": {
+      "text": "Women competed in the first modern Olympics in 1896.",
+      "note": "Women first competed in 1900, in Paris."
+    },
+    "source": "International Olympic Committee"
+  },
+  {
+    "id": "bluff-history-023",
+    "topic": "history",
+    "truths": [
+      {
+        "text": "The Aksumite Empire minted its own coins.",
+        "note": "In gold, silver and bronze, in today's Ethiopia and Eritrea."
+      },
+      {
+        "text": "Aksum is famous for its tall stone obelisks.",
+        "note": "Some stand over 20 metres high."
+      }
+    ],
+    "lie": {
+      "text": "The Aksumite Empire was in South America.",
+      "note": "It was in the Horn of Africa."
+    },
+    "source": "UNESCO"
+  },
+  {
+    "id": "bluff-history-024",
+    "topic": "history",
+    "truths": [
+      {
+        "text": "The telephone was patented by Alexander Graham Bell in 1876.",
+        "note": "In the United States."
+      },
+      {
+        "text": "The first email was sent in 1971.",
+        "note": "By Ray Tomlinson, between two computers."
+      }
+    ],
+    "lie": {
+      "text": "The World Wide Web was invented in 1950.",
+      "note": "Tim Berners-Lee invented it in 1989."
+    },
+    "source": "CERN"
+  },
+  {
+    "id": "bluff-history-025",
+    "topic": "history",
+    "truths": [
+      {
+        "text": "Shaka was a famous king of the Zulu.",
+        "note": "He built the Zulu kingdom in the early 1800s."
+      },
+      {
+        "text": "The Battle of Isandlwana in 1879 was a Zulu victory over the British.",
+        "note": "One of the British army's worst defeats in Africa."
+      }
+    ],
+    "lie": {
+      "text": "The Zulu kingdom was in West Africa.",
+      "note": "It was in southern Africa, in today's South Africa."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-history-026",
+    "topic": "history",
+    "truths": [
+      {
+        "text": "Rwanda's genocide against the Tutsi happened in 1994.",
+        "note": "About 800,000 people were killed in 100 days."
+      },
+      {
+        "text": "Today Rwanda's parliament has a majority of women.",
+        "note": "It has led the world in women MPs since 2008."
+      }
+    ],
+    "lie": {
+      "text": "Rwanda's genocide lasted ten years.",
+      "note": "It lasted about 100 days."
+    },
+    "source": "United Nations"
+  },
+  {
+    "id": "bluff-history-027",
+    "topic": "history",
+    "truths": [
+      {
+        "text": "Christopher Columbus reached the Americas in 1492.",
+        "note": "He landed in the Caribbean."
+      },
+      {
+        "text": "Columbus thought he had reached Asia.",
+        "note": "He called the people he met 'Indians'."
+      }
+    ],
+    "lie": {
+      "text": "Columbus proved the Earth was round.",
+      "note": "Educated Europeans had known the Earth was round since ancient Greece."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-history-028",
+    "topic": "history",
+    "truths": [
+      {
+        "text": "Kenya became independent in 1963.",
+        "note": "Jomo Kenyatta became its first leader."
+      },
+      {
+        "text": "Wangari Maathai was the first African woman to win the Nobel Peace Prize.",
+        "note": "In 2004, for the Green Belt Movement."
+      }
+    ],
+    "lie": {
+      "text": "Wangari Maathai won the Nobel Prize in Physics.",
+      "note": "She won the Nobel Peace Prize, in 2004."
+    },
+    "source": "Nobel Prize"
+  },
+  {
+    "id": "bluff-nigeria-001",
+    "topic": "nigeria",
+    "truths": [
+      {
+        "text": "Nigeria gained independence on 1 October 1960.",
+        "note": "From Britain."
+      },
+      {
+        "text": "Nigeria became a republic in 1963.",
+        "note": "Nnamdi Azikiwe became its first president."
+      }
+    ],
+    "lie": {
+      "text": "Lagos is still Nigeria's capital.",
+      "note": "Abuja has been the capital since 1991."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-nigeria-002",
+    "topic": "nigeria",
+    "truths": [
+      {
+        "text": "Nigeria has 36 states.",
+        "note": "Plus the Federal Capital Territory, Abuja."
+      },
+      {
+        "text": "Nigeria is Africa's most populous country.",
+        "note": "Over 200 million people."
+      }
+    ],
+    "lie": {
+      "text": "Nigeria has 46 states.",
+      "note": "Nigeria has 36 states and the FCT."
+    },
+    "source": "Constitution of Nigeria"
+  },
+  {
+    "id": "bluff-nigeria-003",
+    "topic": "nigeria",
+    "truths": [
+      {
+        "text": "Wole Soyinka was the first African to win the Nobel Prize in Literature.",
+        "note": "In 1986."
+      },
+      {
+        "text": "Chinua Achebe wrote 'Things Fall Apart'.",
+        "note": "Published in 1958."
+      }
+    ],
+    "lie": {
+      "text": "Chinua Achebe won the Nobel Prize in Literature.",
+      "note": "He never won it; Wole Soyinka is Nigeria's Nobel laureate in literature."
+    },
+    "source": "Nobel Prize"
+  },
+  {
+    "id": "bluff-nigeria-004",
+    "topic": "nigeria",
+    "truths": [
+      {
+        "text": "The Niger and Benue rivers meet at Lokoja.",
+        "note": "In Kogi State."
+      },
+      {
+        "text": "The River Niger flows into the Atlantic Ocean.",
+        "note": "Through the Niger Delta."
+      }
+    ],
+    "lie": {
+      "text": "The River Niger starts in Nigeria.",
+      "note": "It rises in the Guinea Highlands, near the Sierra Leone border."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-nigeria-005",
+    "topic": "nigeria",
+    "truths": [
+      {
+        "text": "Nigeria's flag is green, white and green.",
+        "note": "Designed by Taiwo Akinkunmi in 1959."
+      },
+      {
+        "text": "Green on the flag stands for Nigeria's land and farming.",
+        "note": "White stands for peace and unity."
+      }
+    ],
+    "lie": {
+      "text": "Nigeria's flag has a star in the middle.",
+      "note": "It has three plain stripes: green, white, green."
+    },
+    "source": "Federal Government of Nigeria"
+  },
+  {
+    "id": "bluff-nigeria-006",
+    "topic": "nigeria",
+    "truths": [
+      {
+        "text": "Nigeria's national football team is called the Super Eagles.",
+        "note": "Formerly the Green Eagles."
+      },
+      {
+        "text": "Nigeria won Olympic football gold in 1996.",
+        "note": "In Atlanta, beating Argentina in the final."
+      }
+    ],
+    "lie": {
+      "text": "Nigeria has won the FIFA World Cup.",
+      "note": "Nigeria has never won the senior World Cup; its best is the last 16."
+    },
+    "source": "FIFA"
+  },
+  {
+    "id": "bluff-nigeria-007",
+    "topic": "nigeria",
+    "truths": [
+      {
+        "text": "The naira replaced the Nigerian pound in 1973.",
+        "note": "One naira is 100 kobo."
+      },
+      {
+        "text": "The Central Bank of Nigeria issues the naira.",
+        "note": "It was set up in 1958."
+      }
+    ],
+    "lie": {
+      "text": "One naira is worth 1,000 kobo.",
+      "note": "One naira is 100 kobo."
+    },
+    "source": "Central Bank of Nigeria"
+  },
+  {
+    "id": "bluff-nigeria-008",
+    "topic": "nigeria",
+    "truths": [
+      {
+        "text": "Zuma Rock is near Abuja.",
+        "note": "It's on the ₦100 note."
+      },
+      {
+        "text": "Olumo Rock is in Abeokuta.",
+        "note": "It sheltered the Egba people in the 1800s."
+      }
+    ],
+    "lie": {
+      "text": "Zuma Rock is in Lagos.",
+      "note": "Zuma Rock is in Niger State, near Abuja."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-nigeria-009",
+    "topic": "nigeria",
+    "truths": [
+      {
+        "text": "Nollywood is one of the world's biggest film industries by number of films.",
+        "note": "It makes thousands of films a year."
+      },
+      {
+        "text": "'Living in Bondage' (1992) helped start the home-video boom.",
+        "note": "It was shot and sold on VHS."
+      }
+    ],
+    "lie": {
+      "text": "Nollywood's first film was made in 2010.",
+      "note": "Nigerian films go back decades; the home-video boom began in 1992."
+    },
+    "source": "UNESCO Institute for Statistics"
+  },
+  {
+    "id": "bluff-nigeria-010",
+    "topic": "nigeria",
+    "truths": [
+      {
+        "text": "Lagos is Nigeria's biggest city.",
+        "note": "It's one of Africa's largest cities."
+      },
+      {
+        "text": "Lagos State is Nigeria's smallest state by land area.",
+        "note": "It covers about 3,600 km²."
+      }
+    ],
+    "lie": {
+      "text": "Lagos is Nigeria's largest state by land area.",
+      "note": "It's the smallest; Niger State is the largest."
+    },
+    "source": "National Bureau of Statistics"
+  },
+  {
+    "id": "bluff-nigeria-011",
+    "topic": "nigeria",
+    "truths": [
+      {
+        "text": "The Osun-Osogbo Sacred Grove is a UNESCO World Heritage Site.",
+        "note": "Listed in 2005."
+      },
+      {
+        "text": "The Sukur Cultural Landscape is also a World Heritage Site.",
+        "note": "In Adamawa State, listed in 1999."
+      }
+    ],
+    "lie": {
+      "text": "Nigeria has no UNESCO World Heritage Sites.",
+      "note": "It has two: Sukur and Osun-Osogbo."
+    },
+    "source": "UNESCO"
+  },
+  {
+    "id": "bluff-nigeria-012",
+    "topic": "nigeria",
+    "truths": [
+      {
+        "text": "Hausa, Yoruba and Igbo are three of Nigeria's biggest languages.",
+        "note": "Over 500 languages are spoken in Nigeria."
+      },
+      {
+        "text": "English is Nigeria's official language.",
+        "note": "It's used in government and schools."
+      }
+    ],
+    "lie": {
+      "text": "Only three languages are spoken in Nigeria.",
+      "note": "More than 500 languages are spoken there."
+    },
+    "source": "Ethnologue"
+  },
+  {
+    "id": "bluff-nigeria-013",
+    "topic": "nigeria",
+    "truths": [
+      {
+        "text": "Fela Kuti pioneered Afrobeat.",
+        "note": "Mixing highlife, jazz and funk in the late 1960s."
+      },
+      {
+        "text": "Fela called his home the Kalakuta Republic.",
+        "note": "In Lagos."
+      }
+    ],
+    "lie": {
+      "text": "Fela Kuti was a famous footballer.",
+      "note": "He was a musician and activist."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-nigeria-014",
+    "topic": "nigeria",
+    "truths": [
+      {
+        "text": "Burna Boy won a Grammy in 2021.",
+        "note": "Best Global Music Album, for 'Twice as Tall'."
+      },
+      {
+        "text": "Wizkid featured on Drake's 'One Dance'.",
+        "note": "It topped the US Billboard Hot 100 in 2016."
+      }
+    ],
+    "lie": {
+      "text": "Burna Boy's first Grammy was for Best Rock Album.",
+      "note": "It was Best Global Music Album, for 'Twice as Tall'."
+    },
+    "source": "Recording Academy"
+  },
+  {
+    "id": "bluff-nigeria-015",
+    "topic": "nigeria",
+    "truths": [
+      {
+        "text": "Nigeria is a member of OPEC.",
+        "note": "It joined in 1971."
+      },
+      {
+        "text": "Crude oil was first found in commercial amounts at Oloibiri in 1956.",
+        "note": "In today's Bayelsa State."
+      }
+    ],
+    "lie": {
+      "text": "Nigeria's oil was first found in Kano.",
+      "note": "It was first found at Oloibiri, in today's Bayelsa State, in 1956."
+    },
+    "source": "NNPC"
+  },
+  {
+    "id": "bluff-nigeria-016",
+    "topic": "nigeria",
+    "truths": [
+      {
+        "text": "The Third Mainland Bridge is in Lagos.",
+        "note": "It's about 11.8 km long."
+      },
+      {
+        "text": "The Third Mainland Bridge opened in 1990.",
+        "note": "It links Lagos Island to the mainland."
+      }
+    ],
+    "lie": {
+      "text": "The Third Mainland Bridge crosses the River Niger.",
+      "note": "It crosses the Lagos Lagoon."
+    },
+    "source": "Lagos State Government"
+  },
+  {
+    "id": "bluff-nigeria-017",
+    "topic": "nigeria",
+    "truths": [
+      {
+        "text": "Chimamanda Ngozi Adichie wrote 'Half of a Yellow Sun'.",
+        "note": "It's set during the Nigerian Civil War."
+      },
+      {
+        "text": "Her TED talk became the book 'We Should All Be Feminists'.",
+        "note": "Its words were sampled by Beyoncé."
+      }
+    ],
+    "lie": {
+      "text": "'Half of a Yellow Sun' is set in the 1500s.",
+      "note": "It's set in the 1960s, around the civil war."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-nigeria-018",
+    "topic": "nigeria",
+    "truths": [
+      {
+        "text": "Kainji Dam is on the River Niger.",
+        "note": "It was completed in 1968."
+      },
+      {
+        "text": "Kainji Lake is one of Nigeria's largest reservoirs.",
+        "note": "It powers a hydroelectric plant."
+      }
+    ],
+    "lie": {
+      "text": "Kainji Dam is on the River Benue.",
+      "note": "It's on the River Niger."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-nigeria-019",
+    "topic": "nigeria",
+    "truths": [
+      {
+        "text": "Chioma Ajunwa won Nigeria's first Olympic gold.",
+        "note": "In the long jump, at Atlanta 1996."
+      },
+      {
+        "text": "She also played for Nigeria's women's football team.",
+        "note": "Before switching to athletics."
+      }
+    ],
+    "lie": {
+      "text": "Nigeria's first Olympic gold came in swimming.",
+      "note": "It came in the long jump, won by Chioma Ajunwa in 1996."
+    },
+    "source": "International Olympic Committee"
+  },
+  {
+    "id": "bluff-nigeria-020",
+    "topic": "nigeria",
+    "truths": [
+      {
+        "text": "The Durbar festival features horsemen in bright robes.",
+        "note": "It's celebrated in northern cities like Kano and Katsina."
+      },
+      {
+        "text": "Durbars are held during Eid celebrations.",
+        "note": "Riders salute the emir."
+      }
+    ],
+    "lie": {
+      "text": "The Durbar is a festival mainly from south-eastern Nigeria.",
+      "note": "It's mainly from the northern emirates."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-nigeria-021",
+    "topic": "nigeria",
+    "truths": [
+      {
+        "text": "Jollof rice is cooked in a tomato and pepper base.",
+        "note": "It's a West African party favourite."
+      },
+      {
+        "text": "Egusi soup is made with ground melon seeds.",
+        "note": "Often cooked with leafy greens."
+      }
+    ],
+    "lie": {
+      "text": "Pounded yam is made from cassava.",
+      "note": "Pounded yam is made from yam; garri and fufu are often made from cassava."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-nigeria-022",
+    "topic": "nigeria",
+    "truths": [
+      {
+        "text": "The Argungu Fishing Festival is held in Kebbi State.",
+        "note": "Fishermen race to catch the biggest fish by hand."
+      },
+      {
+        "text": "The Calabar Carnival is held in December.",
+        "note": "It's been called Africa's biggest street party."
+      }
+    ],
+    "lie": {
+      "text": "The Argungu Festival is a car race.",
+      "note": "It's a fishing festival in Kebbi State."
+    },
+    "source": "Kebbi State Government"
+  },
+  {
+    "id": "bluff-nigeria-023",
+    "topic": "nigeria",
+    "truths": [
+      {
+        "text": "The Nigerian Civil War lasted from 1967 to 1970.",
+        "note": "Also known as the Biafran War."
+      },
+      {
+        "text": "General Yakubu Gowon led Nigeria during the civil war.",
+        "note": "He was head of state from 1966 to 1975."
+      }
+    ],
+    "lie": {
+      "text": "The Nigerian Civil War lasted only three weeks.",
+      "note": "It lasted about two and a half years."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-nigeria-024",
+    "topic": "nigeria",
+    "truths": [
+      {
+        "text": "Abuja's Aso Rock is a large granite outcrop.",
+        "note": "The Presidential Villa is near it."
+      },
+      {
+        "text": "Abuja is a planned city.",
+        "note": "It was chosen in 1976 and became the capital in 1991."
+      }
+    ],
+    "lie": {
+      "text": "Abuja was the capital at independence in 1960.",
+      "note": "Lagos was; Abuja took over in 1991."
+    },
+    "source": "Federal Capital Territory Administration"
+  },
+  {
+    "id": "bluff-nigeria-025",
+    "topic": "nigeria",
+    "truths": [
+      {
+        "text": "The Super Falcons have won the women's AFCON many times.",
+        "note": "More than any other team."
+      },
+      {
+        "text": "Asisat Oshoala has won African Women's Footballer of the Year many times.",
+        "note": "A record six times."
+      }
+    ],
+    "lie": {
+      "text": "Nigeria's women's team is called the Super Eagles.",
+      "note": "They're the Super Falcons; the men are the Super Eagles."
+    },
+    "source": "CAF"
+  },
+  {
+    "id": "bluff-nigeria-026",
+    "topic": "nigeria",
+    "truths": [
+      {
+        "text": "Mount Chappal Waddi is Nigeria's highest point.",
+        "note": "About 2,419 m, in Taraba State."
+      },
+      {
+        "text": "The Obudu Plateau has a cable car.",
+        "note": "In Cross River State."
+      }
+    ],
+    "lie": {
+      "text": "Nigeria's highest point is Zuma Rock.",
+      "note": "It's Chappal Waddi, in Taraba State."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-nigeria-027",
+    "topic": "nigeria",
+    "truths": [
+      {
+        "text": "Nok terracotta sculptures are over 2,000 years old.",
+        "note": "Found in central Nigeria."
+      },
+      {
+        "text": "The Nok culture worked iron.",
+        "note": "It's one of West Africa's earliest iron-working cultures."
+      }
+    ],
+    "lie": {
+      "text": "Nok sculptures are made of gold.",
+      "note": "They're made of fired clay (terracotta)."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-nigeria-028",
+    "topic": "nigeria",
+    "truths": [
+      {
+        "text": "Nigeria's motto includes 'Unity and Faith'.",
+        "note": "The full motto is 'Unity and Faith, Peace and Progress'."
+      },
+      {
+        "text": "Nigeria's coat of arms has two horses.",
+        "note": "Plus an eagle on top."
+      }
+    ],
+    "lie": {
+      "text": "Nigeria's coat of arms shows two lions.",
+      "note": "It shows two white horses and a red eagle."
+    },
+    "source": "Federal Government of Nigeria"
+  },
+  {
+    "id": "bluff-nigeria-029",
+    "topic": "nigeria",
+    "truths": [
+      {
+        "text": "Ife bronze heads are famous for their lifelike faces.",
+        "note": "Made by Yoruba artists around the 12th to 15th centuries."
+      },
+      {
+        "text": "Ile-Ife is seen as a spiritual home of the Yoruba people.",
+        "note": "In Osun State."
+      }
+    ],
+    "lie": {
+      "text": "Ile-Ife is in Kano State.",
+      "note": "Ile-Ife is in Osun State."
+    },
+    "source": "British Museum"
+  },
+  {
+    "id": "bluff-science-001",
+    "topic": "science",
+    "truths": [
+      {
+        "text": "Water boils at 100 °C at sea level.",
+        "note": "At high altitude it boils at a lower temperature."
+      },
+      {
+        "text": "Water expands when it freezes.",
+        "note": "That's why ice floats."
+      }
+    ],
+    "lie": {
+      "text": "Water boils at a higher temperature on a mountain top.",
+      "note": "Lower air pressure up high makes it boil at a lower temperature."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-science-002",
+    "topic": "science",
+    "truths": [
+      {
+        "text": "Light from the Sun takes about 8 minutes to reach Earth.",
+        "note": "It travels about 150 million km."
+      },
+      {
+        "text": "Light is the fastest thing in the universe.",
+        "note": "About 300,000 km every second."
+      }
+    ],
+    "lie": {
+      "text": "Sound travels faster than light.",
+      "note": "Light is almost a million times faster than sound in air."
+    },
+    "source": "NASA"
+  },
+  {
+    "id": "bluff-science-003",
+    "topic": "science",
+    "truths": [
+      {
+        "text": "Venus is the hottest planet in the Solar System.",
+        "note": "Its thick carbon-dioxide air traps heat."
+      },
+      {
+        "text": "A day on Venus is longer than its year.",
+        "note": "It spins very slowly."
+      }
+    ],
+    "lie": {
+      "text": "Mercury is the hottest planet because it's closest to the Sun.",
+      "note": "Venus is hotter, thanks to its thick atmosphere."
+    },
+    "source": "NASA"
+  },
+  {
+    "id": "bluff-science-004",
+    "topic": "science",
+    "truths": [
+      {
+        "text": "Jupiter is the largest planet in the Solar System.",
+        "note": "More than 1,300 Earths could fit inside."
+      },
+      {
+        "text": "Saturn would float in a big enough bathtub.",
+        "note": "It's less dense than water."
+      }
+    ],
+    "lie": {
+      "text": "Jupiter is a rocky planet like Earth.",
+      "note": "It's a gas giant, mostly hydrogen and helium."
+    },
+    "source": "NASA"
+  },
+  {
+    "id": "bluff-science-005",
+    "topic": "science",
+    "truths": [
+      {
+        "text": "Diamonds are made of carbon.",
+        "note": "The same element as pencil 'lead' (graphite)."
+      },
+      {
+        "text": "Diamond is the hardest natural material.",
+        "note": "It scores 10 on the Mohs scale."
+      }
+    ],
+    "lie": {
+      "text": "Pencil 'lead' is made of the metal lead.",
+      "note": "It's graphite, a form of carbon."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-science-006",
+    "topic": "science",
+    "truths": [
+      {
+        "text": "Humans and bananas share a lot of DNA.",
+        "note": "Many basic cell genes are shared by all living things."
+      },
+      {
+        "text": "DNA is shaped like a double helix.",
+        "note": "Described by Watson and Crick in 1953, using Rosalind Franklin's images."
+      }
+    ],
+    "lie": {
+      "text": "Humans have 48 chromosomes.",
+      "note": "Humans have 46 chromosomes, in 23 pairs."
+    },
+    "source": "National Human Genome Research Institute"
+  },
+  {
+    "id": "bluff-science-007",
+    "topic": "science",
+    "truths": [
+      {
+        "text": "Lightning is hotter than the surface of the Sun.",
+        "note": "It can reach about 30,000 °C."
+      },
+      {
+        "text": "You see lightning before you hear thunder.",
+        "note": "Light travels much faster than sound."
+      }
+    ],
+    "lie": {
+      "text": "Lightning never strikes the same place twice.",
+      "note": "It often does; tall buildings are hit many times a year."
+    },
+    "source": "US National Weather Service"
+  },
+  {
+    "id": "bluff-science-008",
+    "topic": "science",
+    "truths": [
+      {
+        "text": "Plants make food from sunlight in photosynthesis.",
+        "note": "They use carbon dioxide and water, and give off oxygen."
+      },
+      {
+        "text": "Chlorophyll makes plants green.",
+        "note": "It absorbs red and blue light."
+      }
+    ],
+    "lie": {
+      "text": "Plants take in oxygen and give out carbon dioxide during photosynthesis.",
+      "note": "Photosynthesis takes in carbon dioxide and gives out oxygen."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-science-009",
+    "topic": "science",
+    "truths": [
+      {
+        "text": "The Moon has no air to breathe.",
+        "note": "It has almost no atmosphere."
+      },
+      {
+        "text": "Footprints on the Moon could last millions of years.",
+        "note": "There's no wind or rain to wear them away."
+      }
+    ],
+    "lie": {
+      "text": "The Moon makes its own light.",
+      "note": "Moonlight is sunlight reflected off its surface."
+    },
+    "source": "NASA"
+  },
+  {
+    "id": "bluff-science-010",
+    "topic": "science",
+    "truths": [
+      {
+        "text": "Gold doesn't rust.",
+        "note": "It doesn't react with oxygen or water."
+      },
+      {
+        "text": "Iron rusts when it meets water and oxygen.",
+        "note": "Rust is iron oxide."
+      }
+    ],
+    "lie": {
+      "text": "Stainless steel contains no iron.",
+      "note": "It's mostly iron, with chromium that stops rust."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-science-011",
+    "topic": "science",
+    "truths": [
+      {
+        "text": "Sound can't travel through space.",
+        "note": "There's no air to carry the vibrations."
+      },
+      {
+        "text": "Sound travels faster in water than in air.",
+        "note": "About four times faster."
+      }
+    ],
+    "lie": {
+      "text": "Astronauts can hear explosions in space.",
+      "note": "Space is a vacuum, so sound can't travel there."
+    },
+    "source": "NASA"
+  },
+  {
+    "id": "bluff-science-012",
+    "topic": "science",
+    "truths": [
+      {
+        "text": "The Earth's core is mostly iron and nickel.",
+        "note": "The inner core is solid, the outer core liquid."
+      },
+      {
+        "text": "Earth's inner core is about as hot as the Sun's surface.",
+        "note": "Roughly 5,000 to 6,000 °C."
+      }
+    ],
+    "lie": {
+      "text": "The Earth's core is made of ice.",
+      "note": "It's mostly iron and nickel, hotter than 5,000 °C at the centre."
+    },
+    "source": "US Geological Survey"
+  },
+  {
+    "id": "bluff-science-013",
+    "topic": "science",
+    "truths": [
+      {
+        "text": "Earth takes about 365¼ days to orbit the Sun.",
+        "note": "That's why we have leap years."
+      },
+      {
+        "text": "Seasons come from Earth's tilt.",
+        "note": "Its axis is tilted about 23.5 degrees."
+      }
+    ],
+    "lie": {
+      "text": "Summer happens because Earth is closest to the Sun.",
+      "note": "Seasons come from Earth's tilt; Earth is closest to the Sun in January."
+    },
+    "source": "NASA"
+  },
+  {
+    "id": "bluff-science-014",
+    "topic": "science",
+    "truths": [
+      {
+        "text": "Bananas are slightly radioactive.",
+        "note": "They contain potassium, a little of which is radioactive."
+      },
+      {
+        "text": "Some rocks, like granite, are slightly radioactive.",
+        "note": "They contain small amounts of uranium."
+      }
+    ],
+    "lie": {
+      "text": "Eating a banana gives you a dangerous dose of radiation.",
+      "note": "The dose is tiny and harmless."
+    },
+    "source": "US Environmental Protection Agency"
+  },
+  {
+    "id": "bluff-science-015",
+    "topic": "science",
+    "truths": [
+      {
+        "text": "Mars looks red because of iron oxide (rust) in its soil.",
+        "note": "Its dust is full of it."
+      },
+      {
+        "text": "Mars has the tallest volcano in the Solar System.",
+        "note": "Olympus Mons, about 22 km high."
+      }
+    ],
+    "lie": {
+      "text": "Mars has more moons than Saturn.",
+      "note": "Mars has two small moons; Saturn has hundreds."
+    },
+    "source": "NASA"
+  },
+  {
+    "id": "bluff-science-016",
+    "topic": "science",
+    "truths": [
+      {
+        "text": "Most of the Earth's surface is covered by water.",
+        "note": "About 71%."
+      },
+      {
+        "text": "Most of Earth's water is salty.",
+        "note": "About 97% is in the oceans."
+      }
+    ],
+    "lie": {
+      "text": "Most of Earth's fresh water is in rivers and lakes.",
+      "note": "Most fresh water is frozen in ice caps and glaciers, or underground."
+    },
+    "source": "US Geological Survey"
+  },
+  {
+    "id": "bluff-science-017",
+    "topic": "science",
+    "truths": [
+      {
+        "text": "A teaspoon of a neutron star would weigh billions of tonnes.",
+        "note": "Neutron stars are incredibly dense."
+      },
+      {
+        "text": "The Sun is a star.",
+        "note": "It's a fairly average yellow dwarf."
+      }
+    ],
+    "lie": {
+      "text": "The Sun is the biggest star in the universe.",
+      "note": "Many stars are far bigger; some are over 1,000 times wider."
+    },
+    "source": "NASA"
+  },
+  {
+    "id": "bluff-science-018",
+    "topic": "science",
+    "truths": [
+      {
+        "text": "Salt water freezes at a lower temperature than fresh water.",
+        "note": "That's why salt is spread on icy roads."
+      },
+      {
+        "text": "Sea water freezes at about −2 °C.",
+        "note": "Fresh water freezes at 0 °C."
+      }
+    ],
+    "lie": {
+      "text": "Adding salt makes water boil much faster.",
+      "note": "Salt slightly raises the boiling point; it doesn't speed it up noticeably."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-science-019",
+    "topic": "science",
+    "truths": [
+      {
+        "text": "Vaccines train your immune system.",
+        "note": "They show it a harmless version or part of a germ."
+      },
+      {
+        "text": "Smallpox has been wiped out worldwide.",
+        "note": "Declared eradicated in 1980."
+      }
+    ],
+    "lie": {
+      "text": "Antibiotics kill viruses.",
+      "note": "Antibiotics work on bacteria, not viruses like colds and flu."
+    },
+    "source": "World Health Organization"
+  },
+  {
+    "id": "bluff-science-020",
+    "topic": "science",
+    "truths": [
+      {
+        "text": "Glass is made mainly from sand.",
+        "note": "Sand is mostly silica."
+      },
+      {
+        "text": "Glass can be recycled again and again.",
+        "note": "Without losing quality."
+      }
+    ],
+    "lie": {
+      "text": "Old church windows are thicker at the bottom because glass flows over time.",
+      "note": "It's how they were made and fitted; glass at room temperature doesn't flow noticeably."
+    },
+    "source": "Corning Museum of Glass"
+  },
+  {
+    "id": "bluff-science-021",
+    "topic": "science",
+    "truths": [
+      {
+        "text": "Helium is lighter than air.",
+        "note": "That's why helium balloons float."
+      },
+      {
+        "text": "Hydrogen is the most common element in the universe.",
+        "note": "About three-quarters of normal matter."
+      }
+    ],
+    "lie": {
+      "text": "Oxygen is the most common element in the universe.",
+      "note": "Hydrogen is, by far."
+    },
+    "source": "NASA"
+  },
+  {
+    "id": "bluff-science-022",
+    "topic": "science",
+    "truths": [
+      {
+        "text": "A day on Earth is not exactly 24 hours.",
+        "note": "One spin takes about 23 hours 56 minutes."
+      },
+      {
+        "text": "The Moon always shows Earth the same face.",
+        "note": "It spins once for every orbit."
+      }
+    ],
+    "lie": {
+      "text": "The Moon has a dark side that never gets sunlight.",
+      "note": "Every side gets sunlight; the 'far side' just never faces Earth."
+    },
+    "source": "NASA"
+  },
+  {
+    "id": "bluff-science-023",
+    "topic": "science",
+    "truths": [
+      {
+        "text": "Electricity flows easily through copper.",
+        "note": "That's why it's used in wires."
+      },
+      {
+        "text": "Rubber is a poor conductor of electricity.",
+        "note": "It's used to insulate wires."
+      }
+    ],
+    "lie": {
+      "text": "Wood is a better conductor than copper.",
+      "note": "Copper conducts electricity far better; dry wood is an insulator."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-science-024",
+    "topic": "science",
+    "truths": [
+      {
+        "text": "Pluto was reclassified as a dwarf planet in 2006.",
+        "note": "By the International Astronomical Union."
+      },
+      {
+        "text": "Our Solar System has eight planets.",
+        "note": "Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus and Neptune."
+      }
+    ],
+    "lie": {
+      "text": "Pluto is bigger than Earth's Moon.",
+      "note": "Pluto is smaller than our Moon."
+    },
+    "source": "NASA"
+  },
+  {
+    "id": "bluff-science-025",
+    "topic": "science",
+    "truths": [
+      {
+        "text": "Rainbows show colours because water droplets split sunlight.",
+        "note": "Each colour bends by a different amount."
+      },
+      {
+        "text": "You can only see a rainbow with the Sun behind you.",
+        "note": "The light reflects back from the drops in front."
+      }
+    ],
+    "lie": {
+      "text": "Rainbows can only be seen at midday.",
+      "note": "They're most often seen in the morning or late afternoon, when the Sun is low."
+    },
+    "source": "UK Met Office"
+  },
+  {
+    "id": "bluff-science-026",
+    "topic": "science",
+    "truths": [
+      {
+        "text": "Your phone screen is made of millions of tiny pixels.",
+        "note": "Each mixes red, green and blue light."
+      },
+      {
+        "text": "Mixing red, green and blue light can make white light.",
+        "note": "Screens use this to show every colour."
+      }
+    ],
+    "lie": {
+      "text": "Mixing all colours of light makes black.",
+      "note": "Mixing all colours of light makes white."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-science-027",
+    "topic": "science",
+    "truths": [
+      {
+        "text": "Ice is less dense than liquid water.",
+        "note": "That's why lakes freeze from the top down."
+      },
+      {
+        "text": "Hot water can sometimes freeze faster than cold water.",
+        "note": "It's called the Mpemba effect, after a Tanzanian student."
+      }
+    ],
+    "lie": {
+      "text": "Water is the only liquid on Earth.",
+      "note": "Many substances are liquid, like oil and mercury."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-science-028",
+    "topic": "science",
+    "truths": [
+      {
+        "text": "Electric eels can shock with several hundred volts.",
+        "note": "Up to about 860 volts in one species."
+      },
+      {
+        "text": "Electric eels are not true eels.",
+        "note": "They're a kind of knifefish."
+      }
+    ],
+    "lie": {
+      "text": "Electric eels live in the sea.",
+      "note": "They live in rivers in South America."
+    },
+    "source": "Smithsonian Magazine"
+  },
+  {
+    "id": "bluff-science-029",
+    "topic": "science",
+    "truths": [
+      {
+        "text": "Earthquakes are measured with a seismometer.",
+        "note": "It records ground shaking."
+      },
+      {
+        "text": "Most earthquakes happen where tectonic plates meet.",
+        "note": "Like the Pacific 'Ring of Fire'."
+      }
+    ],
+    "lie": {
+      "text": "Earthquakes only happen in hot countries.",
+      "note": "They happen wherever plates move, hot or cold, like Alaska and Japan."
+    },
+    "source": "US Geological Survey"
+  },
+  {
+    "id": "bluff-food-001",
+    "topic": "food",
+    "truths": [
+      {
+        "text": "Honey can stay edible for thousands of years.",
+        "note": "Edible honey has been found in ancient Egyptian tombs."
+      },
+      {
+        "text": "Bees make honey from flower nectar.",
+        "note": "They store it in wax cells."
+      }
+    ],
+    "lie": {
+      "text": "Honey spoils within a few weeks if you open the jar.",
+      "note": "Sealed well, honey can last for years without spoiling."
+    },
+    "source": "Smithsonian Magazine"
+  },
+  {
+    "id": "bluff-food-002",
+    "topic": "food",
+    "truths": [
+      {
+        "text": "Tomatoes are fruits, botanically speaking.",
+        "note": "They grow from the flower and hold seeds."
+      },
+      {
+        "text": "Bananas are berries, botanically speaking.",
+        "note": "They grow from a single flower with one ovary."
+      }
+    ],
+    "lie": {
+      "text": "Strawberries are berries, botanically speaking.",
+      "note": "Botanically they aren't; their seeds sit on the outside."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-food-003",
+    "topic": "food",
+    "truths": [
+      {
+        "text": "Chocolate comes from cocoa beans.",
+        "note": "They grow in pods on the cacao tree."
+      },
+      {
+        "text": "Côte d'Ivoire is the world's largest cocoa producer.",
+        "note": "Ghana is second."
+      }
+    ],
+    "lie": {
+      "text": "Cocoa trees grow mainly in cold countries like Norway.",
+      "note": "They grow in the tropics, mostly in West Africa."
+    },
+    "source": "International Cocoa Organization"
+  },
+  {
+    "id": "bluff-food-004",
+    "topic": "food",
+    "truths": [
+      {
+        "text": "Carrots were once mostly purple.",
+        "note": "Orange carrots became common in the Netherlands in the 1600s."
+      },
+      {
+        "text": "Carrots contain beta-carotene.",
+        "note": "The body turns it into vitamin A."
+      }
+    ],
+    "lie": {
+      "text": "Eating carrots lets you see in the dark.",
+      "note": "They support healthy eyes but won't give you night vision; the story was WWII propaganda."
+    },
+    "source": "Smithsonian Magazine"
+  },
+  {
+    "id": "bluff-food-005",
+    "topic": "food",
+    "truths": [
+      {
+        "text": "Peanuts aren't true nuts.",
+        "note": "They're legumes, like beans and peas."
+      },
+      {
+        "text": "Peanuts grow underground.",
+        "note": "The flowers bend down and the pods form in the soil."
+      }
+    ],
+    "lie": {
+      "text": "Peanuts grow on tall trees.",
+      "note": "Peanuts grow underground on a low plant."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-food-006",
+    "topic": "food",
+    "truths": [
+      {
+        "text": "Cassava must be processed before it's eaten.",
+        "note": "Raw cassava can contain cyanide-forming compounds."
+      },
+      {
+        "text": "Garri is made from cassava.",
+        "note": "It's grated, fermented and roasted."
+      }
+    ],
+    "lie": {
+      "text": "Garri is made from maize.",
+      "note": "Garri is made from cassava."
+    },
+    "source": "Food and Agriculture Organization"
+  },
+  {
+    "id": "bluff-food-007",
+    "topic": "food",
+    "truths": [
+      {
+        "text": "Chilli heat is measured in Scoville units.",
+        "note": "Named after Wilbur Scoville."
+      },
+      {
+        "text": "The heat in chillies comes from capsaicin.",
+        "note": "Birds don't feel it, so they spread the seeds."
+      }
+    ],
+    "lie": {
+      "text": "Drinking water is the best way to cool a chilli burn.",
+      "note": "Capsaicin doesn't mix with water; milk works better."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-food-008",
+    "topic": "food",
+    "truths": [
+      {
+        "text": "Rice is the main food for over half the world's people.",
+        "note": "Especially in Asia and Africa."
+      },
+      {
+        "text": "Rice grows well in flooded fields called paddies.",
+        "note": "The water keeps weeds down."
+      }
+    ],
+    "lie": {
+      "text": "Rice can only grow in deserts.",
+      "note": "Rice needs lots of water and grows in wet fields."
+    },
+    "source": "Food and Agriculture Organization"
+  },
+  {
+    "id": "bluff-food-009",
+    "topic": "food",
+    "truths": [
+      {
+        "text": "Kola nuts contain caffeine.",
+        "note": "They're offered to guests in many West African cultures."
+      },
+      {
+        "text": "Coffee beans are the seeds of a fruit.",
+        "note": "The coffee 'cherry'."
+      }
+    ],
+    "lie": {
+      "text": "Kola nuts contain no caffeine.",
+      "note": "Kola nuts naturally contain caffeine."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-food-010",
+    "topic": "food",
+    "truths": [
+      {
+        "text": "Yams and sweet potatoes are different plants.",
+        "note": "They're not closely related at all."
+      },
+      {
+        "text": "Nigeria grows more yams than any other country.",
+        "note": "About two-thirds of the world's yams."
+      }
+    ],
+    "lie": {
+      "text": "Yams and sweet potatoes are the same plant.",
+      "note": "They're from different plant families."
+    },
+    "source": "Food and Agriculture Organization"
+  },
+  {
+    "id": "bluff-food-011",
+    "topic": "food",
+    "truths": [
+      {
+        "text": "Pineapples take about two years to grow.",
+        "note": "Each plant makes one fruit at a time."
+      },
+      {
+        "text": "Pineapple contains an enzyme that breaks down protein.",
+        "note": "Called bromelain; it can make your mouth tingle."
+      }
+    ],
+    "lie": {
+      "text": "Pineapples grow on trees.",
+      "note": "They grow from a leafy plant close to the ground."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-food-012",
+    "topic": "food",
+    "truths": [
+      {
+        "text": "Avocados are fruits.",
+        "note": "They're a large berry with one seed."
+      },
+      {
+        "text": "Avocados ripen after they're picked.",
+        "note": "They don't ripen on the tree."
+      }
+    ],
+    "lie": {
+      "text": "Avocados are a kind of vegetable that grows underground.",
+      "note": "They're fruits that grow on trees."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-food-013",
+    "topic": "food",
+    "truths": [
+      {
+        "text": "Ginger is a root stem, called a rhizome.",
+        "note": "It grows underground."
+      },
+      {
+        "text": "Nigeria is one of the world's biggest ginger producers.",
+        "note": "Much of it is grown in Kaduna State."
+      }
+    ],
+    "lie": {
+      "text": "Ginger grows on vines up trees.",
+      "note": "Ginger grows underground as a rhizome."
+    },
+    "source": "Food and Agriculture Organization"
+  },
+  {
+    "id": "bluff-food-014",
+    "topic": "food",
+    "truths": [
+      {
+        "text": "Milk from cows is mostly water.",
+        "note": "About 87%."
+      },
+      {
+        "text": "Cheese is made from milk.",
+        "note": "Bacteria or enzymes help curdle it."
+      }
+    ],
+    "lie": {
+      "text": "Brown eggs are healthier than white eggs.",
+      "note": "Shell colour depends on the hen's breed, not the egg's nutrition."
+    },
+    "source": "US Department of Agriculture"
+  },
+  {
+    "id": "bluff-food-015",
+    "topic": "food",
+    "truths": [
+      {
+        "text": "Popcorn pops because water inside the kernel turns to steam.",
+        "note": "The pressure bursts the hard shell."
+      },
+      {
+        "text": "Popcorn is a type of maize.",
+        "note": "A special variety with hard kernels."
+      }
+    ],
+    "lie": {
+      "text": "Any kind of corn kernel can make popcorn.",
+      "note": "Only popcorn varieties have the right hard shell to pop well."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-food-016",
+    "topic": "food",
+    "truths": [
+      {
+        "text": "Suya is spicy grilled skewered meat.",
+        "note": "Seasoned with a peanut spice mix called yaji."
+      },
+      {
+        "text": "Suya is a famous Hausa street food.",
+        "note": "Sold at night in cities across Nigeria."
+      }
+    ],
+    "lie": {
+      "text": "Suya is traditionally a cold dessert.",
+      "note": "It's grilled spiced meat."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-food-017",
+    "topic": "food",
+    "truths": [
+      {
+        "text": "Vanilla comes from an orchid.",
+        "note": "The pods of the vanilla orchid."
+      },
+      {
+        "text": "Vanilla is one of the most expensive spices.",
+        "note": "The flowers are often pollinated by hand."
+      }
+    ],
+    "lie": {
+      "text": "Vanilla comes from a tree bark.",
+      "note": "It comes from the pods of an orchid; cinnamon is the bark."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-food-018",
+    "topic": "food",
+    "truths": [
+      {
+        "text": "Watermelons are about 90% water.",
+        "note": "That's how they got the name."
+      },
+      {
+        "text": "Watermelons first grew in Africa.",
+        "note": "Wild ancestors grew in north-east Africa."
+      }
+    ],
+    "lie": {
+      "text": "Swallowing watermelon seeds makes a melon grow in your stomach.",
+      "note": "Seeds can't grow in your stomach; they simply pass through."
+    },
+    "source": "Cleveland Clinic"
+  },
+  {
+    "id": "bluff-food-019",
+    "topic": "food",
+    "truths": [
+      {
+        "text": "Plantain must usually be cooked before eating.",
+        "note": "It's starchier than a dessert banana."
+      },
+      {
+        "text": "Dodo is fried ripe plantain.",
+        "note": "A Nigerian favourite."
+      }
+    ],
+    "lie": {
+      "text": "Plantains and bananas are completely unrelated plants.",
+      "note": "They're close relatives in the same genus, Musa."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-food-020",
+    "topic": "food",
+    "truths": [
+      {
+        "text": "Bread rises because of yeast.",
+        "note": "Yeast gives off carbon dioxide gas."
+      },
+      {
+        "text": "Yeast is a living fungus.",
+        "note": "It feeds on sugar."
+      }
+    ],
+    "lie": {
+      "text": "Bread rises because of the salt in it.",
+      "note": "Yeast makes the gas that makes it rise."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-food-021",
+    "topic": "food",
+    "truths": [
+      {
+        "text": "Tea is the world's most drunk drink after water.",
+        "note": "Billions of cups a day."
+      },
+      {
+        "text": "Green and black tea come from the same plant.",
+        "note": "They're just processed differently."
+      }
+    ],
+    "lie": {
+      "text": "Green tea and black tea come from different plants.",
+      "note": "Both come from Camellia sinensis."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-food-022",
+    "topic": "food",
+    "truths": [
+      {
+        "text": "Onions make you cry because of a gas they release.",
+        "note": "Cutting them releases a sulfur compound."
+      },
+      {
+        "text": "Chilling an onion before cutting can mean fewer tears.",
+        "note": "The gas is released more slowly."
+      }
+    ],
+    "lie": {
+      "text": "Onions make you cry because they're very acidic.",
+      "note": "A sulfur gas released when cut irritates the eyes."
+    },
+    "source": "Library of Congress"
+  },
+  {
+    "id": "bluff-food-023",
+    "topic": "food",
+    "truths": [
+      {
+        "text": "Sugar cane is a kind of grass.",
+        "note": "A very tall tropical one."
+      },
+      {
+        "text": "Brazil is the world's largest sugar cane grower.",
+        "note": "By a long way."
+      }
+    ],
+    "lie": {
+      "text": "Sugar cane grows underground like a potato.",
+      "note": "It's a tall grass; the sugar is in the stalk."
+    },
+    "source": "Food and Agriculture Organization"
+  },
+  {
+    "id": "bluff-food-024",
+    "topic": "food",
+    "truths": [
+      {
+        "text": "Pepper soup is a spicy Nigerian broth.",
+        "note": "Often made with goat meat or fish."
+      },
+      {
+        "text": "Uziza and utazi are leaves used in Nigerian cooking.",
+        "note": "They add a peppery or bitter taste."
+      }
+    ],
+    "lie": {
+      "text": "Pepper soup is traditionally served cold.",
+      "note": "It's served hot."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-food-025",
+    "topic": "food",
+    "truths": [
+      {
+        "text": "Cashew nuts grow on the outside of the cashew apple.",
+        "note": "One nut hangs below each fruit."
+      },
+      {
+        "text": "Raw cashew shells contain an irritating oil.",
+        "note": "That's why cashews are sold shelled and roasted."
+      }
+    ],
+    "lie": {
+      "text": "Cashews grow underground like peanuts.",
+      "note": "Each nut grows at the bottom of a cashew apple on a tree."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-food-026",
+    "topic": "food",
+    "truths": [
+      {
+        "text": "Okra is a seed pod.",
+        "note": "Its slime helps thicken soups like okro soup."
+      },
+      {
+        "text": "Iron helps carry oxygen in your blood.",
+        "note": "It's part of haemoglobin."
+      }
+    ],
+    "lie": {
+      "text": "Okra grows underground like a yam.",
+      "note": "Okra pods grow on a tall leafy plant, above the ground."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-food-027",
+    "topic": "food",
+    "truths": [
+      {
+        "text": "Ketchup was once sold as medicine.",
+        "note": "In the 1830s in the US."
+      },
+      {
+        "text": "Ketchup's name may come from a Chinese or Malay fish sauce.",
+        "note": "Called 'kê-tsiap' or similar."
+      }
+    ],
+    "lie": {
+      "text": "Ketchup was invented in the year 2000.",
+      "note": "It's been around since at least the early 1800s."
+    },
+    "source": "Smithsonian Magazine"
+  },
+  {
+    "id": "bluff-food-028",
+    "topic": "food",
+    "truths": [
+      {
+        "text": "Coconut water comes from young, green coconuts.",
+        "note": "It's the clear liquid inside."
+      },
+      {
+        "text": "Coconut milk is made from grated coconut flesh.",
+        "note": "Pressed with water."
+      }
+    ],
+    "lie": {
+      "text": "Coconuts are a kind of nut that grows underground.",
+      "note": "Coconuts grow on palm trees; botanically they're drupes."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-food-029",
+    "topic": "food",
+    "truths": [
+      {
+        "text": "Moi moi is made from beans.",
+        "note": "Blended black-eyed beans, steamed."
+      },
+      {
+        "text": "Akara is also made from beans.",
+        "note": "Deep-fried bean cakes."
+      }
+    ],
+    "lie": {
+      "text": "Moi moi is made from rice flour.",
+      "note": "It's made from blended beans."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-world-001",
+    "topic": "world",
+    "truths": [
+      {
+        "text": "Russia is the biggest country by area.",
+        "note": "It spans 11 time zones."
+      },
+      {
+        "text": "Vatican City is the smallest country.",
+        "note": "About 0.44 km²."
+      }
+    ],
+    "lie": {
+      "text": "Canada is the biggest country by area.",
+      "note": "Russia is the biggest; Canada is second."
+    },
+    "source": "CIA World Factbook"
+  },
+  {
+    "id": "bluff-world-002",
+    "topic": "world",
+    "truths": [
+      {
+        "text": "Africa has 54 countries.",
+        "note": "Recognised by the African Union and UN."
+      },
+      {
+        "text": "Africa is the second-largest continent.",
+        "note": "After Asia."
+      }
+    ],
+    "lie": {
+      "text": "Africa is a single country.",
+      "note": "It's a continent of 54 countries."
+    },
+    "source": "United Nations"
+  },
+  {
+    "id": "bluff-world-003",
+    "topic": "world",
+    "truths": [
+      {
+        "text": "The Sahara is the largest hot desert.",
+        "note": "About the size of the USA."
+      },
+      {
+        "text": "Antarctica is the largest desert of all.",
+        "note": "Deserts are defined by how little rain falls."
+      }
+    ],
+    "lie": {
+      "text": "The Sahara is always hot, even at night.",
+      "note": "Night temperatures can drop near freezing."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-world-004",
+    "topic": "world",
+    "truths": [
+      {
+        "text": "Mount Everest is the highest mountain above sea level.",
+        "note": "About 8,849 m."
+      },
+      {
+        "text": "Mount Kilimanjaro is Africa's highest mountain.",
+        "note": "About 5,895 m, in Tanzania."
+      }
+    ],
+    "lie": {
+      "text": "Mount Kilimanjaro is in Kenya.",
+      "note": "It's in Tanzania, near the Kenyan border."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-world-005",
+    "topic": "world",
+    "truths": [
+      {
+        "text": "The Nile flows north.",
+        "note": "Into the Mediterranean Sea."
+      },
+      {
+        "text": "The Nile runs through 11 countries.",
+        "note": "Including Uganda, Sudan and Egypt."
+      }
+    ],
+    "lie": {
+      "text": "The Nile flows into the Red Sea.",
+      "note": "It flows into the Mediterranean."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-world-006",
+    "topic": "world",
+    "truths": [
+      {
+        "text": "Australia is both a country and a continent.",
+        "note": "It's the smallest continent."
+      },
+      {
+        "text": "Canberra is Australia's capital.",
+        "note": "Not Sydney."
+      }
+    ],
+    "lie": {
+      "text": "Sydney is the capital of Australia.",
+      "note": "Canberra is."
+    },
+    "source": "Australian Government"
+  },
+  {
+    "id": "bluff-world-007",
+    "topic": "world",
+    "truths": [
+      {
+        "text": "The Pacific is the largest ocean.",
+        "note": "Bigger than all land put together."
+      },
+      {
+        "text": "The Mariana Trench is the deepest part of the ocean.",
+        "note": "Nearly 11 km deep."
+      }
+    ],
+    "lie": {
+      "text": "The Atlantic is the largest ocean.",
+      "note": "The Pacific is."
+    },
+    "source": "NOAA"
+  },
+  {
+    "id": "bluff-world-008",
+    "topic": "world",
+    "truths": [
+      {
+        "text": "The Great Wall of China is thousands of km long.",
+        "note": "Over 20,000 km, all sections together."
+      },
+      {
+        "text": "The Great Wall was built over many centuries.",
+        "note": "Mostly rebuilt under the Ming."
+      }
+    ],
+    "lie": {
+      "text": "The Great Wall can easily be seen with the naked eye from the Moon.",
+      "note": "It can't; it's far too narrow."
+    },
+    "source": "NASA"
+  },
+  {
+    "id": "bluff-world-009",
+    "topic": "world",
+    "truths": [
+      {
+        "text": "Lake Victoria is Africa's largest lake.",
+        "note": "Shared by Uganda, Kenya and Tanzania."
+      },
+      {
+        "text": "Lake Victoria is a main source of the Nile.",
+        "note": "The White Nile flows out of it."
+      }
+    ],
+    "lie": {
+      "text": "Lake Victoria is in West Africa.",
+      "note": "It's in East Africa."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-world-010",
+    "topic": "world",
+    "truths": [
+      {
+        "text": "Brazil is the largest country in South America.",
+        "note": "It covers about half the continent."
+      },
+      {
+        "text": "Portuguese is Brazil's main language.",
+        "note": "Brazil was a Portuguese colony."
+      }
+    ],
+    "lie": {
+      "text": "Spanish is Brazil's official language.",
+      "note": "Portuguese is."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-world-011",
+    "topic": "world",
+    "truths": [
+      {
+        "text": "Iceland has volcanoes and glaciers.",
+        "note": "It's sometimes called the land of fire and ice."
+      },
+      {
+        "text": "Greenland is the world's largest island.",
+        "note": "Australia counts as a continent."
+      }
+    ],
+    "lie": {
+      "text": "Iceland is covered by more ice than Greenland.",
+      "note": "Greenland has far more ice; most of it is covered by an ice sheet."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-world-012",
+    "topic": "world",
+    "truths": [
+      {
+        "text": "Victoria Falls is on the Zambezi River.",
+        "note": "Between Zambia and Zimbabwe."
+      },
+      {
+        "text": "Its local name means 'The Smoke That Thunders'.",
+        "note": "Mosi-oa-Tunya."
+      }
+    ],
+    "lie": {
+      "text": "Victoria Falls is on the River Niger.",
+      "note": "It's on the Zambezi."
+    },
+    "source": "UNESCO"
+  },
+  {
+    "id": "bluff-world-013",
+    "topic": "world",
+    "truths": [
+      {
+        "text": "Japan is made up of thousands of islands.",
+        "note": "Over 14,000."
+      },
+      {
+        "text": "Tokyo is one of the world's biggest cities.",
+        "note": "Its metro area has over 35 million people."
+      }
+    ],
+    "lie": {
+      "text": "Japan is one single island.",
+      "note": "It's made up of thousands of islands."
+    },
+    "source": "Geospatial Information Authority of Japan"
+  },
+  {
+    "id": "bluff-world-014",
+    "topic": "world",
+    "truths": [
+      {
+        "text": "Egypt is in both Africa and Asia.",
+        "note": "The Sinai Peninsula is in Asia."
+      },
+      {
+        "text": "Cairo is Africa's biggest city area by some counts.",
+        "note": "It vies with Lagos and Kinshasa."
+      }
+    ],
+    "lie": {
+      "text": "Egypt is in South America.",
+      "note": "It's in north-east Africa, with Sinai in Asia."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-world-015",
+    "topic": "world",
+    "truths": [
+      {
+        "text": "Kinshasa and Brazzaville are capitals facing each other across a river.",
+        "note": "The Congo River."
+      },
+      {
+        "text": "The Congo River is Africa's deepest river.",
+        "note": "Over 200 m deep in places."
+      }
+    ],
+    "lie": {
+      "text": "The Congo River flows into the Indian Ocean.",
+      "note": "It flows into the Atlantic."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-world-016",
+    "topic": "world",
+    "truths": [
+      {
+        "text": "The equator passes through Africa.",
+        "note": "Through countries like Kenya, Uganda and Gabon."
+      },
+      {
+        "text": "Ghana is close to where the equator meets the prime meridian.",
+        "note": "That point is in the Gulf of Guinea."
+      }
+    ],
+    "lie": {
+      "text": "The equator passes through Nigeria.",
+      "note": "Nigeria is entirely north of the equator."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-world-017",
+    "topic": "world",
+    "truths": [
+      {
+        "text": "Morocco has coasts on two seas.",
+        "note": "The Atlantic and the Mediterranean."
+      },
+      {
+        "text": "Morocco is in North Africa.",
+        "note": "Across from Spain."
+      }
+    ],
+    "lie": {
+      "text": "Morocco borders Nigeria.",
+      "note": "They share no border; Algeria and Niger lie between them."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-world-018",
+    "topic": "world",
+    "truths": [
+      {
+        "text": "The Dead Sea is so salty you can float easily.",
+        "note": "About ten times saltier than the ocean."
+      },
+      {
+        "text": "The Dead Sea shore is the lowest land on Earth.",
+        "note": "Over 400 m below sea level."
+      }
+    ],
+    "lie": {
+      "text": "The Dead Sea is full of fish.",
+      "note": "It's too salty for fish to live in."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-world-019",
+    "topic": "world",
+    "truths": [
+      {
+        "text": "Madagascar is home to lemurs found nowhere else.",
+        "note": "Over 100 kinds."
+      },
+      {
+        "text": "Madagascar is the fourth-largest island in the world.",
+        "note": "Off Africa's east coast."
+      }
+    ],
+    "lie": {
+      "text": "Madagascar is off Africa's west coast.",
+      "note": "It's off the east coast, in the Indian Ocean."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-world-020",
+    "topic": "world",
+    "truths": [
+      {
+        "text": "Mount Kilimanjaro has snow near the equator.",
+        "note": "Its peak is high enough to stay icy."
+      },
+      {
+        "text": "Kilimanjaro is a dormant volcano.",
+        "note": "It hasn't erupted in recorded history."
+      }
+    ],
+    "lie": {
+      "text": "Kilimanjaro is part of a mountain range like the Himalayas.",
+      "note": "It stands alone, a free-standing volcano."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-world-021",
+    "topic": "world",
+    "truths": [
+      {
+        "text": "The Amazon is the world's largest rainforest.",
+        "note": "Mostly in Brazil."
+      },
+      {
+        "text": "The Amazon River carries more water than any other river.",
+        "note": "More than the next several combined."
+      }
+    ],
+    "lie": {
+      "text": "The Amazon rainforest is in Africa.",
+      "note": "It's in South America."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-world-022",
+    "topic": "world",
+    "truths": [
+      {
+        "text": "Ethiopia has its own calendar.",
+        "note": "It's about seven years behind the Gregorian one."
+      },
+      {
+        "text": "Ethiopia celebrates its New Year in September.",
+        "note": "It's called Enkutatash."
+      }
+    ],
+    "lie": {
+      "text": "Ethiopia's calendar is about seven years ahead of the Gregorian.",
+      "note": "It's about seven years behind."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-world-023",
+    "topic": "world",
+    "truths": [
+      {
+        "text": "Lesotho is completely surrounded by South Africa.",
+        "note": "It's an enclave."
+      },
+      {
+        "text": "All of Lesotho is over 1,000 m above sea level.",
+        "note": "Its lowest point is about 1,400 m."
+      }
+    ],
+    "lie": {
+      "text": "Lesotho is an island country.",
+      "note": "It's landlocked, inside South Africa."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-world-024",
+    "topic": "world",
+    "truths": [
+      {
+        "text": "Paris is the capital of France.",
+        "note": "On the River Seine."
+      },
+      {
+        "text": "French is an official language in many African countries.",
+        "note": "Like Senegal, Côte d'Ivoire and Cameroon."
+      }
+    ],
+    "lie": {
+      "text": "French is spoken only in France.",
+      "note": "It's spoken across the world, especially in Africa."
+    },
+    "source": "Organisation internationale de la Francophonie"
+  },
+  {
+    "id": "bluff-world-025",
+    "topic": "world",
+    "truths": [
+      {
+        "text": "The Gambia is a long, thin country.",
+        "note": "It follows the Gambia River inland."
+      },
+      {
+        "text": "The Gambia is the smallest country on mainland Africa.",
+        "note": "About 11,300 km²."
+      }
+    ],
+    "lie": {
+      "text": "The Gambia is Africa's largest country.",
+      "note": "It's the smallest on the mainland; Algeria is the largest."
+    },
+    "source": "CIA World Factbook"
+  },
+  {
+    "id": "bluff-world-026",
+    "topic": "world",
+    "truths": [
+      {
+        "text": "China has one official time zone.",
+        "note": "Though it's wide enough for five."
+      },
+      {
+        "text": "India is the world's most populous country.",
+        "note": "It passed China in 2023."
+      }
+    ],
+    "lie": {
+      "text": "China has five official time zones.",
+      "note": "It uses one, Beijing Time."
+    },
+    "source": "Encyclopaedia Britannica"
+  },
+  {
+    "id": "bluff-world-027",
+    "topic": "world",
+    "truths": [
+      {
+        "text": "Antarctica has no permanent residents.",
+        "note": "Only scientists who come and go."
+      },
+      {
+        "text": "Antarctica holds most of the world's fresh water.",
+        "note": "Frozen in its ice sheet."
+      }
+    ],
+    "lie": {
+      "text": "Polar bears live in Antarctica.",
+      "note": "Polar bears live in the Arctic, at the other end of the world."
+    },
+    "source": "British Antarctic Survey"
+  },
+  {
+    "id": "bluff-world-028",
+    "topic": "world",
+    "truths": [
+      {
+        "text": "Accra is the capital of Ghana.",
+        "note": "On the Atlantic coast."
+      },
+      {
+        "text": "Ghana's flag has a black star.",
+        "note": "Representing African freedom."
+      }
+    ],
+    "lie": {
+      "text": "Kumasi is the capital of Ghana.",
+      "note": "Accra is."
+    },
+    "source": "Government of Ghana"
+  }
+]

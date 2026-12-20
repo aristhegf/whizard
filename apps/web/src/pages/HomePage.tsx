@@ -6,7 +6,7 @@ import { useFavourites } from "../favourites";
 import { linkTo, navigate, useSearchParam } from "../router";
 import { isComingSoon } from "../topicTiles";
 import { artSrc, useTopics, type TopicInfo } from "../topics";
-import { CardLandscape } from "../ui/CardLandscape";
+import { CardCover, CardLandscape } from "../ui/CardLandscape";
 import { createFailed, startRoom, TopLayout } from "../ui/Chrome";
 import { RoomGlow } from "../ui/RoomGlow";
 import { Icon } from "../ui/Icon";
@@ -275,7 +275,7 @@ function GameCard({
       onPointerEnter={() => onSpotlight?.(game.id)}
       onFocus={() => onSpotlight?.(game.id)}
     >
-      <CardLandscape art={game.art} />
+      {game.cover ? <CardCover cover={game.cover} /> : <CardLandscape art={game.art} />}
       <span className="wx-tile-name" aria-hidden="true">
         {isPlayable(game) ? game.name : `${game.name} · Soon`}
       </span>

@@ -22,6 +22,11 @@ export interface CatalogGame {
   /** The game's one category: a game is in exactly one, never two. */
   groups: [GameGroup];
   art: string;
+  /**
+   * A full 16:10 picture for the game's card, edge to edge, in place of the drawn landscape
+   * with `art` on it. `/art/covers/<id>.webp` (1280 wide) with a 640-wide `-640` beside it.
+   */
+  cover?: string;
   /** The glyph on the card's badge. */
   icon: IconName;
   /** Top and bottom of the card's colour wash. */
@@ -33,6 +38,12 @@ export interface CatalogGame {
 }
 
 /** Whether people can play it yet. */
+/** A cover's smaller copy, for small cards and phones: `/art/covers/x.webp` → `x-640.webp`. */
+export const coverSmall = (cover: string) => cover.replace(/\.webp$/, "-640.webp");
+
+/** Both of a cover's sizes, for an `<img srcSet>`. */
+export const coverSrcSet = (cover: string) => `${coverSmall(cover)} 640w, ${cover} 1280w`;
+
 export const isPlayable = (game: CatalogGame) => game.href !== null || !!game.starts;
 
 export const CATALOG: CatalogGame[] = [
@@ -56,6 +67,7 @@ export const CATALOG: CatalogGame[] = [
     players: "1-20 players",
     groups: ["puzzle"],
     art: "/art/games/jigsaw.webp",
+    cover: "/art/covers/jigsaw.webp",
     icon: "puzzle",
     colors: ["#ffb52c", "#3d1a6e"],
     href: "/games/jigsaw",
@@ -79,6 +91,7 @@ export const CATALOG: CatalogGame[] = [
     players: "1-12 players",
     groups: ["skill"],
     art: "/art/games/memory.webp",
+    cover: "/art/covers/memory.webp",
     icon: "star",
     colors: ["#15b58c", "#0b2a3c"],
     href: null,
@@ -103,6 +116,7 @@ export const CATALOG: CatalogGame[] = [
     players: "1-20 players",
     groups: ["brain"],
     art: "/art/games/connections.webp",
+    cover: "/art/covers/connections.webp",
     icon: "link2",
     colors: ["#b05bff", "#2a0f5c"],
     href: null,
@@ -115,6 +129,7 @@ export const CATALOG: CatalogGame[] = [
     players: "1-20 players",
     groups: ["skill"],
     art: "/art/games/reaction.webp",
+    cover: "/art/covers/reaction.webp",
     icon: "bolt",
     colors: ["#2f78ff", "#101c5e"],
     href: null,
@@ -151,6 +166,7 @@ export const CATALOG: CatalogGame[] = [
     players: "1-20 players",
     groups: ["puzzle"],
     art: "/art/games/emoji-decoder.webp",
+    cover: "/art/covers/emoji-decoder.webp",
     icon: "star",
     colors: ["#ffb02e", "#4a1d6e"],
     href: null,
@@ -175,6 +191,7 @@ export const CATALOG: CatalogGame[] = [
     players: "1-20 players",
     groups: ["brain"],
     art: "/art/games/higher-lower.webp",
+    cover: "/art/covers/higher-lower.webp",
     icon: "chart",
     colors: ["#ffb020", "#3a1160"],
     href: null,
@@ -191,6 +208,18 @@ export const CATALOG: CatalogGame[] = [
     colors: ["#ff4545", "#4a0c26"],
     href: null,
     starts: "most-likely-to",
+  },
+  {
+    id: "bluff-master",
+    name: "Bluff Master",
+    description: "Two truths and a lie: can you spot the bluff?",
+    players: "1-20 players",
+    groups: ["party"],
+    art: "/art/games/bluff-master.webp",
+    icon: "chat",
+    colors: ["#ff5fa2", "#3b0f5c"],
+    href: null,
+    starts: "bluff-master",
   },
   {
     id: "whose-eyes",
@@ -223,6 +252,7 @@ export const CATALOG: CatalogGame[] = [
     players: "1-20 players",
     groups: ["brain"],
     art: "/art/games/mind-reader.webp",
+    cover: "/art/covers/mind-reader.webp",
     icon: "bulb",
     colors: ["#8a4dff", "#1b0f4a"],
     href: null,
@@ -235,6 +265,7 @@ export const CATALOG: CatalogGame[] = [
     players: "4-12 players",
     groups: ["party"],
     art: "/art/games/impostor.webp",
+    cover: "/art/covers/impostor.webp",
     icon: "shield",
     colors: ["#5b3cf0", "#171456"],
     href: null,

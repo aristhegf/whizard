@@ -2364,3 +2364,18 @@
   object-fit: cover;
   background: var(--night-tile);
 }
+
+/* An upload's other names, edited in place, with Save beside them. */
+.eyes-names-row {
+  display: flex;
+  gap: 8px;
+}
+
+.eyes-names-row input {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.eyes-names-row .btn {
+  flex: none;
+}

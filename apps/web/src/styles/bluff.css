@@ -1,0 +1,299 @@
+/* Bluff Master ----------------------------------------------------------------------------- */
+
+.bluff-main .play-stage.fit-board .play-area {
+  align-items: center;
+}
+
+.bluff-ask {
+  margin: 4px 0 12px;
+  font-size: clamp(1.2rem, 4vw, 1.9rem);
+}
+
+.bluff-by {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.bluff-statements {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+/* A statement: a big, tappable card with its letter. */
+.bluff-statement {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 72px;
+  padding: 14px 16px;
+  border: 1.5px solid rgb(255 95 162 / 30%);
+  border-radius: var(--radius);
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgb(255 95 162 / 16%), transparent 55%),
+    linear-gradient(170deg, var(--night-tile), var(--night));
+  box-shadow: var(--shadow);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+
+button.bluff-statement {
+  cursor: pointer;
+  transition:
+    transform 120ms ease,
+    border-color 120ms ease,
+    opacity 160ms ease;
+}
+
+button.bluff-statement:not(:disabled):hover {
+  border-color: rgb(255 95 162 / 70%);
+  transform: translateY(-2px);
+}
+
+button.bluff-statement:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+button.bluff-statement:disabled {
+  cursor: default;
+}
+
+.bluff-statement.picked {
+  border-color: #fff;
+  box-shadow:
+    0 0 0 2px #ff5fa2,
+    var(--shadow);
+}
+
+.bluff-statement.dimmed {
+  opacity: 0.45;
+}
+
+.bluff-statement.my-lie {
+  border-style: dashed;
+  border-color: var(--gold);
+}
+
+.bluff-letter {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(160deg, #ff8cc0, #d63384);
+  color: #fff;
+  font-family: var(--display);
+  font-weight: 900;
+}
+
+.bluff-text {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--display);
+  font-size: clamp(1rem, 3.6vw, 1.2rem);
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.bluff-tag {
+  flex: none;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #2a0e4a;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+/* The reveal: the lie in red, the truths in green, each with its note and who picked it. */
+.bluff-statements.revealed .bluff-statement {
+  align-items: flex-start;
+}
+
+.bluff-statement.lie {
+  border-color: var(--bad-text);
+  background: linear-gradient(170deg, rgb(229 53 76 / 32%), var(--night));
+}
+
+.bluff-statement.truth {
+  border-color: rgb(15 198 128 / 50%);
+  background: linear-gradient(170deg, rgb(15 198 128 / 16%), var(--night));
+}
+
+.bluff-statement.mine {
+  box-shadow:
+    0 0 0 2px #fff,
+    var(--shadow);
+}
+
+.bluff-statements.revealed .bluff-letter {
+  background: rgb(255 255 255 / 10%);
+  font-size: 1.2rem;
+}
+
+.bluff-body {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.bluff-kind {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.lie .bluff-kind {
+  color: var(--bad-text);
+}
+
+.truth .bluff-kind {
+  color: var(--ok);
+}
+
+.bluff-note {
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+
+.bluff-statements.revealed .mlt-stack {
+  flex: none;
+  align-self: center;
+}
+
+.bluff-source {
+  margin: 8px 0 0;
+  color: var(--dim);
+  font-size: 0.75rem;
+}
+
+/* Your Own: who's bluffing, and the bluffer's form. */
+.bluff-waiting {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  max-width: 480px;
+  margin: 24px auto;
+  text-align: center;
+}
+
+.bluff-write {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.bluff-write .prompt {
+  margin: 0;
+  text-align: center;
+}
+
+.bluff-write-hint {
+  margin: 0 0 4px;
+  text-align: center;
+}
+
+.bluff-field {
+  display: grid;
+  gap: 4px;
+}
+
+.bluff-field-label {
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.bluff-field input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--field);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.bluff-field.lie input {
+  border-color: rgb(255 95 162 / 60%);
+}
+
+.bluff-field input:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.bluff-ideas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.bluff-idea {
+  padding: 6px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--panel-raised);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.bluff-idea:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.bluff-send {
+  margin-top: 4px;
+}
+
+@media (max-width: 360px), (max-height: 680px) {
+  .bluff-statement {
+    min-height: 60px;
+    padding: 10px 12px;
+  }
+
+  .bluff-letter {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button.bluff-statement {
+    transition: none;
+  }
+}
+
+[data-reduce-motion] button.bluff-statement {
+  transition: none;
+}
+
+.bluff-idea.more {
+  border-style: dashed;
+  color: var(--accent-soft);
+}

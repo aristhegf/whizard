@@ -85,6 +85,25 @@ describe("Higher or Lower", () => {
     expect(view.stage.kind === "pick" && view.stage.a.value).toBe(100);
   });
 
+  it("in a deck of years, keeps the hidden card's year back too, since it is the answer", () => {
+    const years = { ...metric, years: true };
+    const dated = (i: number, y: number): HigherLowerCard => ({ ...card(i, y), year: y });
+    const s = game.setup({
+      settings: DEFAULT_HIGHER_LOWER_SETTINGS,
+      players: [{ id: "ada", nickname: "ADA" }],
+      content: [{ id: "c1", metric: years, a: dated(0, 1999), b: dated(1, 2016) }],
+      seed: 1,
+      now: T0,
+    });
+    const view = game.viewFor(s, "ada");
+    expect(view.stage.kind).toBe("pick");
+    expect(JSON.stringify(view)).not.toContain("2016");
+    expect(view.stage.kind === "pick" && view.stage.b.year).toBeNull();
+    // Elsewhere the hidden card keeps its year, which dates the figure.
+    const other = game.viewFor(setup(["ada"]), "ada");
+    expect(other.stage.kind === "pick" && other.stage.b.year).toBe(2024);
+  });
+
   it("refuses picks before the clock, twice, or for another round", () => {
     let s = setup(["ada", "bola"]);
     const early = game.onAction(

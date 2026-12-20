@@ -1,3 +1,5 @@
+import { coverSrcSet } from "../catalog";
+
 /*
  * From Uiverse.io by KSAplay - https://uiverse.io/KSAplay/strong-donkey-70
  * MIT License, Copyright (c) KSAplay (Kenny)
@@ -22,6 +24,25 @@ function Tree({ className, color }: { className: string; color: string }) {
 }
 
 /** The scene, with `art` (the game's picture) rising from behind the front hills. */
+/**
+ * A game's own full picture in place of the landscape: edge to edge, filling the card's 16:10
+ * whatever its size, the smaller copy on small cards.
+ */
+export function CardCover({ cover }: { cover: string }) {
+  return (
+    <section className="wx-landscape wx-cover" aria-hidden="true">
+      <img
+        src={cover}
+        srcSet={coverSrcSet(cover)}
+        sizes="(max-width: 700px) 50vw, 320px"
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
+    </section>
+  );
+}
+
 export function CardLandscape({ art }: { art: string }) {
   return (
     <section className="wx-landscape" aria-hidden="true">

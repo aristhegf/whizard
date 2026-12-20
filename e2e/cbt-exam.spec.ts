@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { signUp, uniqueUsername, withPasskeys } from "./passkeys";
+import { signUpPro, uniqueUsername, withPasskeys } from "./passkeys";
 
 test.describe.configure({ timeout: 90_000 });
 
@@ -30,7 +30,7 @@ test("runs a timed exam: hidden answers, flagging, the question map, the result 
 }) => {
   await withPasskeys(page);
   const username = uniqueUsername();
-  await signUp(page, username, "CBT Scholar");
+  await signUpPro(page, username, "CBT Scholar");
 
   // 1. Create a question bank
   await page.goto("/banks?new=1");
@@ -141,7 +141,7 @@ test("runs a timed exam: hidden answers, flagging, the question map, the result 
 
 test("practises the questions missed in an exam until each is right", async ({ page }) => {
   await withPasskeys(page);
-  await signUp(page, uniqueUsername());
+  await signUpPro(page, uniqueUsername());
   await page.goto("/banks?new=1");
   await page.getByLabel("Name").fill("Missed practice");
   await page.getByRole("button", { name: "Create bank", exact: true }).click();

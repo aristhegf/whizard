@@ -125,6 +125,16 @@ How well do your friends really know you? Each round one of you is in the spotli
 - **Points:** a right guess scores 750 to 1,000, more the faster it came; the subject scores 500 for everyone who guessed them right. If the subject doesn't answer in time, or leaves mid-round, the round is void and nobody scores
 - **Questions:** at least 50 in each pack, written for the game; a game never repeats one, and the draw avoids ones the players have seen lately
 
+### 🤥 Bluff Master
+
+Two truths and a lie: spot the lie.
+
+- **Classic (1 to 20 players, works solo):** three statements on a topic — Human body, Animals, History, Nigeria, Science & space, Food, Around the world, or Mixed — two true and one false. Everyone picks the lie before the server-timed clock runs out (it closes early once everyone has picked). The reveal shows the lie and what's really so (with its source), one line on why each true one is true, and who picked what. A right pick scores 500 to 1,000, more the faster it came
+- **Your Own (3 or more players):** players take turns as the bluffer, in an order from the room's seed. The bluffer types two true things and one lie about themselves (4 to 90 characters each, checked against the blocked words, with tap-to-use ideas for anyone stuck); the server shuffles them. Everyone else votes for the lie. The bluffer scores 500 for each player fooled; voters score 500 to 1,000 for spotting it. The reveal shows each statement with the faces of who picked it, as Most Likely To's does. A bluffer who doesn't write in time, or leaves, loses the turn and nobody scores
+- **Settings:** mode; Classic's topic and 5, 10 or 15 rounds; Your Own's 1 or 2 turns each and 60, 90 or 120 seconds to write; 15, 20, 30 or 45 seconds to pick
+- **Fairness:** which statement is the lie never leaves the server before the reveal, except to the bluffer who wrote it
+- **Content:** 200 Classic sets in `packages/content/src/bluff/sets.json`, about 29 a topic, each lie with its correction and a source
+
 ### ⬆️ Higher or Lower
 
 One card shows a thing and its value — Nigeria's population is about 233 million — and the next card's value is hidden. Does Ghana have more people, or fewer? Everyone picks Higher or Lower before the clock runs out, then the hidden value counts up, and that card becomes the one everyone can see.
@@ -146,7 +156,7 @@ Only a strip of a famous person's eyes, cut from a photo. Who is it? The fastest
 - **Players:** 1 to 20, so it works solo
 - **Points:** 500 to 1,000 for a right answer, more the faster it came (timed as in the quiz). In Speed only the first scores
 - **Settings:** a topic (Nigerian Music, Nigerian Politics, Nollywood or Football); Classic or Speed; 5, 10 or 15 rounds; 10, 15 or 20 seconds a round; and when the faces are shown: **After each round** (a pause with the whole photo and the name, the default) or **At the end** (rounds run straight on, with only a moment's "got it" or "missed" between them). Either way the results end with every face from the game, each marked with how it went for you
-- **People:** a starter set of 19 to 22 per topic (at least 15, the longest game) in `packages/content/src/whoseEyes/people.json`, with pictures in `apps/web/public/art/whose-eyes/`, all freely licensed from Wikimedia Commons and credited at the reveal. Admins add more under **Whose Eyes?** in the admin pages (`/admin/whose-eyes`): pick a photo and the box goes onto the eyes by itself (a face detector in the browser), with the 4:5 photo shown after the round framed around it; drag either if it's off (inside the eyes moves the eyes, anywhere else the photo frame), scroll or pinch over one to resize it, give the names, and add. The photo is never stretched: the cropper keeps its shape. Pressing a person's name in the list (starter set or upload) adds more photos of them the same way; each game shows one of a person's photos, picked at random, and added photos can be taken out one by one. No credit is asked for, and the reveal shows none for uploads (the starter set's photos keep theirs, as their licences ask). The browser cuts both pictures and the server keeps them in D1. A game draws from the starter set and the uploads together, with no repeats in a game, the least seen first
+- **People:** a starter set of 19 to 22 per topic (at least 15, the longest game) in `packages/content/src/whoseEyes/people.json`, with pictures in `apps/web/public/art/whose-eyes/`, all freely licensed from Wikimedia Commons and credited at the reveal. Admins add more under **Whose Eyes?** in the admin pages (`/admin/whose-eyes`): pick a photo and the box goes onto the eyes by itself (a face detector in the browser), with the 4:5 photo shown after the round framed around it; drag either if it's off (inside the eyes moves the eyes, anywhere else the photo frame), scroll or pinch over one to resize it, give the names, and add. The photo is never stretched: the cropper keeps its shape. Pressing a person's name in the list (starter set or upload) adds more photos of them the same way; each game shows one of a person's photos, picked at random, and added photos can be taken out one by one. Adding someone who's already in the topic (their name, typed even a little differently) adds the photo to them instead, with any new names of theirs; another name that's someone else's is refused, naming it. An upload's other names can be changed when it's picked; the starter set's ship with the site. The list runs A to Z. No credit is asked for, and the reveal shows none for uploads (the starter set's photos keep theirs, as their licences ask). The browser cuts both pictures and the server keeps them in D1. A game draws from the starter set and the uploads together, with no repeats in a game, the least seen first
 - **No peeking:** before the reveal a player's screen only ever gets the eyes, under a file name or key that says nothing about who it is or where the whole photo is. The name, the photo and everyone's guesses arrive only at the reveal
 - **Comings and goings:** a newcomer joins from the next round (straight in during the get-ready); a round ends early if everyone left still in it is done
 
@@ -233,6 +243,7 @@ Each game is in exactly one category, never two (decided 2026-11-28). The All vi
 | Most Likely To           | Party & Social |
 | How Well Do You Know Me? | Couples        |
 | Impostor                 | Party & Social |
+| Bluff Master             | Party & Social |
 | Whose Eyes?              | Party & Social |
 
 On the Games page, Quiz is a section rather than a tile: its tiles are the quiz's live topics (Bible, Quran, History, Music…), each starting a quiz room on that topic.
