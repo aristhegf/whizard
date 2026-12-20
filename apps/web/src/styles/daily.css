@@ -39,6 +39,9 @@
 }
 
 .daily-streak-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   padding: 4px 12px;
   border-radius: 999px;
   background: rgb(255 176 46 / 18%);

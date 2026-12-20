@@ -1355,11 +1355,6 @@ function Lobby({
       </h2>
       <p className="lobby-sub">Share this code with your friends to join!</p>
       <div className="code-box lobby-code">
-        {/* Marquee lights chasing round the code, like the sign over an arcade. */}
-        <svg className="marquee-bulbs" aria-hidden="true">
-          <rect className="bulbs-off" width="100%" height="100%" rx="22" pathLength="100" />
-          <rect className="bulbs-on" width="100%" height="100%" rx="22" pathLength="100" />
-        </svg>
         <span className="code-label">Room Code</span>
         <strong className="room-code" translate="no">
           {room.code}
@@ -1592,7 +1587,9 @@ function Lobby({
               <span className="soon-tag">Soon</span>
             </button>
           </div>
-          <GameNightPanel room={room} client={client} isHost={isHost} />
+          {(room.playlist.length > 0 || room.nightScores.length > 0) && (
+            <GameNightPanel room={room} client={client} isHost={isHost} />
+          )}
           {dock}
         </div>
       )}

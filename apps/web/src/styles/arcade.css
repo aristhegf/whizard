@@ -309,40 +309,6 @@
     0 18px 40px -14px color-mix(in oklab, var(--glow, #8b3dff) 70%, transparent);
 }
 
-.marquee-bulbs {
-  position: absolute;
-  inset: 7px;
-  width: calc(100% - 14px);
-  height: calc(100% - 14px);
-  overflow: visible;
-  pointer-events: none;
-}
-
-.marquee-bulbs rect {
-  fill: none;
-  stroke-width: 5px;
-  stroke-linecap: round;
-  stroke-dasharray: 0 3.2;
-  vector-effect: non-scaling-stroke;
-}
-
-.bulbs-off {
-  stroke: rgb(255 212 63 / 22%);
-}
-
-.bulbs-on {
-  stroke: #ffe27a;
-  stroke-dasharray: 0 6.4;
-  filter: drop-shadow(0 0 3px rgb(255 200 60 / 90%));
-  animation: bulbs-chase 1.6s steps(2) infinite;
-}
-
-@keyframes bulbs-chase {
-  to {
-    stroke-dashoffset: -6.4;
-  }
-}
-
 .lobby-code .room-code {
   position: relative;
   color: #fff;
@@ -420,7 +386,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bulbs-on,
   .lobby-players .player:not(.waiting),
   .lobby-players .slot-ring {
     animation: none;
