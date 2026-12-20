@@ -32,7 +32,10 @@
 @import "./styles/mindReader.css";
 @import "./styles/wordChain.css";
 @import "./styles/categoryClash.css";
+@import "./styles/wouldYouRather.css";
 @import "./styles/drawAndGuess.css";
 @import "./styles/share.css";
+@import "./styles/reactions.css";
+@import "./styles/daily.css";
 @import "./styles/avatar.css";
 @import "./styles/arcade.css";

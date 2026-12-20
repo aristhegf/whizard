@@ -6,6 +6,7 @@ import {
   encode,
   parseServerMessage,
   type ClientMessage,
+  type ReactionEmoji,
   type ServerMessage,
 } from "@whizard/protocol";
 import { roomSocketUrl } from "./api";
@@ -26,6 +27,7 @@ const CLOCK_SAMPLES = 8;
 const MAX_RECONNECT_DELAY_MS = 10_000;
 
 export type RoomSnapshot = Extract<ServerMessage, { type: "room" }>["room"];
+export type RoomReaction = Extract<ServerMessage, { type: "reaction" }>;
 
 export interface RoomClientState {
   connection: "connecting" | "open" | "reconnecting" | "closed";
@@ -71,6 +73,7 @@ export class RoomClient {
   private stopped = true;
   private pendingNickname: string | null = null;
   private readonly rejectionListeners = new Set<(message: string) => void>();
+  private readonly reactionListeners = new Set<(reaction: RoomReaction) => void>();
   private clockSamples: { rtt: number; offset: number }[] = [];
   private clockOffset = 0;
 
@@ -102,6 +105,12 @@ export class RoomClient {
   readonly onRejected = (listener: (message: string) => void): (() => void) => {
     this.rejectionListeners.add(listener);
     return () => this.rejectionListeners.delete(listener);
+  };
+
+  /** Fires whenever anyone in the room throws a live emoji reaction. */
+  readonly onReaction = (listener: (reaction: RoomReaction) => void): (() => void) => {
+    this.reactionListeners.add(listener);
+    return () => this.reactionListeners.delete(listener);
   };
 
   start(): void {
@@ -173,6 +182,21 @@ export class RoomClient {
   /** Goes back into the running game after quitting it, with the score kept. */
   rejoinGame(): void {
     this.send({ type: "rejoinGame" });
+  }
+
+  /** Sends a live emoji reaction to everyone in the room. */
+  react(emoji: ReactionEmoji): void {
+    this.send({ type: "react", emoji });
+  }
+
+  /** Host only: set the Game Night playlist queue. */
+  setPlaylist(games: string[]): void {
+    this.send({ type: "setPlaylist", games });
+  }
+
+  /** Host only: advance to the next game in the playlist. */
+  nextPlaylistGame(): void {
+    this.send({ type: "nextPlaylistGame" });
   }
 
   /** Host only: end the room for everybody. */
@@ -272,6 +296,9 @@ export class RoomClient {
         this.update({ latencyMs: Math.round(rtt) });
         return;
       }
+      case "reaction":
+        for (const listener of this.reactionListeners) listener(message);
+        return;
       case "error":
         if (message.code === ErrorCode.BadAction) {
           for (const listener of this.rejectionListeners) listener(message.message);

@@ -5,7 +5,8 @@ import { useSyncExternalStore } from "react";
  * plays until the player has tapped something (browsers require that). Muting is remembered.
  */
 
-export type Sound = "tick" | "go" | "correct" | "wrong" | "hurry" | "fanfare" | "join" | "place";
+export type Sound =
+  "tick" | "go" | "correct" | "wrong" | "hurry" | "fanfare" | "join" | "place" | "pop";
 
 const MUTED_KEY = "whizard:muted";
 
@@ -97,9 +98,31 @@ const SOUNDS: Record<Sound, Note[]> = {
   join: [{ freq: 700, at: 0, length: 0.1, type: "sine", gain: 0.2, to: 1000 }],
   /** A jigsaw piece clicking into its place. */
   place: [{ freq: 620, at: 0, length: 0.12, type: "sine", gain: 0.16, to: 930 }],
+  /** A live emoji reaction popping up in the room. */
+  pop: [{ freq: 540, at: 0, length: 0.08, type: "sine", gain: 0.15, to: 880 }],
 };
 
+const HAPTICS: Partial<Record<Sound, number | number[]>> = {
+  correct: 16,
+  wrong: [22, 35, 22],
+  fanfare: [18, 40, 28],
+  pop: 10,
+  place: 10,
+};
+
+/** Subtle vibration on phones that support it; stays silent when muted. */
+export function haptic(pattern: number | number[] = 12): void {
+  if (muted || typeof navigator === "undefined" || typeof navigator.vibrate !== "function") return;
+  try {
+    navigator.vibrate(pattern);
+  } catch {
+    // Some browsers throw if called outside a user gesture.
+  }
+}
+
 export function play(sound: Sound): void {
+  const pulse = HAPTICS[sound];
+  if (pulse) haptic(pulse);
   if (muted || !context || context.state !== "running") return;
   const start = context.currentTime + 0.01;
   for (const note of SOUNDS[sound]) {

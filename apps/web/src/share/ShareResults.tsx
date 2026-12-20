@@ -14,6 +14,7 @@ type Picture =
 export function useShareResults(card: ShareCard, text: string) {
   const ref = useRef<HTMLDialogElement>(null);
   const [picture, setPicture] = useState<Picture | null>(null);
+  const [copied, setCopied] = useState(false);
 
   const close = () => {
     ref.current?.close();
@@ -41,6 +42,19 @@ export function useShareResults(card: ShareCard, text: string) {
       await navigator.share({ files: [ready.file], title: "Whizard", text });
     } catch {
       // Dismissed, or the share sheet isn't available after all.
+    }
+  };
+
+  const bragText = `${text} — ${location.origin}`;
+  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(bragText)}`;
+
+  const copyBrag = async () => {
+    try {
+      await navigator.clipboard.writeText(bragText);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // Clipboard unavailable.
     }
   };
 
@@ -92,6 +106,12 @@ export function useShareResults(card: ShareCard, text: string) {
             Download
           </a>
         )}
+        <a className="btn" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
+          WhatsApp
+        </a>
+        <button type="button" className="btn" onClick={() => void copyBrag()}>
+          {copied ? "Copied!" : "Copy text"}
+        </button>
       </div>
     </dialog>
   );
