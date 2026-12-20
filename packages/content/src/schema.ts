@@ -11,6 +11,7 @@ import {
   MIND_READER_SECRET_TOPICS,
   MOST_LIKELY_TO_PACK_IDS,
   WOULD_YOU_RATHER_PACK_IDS,
+  PREDICT_ME_PACK_IDS,
   QUIZ_DIFFICULTIES,
   WHOSE_EYES_TOPIC_IDS,
   WORD_LEVELS,
@@ -120,6 +121,20 @@ export const storedWouldYouRatherPromptSchema = z
   });
 
 export type StoredWouldYouRatherPrompt = z.infer<typeof storedWouldYouRatherPromptSchema>;
+
+/** A Predict Me prompt: personal open-ended question with `{name}` for others. */
+export const storedPredictMePromptSchema = z
+  .object({
+    id: z.string().regex(/^pm-[a-z]+-\d{3}$/),
+    pack: z.enum(PREDICT_ME_PACK_IDS),
+    self: z.string().min(8).max(120),
+    others: z.string().min(8).max(120).includes("{name}"),
+  })
+  .refine((p) => p.id.startsWith(`pm-${p.pack}-`), {
+    message: "A Predict Me prompt's id must name its pack.",
+  });
+
+export type StoredPredictMePrompt = z.infer<typeof storedPredictMePromptSchema>;
 
 /** An Impostor word: a capital first, then letters, with single spaces or hyphens inside. */
 const impostorWord = z

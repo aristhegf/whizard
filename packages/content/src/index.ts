@@ -34,6 +34,8 @@ import {
   type WordChainPack,
   type WouldYouRatherPack,
   type WouldYouRatherPrompt,
+  type PredictMePack,
+  type PredictMePrompt,
   jigsawContentId,
   pickJigsawPicture,
   seededRng,
@@ -84,6 +86,7 @@ import mindReaderPlaces from "./mindReader/places.json";
 import mindReaderThings from "./mindReader/things.json";
 import mostLikelyToFile from "./prompts/most-likely-to.json";
 import wouldYouRatherFile from "./prompts/would-you-rather.json";
+import predictMeFile from "./prompts/predict-me.json";
 import whoseEyesFile from "./whoseEyes/people.json";
 import {
   storedBluffSetSchema,
@@ -96,6 +99,7 @@ import {
   storedMindReaderFileSchema,
   storedMostLikelyToPromptSchema,
   storedWouldYouRatherPromptSchema,
+  storedPredictMePromptSchema,
   storedQuestionSchema,
   storedWhoseEyesSchema,
   storedWordSchema,
@@ -107,6 +111,7 @@ import {
   type StoredImpostorWord,
   type StoredMostLikelyToPrompt,
   type StoredWouldYouRatherPrompt,
+  type StoredPredictMePrompt,
   type StoredQuestion,
   type StoredWhoseEyes,
   type StoredWord,
@@ -184,6 +189,10 @@ export const MOST_LIKELY_TO_PROMPTS: readonly StoredMostLikelyToPrompt[] = z
 export const WOULD_YOU_RATHER_PROMPTS: readonly StoredWouldYouRatherPrompt[] = z
   .array(storedWouldYouRatherPromptSchema)
   .parse(wouldYouRatherFile);
+
+export const PREDICT_ME_PROMPTS: readonly StoredPredictMePrompt[] = z
+  .array(storedPredictMePromptSchema)
+  .parse(predictMeFile);
 
 /** `Ice cream` → `ice-cream`, for Impostor word IDs. */
 const slug = (word: string) =>
@@ -603,6 +612,19 @@ export function drawWouldYouRatherPrompts(
   return shuffled(leastUsed(pool, rng, options).slice(0, count), rng);
 }
 
+/** One Predict Me prompt per round from the chosen pack, least used first. */
+export function drawPredictMePrompts(
+  pack: PredictMePack,
+  count: number,
+  seed: number,
+  options: DrawOptions = {},
+  prompts: readonly StoredPredictMePrompt[] = PREDICT_ME_PROMPTS,
+): PredictMePrompt[] {
+  const rng = seededRng(seed);
+  const pool = prompts.filter((p) => p.pack === pack);
+  return shuffled(leastUsed(pool, rng, options).slice(0, count), rng);
+}
+
 /**
  * Impostor's secret words, one per round, never the same one twice in a game, the least used
  * first as with questions. One category's pack keeps to it; Mixed takes the categories in turn,
@@ -926,5 +948,7 @@ export function drawContent(
       return drawCategoryClash(request.pack, request.rounds, request.solo, seed, options);
     case "would-you-rather-prompts":
       return drawWouldYouRatherPrompts(request.pack, request.count, seed, options);
+    case "predict-me-prompts":
+      return drawPredictMePrompts(request.pack, request.count, seed, options);
   }
 }

@@ -1,0 +1,156 @@
+/* Predict Me ------------------------------------------------------------------------------ */
+
+.pm-main .play-area {
+  gap: 14px;
+}
+
+.pm-card,
+.pm-reveal-card {
+  width: 100%;
+  padding: 22px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pm-subject-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.pm-kicker {
+  margin: 0 0 4px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #f472b6;
+}
+
+.pm-prompt {
+  margin: 0;
+  font-family: var(--display, inherit);
+  font-size: clamp(1.2rem, 4vw, 1.65rem);
+  line-height: 1.2;
+}
+
+.pm-form {
+  display: flex;
+  gap: 8px;
+}
+
+.pm-input {
+  flex: 1 1 auto;
+}
+
+.pm-locked {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 6%);
+  text-align: center;
+}
+
+.pm-locked-label {
+  font-size: 0.82rem;
+  color: rgb(255 255 255 / 68%);
+}
+
+.pm-locked-text {
+  font-size: 1.25rem;
+  color: var(--gold, #ffd43f);
+}
+
+.pm-subject-answer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.pm-real-answer {
+  margin: 0;
+  font-family: var(--display, inherit);
+  font-size: clamp(1.5rem, 5vw, 2.1rem);
+  color: var(--gold, #ffd43f);
+}
+
+.pm-judge-hint {
+  margin: 0;
+  text-align: center;
+  font-size: 0.86rem;
+  color: #f9a8d4;
+}
+
+.pm-predictions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pm-pred {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 6%);
+  border: 1px solid transparent;
+}
+
+.pm-pred.exact,
+.pm-pred.accepted {
+  background: rgb(34 197 94 / 14%);
+  border-color: rgb(74 222 128 / 45%);
+}
+
+.pm-pred-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.pm-pred-who {
+  font-size: 0.78rem;
+  color: rgb(255 255 255 / 68%);
+}
+
+.pm-pred-text {
+  font-size: 1rem;
+}
+
+.pm-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.pm-badge.good {
+  background: #22c55e;
+  color: #052e16;
+}
+
+.pm-badge.miss {
+  background: rgb(255 255 255 / 10%);
+  color: rgb(255 255 255 / 65%);
+}
+
+.pm-accept-btn {
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.pm-next-btn {
+  align-self: center;
+}

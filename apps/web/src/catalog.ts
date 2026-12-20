@@ -258,6 +258,18 @@ export const CATALOG: CatalogGame[] = [
     starts: "how-well",
   },
   {
+    id: "predict-me",
+    name: "Predict Me",
+    description: "One player answers in secret — everyone else predicts what they'll say",
+    players: "2-20 players",
+    groups: ["couples"],
+    art: "/art/games/how-well.webp",
+    icon: "heart",
+    colors: ["#ec4899", "#3b0764"],
+    href: null,
+    starts: "predict-me",
+  },
+  {
     id: "mind-reader",
     name: "Mind Reader",
     description: "Guess the secret from clues, the fewer the better",

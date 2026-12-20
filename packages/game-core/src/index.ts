@@ -765,6 +765,7 @@ export {
   type WouldYouRatherPrompt,
   type WouldYouRatherSettings,
 } from "./games/wouldYouRather/settings";
+export {
   DRAW_COUNTDOWN_MS,
   DRAW_MAX_POINTS_PER_STROKE,
   DRAW_MAX_STROKES,
@@ -792,3 +793,31 @@ export {
   type DrawAndGuessSettings,
   type DrawStroke,
 } from "./games/drawAndGuess/settings";
+export {
+  PREDICT_ME_ACCEPTED_POINTS,
+  PREDICT_ME_COUNTDOWN_MS,
+  PREDICT_ME_EXACT_POINTS,
+  PREDICT_ME_REVEAL_MS,
+  PREDICT_ME_SUBJECT_BONUS,
+  predictMeActionSchema,
+  predictMeGame,
+  type PredictMeAction,
+  type PredictMePrediction,
+  type PredictMeRoundResult,
+  type PredictMeStage,
+  type PredictMeStanding,
+  type PredictMeState,
+  type PredictMeView,
+} from "./games/predictMe/predictMe";
+export {
+  DEFAULT_PREDICT_ME_SETTINGS,
+  PREDICT_ME_ANSWER_SECONDS,
+  PREDICT_ME_PACKS,
+  PREDICT_ME_PACK_IDS,
+  PREDICT_ME_ROUNDS,
+  predictMeSettingsSchema,
+  type PredictMeContentRequest,
+  type PredictMePack,
+  type PredictMePrompt,
+  type PredictMeSettings,
+} from "./games/predictMe/settings";

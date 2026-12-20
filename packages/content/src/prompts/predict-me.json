@@ -1,0 +1,485 @@
+[
+  {
+    "id": "pm-couples-001",
+    "pack": "couples",
+    "self": "What is your ultimate 3am comfort food?",
+    "others": "What is {name}'s ultimate 3am comfort food?"
+  },
+  {
+    "id": "pm-couples-002",
+    "pack": "couples",
+    "self": "What is your dream holiday destination?",
+    "others": "What is {name}'s dream holiday destination?"
+  },
+  {
+    "id": "pm-couples-003",
+    "pack": "couples",
+    "self": "What song instantly puts you in a good mood?",
+    "others": "What song instantly puts {name} in a good mood?"
+  },
+  {
+    "id": "pm-couples-004",
+    "pack": "couples",
+    "self": "What is your go-to movie genre for date night?",
+    "others": "What is {name}'s go-to movie genre for date night?"
+  },
+  {
+    "id": "pm-couples-005",
+    "pack": "couples",
+    "self": "What is one small thing that always makes you smile?",
+    "others": "What is one small thing that always makes {name} smile?"
+  },
+  {
+    "id": "pm-couples-006",
+    "pack": "couples",
+    "self": "What is your favourite drink to order out?",
+    "others": "What is {name}'s favourite drink to order out?"
+  },
+  {
+    "id": "pm-couples-007",
+    "pack": "couples",
+    "self": "What is your biggest pet peeve?",
+    "others": "What is {name}'s biggest pet peeve?"
+  },
+  {
+    "id": "pm-couples-008",
+    "pack": "couples",
+    "self": "What is your ideal Sunday morning?",
+    "others": "What is {name}'s ideal Sunday morning?"
+  },
+  {
+    "id": "pm-couples-009",
+    "pack": "couples",
+    "self": "What colour looks best on you?",
+    "others": "What colour does {name} think looks best on them?"
+  },
+  {
+    "id": "pm-couples-010",
+    "pack": "couples",
+    "self": "What is the sweetest gift you could receive?",
+    "others": "What is the sweetest gift {name} could receive?"
+  },
+  {
+    "id": "pm-couples-011",
+    "pack": "couples",
+    "self": "Which season of the year is your favourite?",
+    "others": "Which season of the year is {name}'s favourite?"
+  },
+  {
+    "id": "pm-couples-012",
+    "pack": "couples",
+    "self": "What is a hobby you'd love to try together?",
+    "others": "What is a hobby {name} would love to try together?"
+  },
+  {
+    "id": "pm-couples-013",
+    "pack": "couples",
+    "self": "What is your love language in one word?",
+    "others": "What is {name}'s love language in one word?"
+  },
+  {
+    "id": "pm-couples-014",
+    "pack": "couples",
+    "self": "What dessert could you never say no to?",
+    "others": "What dessert could {name} never say no to?"
+  },
+  {
+    "id": "pm-couples-015",
+    "pack": "couples",
+    "self": "What is your favourite scent or perfume note?",
+    "others": "What is {name}'s favourite scent or perfume note?"
+  },
+  {
+    "id": "pm-couples-016",
+    "pack": "couples",
+    "self": "What is the first thing you notice about someone?",
+    "others": "What is the first thing {name} notices about someone?"
+  },
+  {
+    "id": "pm-couples-017",
+    "pack": "couples",
+    "self": "What is your dream pet?",
+    "others": "What is {name}'s dream pet?"
+  },
+  {
+    "id": "pm-couples-018",
+    "pack": "couples",
+    "self": "What is your favourite restaurant or food spot?",
+    "others": "What is {name}'s favourite restaurant or food spot?"
+  },
+  {
+    "id": "pm-couples-019",
+    "pack": "couples",
+    "self": "What is a show you can rewatch forever?",
+    "others": "What is a show {name} can rewatch forever?"
+  },
+  {
+    "id": "pm-couples-020",
+    "pack": "couples",
+    "self": "What is one word that describes your vibe?",
+    "others": "What is one word {name} uses to describe their vibe?"
+  },
+
+  {
+    "id": "pm-besties-001",
+    "pack": "besties",
+    "self": "What app do you spend the most hours on?",
+    "others": "What app does {name} spend the most hours on?"
+  },
+  {
+    "id": "pm-besties-002",
+    "pack": "besties",
+    "self": "What is your most-used emoji?",
+    "others": "What is {name}'s most-used emoji?"
+  },
+  {
+    "id": "pm-besties-003",
+    "pack": "besties",
+    "self": "What is your go-to karaoke song?",
+    "others": "What is {name}'s go-to karaoke song?"
+  },
+  {
+    "id": "pm-besties-004",
+    "pack": "besties",
+    "self": "What is the first thing you'd buy if you won 10 million?",
+    "others": "What is the first thing {name} would buy with 10 million?"
+  },
+  {
+    "id": "pm-besties-005",
+    "pack": "besties",
+    "self": "Who is your celebrity crush?",
+    "others": "Who is {name}'s celebrity crush?"
+  },
+  {
+    "id": "pm-besties-006",
+    "pack": "besties",
+    "self": "What is your biggest irrational fear?",
+    "others": "What is {name}'s biggest irrational fear?"
+  },
+  {
+    "id": "pm-besties-007",
+    "pack": "besties",
+    "self": "What is your favourite snack from the corner shop?",
+    "others": "What is {name}'s favourite snack from the corner shop?"
+  },
+  {
+    "id": "pm-besties-008",
+    "pack": "besties",
+    "self": "What time do you actually go to sleep?",
+    "others": "What time does {name} actually go to sleep?"
+  },
+  {
+    "id": "pm-besties-009",
+    "pack": "besties",
+    "self": "What is your hidden talent?",
+    "others": "What is {name}'s hidden talent?"
+  },
+  {
+    "id": "pm-besties-010",
+    "pack": "besties",
+    "self": "What is a food you refuse to eat?",
+    "others": "What is a food {name} refuses to eat?"
+  },
+  {
+    "id": "pm-besties-011",
+    "pack": "besties",
+    "self": "Who is your favourite music artist right now?",
+    "others": "Who is {name}'s favourite music artist right now?"
+  },
+  {
+    "id": "pm-besties-012",
+    "pack": "besties",
+    "self": "What is your dream job as a kid?",
+    "others": "What was {name}'s dream job as a kid?"
+  },
+  {
+    "id": "pm-besties-013",
+    "pack": "besties",
+    "self": "What is the one thing you always lose?",
+    "others": "What is the one thing {name} always loses?"
+  },
+  {
+    "id": "pm-besties-014",
+    "pack": "besties",
+    "self": "What is your favourite video game or board game?",
+    "others": "What is {name}'s favourite video game or board game?"
+  },
+  {
+    "id": "pm-besties-015",
+    "pack": "besties",
+    "self": "What is your comfort movie?",
+    "others": "What is {name}'s comfort movie?"
+  },
+  {
+    "id": "pm-besties-016",
+    "pack": "besties",
+    "self": "What superpower would you pick?",
+    "others": "What superpower would {name} pick?"
+  },
+  {
+    "id": "pm-besties-017",
+    "pack": "besties",
+    "self": "What is your favourite clothing item?",
+    "others": "What is {name}'s favourite clothing item?"
+  },
+  {
+    "id": "pm-besties-018",
+    "pack": "besties",
+    "self": "What is a habit you're trying to break?",
+    "others": "What is a habit {name} is trying to break?"
+  },
+  {
+    "id": "pm-besties-019",
+    "pack": "besties",
+    "self": "What is your favourite sport to watch or play?",
+    "others": "What is {name}'s favourite sport to watch or play?"
+  },
+  {
+    "id": "pm-besties-020",
+    "pack": "besties",
+    "self": "What is your go-to excuse for being late?",
+    "others": "What is {name}'s go-to excuse for being late?"
+  },
+
+  {
+    "id": "pm-squad-001",
+    "pack": "squad",
+    "self": "What is the best street food on Earth?",
+    "others": "What does {name} think is the best street food on Earth?"
+  },
+  {
+    "id": "pm-squad-002",
+    "pack": "squad",
+    "self": "Which country would you move to tomorrow?",
+    "others": "Which country would {name} move to tomorrow?"
+  },
+  {
+    "id": "pm-squad-003",
+    "pack": "squad",
+    "self": "What is your favourite subject in school?",
+    "others": "What was or is {name}'s favourite subject in school?"
+  },
+  {
+    "id": "pm-squad-004",
+    "pack": "squad",
+    "self": "What is the first website or app you open in the morning?",
+    "others": "What is the first app {name} opens in the morning?"
+  },
+  {
+    "id": "pm-squad-005",
+    "pack": "squad",
+    "self": "What is your favourite ice cream flavour?",
+    "others": "What is {name}'s favourite ice cream flavour?"
+  },
+  {
+    "id": "pm-squad-006",
+    "pack": "squad",
+    "self": "What is your dream car?",
+    "others": "What is {name}'s dream car?"
+  },
+  {
+    "id": "pm-squad-007",
+    "pack": "squad",
+    "self": "What is the best movie of all time?",
+    "others": "What does {name} think is the best movie of all time?"
+  },
+  {
+    "id": "pm-squad-008",
+    "pack": "squad",
+    "self": "What is your favourite day of the week?",
+    "others": "What is {name}'s favourite day of the week?"
+  },
+  {
+    "id": "pm-squad-009",
+    "pack": "squad",
+    "self": "What is one skill you wish you had?",
+    "others": "What is one skill {name} wishes they had?"
+  },
+  {
+    "id": "pm-squad-010",
+    "pack": "squad",
+    "self": "What is your favourite animal?",
+    "others": "What is {name}'s favourite animal?"
+  },
+  {
+    "id": "pm-squad-011",
+    "pack": "squad",
+    "self": "What is your go-to breakfast?",
+    "others": "What is {name}'s go-to breakfast?"
+  },
+  {
+    "id": "pm-squad-012",
+    "pack": "squad",
+    "self": "What is your favourite holiday of the year?",
+    "others": "What is {name}'s favourite holiday of the year?"
+  },
+  {
+    "id": "pm-squad-013",
+    "pack": "squad",
+    "self": "What is your favourite pizza topping?",
+    "others": "What is {name}'s favourite pizza topping?"
+  },
+  {
+    "id": "pm-squad-014",
+    "pack": "squad",
+    "self": "What is a language you'd love to learn?",
+    "others": "What is a language {name} would love to learn?"
+  },
+  {
+    "id": "pm-squad-015",
+    "pack": "squad",
+    "self": "What is your favourite football club or team?",
+    "others": "What is {name}'s favourite football club or team?"
+  },
+  {
+    "id": "pm-squad-016",
+    "pack": "squad",
+    "self": "What is the best invention ever made?",
+    "others": "What does {name} think is the best invention ever made?"
+  },
+  {
+    "id": "pm-squad-017",
+    "pack": "squad",
+    "self": "What is your favourite fruit?",
+    "others": "What is {name}'s favourite fruit?"
+  },
+  {
+    "id": "pm-squad-018",
+    "pack": "squad",
+    "self": "What is your favourite hangout spot?",
+    "others": "What is {name}'s favourite hangout spot?"
+  },
+  {
+    "id": "pm-squad-019",
+    "pack": "squad",
+    "self": "What is your favourite anime or cartoon?",
+    "others": "What is {name}'s favourite anime or cartoon?"
+  },
+  {
+    "id": "pm-squad-020",
+    "pack": "squad",
+    "self": "What is one thing you can't leave the house without?",
+    "others": "What is one thing {name} can't leave the house without?"
+  },
+
+  {
+    "id": "pm-chaotic-001",
+    "pack": "chaotic",
+    "self": "What would your superhero name be?",
+    "others": "What would {name}'s superhero name be?"
+  },
+  {
+    "id": "pm-chaotic-002",
+    "pack": "chaotic",
+    "self": "What is your biggest ick?",
+    "others": "What is {name}'s biggest ick?"
+  },
+  {
+    "id": "pm-chaotic-003",
+    "pack": "chaotic",
+    "self": "What animal could you beat in a race?",
+    "others": "What animal does {name} think they could beat in a race?"
+  },
+  {
+    "id": "pm-chaotic-004",
+    "pack": "chaotic",
+    "self": "What is your most controversial food opinion?",
+    "others": "What is {name}'s most controversial food opinion?"
+  },
+  {
+    "id": "pm-chaotic-005",
+    "pack": "chaotic",
+    "self": "What would you be arrested for in a movie?",
+    "others": "What would {name} be arrested for in a movie?"
+  },
+  {
+    "id": "pm-chaotic-006",
+    "pack": "chaotic",
+    "self": "What is the weirdest thing in your bag or pocket?",
+    "others": "What is the weirdest thing in {name}'s bag or pocket?"
+  },
+  {
+    "id": "pm-chaotic-007",
+    "pack": "chaotic",
+    "self": "What fictional world would you survive the longest in?",
+    "others": "What fictional world would {name} survive the longest in?"
+  },
+  {
+    "id": "pm-chaotic-008",
+    "pack": "chaotic",
+    "self": "What is your villain origin story?",
+    "others": "What would be {name}'s villain origin story?"
+  },
+  {
+    "id": "pm-chaotic-009",
+    "pack": "chaotic",
+    "self": "What is a weird food combo you secretly love?",
+    "others": "What is a weird food combo {name} secretly loves?"
+  },
+  {
+    "id": "pm-chaotic-010",
+    "pack": "chaotic",
+    "self": "What is the first thing you'd do in a zombie apocalypse?",
+    "others": "What is the first thing {name} would do in a zombie apocalypse?"
+  },
+  {
+    "id": "pm-chaotic-011",
+    "pack": "chaotic",
+    "self": "What reality TV show would you actually win?",
+    "others": "What reality TV show does {name} think they'd win?"
+  },
+  {
+    "id": "pm-chaotic-012",
+    "pack": "chaotic",
+    "self": "What is a trend you secretly hate?",
+    "others": "What is a trend {name} secretly hates?"
+  },
+  {
+    "id": "pm-chaotic-013",
+    "pack": "chaotic",
+    "self": "What would your walk-out theme song be?",
+    "others": "What would {name}'s walk-out theme song be?"
+  },
+  {
+    "id": "pm-chaotic-014",
+    "pack": "chaotic",
+    "self": "What is the most useless fact you know?",
+    "others": "What topic does {name} know way too much about?"
+  },
+  {
+    "id": "pm-chaotic-015",
+    "pack": "chaotic",
+    "self": "What is your toxic trait in games?",
+    "others": "What is {name}'s toxic trait in games?"
+  },
+  {
+    "id": "pm-chaotic-016",
+    "pack": "chaotic",
+    "self": "What emoji sums up your life right now?",
+    "others": "What emoji sums up {name}'s life right now?"
+  },
+  {
+    "id": "pm-chaotic-017",
+    "pack": "chaotic",
+    "self": "What is the pettiest thing you've ever done?",
+    "others": "What is {name}'s pettiest habit?"
+  },
+  {
+    "id": "pm-chaotic-018",
+    "pack": "chaotic",
+    "self": "What would your autobiography be titled?",
+    "others": "What would {name}'s autobiography be titled?"
+  },
+  {
+    "id": "pm-chaotic-019",
+    "pack": "chaotic",
+    "self": "What is your go-to dance move?",
+    "others": "What is {name}'s go-to dance move?"
+  },
+  {
+    "id": "pm-chaotic-020",
+    "pack": "chaotic",
+    "self": "What is a conspiracy theory you half believe?",
+    "others": "What is a wild theory {name} loves talking about?"
+  }
+]
