@@ -1,6 +1,7 @@
 import { bluffMasterGame } from "./bluffMaster/bluffMaster";
 import { categoryClashGame } from "./categoryClash/categoryClash";
 import { connectionsGame } from "./connections/connections";
+import { drawAndGuessGame } from "./drawAndGuess/drawAndGuess";
 import { emojiDecoderGame } from "./emojiDecoder/emojiDecoder";
 import { impostorGame } from "./impostor/impostor";
 import { higherLowerGame } from "./higherLower/higherLower";
@@ -39,6 +40,7 @@ export const GAMES = {
   "mind-reader": mindReaderGame as unknown as AnyGameModule,
   "word-chain": wordChainGame as unknown as AnyGameModule,
   "category-clash": categoryClashGame as unknown as AnyGameModule,
+  "draw-and-guess": drawAndGuessGame as unknown as AnyGameModule,
 } as const;
 
 export type GameId = keyof typeof GAMES;

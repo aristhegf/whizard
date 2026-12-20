@@ -734,3 +734,31 @@ export {
   type CategoryClashSettings,
   type CategoryPack,
 } from "./games/categoryClash/settings";
+export {
+  DRAW_COUNTDOWN_MS,
+  DRAW_MAX_POINTS_PER_STROKE,
+  DRAW_MAX_STROKES,
+  DRAW_MAX_TURNS,
+  DRAW_PICK_MS,
+  DRAW_REVEAL_MS,
+  drawAndGuessActionSchema,
+  drawAndGuessGame,
+  type DrawAndGuessAction,
+  type DrawAndGuessStage,
+  type DrawAndGuessStanding,
+  type DrawAndGuessState,
+  type DrawAndGuessView,
+  type DrawGuessFeedItem,
+} from "./games/drawAndGuess/drawAndGuess";
+export {
+  DEFAULT_DRAW_AND_GUESS_SETTINGS,
+  DRAW_CANVAS_H,
+  DRAW_CANVAS_W,
+  DRAW_COLORS,
+  DRAW_ROUNDS,
+  DRAW_SECONDS,
+  DRAW_SIZES,
+  drawAndGuessSettingsSchema,
+  type DrawAndGuessSettings,
+  type DrawStroke,
+} from "./games/drawAndGuess/settings";
