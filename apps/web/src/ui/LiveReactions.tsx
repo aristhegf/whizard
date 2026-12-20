@@ -111,7 +111,7 @@ export function LiveReactions({
           type="button"
           className="react-toggle"
           aria-expanded={open}
-          aria-label={open ? "Hide reactions" : "Send a live reaction"}
+          aria-label={open ? "Hide reactions" : "Open reactions"}
           onClick={() => setOpen((v) => !v)}
         >
           <span aria-hidden="true">{open ? "✕" : "🔥"}</span>
