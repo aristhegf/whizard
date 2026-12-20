@@ -8,6 +8,9 @@ import {
   LEVEL_NAMES,
   MAX_PLAYERS,
   mostLikelyToGame,
+  wouldYouRatherGame,
+  drawAndGuessGame,
+  predictMeGame,
   NICKNAME_INPUT_MAX_LENGTH,
   QUIZ_VARIANTS,
   ROUNDS_MODES,
@@ -25,6 +28,9 @@ import {
   type MindReaderView,
   type WordChainView,
   type CategoryClashView,
+  type WouldYouRatherView,
+  type DrawAndGuessView,
+  type PredictMeView,
   type PatternsView,
   type MostLikelyToView,
   type QuizSettings,
@@ -113,6 +119,24 @@ import {
   categoryClashSummary,
   parseCategoryClashSettings,
 } from "./games/categoryClash/CategoryClashSettingsRows";
+import { WouldYouRatherScreen } from "./games/wouldYouRather/WouldYouRatherScreen";
+import {
+  WouldYouRatherSettingsRows,
+  parseWouldYouRatherSettings,
+  wouldYouRatherSummary,
+} from "./games/wouldYouRather/WouldYouRatherSettingsRows";
+import { DrawAndGuessScreen } from "./games/drawAndGuess/DrawAndGuessScreen";
+import {
+  DrawAndGuessSettingsRows,
+  drawAndGuessSummary,
+  parseDrawAndGuessSettings,
+} from "./games/drawAndGuess/DrawAndGuessSettingsRows";
+import { PredictMeScreen } from "./games/predictMe/PredictMeScreen";
+import {
+  PredictMeSettingsRows,
+  parsePredictMeSettings,
+  predictMeSummary,
+} from "./games/predictMe/PredictMeSettingsRows";
 import { PatternsScreen } from "./games/patterns/PatternsScreen";
 import {
   PatternsSettingsRows,
@@ -174,7 +198,9 @@ import { canGenerateArt, preloadGeneratingArt } from "./ui/GeneratingArt";
 import { LobbyFloor, LobbyMascot } from "./ui/toys/LobbyToys";
 import { useToast } from "./ui/toast";
 import { GameNoticeContext, GameNotices } from "./ui/gameNotice";
+import { GameNightPanel, NextPlaylistBanner } from "./ui/GameNightBar";
 import { Icon } from "./ui/Icon";
+import { LiveReactions } from "./ui/LiveReactions";
 import { RoomGlow } from "./ui/RoomGlow";
 import { QrCode } from "./ui/QrCode";
 import { usePrefersStill } from "./display";
@@ -221,6 +247,9 @@ export function RoomScreen({ code }: { code: string }) {
         | MindReaderView
         | WordChainView
         | CategoryClashView
+        | WouldYouRatherView
+        | DrawAndGuessView
+        | PredictMeView
         | PatternsView)
     : null;
   // Leaving mid-game can't be undone, so it asks first while you're still playing: in a
@@ -244,9 +273,18 @@ export function RoomScreen({ code }: { code: string }) {
       midGame = view.stage.kind !== "done" && view.stage.kind !== "watching";
     } else if (view.game === "word-chain") {
       midGame = view.stage.kind !== "done" && !view.watching && !view.me?.out;
-    } else if (view.game === "most-likely-to") {
+    } else if (
+      view.game === "most-likely-to" ||
+      view.game === "would-you-rather" ||
+      view.game === "predict-me"
+    ) {
       midGame = view.stage.kind !== "done" && view.status !== "watching";
-    } else if (view.game === "how-well" || view.game === "whose-eyes" || view.game === "patterns") {
+    } else if (
+      view.game === "how-well" ||
+      view.game === "whose-eyes" ||
+      view.game === "draw-and-guess" ||
+      view.game === "patterns"
+    ) {
       midGame = view.stage.kind !== "done";
     } else if (view.game === "bluff-master") {
       midGame = !["done", "watching", "queued"].includes(view.stage.kind);
@@ -354,6 +392,12 @@ export function RoomScreen({ code }: { code: string }) {
           <WordChainScreen {...gameProps} view={view} />
         ) : view?.game === "category-clash" ? (
           <CategoryClashScreen {...gameProps} view={view} />
+        ) : view?.game === "would-you-rather" ? (
+          <WouldYouRatherScreen {...gameProps} view={view} />
+        ) : view?.game === "draw-and-guess" ? (
+          <DrawAndGuessScreen {...gameProps} view={view} />
+        ) : view?.game === "predict-me" ? (
+          <PredictMeScreen {...gameProps} view={view} />
         ) : view?.game === "patterns" ? (
           <PatternsScreen {...gameProps} view={view} />
         ) : view && view.game !== "quiz" && "mode" in view ? (
@@ -375,6 +419,10 @@ export function RoomScreen({ code }: { code: string }) {
         ) : (
           <JoinScreen code={code} state={state} client={client} />
         )}
+        {joined && room && (
+          <NextPlaylistBanner room={room} client={client} isHost={room.hostId === state.playerId} />
+        )}
+        {joined && <LiveReactions client={client} playerId={state.playerId} />}
       </div>
     </GameNoticeContext.Provider>
   );
@@ -680,6 +728,9 @@ function settingsSummary({
   mindReader,
   wordChain,
   categoryClash,
+  wouldYouRather,
+  drawAndGuess,
+  predictMe,
   patterns,
 }: {
   gameId: string;
@@ -700,6 +751,9 @@ function settingsSummary({
   mindReader: ReturnType<typeof parseMindReaderSettings> | null;
   wordChain: ReturnType<typeof parseWordChainSettings> | null;
   categoryClash: ReturnType<typeof parseCategoryClashSettings> | null;
+  wouldYouRather: ReturnType<typeof parseWouldYouRatherSettings> | null;
+  drawAndGuess: ReturnType<typeof parseDrawAndGuessSettings> | null;
+  predictMe: ReturnType<typeof parsePredictMeSettings> | null;
   patterns: ReturnType<typeof parsePatternsSettings> | null;
 }): string | null {
   // The jigsaw's own line is written with dots, for the pages that list it; here it's a list.
@@ -736,6 +790,9 @@ function settingsSummary({
   if (mindReader) return mindReaderSummary(mindReader);
   if (wordChain) return wordChainSummary(wordChain);
   if (categoryClash) return categoryClashSummary(categoryClash);
+  if (wouldYouRather) return wouldYouRatherSummary(wouldYouRather);
+  if (drawAndGuess) return drawAndGuessSummary(drawAndGuess);
+  if (predictMe) return predictMeSummary(predictMe);
   if (patterns) return patternsSummary(patterns);
   if (rounds) {
     const each =
@@ -808,6 +865,11 @@ function Lobby({
   const wordChain = gameId === "word-chain" ? parseWordChainSettings(room.game.settings) : null;
   const categoryClash =
     gameId === "category-clash" ? parseCategoryClashSettings(room.game.settings) : null;
+  const wouldYouRather =
+    gameId === "would-you-rather" ? parseWouldYouRatherSettings(room.game.settings) : null;
+  const drawAndGuess =
+    gameId === "draw-and-guess" ? parseDrawAndGuessSettings(room.game.settings) : null;
+  const predictMe = gameId === "predict-me" ? parsePredictMeSettings(room.game.settings) : null;
   const patterns = gameId === "patterns" ? parsePatternsSettings(room.game.settings) : null;
   const connected = room.players.filter((p) => p.connected);
   const alone = connected.length <= 1;
@@ -832,7 +894,13 @@ function Lobby({
             ? HOW_WELL_MIN_PLAYERS
             : mostLikelyTo
               ? mostLikelyToGame.minPlayers
-              : 1;
+              : wouldYouRather
+                ? wouldYouRatherGame.minPlayers
+                : drawAndGuess
+                  ? drawAndGuessGame.minPlayers
+                  : predictMe
+                    ? predictMeGame.minPlayers
+                    : 1;
   const needMore = Math.max(0, fewest - connected.length);
   const url = `${location.origin}${roomPath(room.code)}`;
   // Arriving from Ping on the friends page opens the invites, where that ping goes out.
@@ -895,6 +963,9 @@ function Lobby({
     mindReader,
     wordChain,
     categoryClash,
+    wouldYouRather,
+    drawAndGuess,
+    predictMe,
     patterns,
   });
   const kind = GAME_GROUPS.find((g) => g.id === game?.groups[0]);
@@ -1091,6 +1162,27 @@ function Lobby({
       {categoryClash && (
         <CategoryClashSettingsRows
           settings={categoryClash}
+          editable={canEdit}
+          onChange={(next) => client.configure(next)}
+        />
+      )}
+      {wouldYouRather && (
+        <WouldYouRatherSettingsRows
+          settings={wouldYouRather}
+          editable={canEdit}
+          onChange={(next) => client.configure(next)}
+        />
+      )}
+      {drawAndGuess && (
+        <DrawAndGuessSettingsRows
+          settings={drawAndGuess}
+          editable={canEdit}
+          onChange={(next) => client.configure(next)}
+        />
+      )}
+      {predictMe && (
+        <PredictMeSettingsRows
+          settings={predictMe}
           editable={canEdit}
           onChange={(next) => client.configure(next)}
         />
@@ -1440,6 +1532,7 @@ function Lobby({
           {bar}
           <aside className="lobby-left">
             {gameCard("game-summary")}
+            <GameNightPanel room={room} client={client} isHost={isHost} />
             {chatCard}
           </aside>
           {hero}
@@ -1499,6 +1592,7 @@ function Lobby({
               <span className="soon-tag">Soon</span>
             </button>
           </div>
+          <GameNightPanel room={room} client={client} isHost={isHost} />
           {dock}
         </div>
       )}
@@ -1659,6 +1753,15 @@ function InviteDialog({ code, url, onClose }: { code: string; url: string; onClo
         <QrCode value={url} label="QR code that opens this room" />
         <p className="dim small center">Scan to join, or send them the link.</p>
         <ShareLinkButton url={url} />
+        <a
+          className="btn btn-block"
+          href={`https://wa.me/?text=${encodeURIComponent(`Join my Whizard game room (${code})! ${url}`)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <Icon name="share" size={20} />
+          Invite on WhatsApp
+        </a>
         <button className="btn btn-block" onClick={() => setPinging(true)}>
           <Icon name="bell" size={20} />
           Ping Friend

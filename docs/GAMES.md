@@ -210,13 +210,10 @@ A category and a letter: “An animal beginning with B”. Type as many answers 
 
 New games are added one at a time. These are planned concepts, not necessarily playable catalogue entries yet.
 
-| Game             | How it plays                                                                             | Notes                                                         |
-| ---------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| Would You Rather | Everyone votes between two options, then the split is revealed.                          | Social.                                                       |
-| Predict Me       | One player answers privately; everyone else predicts their answer.                       | Tests how well people know each other, not factual knowledge. |
-| Guess the Answer | Everyone answers an open question anonymously, then players guess who wrote each answer. | Typed answers need text filtering.                            |
-| Draw & Guess     | One player draws a word while everyone else guesses.                                     | Phaser; strokes are streamed through the room.                |
-| Guess the Song   | Identify a song, artist, album, decade or genre from an audio clip.                      | On hold: music needs licensing before this can ship.          |
+| Game             | How it plays                                                                             | Notes                                                |
+| ---------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Guess the Answer | Everyone answers an open question anonymously, then players guess who wrote each answer. | Typed answers need text filtering.                   |
+| Guess the Song   | Identify a song, artist, album, decade or genre from an audio clip.                      | On hold: music needs licensing before this can ship. |
 
 ## Home-screen taxonomy
 
@@ -241,8 +238,11 @@ Each game is in exactly one category, never two (decided 2026-11-28). The All vi
 | Category Clash           | Word & Skill   |
 | Spot It                  | Word & Skill   |
 | Most Likely To           | Party & Social |
+| Would You Rather         | Party & Social |
 | How Well Do You Know Me? | Couples        |
+| Predict Me               | Couples        |
 | Impostor                 | Party & Social |
+| Draw & Guess             | Party & Social |
 | Bluff Master             | Party & Social |
 | Whose Eyes?              | Party & Social |
 

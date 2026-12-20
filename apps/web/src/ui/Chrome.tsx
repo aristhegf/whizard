@@ -31,6 +31,7 @@ export type Section =
   | "about"
   | "stats"
   | "dashboard"
+  | "daily"
   | "privacy"
   | null;
 

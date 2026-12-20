@@ -12,6 +12,8 @@ import type { MostLikelyToContentRequest } from "./mostLikelyTo/settings";
 import type { QuizContentRequest } from "./quiz/settings";
 import type { WhoseEyesContentRequest } from "./whoseEyes/settings";
 import type { WordChainContentRequest } from "./wordChain/settings";
+import type { WouldYouRatherContentRequest } from "./wouldYouRather/settings";
+import type { PredictMeContentRequest } from "./predictMe/settings";
 import type { WordsContentRequest } from "./wordRush/settings";
 
 export interface GamePlayer {
@@ -34,7 +36,9 @@ export type ContentRequest =
   | EmojiDecoderContentRequest
   | MindReaderContentRequest
   | WordChainContentRequest
-  | CategoryClashContentRequest;
+  | CategoryClashContentRequest
+  | WouldYouRatherContentRequest
+  | PredictMeContentRequest;
 
 /** How a finished game went, for match history. The same shape for every game. */
 export interface GameSummary {

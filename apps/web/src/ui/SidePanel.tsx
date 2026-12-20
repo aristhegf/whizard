@@ -106,7 +106,16 @@ export function MenuButton() {
 
 /** Which part of the site a page is in, for the panel to light up. */
 export type PanelSection =
-  "games" | "stats" | "pricing" | "about" | "privacy" | "profile" | "friends" | "dashboard" | null;
+  | "games"
+  | "stats"
+  | "pricing"
+  | "about"
+  | "privacy"
+  | "profile"
+  | "friends"
+  | "dashboard"
+  | "daily"
+  | null;
 
 export function SidePanel({
   active,
@@ -206,6 +215,7 @@ export function SidePanel({
       {kinds}
       {create}
       <hr />
+      {link("/daily", "bolt", "Daily Challenge", active === "daily")}
       {link("/stats#top-players-title", "trophy", "Leaderboard")}
       {link("/pricing", "wallet", "Pricing", active === "pricing")}
       {user && (
@@ -225,6 +235,7 @@ export function SidePanel({
       {kinds}
       {create}
       <hr />
+      {link("/daily", "bolt", "Daily Challenge", active === "daily")}
       {link("/stats#top-players-title", "trophy", "Leaderboard")}
       {link("/stats", "chart", "Stats", active === "stats")}
       {link("/pricing", "wallet", "Pricing", active === "pricing")}

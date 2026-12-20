@@ -1,0 +1,250 @@
+/* Would You Rather ------------------------------------------------------------------------ */
+
+.wyr-main .play-area {
+  gap: 14px;
+}
+
+.wyr-lead {
+  margin: 0;
+  text-align: center;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--accent-soft, #d7b4ff);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.wyr-arena {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+
+.wyr-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  min-height: 170px;
+  padding: 20px 18px;
+  border-radius: 20px;
+  border: 2px solid transparent;
+  color: #fff;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 150ms ease,
+    opacity 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.wyr-card.wyr-a {
+  background: linear-gradient(155deg, #ff4f8b 0%, #7d1958 100%);
+  box-shadow: 0 12px 30px rgb(255 79 139 / 22%);
+}
+
+.wyr-card.wyr-b {
+  background: linear-gradient(155deg, #3b82f6 0%, #241975 100%);
+  box-shadow: 0 12px 30px rgb(59 130 246 / 22%);
+}
+
+.wyr-card:hover:not(:disabled) {
+  transform: translateY(-3px) scale(1.01);
+}
+
+.wyr-card:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.wyr-card.picked {
+  border-color: var(--gold, #ffd43f);
+  box-shadow:
+    0 0 0 3px rgb(255 212 63 / 35%),
+    0 16px 36px rgb(0 0 0 / 38%);
+}
+
+.wyr-card.dim {
+  opacity: 0.45;
+}
+
+.wyr-card.winner {
+  border-color: #4ade80;
+}
+
+.wyr-card:disabled {
+  cursor: default;
+}
+
+.wyr-tag {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 28%);
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+
+.wyr-text {
+  font-family: var(--display, inherit);
+  font-size: clamp(1.1rem, 3.2vw, 1.4rem);
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.wyr-vs {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: #14082c;
+  border: 2px solid rgb(255 212 63 / 75%);
+  color: var(--gold, #ffd43f);
+  font-weight: 900;
+  font-size: 0.85rem;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 45%);
+  pointer-events: none;
+}
+
+.wyr-progress {
+  margin: 0;
+  text-align: center;
+  font-size: 0.9rem;
+  color: rgb(255 255 255 / 72%);
+}
+
+.wyr-voted {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.wyr-voted .wait {
+  opacity: 0.3;
+  filter: grayscale(1);
+}
+
+.wyr-verdict {
+  margin: 0;
+  text-align: center;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--gold, #ffd43f);
+}
+
+.wyr-split-bar {
+  display: flex;
+  width: 100%;
+  height: 30px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgb(255 255 255 / 8%);
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+
+.wyr-bar-a {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(90deg, #ff4f8b, #f43f5e);
+  transition: width 550ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.wyr-bar-b {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(90deg, #2563eb, #38bdf8);
+  transition: width 550ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.wyr-rev-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.wyr-pct {
+  font-size: 1.45rem;
+  font-weight: 900;
+}
+
+.wyr-count {
+  font-size: 0.82rem;
+  opacity: 0.85;
+}
+
+.wyr-recap {
+  width: 100%;
+  max-width: 640px;
+  padding: 18px;
+}
+
+.wyr-recap-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wyr-recap-row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 48px;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 5%);
+  font-size: 0.88rem;
+}
+
+.wyr-recap-pct {
+  font-weight: 800;
+  text-align: center;
+}
+
+.wyr-recap-pct.a {
+  color: #fb7185;
+}
+
+.wyr-recap-pct.b {
+  color: #60a5fa;
+}
+
+.wyr-recap-mid {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .wyr-arena {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .wyr-card {
+    min-height: 122px;
+    padding: 16px 14px;
+  }
+}

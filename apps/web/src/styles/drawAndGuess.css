@@ -1,0 +1,243 @@
+/* Draw & Guess ---------------------------------------------------------------------------- */
+
+.draw-main .play-area {
+  gap: 10px;
+}
+
+.draw-pick-card {
+  width: 100%;
+  padding: 28px 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.draw-pick-kicker {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--gold, #ffd43f);
+}
+
+.draw-pick-title {
+  margin: 0;
+  font-family: var(--display, inherit);
+  font-size: clamp(1.4rem, 4.5vw, 1.9rem);
+}
+
+.draw-word-picks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.draw-word-btn {
+  min-width: 120px;
+  font-size: 1.05rem;
+}
+
+.draw-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  flex-wrap: wrap;
+}
+
+.draw-secret {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.draw-secret strong {
+  color: var(--gold, #ffd43f);
+}
+
+.draw-secret.solved strong {
+  color: #4ade80;
+}
+
+.draw-hint {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.draw-who {
+  font-size: 0.85rem;
+  color: rgb(255 255 255 / 72%);
+}
+
+.draw-hint code {
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--gold, #ffd43f);
+}
+
+.draw-solved-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 10%);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.draw-board-wrap {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.draw-canvas {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 38%);
+  display: block;
+}
+
+.draw-canvas.editable {
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.draw-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 7%);
+}
+
+.draw-colors {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.draw-swatch {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  border: 2px solid rgb(255 255 255 / 22%);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 120ms ease;
+}
+
+.draw-swatch.eraser {
+  border-color: #94a3b8;
+}
+
+.draw-swatch.active {
+  transform: scale(1.2);
+  border-color: var(--gold, #ffd43f);
+  box-shadow: 0 0 0 2px rgb(255 212 63 / 40%);
+}
+
+.draw-tool-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.draw-sizes {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.draw-size-btn {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 16%);
+  background: rgb(255 255 255 / 6%);
+  cursor: pointer;
+}
+
+.draw-size-btn span {
+  border-radius: 999px;
+  background: #fff;
+}
+
+.draw-size-btn.active {
+  border-color: var(--gold, #ffd43f);
+  background: rgb(255 212 63 / 20%);
+}
+
+.draw-act-btn {
+  padding: 6px 10px;
+  font-size: 0.8rem;
+}
+
+.draw-guess-form {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.draw-guess-input {
+  flex: 1 1 auto;
+}
+
+.draw-feed {
+  width: 100%;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.draw-feed-item {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 8%);
+  font-size: 0.84rem;
+}
+
+.draw-feed-item.correct {
+  background: rgb(34 197 94 / 22%);
+  color: #86efac;
+}
+
+.draw-feed-item.close {
+  background: rgb(234 179 8 / 22%);
+  color: #fde047;
+}
+
+.draw-close-tag {
+  margin-left: 6px;
+  font-weight: 800;
+}
+
+.draw-reveal-head {
+  text-align: center;
+}
+
+.draw-reveal-word {
+  margin: 4px 0;
+  font-family: var(--display, inherit);
+  font-size: clamp(1.6rem, 5vw, 2.2rem);
+  color: var(--gold, #ffd43f);
+}

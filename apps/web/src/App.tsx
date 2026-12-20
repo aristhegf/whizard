@@ -59,6 +59,7 @@ const BankExamScreen = lazy(() =>
 const DashboardPage = lazy(() =>
   import("./pages/DashboardPage").then((m) => ({ default: m.DashboardPage })),
 );
+const DailyPage = lazy(() => import("./pages/DailyPage").then((m) => ({ default: m.DailyPage })));
 
 /** Guests get the page that introduces Whizard; people signed in go straight to the games. Blank
  * for the moment it takes to find out, so neither flashes up first. */
@@ -118,6 +119,8 @@ export function App() {
             <PrivacyScreen />
           ) : route.name === "stats" ? (
             <StatsPage />
+          ) : route.name === "daily" ? (
+            <DailyPage />
           ) : route.name === "admin" ? (
             <AdminApp section={route.section} item={route.item} />
           ) : route.name === "pricing" ? (

@@ -27,6 +27,7 @@ export const PAGE_NAMES = [
   "bank",
   "admin",
   "dashboard",
+  "daily",
   "other",
 ] as const;
 
