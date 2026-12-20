@@ -25,10 +25,12 @@ import {
   photoPicture,
   randomSeed,
   randomToken,
+  recordNightScores,
   returnToLobby,
   roomSettings,
   typedTextOf,
   sameNickname,
+  setPlaylist,
   settle,
   setWordChainDictionary,
   startGame,
@@ -146,6 +148,8 @@ export class Room extends DurableObject<Env> {
   private cached: RoomState | null | undefined;
   /** What was last written to the admin rooms list, so unchanged rooms aren't rewritten. */
   private listed: string | undefined;
+  /** Per-player reaction cooldown (ms timestamp) so rapid taps don't flood the room. */
+  private readonly lastReaction = new Map<string, number>();
 
   /**
    * Claims this room for a newly generated code, for a game, optionally with settings picked
@@ -342,6 +346,70 @@ export class Room extends DurableObject<Env> {
       case "rejoinGame":
         await this.handleGame(ws, (state, playerId, now) => rejoinGame(state, playerId, now));
         return;
+      case "react":
+        await this.handleReact(ws, message.emoji);
+        return;
+      case "setPlaylist": {
+        const site = await siteSettings(this.env);
+        const valid = message.games.filter((g) => isGameId(g) && !site.gamesOff.includes(g));
+        await this.handleGame(ws, (state, playerId) => setPlaylist(state, playerId, valid));
+        return;
+      }
+      case "nextPlaylistGame": {
+        const [site, rows] = await Promise.all([siteSettings(this.env), getTopics(this.env)]);
+        await this.handleGame(ws, (state, playerId) => {
+          if (state.hostId !== playerId) return { ok: false, error: "not_host" };
+          const queue = state.playlist ?? [];
+          const nextId = queue[0];
+          if (!nextId || !isGameId(nextId) || site.gamesOff.includes(nextId)) {
+            return { ok: false, error: "bad_settings" };
+          }
+          const base = { ...state, session: null, playlist: queue.slice(1) };
+          const switched = chooseGame(base, playerId, nextId);
+          if (!switched.ok) return switched;
+          const settings = newRoomSettings(
+            switched.state,
+            site,
+            null,
+            rows.map((row) => row.id),
+          );
+          return { ok: true, state: { ...switched.state, game: { id: nextId, settings } } };
+        });
+        return;
+      }
+    }
+  }
+
+  private async handleReact(
+    ws: WebSocket,
+    emoji: Extract<ClientMessage, { type: "react" }>["emoji"],
+  ): Promise<void> {
+    const playerId = attachmentOf(ws)?.playerId;
+    if (!playerId) return;
+    const now = Date.now();
+    const prev = this.lastReaction.get(playerId) ?? 0;
+    if (now - prev < 500) return;
+    const state = await this.load();
+    const player = state?.players.find((p) => p.id === playerId);
+    if (!player) return;
+    this.lastReaction.set(playerId, now);
+    const payload: ServerMessage = {
+      type: "reaction",
+      id: randomToken(6),
+      playerId,
+      nickname: player.nickname,
+      emoji,
+      at: now,
+    };
+    const raw = encode(payload);
+    for (const socket of this.ctx.getWebSockets()) {
+      if (attachmentOf(socket)?.playerId) {
+        try {
+          socket.send(raw);
+        } catch {
+          // Closing sockets will be cleaned up on close.
+        }
+      }
     }
   }
 
@@ -691,7 +759,7 @@ export class Room extends DurableObject<Env> {
    */
   private async commit(next: RoomState, joined?: { ws: WebSocket; player: Player }) {
     const result = unrecordedResult(next);
-    const state = result ? markRecorded(next) : next;
+    const state = result ? recordNightScores(markRecorded(next), result.summary) : next;
     await this.save(state);
     const snapshot = toSnapshot(state, this.connectedIds());
     if (joined) {

@@ -1,3 +1,4 @@
+import type { GameSummary } from "./games/types";
 import { normalizeNickname, sameNickname } from "./nickname";
 import {
   defaultGameConfig,
@@ -54,6 +55,13 @@ export interface RoomSettings {
 
 export const DEFAULT_ROOM_SETTINGS: RoomSettings = { maxPlayers: MAX_PLAYERS, lateJoin: true };
 
+export interface NightScore {
+  playerId: string;
+  nickname: string;
+  wins: number;
+  games: number;
+}
+
 export interface RoomState {
   code: string;
   createdAt: number;
@@ -69,6 +77,10 @@ export interface RoomState {
   settings?: RoomSettings;
   /** IDs of content (such as questions) this room has used, newest first, so games don't repeat. */
   recentContent?: string[];
+  /** Queued games for Game Night Playlist mode. */
+  playlist?: string[];
+  /** Running wins tally across games played in this room. */
+  nightScores?: Record<string, NightScore>;
 }
 
 export interface PlayerSnapshot {
@@ -89,6 +101,8 @@ export interface RoomSnapshot {
   settings: RoomSettings;
   /** Players who quit the current game and are waiting in the lobby for the next one. */
   sittingOut: string[];
+  playlist: string[];
+  nightScores: NightScore[];
 }
 
 /** IDs of players with an open connection right now. */
@@ -323,8 +337,46 @@ export function isExpired(state: RoomState, connected: ConnectedIds, now: number
   return connected.size === 0 && now - state.lastActivityAt >= ROOM_IDLE_TTL_MS;
 }
 
+/** Host sets the Game Night playlist queue (up to 8 upcoming games). */
+export function setPlaylist(
+  state: RoomState,
+  playerId: string,
+  games: readonly string[],
+): { ok: true; state: RoomState } | { ok: false; error: "not_host" } {
+  if (state.hostId !== playerId) return { ok: false, error: "not_host" };
+  return { ok: true, state: { ...state, playlist: games.slice(0, 8) } };
+}
+
+/** Adds a finished game's results to the room's running Game Night standings. */
+export function recordNightScores(state: RoomState, summary: GameSummary): RoomState {
+  if (summary.players.length < 2) return state;
+  const scores: Record<string, NightScore> = { ...(state.nightScores ?? {}) };
+  for (const p of summary.players) {
+    const nickname =
+      state.players.find((pl) => pl.id === p.playerId)?.nickname ??
+      scores[p.playerId]?.nickname ??
+      "Player";
+    const prev = scores[p.playerId] ?? {
+      playerId: p.playerId,
+      nickname,
+      wins: 0,
+      games: 0,
+    };
+    scores[p.playerId] = {
+      playerId: p.playerId,
+      nickname,
+      wins: prev.wins + (p.placing === 1 ? 1 : 0),
+      games: prev.games + 1,
+    };
+  }
+  return { ...state, nightScores: scores };
+}
+
 /** The public view of a room. Never includes session tokens. */
 export function toSnapshot(state: RoomState, connected: ConnectedIds): RoomSnapshot {
+  const nightScores = Object.values(state.nightScores ?? {}).sort(
+    (a, b) => b.wins - a.wins || b.games - a.games || a.nickname.localeCompare(b.nickname),
+  );
   return {
     code: state.code,
     hostId: state.hostId,
@@ -339,6 +391,8 @@ export function toSnapshot(state: RoomState, connected: ConnectedIds): RoomSnaps
     game: state.game,
     settings: roomSettings(state),
     sittingOut: sittingOut(state),
+    playlist: state.playlist ?? [],
+    nightScores,
   };
 }
 

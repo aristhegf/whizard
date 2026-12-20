@@ -123,6 +123,7 @@ import { reportQuestion } from "./reports";
 import { categoriesPayload, getTopics, isKnown, topicArt } from "./topics";
 import { getSiteStats } from "./stats";
 import { getCommunityStats } from "./community";
+import { checkDailyGuess, getDaily } from "./daily";
 import { currentSession, hasSessionCookie } from "./sessions";
 import { createBachsCheckout, getGeo, handleBachsWebhook } from "./payments";
 
@@ -329,6 +330,8 @@ const ROUTES: [Method, RegExp, Handler][] = [
   ["GET", /^\/api\/presence$/, presenceSocket],
   ["GET", /^\/api\/stats$/, getSiteStats],
   ["GET", /^\/api\/community$/, getCommunityStats],
+  ["GET", /^\/api\/daily$/, getDaily],
+  ["POST", /^\/api\/daily\/guess$/, checkDailyGuess],
   ["GET", /^\/api\/site$/, getSite],
   ["POST", /^\/api\/questions\/([^/]+)\/report$/, reportQuestion],
 

@@ -167,7 +167,9 @@ import { canGenerateArt, preloadGeneratingArt } from "./ui/GeneratingArt";
 import { LobbyFloor, LobbyMascot } from "./ui/toys/LobbyToys";
 import { useToast } from "./ui/toast";
 import { GameNoticeContext, GameNotices } from "./ui/gameNotice";
+import { GameNightPanel, NextPlaylistBanner } from "./ui/GameNightBar";
 import { Icon } from "./ui/Icon";
+import { LiveReactions } from "./ui/LiveReactions";
 import { RoomGlow } from "./ui/RoomGlow";
 import { QrCode } from "./ui/QrCode";
 import { usePrefersStill } from "./display";
@@ -365,6 +367,10 @@ export function RoomScreen({ code }: { code: string }) {
         ) : (
           <JoinScreen code={code} state={state} client={client} />
         )}
+        {joined && room && (
+          <NextPlaylistBanner room={room} client={client} isHost={room.hostId === state.playerId} />
+        )}
+        {joined && <LiveReactions client={client} playerId={state.playerId} />}
       </div>
     </GameNoticeContext.Provider>
   );
@@ -1418,6 +1424,7 @@ function Lobby({
           {bar}
           <aside className="lobby-left">
             {gameCard("game-summary")}
+            <GameNightPanel room={room} client={client} isHost={isHost} />
             {chatCard}
           </aside>
           {hero}
@@ -1477,6 +1484,7 @@ function Lobby({
               <span className="soon-tag">Soon</span>
             </button>
           </div>
+          <GameNightPanel room={room} client={client} isHost={isHost} />
           {dock}
         </div>
       )}
@@ -1637,6 +1645,15 @@ function InviteDialog({ code, url, onClose }: { code: string; url: string; onClo
         <QrCode value={url} label="QR code that opens this room" />
         <p className="dim small center">Scan to join, or send them the link.</p>
         <ShareLinkButton url={url} />
+        <a
+          className="btn btn-block"
+          href={`https://wa.me/?text=${encodeURIComponent(`Join my Whizard game room (${code})! ${url}`)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <Icon name="share" size={20} />
+          Invite on WhatsApp
+        </a>
         <button className="btn btn-block" onClick={() => setPinging(true)}>
           <Icon name="bell" size={20} />
           Ping Friend
