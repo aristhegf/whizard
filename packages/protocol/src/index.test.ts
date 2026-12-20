@@ -32,6 +32,15 @@ describe("parseClientMessage", () => {
     expect(parseClientMessage(JSON.stringify({ type: "react", emoji: "💣" }))).toBeNull();
   });
 
+  it("accepts room chat messages and rejects empty or oversized text", () => {
+    expect(parseClientMessage(encode({ type: "chat", text: "gg everyone!" }))).toEqual({
+      type: "chat",
+      text: "gg everyone!",
+    });
+    expect(parseClientMessage(JSON.stringify({ type: "chat", text: "" }))).toBeNull();
+    expect(parseClientMessage(JSON.stringify({ type: "chat", text: "x".repeat(201) }))).toBeNull();
+  });
+
   it("rejects unknown message types", () => {
     expect(parseClientMessage(JSON.stringify({ type: "hack" }))).toBeNull();
   });
@@ -89,6 +98,21 @@ describe("parseServerMessage", () => {
     expect(parseServerMessage(encode(reaction))).toEqual(reaction);
   });
 
+  it("round-trips a chat message", () => {
+    const chat = {
+      type: "chat",
+      message: {
+        id: "m1",
+        playerId: "p1",
+        nickname: "Ada",
+        avatar: "a03",
+        text: "ready?",
+        at: 99,
+      },
+    } as const;
+    expect(parseServerMessage(encode(chat))).toEqual(chat);
+  });
+
   it("round-trips a welcome", () => {
     const welcome: ServerMessage = {
       type: "welcome",
@@ -100,10 +124,11 @@ describe("parseServerMessage", () => {
         players: [{ id: "p1", nickname: "Ada", connected: true, username: null, avatar: "a03" }],
         phase: "lobby",
         game: { id: "quiz", settings: { count: 10 } },
-        settings: { maxPlayers: 20, lateJoin: false },
+        settings: { maxPlayers: 20, lateJoin: false, isPublic: false },
         sittingOut: [],
         playlist: [],
         nightScores: [],
+        chat: [],
       },
       serverTime: 123,
     };

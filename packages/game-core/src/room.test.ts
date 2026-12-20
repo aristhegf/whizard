@@ -5,6 +5,7 @@ import {
   HOST_GRACE_MS,
   MAX_PLAYERS,
   ROOM_IDLE_TTL_MS,
+  addChatMessage,
   configureRoom,
   createRoomState,
   isExpired,
@@ -225,10 +226,11 @@ describe("toSnapshot", () => {
       ],
       phase: "lobby",
       game: { id: "quiz", settings: DEFAULT_QUIZ_SETTINGS },
-      settings: { maxPlayers: MAX_PLAYERS, lateJoin: true },
+      settings: { maxPlayers: MAX_PLAYERS, lateJoin: true, isPublic: false },
       sittingOut: [],
       playlist: [],
       nightScores: [],
+      chat: [],
     });
     expect(JSON.stringify(snapshot)).not.toContain("token");
   });
@@ -314,9 +316,29 @@ describe("room settings", () => {
     expect(configureRoom(state, "p1", { maxPlayers: MAX_PLAYERS + 1 })).toMatchObject({
       ok: false,
     });
-    const result = configureRoom(state, "p1", { maxPlayers: 2, lateJoin: true });
+    const result = configureRoom(state, "p1", { maxPlayers: 2, lateJoin: true, isPublic: true });
     if (!result.ok) throw new Error(result.error);
-    expect(toSnapshot(result.state, new Set()).settings).toEqual({ maxPlayers: 2, lateJoin: true });
+    expect(toSnapshot(result.state, new Set()).settings).toEqual({
+      maxPlayers: 2,
+      lateJoin: true,
+      isPublic: true,
+    });
+  });
+
+  it("appends room chat messages, trims text, and caps history", () => {
+    const { state } = roomWith("Ada", "Tolu");
+    expect(addChatMessage(state, "ghost", "hi", "m0", T0)).toEqual({ ok: false });
+    expect(addChatMessage(state, "p1", "   ", "m0", T0)).toEqual({ ok: false });
+    const sent = addChatMessage(state, "p1", "  let's   go!  ", "m1", T0 + 10);
+    if (!sent.ok) throw new Error("expected chat message to succeed");
+    expect(sent.message).toMatchObject({
+      id: "m1",
+      playerId: "p1",
+      nickname: "Ada",
+      text: "let's go!",
+      at: T0 + 10,
+    });
+    expect(toSnapshot(sent.state, new Set()).chat).toEqual([sent.message]);
   });
 
   it("lets late joiners into a running game by default, until the host turns it off", () => {

@@ -144,8 +144,8 @@ export class RoomClient {
   /** The server’s clock, estimated from ping round trips. Game deadlines use server time. */
   readonly serverNow = (): number => Date.now() + this.clockOffset;
 
-  /** Host only: who can join, and whether they can join a game that's already running. */
-  configureRoom(settings: { maxPlayers?: number; lateJoin?: boolean }): void {
+  /** Host only: who can join, late join, and whether the room is listed publicly. */
+  configureRoom(settings: { maxPlayers?: number; lateJoin?: boolean; isPublic?: boolean }): void {
     this.update({ notice: null });
     this.send({ type: "roomSettings", settings });
   }
@@ -187,6 +187,13 @@ export class RoomClient {
   /** Sends a live emoji reaction to everyone in the room. */
   react(emoji: ReactionEmoji): void {
     this.send({ type: "react", emoji });
+  }
+
+  /** Sends a text message to the room chat. */
+  sendChat(text: string): void {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    this.send({ type: "chat", text: trimmed });
   }
 
   /** Host only: set the Game Night playlist queue. */
@@ -299,6 +306,15 @@ export class RoomClient {
       case "reaction":
         for (const listener of this.reactionListeners) listener(message);
         return;
+      case "chat": {
+        const room = this.state.room;
+        if (!room) return;
+        if (room.chat.some((m) => m.id === message.message.id)) return;
+        this.update({
+          room: { ...room, chat: [...room.chat, message.message].slice(-50) },
+        });
+        return;
+      }
       case "error":
         if (message.code === ErrorCode.BadAction) {
           for (const listener of this.rejectionListeners) listener(message.message);

@@ -39,11 +39,16 @@ export class ServerRefusal extends Error {}
 export async function createRoom(
   settings?: Record<string, unknown>,
   game?: GameId,
+  options?: { isPublic?: boolean },
 ): Promise<string> {
   const response = await fetch("/api/rooms", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ ...(settings && { settings }), ...(game && { game }) }),
+    body: JSON.stringify({
+      ...(settings && { settings }),
+      ...(game && { game }),
+      ...(options?.isPublic ? { isPublic: true } : {}),
+    }),
   });
   if (!response.ok) {
     const refusal = (await response.json().catch(() => null)) as {
@@ -91,6 +96,25 @@ export interface RoomStatus {
   online: number;
   /** No room for anyone new. */
   full: boolean;
+}
+
+export interface PublicRoomListing {
+  code: string;
+  game: string;
+  topic: string | null;
+  phase: "lobby" | "playing" | "finished";
+  players: number;
+  online: number;
+  maxPlayers: number;
+  host: string | null;
+  createdAt: number;
+}
+
+export async function fetchPublicRooms(): Promise<PublicRoomListing[]> {
+  const response = await fetch("/api/rooms/public");
+  if (!response.ok) throw new Error(`Could not load open rooms (${response.status})`);
+  const body = (await response.json()) as { rooms: PublicRoomListing[] };
+  return body.rooms ?? [];
 }
 
 /** A room's status, or null if it no longer exists. */
