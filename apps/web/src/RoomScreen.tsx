@@ -8,6 +8,7 @@ import {
   LEVEL_NAMES,
   MAX_PLAYERS,
   mostLikelyToGame,
+  wouldYouRatherGame,
   NICKNAME_INPUT_MAX_LENGTH,
   QUIZ_VARIANTS,
   ROUNDS_MODES,
@@ -25,6 +26,7 @@ import {
   type MindReaderView,
   type WordChainView,
   type CategoryClashView,
+  type WouldYouRatherView,
   type MostLikelyToView,
   type QuizSettings,
   type ReactionView,
@@ -112,6 +114,12 @@ import {
   categoryClashSummary,
   parseCategoryClashSettings,
 } from "./games/categoryClash/CategoryClashSettingsRows";
+import { WouldYouRatherScreen } from "./games/wouldYouRather/WouldYouRatherScreen";
+import {
+  WouldYouRatherSettingsRows,
+  parseWouldYouRatherSettings,
+  wouldYouRatherSummary,
+} from "./games/wouldYouRather/WouldYouRatherSettingsRows";
 import {
   WordChainSettingsRows,
   parseWordChainSettings,
@@ -215,7 +223,8 @@ export function RoomScreen({ code }: { code: string }) {
         | EmojiDecoderView
         | MindReaderView
         | WordChainView
-        | CategoryClashView)
+        | CategoryClashView
+        | WouldYouRatherView)
     : null;
   // Leaving mid-game can't be undone, so it asks first while you're still playing: in a
   // jigsaw until you finish, in Elimination only while you're still in it.
@@ -238,7 +247,7 @@ export function RoomScreen({ code }: { code: string }) {
       midGame = view.stage.kind !== "done" && view.stage.kind !== "watching";
     } else if (view.game === "word-chain") {
       midGame = view.stage.kind !== "done" && !view.watching && !view.me?.out;
-    } else if (view.game === "most-likely-to") {
+    } else if (view.game === "most-likely-to" || view.game === "would-you-rather") {
       midGame = view.stage.kind !== "done" && view.status !== "watching";
     } else if (view.game === "how-well" || view.game === "whose-eyes") {
       midGame = view.stage.kind !== "done";
@@ -348,6 +357,8 @@ export function RoomScreen({ code }: { code: string }) {
           <WordChainScreen {...gameProps} view={view} />
         ) : view?.game === "category-clash" ? (
           <CategoryClashScreen {...gameProps} view={view} />
+        ) : view?.game === "would-you-rather" ? (
+          <WouldYouRatherScreen {...gameProps} view={view} />
         ) : view && view.game !== "quiz" && "mode" in view ? (
           <RoundsEliminationScreen {...gameProps} view={view} />
         ) : view && view.game !== "quiz" ? (
@@ -676,6 +687,7 @@ function settingsSummary({
   mindReader,
   wordChain,
   categoryClash,
+  wouldYouRather,
 }: {
   gameId: string;
   settings: ReturnType<typeof parseQuizSettings> | null;
@@ -695,6 +707,7 @@ function settingsSummary({
   mindReader: ReturnType<typeof parseMindReaderSettings> | null;
   wordChain: ReturnType<typeof parseWordChainSettings> | null;
   categoryClash: ReturnType<typeof parseCategoryClashSettings> | null;
+  wouldYouRather: ReturnType<typeof parseWouldYouRatherSettings> | null;
 }): string | null {
   // The jigsaw's own line is written with dots, for the pages that list it; here it's a list.
   if (jigsaw) return levelSummary(jigsaw).replaceAll(" · ", ", ");
@@ -730,6 +743,7 @@ function settingsSummary({
   if (mindReader) return mindReaderSummary(mindReader);
   if (wordChain) return wordChainSummary(wordChain);
   if (categoryClash) return categoryClashSummary(categoryClash);
+  if (wouldYouRather) return wouldYouRatherSummary(wouldYouRather);
   if (rounds) {
     const each =
       rounds.mode === "elimination"
@@ -801,6 +815,8 @@ function Lobby({
   const wordChain = gameId === "word-chain" ? parseWordChainSettings(room.game.settings) : null;
   const categoryClash =
     gameId === "category-clash" ? parseCategoryClashSettings(room.game.settings) : null;
+  const wouldYouRather =
+    gameId === "would-you-rather" ? parseWouldYouRatherSettings(room.game.settings) : null;
   const connected = room.players.filter((p) => p.connected);
   const alone = connected.length <= 1;
   const elimination =
@@ -824,7 +840,9 @@ function Lobby({
             ? HOW_WELL_MIN_PLAYERS
             : mostLikelyTo
               ? mostLikelyToGame.minPlayers
-              : 1;
+              : wouldYouRather
+                ? wouldYouRatherGame.minPlayers
+                : 1;
   const needMore = Math.max(0, fewest - connected.length);
   const url = `${location.origin}${roomPath(room.code)}`;
   // Arriving from Ping on the friends page opens the invites, where that ping goes out.
@@ -887,6 +905,7 @@ function Lobby({
     mindReader,
     wordChain,
     categoryClash,
+    wouldYouRather,
   });
   const kind = GAME_GROUPS.find((g) => g.id === game?.groups[0]);
 
@@ -1082,6 +1101,13 @@ function Lobby({
       {categoryClash && (
         <CategoryClashSettingsRows
           settings={categoryClash}
+          editable={canEdit}
+          onChange={(next) => client.configure(next)}
+        />
+      )}
+      {wouldYouRather && (
+        <WouldYouRatherSettingsRows
+          settings={wouldYouRather}
           editable={canEdit}
           onChange={(next) => client.configure(next)}
         />

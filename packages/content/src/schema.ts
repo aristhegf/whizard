@@ -10,6 +10,7 @@ import {
   MIND_READER_CLUES,
   MIND_READER_SECRET_TOPICS,
   MOST_LIKELY_TO_PACK_IDS,
+  WOULD_YOU_RATHER_PACK_IDS,
   QUIZ_DIFFICULTIES,
   WHOSE_EYES_TOPIC_IDS,
   WORD_LEVELS,
@@ -102,6 +103,23 @@ export const storedMostLikelyToPromptSchema = z
   });
 
 export type StoredMostLikelyToPrompt = z.infer<typeof storedMostLikelyToPromptSchema>;
+
+/** A Would You Rather dilemma: two options, A and B, in a pack. */
+export const storedWouldYouRatherPromptSchema = z
+  .object({
+    id: z.string().regex(/^wyr-[a-z]+-\d{3}$/),
+    pack: z.enum(WOULD_YOU_RATHER_PACK_IDS),
+    a: z.string().min(4).max(110),
+    b: z.string().min(4).max(110),
+  })
+  .refine((p) => p.id.startsWith(`wyr-${p.pack}-`), {
+    message: "A dilemma's id must name its pack.",
+  })
+  .refine((p) => p.a.toLowerCase() !== p.b.toLowerCase(), {
+    message: "Options A and B must be different.",
+  });
+
+export type StoredWouldYouRatherPrompt = z.infer<typeof storedWouldYouRatherPromptSchema>;
 
 /** An Impostor word: a capital first, then letters, with single spaces or hyphens inside. */
 const impostorWord = z

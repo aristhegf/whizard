@@ -15,6 +15,7 @@ import { reactionGame } from "./reaction/reaction";
 import { spotItGame } from "./spotIt/spotIt";
 import { whoseEyesGame } from "./whoseEyes/whoseEyes";
 import { wordChainGame } from "./wordChain/wordChain";
+import { wouldYouRatherGame } from "./wouldYouRather/wouldYouRather";
 import { wordRushGame } from "./wordRush/wordRush";
 import type { GameModule } from "./types";
 
@@ -39,6 +40,7 @@ export const GAMES = {
   "mind-reader": mindReaderGame as unknown as AnyGameModule,
   "word-chain": wordChainGame as unknown as AnyGameModule,
   "category-clash": categoryClashGame as unknown as AnyGameModule,
+  "would-you-rather": wouldYouRatherGame as unknown as AnyGameModule,
 } as const;
 
 export type GameId = keyof typeof GAMES;
