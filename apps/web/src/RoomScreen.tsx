@@ -1,5 +1,6 @@
 import {
   ELIMINATION_MIN_PLAYERS,
+  BLUFF_OWN_MIN_PLAYERS,
   emojiCategoryName,
   HOW_WELL_MIN_PLAYERS,
   JIGSAW_PICTURES,
@@ -13,6 +14,7 @@ import {
   reactionLevelName,
   type AnyQuizView,
   type ConnectionsView,
+  type BluffView,
   type HigherLowerView,
   type EmojiDecoderView,
   type HowWellView,
@@ -82,6 +84,12 @@ import {
   impostorSummary,
   parseImpostorSettings,
 } from "./games/impostor/ImpostorSettingsRows";
+import { BluffScreen } from "./games/bluffMaster/BluffScreen";
+import {
+  BluffSettingsRows,
+  bluffSummary,
+  parseBluffSettings,
+} from "./games/bluffMaster/BluffSettingsRows";
 import { HigherLowerScreen } from "./games/higherLower/HigherLowerScreen";
 import {
   HigherLowerSettingsRows,
@@ -192,6 +200,7 @@ export function RoomScreen({ code }: { code: string }) {
         | MostLikelyToView
         | ImpostorView
         | HowWellView
+        | BluffView
         | HigherLowerView
         | WhoseEyesView
         | EmojiDecoderView
@@ -221,6 +230,8 @@ export function RoomScreen({ code }: { code: string }) {
       midGame = view.stage.kind !== "done" && view.status !== "watching";
     } else if (view.game === "how-well" || view.game === "whose-eyes") {
       midGame = view.stage.kind !== "done";
+    } else if (view.game === "bluff-master") {
+      midGame = !["done", "watching", "queued"].includes(view.stage.kind);
     } else if (view.game === "higher-lower") {
       midGame = view.stage.kind === "pick" || view.stage.kind === "reveal";
     } else {
@@ -313,6 +324,8 @@ export function RoomScreen({ code }: { code: string }) {
           <ImpostorScreen {...gameProps} view={view} />
         ) : view?.game === "how-well" ? (
           <HowWellScreen {...gameProps} view={view} />
+        ) : view?.game === "bluff-master" ? (
+          <BluffScreen {...gameProps} view={view} />
         ) : view?.game === "higher-lower" ? (
           <HigherLowerScreen {...gameProps} view={view} />
         ) : view?.game === "whose-eyes" ? (
@@ -638,6 +651,7 @@ function settingsSummary({
   mostLikelyTo,
   impostor,
   howWell,
+  bluff,
   higherLower,
   players,
   whoseEyes,
@@ -655,6 +669,7 @@ function settingsSummary({
   mostLikelyTo: ReturnType<typeof parseMostLikelyToSettings> | null;
   impostor: ReturnType<typeof parseImpostorSettings> | null;
   howWell: ReturnType<typeof parseHowWellSettings> | null;
+  bluff: ReturnType<typeof parseBluffSettings> | null;
   higherLower: ReturnType<typeof parseHigherLowerSettings> | null;
   players: number;
   whoseEyes: ReturnType<typeof parseWhoseEyesSettings> | null;
@@ -689,6 +704,7 @@ function settingsSummary({
   }
   if (impostor) return impostorSummary(impostor);
   if (howWell) return howWellSummary(howWell);
+  if (bluff) return bluffSummary(bluff);
   if (higherLower) return higherLowerSummary(higherLower, players);
   if (whoseEyes) return whoseEyesSummary(whoseEyes);
   if (mindReader) return mindReaderSummary(mindReader);
@@ -756,6 +772,7 @@ function Lobby({
     gameId === "most-likely-to" ? parseMostLikelyToSettings(room.game.settings) : null;
   const impostor = gameId === "impostor" ? parseImpostorSettings(room.game.settings) : null;
   const howWell = gameId === "how-well" ? parseHowWellSettings(room.game.settings) : null;
+  const bluff = gameId === "bluff-master" ? parseBluffSettings(room.game.settings) : null;
   const higherLower =
     gameId === "higher-lower" ? parseHigherLowerSettings(room.game.settings) : null;
   const whoseEyes = gameId === "whose-eyes" ? parseWhoseEyesSettings(room.game.settings) : null;
@@ -773,15 +790,18 @@ function Lobby({
   const oneRival = higherLower?.mode === "elimination";
   // Elimination needs a crowd; How Well needs someone to guess; Most Likely To needs someone to
   // vote for besides you.
-  const fewest = oneRival
-    ? 2
-    : elimination
-      ? ELIMINATION_MIN_PLAYERS
-      : howWell
-        ? HOW_WELL_MIN_PLAYERS
-        : mostLikelyTo
-          ? mostLikelyToGame.minPlayers
-          : 1;
+  const fewest =
+    bluff?.mode === "own"
+      ? BLUFF_OWN_MIN_PLAYERS
+      : oneRival
+        ? 2
+        : elimination
+          ? ELIMINATION_MIN_PLAYERS
+          : howWell
+            ? HOW_WELL_MIN_PLAYERS
+            : mostLikelyTo
+              ? mostLikelyToGame.minPlayers
+              : 1;
   const needMore = Math.max(0, fewest - connected.length);
   const url = `${location.origin}${roomPath(room.code)}`;
   // Arriving from Ping on the friends page opens the invites, where that ping goes out.
@@ -837,6 +857,7 @@ function Lobby({
     mostLikelyTo,
     impostor,
     howWell,
+    bluff,
     higherLower,
     players: connected.length,
     whoseEyes,
@@ -1002,6 +1023,13 @@ function Lobby({
       {howWell && (
         <HowWellSettingsRows
           settings={howWell}
+          editable={canEdit}
+          onChange={(next) => client.configure(next)}
+        />
+      )}
+      {bluff && (
+        <BluffSettingsRows
+          settings={bluff}
           editable={canEdit}
           onChange={(next) => client.configure(next)}
         />

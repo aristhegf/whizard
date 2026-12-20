@@ -190,14 +190,24 @@ function Vote(props: Props & { stage: VoteStage }) {
   );
 }
 
-/** Faces in a short overlapping stack: who voted for someone. */
-function Voters({ ids, size, people }: { ids: string[]; size: number; people: Person }) {
+/** Faces in a short overlapping stack: who voted for someone. Bluff Master's reveal uses it too. */
+export function Voters({
+  ids,
+  size,
+  people,
+  label = "Voted for by",
+}: {
+  ids: string[];
+  size: number;
+  people: Person;
+  label?: string;
+}) {
   if (ids.length === 0) return null;
   return (
     <span
       className="mlt-stack"
       role="img"
-      aria-label={`Voted for by ${ids.map(people.nameOf).join(", ")}`}
+      aria-label={`${label} ${ids.map(people.nameOf).join(", ")}`}
     >
       {ids.map((id) => (
         <Avatar key={id} id={people.avatarOf(id)} name={people.nameOf(id)} size={size} />
@@ -206,7 +216,7 @@ function Voters({ ids, size, people }: { ids: string[]; size: number; people: Pe
   );
 }
 
-type Person = ReturnType<typeof usePeople>;
+type Person = Pick<ReturnType<typeof usePeople>, "avatarOf" | "nameOf">;
 
 const votesLabel = (n: number, each = false) =>
   `${n} ${n === 1 ? "vote" : "votes"}${each ? " each" : ""}`;
