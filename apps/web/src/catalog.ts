@@ -283,6 +283,18 @@ export const CATALOG: CatalogGame[] = [
     href: null,
     starts: "impostor",
   },
+  {
+    id: "draw-and-guess",
+    name: "Draw & Guess",
+    description: "Sketch the secret word fast while your friends race to guess it",
+    players: "2-16 players",
+    groups: ["party"],
+    art: "/art/games/jigsaw.webp",
+    icon: "pencil",
+    colors: ["#ff9e2c", "#2d1266"],
+    href: null,
+    starts: "draw-and-guess",
+  },
 ];
 
 export const cardWash = ([top, bottom]: [string, string]) =>

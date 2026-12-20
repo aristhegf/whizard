@@ -9,6 +9,7 @@ import {
   MAX_PLAYERS,
   mostLikelyToGame,
   wouldYouRatherGame,
+  drawAndGuessGame,
   NICKNAME_INPUT_MAX_LENGTH,
   QUIZ_VARIANTS,
   ROUNDS_MODES,
@@ -27,6 +28,7 @@ import {
   type WordChainView,
   type CategoryClashView,
   type WouldYouRatherView,
+  type DrawAndGuessView,
   type MostLikelyToView,
   type QuizSettings,
   type ReactionView,
@@ -120,6 +122,12 @@ import {
   parseWouldYouRatherSettings,
   wouldYouRatherSummary,
 } from "./games/wouldYouRather/WouldYouRatherSettingsRows";
+import { DrawAndGuessScreen } from "./games/drawAndGuess/DrawAndGuessScreen";
+import {
+  DrawAndGuessSettingsRows,
+  drawAndGuessSummary,
+  parseDrawAndGuessSettings,
+} from "./games/drawAndGuess/DrawAndGuessSettingsRows";
 import {
   WordChainSettingsRows,
   parseWordChainSettings,
@@ -224,7 +232,8 @@ export function RoomScreen({ code }: { code: string }) {
         | MindReaderView
         | WordChainView
         | CategoryClashView
-        | WouldYouRatherView)
+        | WouldYouRatherView
+        | DrawAndGuessView)
     : null;
   // Leaving mid-game can't be undone, so it asks first while you're still playing: in a
   // jigsaw until you finish, in Elimination only while you're still in it.
@@ -249,7 +258,11 @@ export function RoomScreen({ code }: { code: string }) {
       midGame = view.stage.kind !== "done" && !view.watching && !view.me?.out;
     } else if (view.game === "most-likely-to" || view.game === "would-you-rather") {
       midGame = view.stage.kind !== "done" && view.status !== "watching";
-    } else if (view.game === "how-well" || view.game === "whose-eyes") {
+    } else if (
+      view.game === "how-well" ||
+      view.game === "whose-eyes" ||
+      view.game === "draw-and-guess"
+    ) {
       midGame = view.stage.kind !== "done";
     } else if (view.game === "bluff-master") {
       midGame = !["done", "watching", "queued"].includes(view.stage.kind);
@@ -359,6 +372,8 @@ export function RoomScreen({ code }: { code: string }) {
           <CategoryClashScreen {...gameProps} view={view} />
         ) : view?.game === "would-you-rather" ? (
           <WouldYouRatherScreen {...gameProps} view={view} />
+        ) : view?.game === "draw-and-guess" ? (
+          <DrawAndGuessScreen {...gameProps} view={view} />
         ) : view && view.game !== "quiz" && "mode" in view ? (
           <RoundsEliminationScreen {...gameProps} view={view} />
         ) : view && view.game !== "quiz" ? (
@@ -688,6 +703,7 @@ function settingsSummary({
   wordChain,
   categoryClash,
   wouldYouRather,
+  drawAndGuess,
 }: {
   gameId: string;
   settings: ReturnType<typeof parseQuizSettings> | null;
@@ -708,6 +724,7 @@ function settingsSummary({
   wordChain: ReturnType<typeof parseWordChainSettings> | null;
   categoryClash: ReturnType<typeof parseCategoryClashSettings> | null;
   wouldYouRather: ReturnType<typeof parseWouldYouRatherSettings> | null;
+  drawAndGuess: ReturnType<typeof parseDrawAndGuessSettings> | null;
 }): string | null {
   // The jigsaw's own line is written with dots, for the pages that list it; here it's a list.
   if (jigsaw) return levelSummary(jigsaw).replaceAll(" · ", ", ");
@@ -744,6 +761,7 @@ function settingsSummary({
   if (wordChain) return wordChainSummary(wordChain);
   if (categoryClash) return categoryClashSummary(categoryClash);
   if (wouldYouRather) return wouldYouRatherSummary(wouldYouRather);
+  if (drawAndGuess) return drawAndGuessSummary(drawAndGuess);
   if (rounds) {
     const each =
       rounds.mode === "elimination"
@@ -817,6 +835,8 @@ function Lobby({
     gameId === "category-clash" ? parseCategoryClashSettings(room.game.settings) : null;
   const wouldYouRather =
     gameId === "would-you-rather" ? parseWouldYouRatherSettings(room.game.settings) : null;
+  const drawAndGuess =
+    gameId === "draw-and-guess" ? parseDrawAndGuessSettings(room.game.settings) : null;
   const connected = room.players.filter((p) => p.connected);
   const alone = connected.length <= 1;
   const elimination =
@@ -842,7 +862,9 @@ function Lobby({
               ? mostLikelyToGame.minPlayers
               : wouldYouRather
                 ? wouldYouRatherGame.minPlayers
-                : 1;
+                : drawAndGuess
+                  ? drawAndGuessGame.minPlayers
+                  : 1;
   const needMore = Math.max(0, fewest - connected.length);
   const url = `${location.origin}${roomPath(room.code)}`;
   // Arriving from Ping on the friends page opens the invites, where that ping goes out.
@@ -906,6 +928,7 @@ function Lobby({
     wordChain,
     categoryClash,
     wouldYouRather,
+    drawAndGuess,
   });
   const kind = GAME_GROUPS.find((g) => g.id === game?.groups[0]);
 
@@ -1108,6 +1131,13 @@ function Lobby({
       {wouldYouRather && (
         <WouldYouRatherSettingsRows
           settings={wouldYouRather}
+          editable={canEdit}
+          onChange={(next) => client.configure(next)}
+        />
+      )}
+      {drawAndGuess && (
+        <DrawAndGuessSettingsRows
+          settings={drawAndGuess}
           editable={canEdit}
           onChange={(next) => client.configure(next)}
         />
