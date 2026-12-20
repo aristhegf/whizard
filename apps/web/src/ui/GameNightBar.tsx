@@ -1,22 +1,25 @@
 import { CATALOG } from "../catalog";
 import type { RoomClient, RoomSnapshot } from "../roomClient";
-import { Icon } from "./Icon";
+import { Icon, type IconName } from "./Icon";
 
-const PRESETS: { id: string; label: string; games: string[] }[] = [
+const PRESETS: { id: string; label: string; icon: IconName; games: string[] }[] = [
   {
     id: "squad",
-    label: "🔥 Friday Squad",
+    label: "Friday Squad",
+    icon: "users",
     games: ["most-likely-to", "impostor", "bluff-master", "category-clash"],
   },
   {
     id: "couples",
-    label: "💜 Couples Night",
-    games: ["how-well", "most-likely-to", "emoji-decoder"],
+    label: "Couples Night",
+    icon: "heart",
+    games: ["how-well", "predict-me", "would-you-rather"],
   },
   {
     id: "brain",
-    label: "⚡ Brainiac",
-    games: ["quiz", "higher-lower", "connections", "mind-reader"],
+    label: "Brainiac",
+    icon: "bulb",
+    games: ["quiz", "higher-lower", "connections", "patterns"],
   },
 ];
 
@@ -61,7 +64,9 @@ export function GameNightPanel({
         <ol className="night-scores" aria-label="Squad standings tonight">
           {scores.slice(0, 4).map((s, i) => (
             <li key={s.playerId} className={`night-score${i === 0 ? " lead" : ""}`}>
-              <span className="night-rank">{i === 0 ? "👑" : `#${i + 1}`}</span>
+              <span className="night-rank">
+                {i === 0 ? <Icon name="crown" size={14} /> : `#${i + 1}`}
+              </span>
               <span className="night-who">{s.nickname}</span>
               <span className="night-wins">
                 {s.wins} {s.wins === 1 ? "win" : "wins"}
@@ -104,6 +109,7 @@ export function GameNightPanel({
                   className="night-preset-btn"
                   onClick={() => client.setPlaylist(preset.games)}
                 >
+                  <Icon name={preset.icon} size={13} />
                   {preset.label}
                 </button>
               ))}

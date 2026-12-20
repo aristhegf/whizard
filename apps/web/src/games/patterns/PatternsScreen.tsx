@@ -8,6 +8,7 @@ import { buildCard } from "../../share/outcomes";
 import { useShareResults } from "../../share/ShareResults";
 import { play } from "../../sounds";
 import { useServerNow } from "../../useServerNow";
+import { Avatar } from "../../ui/Avatar";
 import { Brand } from "../../ui/Chrome";
 import { Icon } from "../../ui/Icon";
 import { Podium } from "../../ui/Podium";
@@ -266,30 +267,77 @@ function Results(props: Props) {
     .map((p) => p.username!);
 
   return (
-    <div className="game results-page">
+    <div className="results">
       <header className="results-bar">
         <Brand />
-        <button className="btn" onClick={onQuit}>
-          Leave Room
-        </button>
-      </header>
-      <div className="results-main">
-        <span className="pill pill-glow">{NAME}</span>
-        <Podium entries={podiumRows} avatarOf={avatarOf} />
-        <div className="results-actions">
-          {isHost && (
-            <button className="btn btn-gold" onClick={() => client.backToLobby()}>
-              <Icon name="play" size={18} fill />
-              Play Again
-            </button>
-          )}
-          <button className="btn" onClick={share.open}>
-            <Icon name="share" size={18} />
-            Share Results
+        <span className="bar-end">
+          <button className="btn bar-pill" onClick={share.open}>
+            <Icon name="share" size={20} />
+            <span>Share</span>
           </button>
-        </div>
-        <AddFromGame usernames={usernames} />
+          <button className="btn bar-pill" onClick={onQuit}>
+            <Icon name="home" size={20} />
+            <span>Home</span>
+          </button>
+        </span>
+      </header>
+
+      <div className="results-layout">
+        <section className="results-main">
+          <div className="results-head">
+            <h2 className="display results-title">{NAME} Results</h2>
+            <span className="pill">
+              <Icon name="bolt" size={18} />
+              {patternsLevelName(view.level)}
+            </span>
+          </div>
+
+          <Podium entries={podiumRows} avatarOf={avatarOf} />
+
+          {isHost ? (
+            <div className="results-actions">
+              <button className="btn btn-primary" onClick={() => client.startGame()}>
+                <Icon name="play" size={20} fill />
+                Play Again
+              </button>
+              <button className="btn" onClick={() => client.backToLobby()}>
+                <Icon name="games" size={22} />
+                Change Settings
+              </button>
+            </div>
+          ) : (
+            <p className="muted center">Waiting for the host to start the next game.</p>
+          )}
+        </section>
+
+        <aside className="panel rankings" aria-labelledby="rankings-title">
+          <h2 className="rankings-title" id="rankings-title">
+            <Icon name="trophy" size={24} />
+            Final Rankings
+          </h2>
+          <ol className="board">
+            {view.standings.map((s) => (
+              <li
+                key={s.playerId}
+                className={[
+                  s.rank === 1 && !s.left ? "first" : "",
+                  s.playerId === playerId ? "me" : "",
+                  s.left ? "gone" : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+              >
+                <span className={`rank rank-${s.rank}`}>{s.rank}</span>
+                <Avatar id={avatarOf(s.playerId)} name={s.nickname} size={40} />
+                <span className="name">{s.nickname}</span>
+                <span className="pts">{formatPoints(s.points)}</span>
+              </li>
+            ))}
+          </ol>
+        </aside>
       </div>
+
+      <AddFromGame usernames={usernames} />
       {share.dialog}
     </div>
   );

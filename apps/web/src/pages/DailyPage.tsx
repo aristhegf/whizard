@@ -91,8 +91,8 @@ function squareFor(outcome: PuzzleOutcome | null): string {
 function buildShareText(dayNumber: number, outcomes: (PuzzleOutcome | null)[], streak: number) {
   const grid = outcomes.map(squareFor).join("");
   const score = outcomes.filter((o) => o?.solved).length;
-  const streakPart = streak > 1 ? ` · 🔥 ${streak}-day streak` : "";
-  return `🧙 Whizard Daily #${dayNumber}\n${grid} ${score}/5${streakPart}\nPlay today's: ${location.origin}/daily`;
+  const streakPart = streak > 1 ? ` · ${streak}-day streak` : "";
+  return `Whizard Daily #${dayNumber}\n${grid} ${score}/5${streakPart}\nPlay today's: ${location.origin}/daily`;
 }
 
 export function DailyPage() {
@@ -264,7 +264,10 @@ export function DailyPage() {
           </p>
           {saved && saved.streak > 0 && (
             <div className="daily-streak-row">
-              <span className="daily-streak-pill">🔥 {saved.streak}-day streak</span>
+              <span className="daily-streak-pill">
+                <Icon name="bolt" size={14} />
+                {saved.streak}-day streak
+              </span>
               {saved.bestStreak > saved.streak && (
                 <span className="daily-best">Best: {saved.bestStreak}</span>
               )}
@@ -348,7 +351,7 @@ export function DailyPage() {
                 </p>
                 <div className="daily-input-row">
                   <input
-                    className="input daily-input"
+                    className="daily-input"
                     type="text"
                     value={typed}
                     onChange={(e) => setTyped(e.target.value)}
