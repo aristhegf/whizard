@@ -10,7 +10,6 @@ import { Announcement } from "./ui/Announcement";
 import { GoogleResult } from "./ui/GoogleResult";
 import { Backdrop } from "./ui/Chrome";
 import { RingFieldBackdrop } from "./ui/RingFieldBackdrop";
-import { whenIdle } from "./ui/idle";
 import { PingInbox } from "./ui/PingInbox";
 import { ReturnToRoom } from "./ui/ReturnToRoom";
 
@@ -76,11 +75,11 @@ export function App() {
   const route = useRoute();
   const page = pageOf(route);
   useEffect(() => reportPage(page), [page]);
-  // From a home screen the next step is usually a room, so fetch it once the page is idle and
-  // the click has nothing to wait for.
+  // Warm the room screen eagerly on home/games so tapping any game opens without waiting on JS.
   useEffect(() => {
-    if (page !== "home" && page !== "games") return;
-    return whenIdle(() => void import("./RoomScreen"));
+    if (page !== "home" && page !== "games" && page !== "rooms") return;
+    const timer = setTimeout(() => void import("./RoomScreen"), 120);
+    return () => clearTimeout(timer);
   }, [page]);
   return (
     <>

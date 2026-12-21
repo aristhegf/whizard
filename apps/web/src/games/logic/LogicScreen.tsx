@@ -68,7 +68,7 @@ function Watching(props: Props) {
   const { view } = props;
   return (
     <PlayScreen
-      label={roundLabel(view) ?? "Logic"}
+      label={roundLabel(view) ?? "Sudoku"}
       latency={props.latency}
       onQuit={props.onQuit}
       game="logic"
@@ -181,7 +181,7 @@ function Playing(props: Props & { grid: number[]; startsAt: number }) {
   if (!started) {
     return (
       <PlayFrame
-        label={round ?? "Logic"}
+        label={round ?? "Sudoku"}
         latency={props.latency}
         onQuit={props.onQuit}
         game="logic"
@@ -374,11 +374,11 @@ function Results({ view, client, isHost, room, playerId, onQuit }: Props) {
   useEffect(() => play("fanfare"), []);
 
   const text = me?.solved
-    ? `I cracked a ${view.size}×${view.size} Logic grid in ${clock(me.timeMs ?? 0)} on Whizard!`
-    : "Race me at a Logic grid on Whizard!";
+    ? `I cracked a ${view.size}×${view.size} Sudoku grid in ${clock(me.timeMs ?? 0)} on Whizard!`
+    : "Race me at a Sudoku grid on Whizard!";
   const { open: share, dialog: shareDialog } = useShareResults(
     buildCard({
-      title: "Logic",
+      title: "Sudoku",
       subtitle: `${logicModeName(view.mode)} · ${gridName(view.size)}`,
       art: "/art/games/logic.webp",
       colors: CATALOG.find((g) => g.id === "logic")?.colors ?? ["#8b4dff", "#23145a"],
@@ -430,7 +430,7 @@ function Results({ view, client, isHost, room, playerId, onQuit }: Props) {
       <div className={`results-layout${solo ? " solo" : ""}`}>
         <section className="results-main">
           <div className="results-head">
-            <h2 className="display results-title">Logic Results</h2>
+            <h2 className="display results-title">Sudoku Results</h2>
             <span className="pill">
               <Icon name="trophy" size={18} />
               {view.round ? "Elimination · " : ""}

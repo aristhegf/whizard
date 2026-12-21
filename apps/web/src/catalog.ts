@@ -100,7 +100,7 @@ export const CATALOG: CatalogGame[] = [
   },
   {
     id: "logic",
-    name: "Logic",
+    name: "Sudoku",
     description: "Crack the grid with clues and clear thinking",
     players: "1-20 players",
     groups: ["brain"],
