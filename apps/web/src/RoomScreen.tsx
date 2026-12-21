@@ -1599,7 +1599,6 @@ function Lobby({
           {bar}
           <aside className="lobby-left">
             {gameCard("game-summary")}
-            <GameNightPanel room={room} client={client} isHost={isHost} />
             {chatCard}
           </aside>
           {hero}
@@ -1617,6 +1616,9 @@ function Lobby({
           </aside>
           {players}
           {dock}
+          <div className="lobby-night">
+            <GameNightPanel room={room} client={client} isHost={isHost} />
+          </div>
         </div>
       ) : (
         <div className="lobby compact">

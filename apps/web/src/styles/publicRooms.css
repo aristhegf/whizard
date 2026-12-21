@@ -244,6 +244,11 @@
   scrollbar-color: rgb(160 120 255 / 35%) transparent;
 }
 
+.lobby.wide .chat-messages {
+  min-height: 210px;
+  max-height: min(440px, calc(54 * var(--lvh)));
+}
+
 .chat-msg {
   display: flex;
   align-items: flex-end;
