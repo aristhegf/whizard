@@ -211,6 +211,27 @@ export function topicStyle(id: string): { colors: [string, string]; art: string 
 /** A topic's picture URL, already resolved by the catalogue. */
 export const artSrc = (info: Pick<TopicInfo, "art">): string => info.art;
 
+/** Shipped quiz topics that have full-bleed 16:10 covers under `/art/covers/topics/`. */
+const TOPIC_COVER_IDS = new Set([
+  "bible",
+  "quran",
+  "geography",
+  "history",
+  "science",
+  "animals",
+  "football",
+  "movies",
+  "music",
+  "general-knowledge",
+]);
+
+/** Full-bleed cover URL for a shipped topic, unless an admin uploaded custom artwork for it. */
+export function topicCover(info: Pick<TopicInfo, "id" | "art">): string | undefined {
+  if (!TOPIC_COVER_IDS.has(info.id)) return undefined;
+  if (!info.art.startsWith("/art/topics/")) return undefined;
+  return `/art/covers/topics/${info.id}.webp`;
+}
+
 /** Where a component subscribes to a catalogue; the first subscriber starts its fetch. */
 export function subscribeTopics(mode: CatalogueMode, listener: () => void): () => void {
   const cache = caches[mode];

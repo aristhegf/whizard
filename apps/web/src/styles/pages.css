@@ -138,6 +138,34 @@ button.topic-tile {
   filter: drop-shadow(0 10px 14px rgb(0 0 0 / 38%));
 }
 
+.topic-tile.has-cover .topic-art {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  z-index: 0;
+}
+
+.topic-tile.has-cover .topic-art img {
+  object-fit: cover;
+  filter: none;
+}
+
+.topic-tile.has-cover::after {
+  z-index: 1;
+  background: linear-gradient(
+    180deg,
+    rgb(10 6 30 / 6%) 0%,
+    rgb(10 6 30 / 12%) 48%,
+    rgb(10 6 30 / 82%) 100%
+  );
+}
+
+.topic-tile.has-cover .topic-foot {
+  position: relative;
+  z-index: 2;
+  grid-row: 2;
+}
+
 /* The count badge moves under the name when both don't fit on one line. */
 .topic-foot {
   display: flex;
