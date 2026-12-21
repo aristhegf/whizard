@@ -1,7 +1,7 @@
 import { TiltCard } from "@/components/motion/tilt-card";
 import { useState, type CSSProperties } from "react";
-import { cardWash } from "../catalog";
-import { artSrc, useTopics } from "../topics";
+import { cardWash, coverSmall, coverSrcSet } from "../catalog";
+import { artSrc, topicCover, useTopics } from "../topics";
 import { createFailed, TopLayout, startRoom } from "../ui/Chrome";
 import { HeadingHint } from "../ui/HeadingHint";
 import { Icon } from "../ui/Icon";
@@ -61,17 +61,29 @@ export function TopicsPage() {
         <ul className="topic-grid">
           {topics.map((row) => {
             const soon = isComingSoon(row, loading);
+            const cover = topicCover(row);
             return (
               <li key={row.id}>
                 <TiltCard className="tilt tilt-topic" max={10}>
                   <button
-                    className="topic-tile"
+                    className={`topic-tile${cover ? " has-cover" : ""}`}
                     style={{ "--wash": cardWash(row.colors) } as CSSProperties}
                     disabled={starting !== null || soon}
                     onClick={() => void start(row.id)}
                   >
                     <span className="topic-art">
-                      <img src={artSrc(row)} alt="" loading="lazy" />
+                      {cover ? (
+                        <img
+                          src={coverSmall(cover)}
+                          srcSet={coverSrcSet(cover)}
+                          sizes="(max-width: 799px) 46vw, 240px"
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      ) : (
+                        <img src={artSrc(row)} alt="" loading="lazy" />
+                      )}
                     </span>
                     <span className="topic-foot">
                       <span className="topic-name">

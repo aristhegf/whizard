@@ -5,7 +5,7 @@ import { useAccount } from "../account";
 import { useFavourites } from "../favourites";
 import { linkTo, navigate, useSearchParam } from "../router";
 import { isComingSoon } from "../topicTiles";
-import { artSrc, useTopics, type TopicInfo } from "../topics";
+import { artSrc, topicCover, useTopics, type TopicInfo } from "../topics";
 import { CardCover, CardLandscape } from "../ui/CardLandscape";
 import { createFailed, startRoom, TopLayout } from "../ui/Chrome";
 import { RoomGlow } from "../ui/RoomGlow";
@@ -305,6 +305,7 @@ function TopicCard({
     "--c2": topic.colors[1],
     "--i": index,
   } as CSSProperties;
+  const cover = topicCover(topic);
   // From Uiverse.io by KSAplay - https://uiverse.io/KSAplay/strong-donkey-70
   // MIT License, Copyright (c) KSAplay (Kenny)
   return (
@@ -314,7 +315,7 @@ function TopicCard({
       onPointerEnter={() => onSpotlight?.("quiz")}
       onFocus={() => onSpotlight?.("quiz")}
     >
-      <CardLandscape art={artSrc(topic)} />
+      {cover ? <CardCover cover={cover} /> : <CardLandscape art={artSrc(topic)} />}
       <span className="wx-tile-name" aria-hidden="true">
         {topic.name}
       </span>
