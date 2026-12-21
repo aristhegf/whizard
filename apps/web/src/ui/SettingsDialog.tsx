@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useAccount } from "../account";
 import { setReduceMotion, useReduceMotionSetting } from "../display";
 import { linkTo } from "../router";
-import { setMuted, useMuted } from "../sounds";
+import { setMusicEnabled, setMuted, useMusicEnabled, useMuted } from "../sounds";
 import { Icon, type IconName } from "./Icon";
 import {
   AFTER_ANSWER_CHOICES,
@@ -20,6 +20,7 @@ import {
 export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const muted = useMuted();
+  const music = useMusicEnabled();
   const reduceMotion = useReduceMotionSetting();
   const account = useAccount();
   const user = account.status === "ready" ? account.user : null;
@@ -68,6 +69,17 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
             hint="Game sounds and effects"
             checked={!muted}
             onChange={(on) => setMuted(!on)}
+          />
+          <Toggle
+            id="setting-music"
+            icon="sound"
+            label="Music"
+            hint="Lightweight lobby & game music"
+            checked={music && !muted}
+            onChange={(on) => {
+              if (on && muted) setMuted(false);
+              setMusicEnabled(on);
+            }}
           />
           <Toggle
             id="setting-reduce-motion"
