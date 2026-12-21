@@ -336,13 +336,40 @@ async function callProvider(provider, category, difficulty, count, avoidPrompts)
   return extractQuestions(text);
 }
 
-function resolveProvider(args) {
+async function pickGroqModel(apiKey) {
+  if (process.env.GROQ_MODEL) return process.env.GROQ_MODEL;
+  const res = await fetch("https://api.groq.com/openai/v1/models", {
+    headers: { Authorization: `Bearer ${apiKey}` },
+  });
+  if (!res.ok)
+    throw new Error(`Groq models list HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  const data = await res.json();
+  const ids = (data?.data ?? [])
+    .map((m) => m?.id)
+    .filter(
+      (id) =>
+        typeof id === "string" &&
+        !/whisper|tts|guard|prompt-guard|safeguard|embed|vision|orpheus|playai/i.test(id),
+    );
+  const preferred = [
+    "llama-3.3-70b-versatile",
+    "meta-llama/llama-4-scout-17b-16e-instruct",
+    "meta-llama/llama-4-maverick-17b-128e-instruct",
+    "openai/gpt-oss-120b",
+    "qwen/qwen3-32b",
+    "llama-3.1-8b-instant",
+  ];
+  for (const name of preferred) {
+    if (ids.includes(name)) return name;
+  }
+  if (ids.length > 0) return ids[0];
+  throw new Error("No active chat models found on your Groq account.");
+}
+
+async function resolveProvider(args) {
   if (process.env.GROQ_API_KEY) {
-    return {
-      kind: "groq",
-      apiKey: process.env.GROQ_API_KEY,
-      model: process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
-    };
+    const model = await pickGroqModel(process.env.GROQ_API_KEY);
+    return { kind: "groq", apiKey: process.env.GROQ_API_KEY, model };
   }
   if (process.env.OLLAMA_MODEL) {
     return { kind: "ollama", apiKey: "", model: process.env.OLLAMA_MODEL };
@@ -380,7 +407,7 @@ async function main() {
     return;
   }
 
-  const provider = resolveProvider(args);
+  const provider = await resolveProvider(args);
   if (!provider) {
     console.error(
       "Set one of: GROQ_API_KEY (free at console.groq.com), OLLAMA_MODEL (local), or GEMINI_API_KEY.",
@@ -440,7 +467,9 @@ async function main() {
             }
           }
         } catch (err) {
-          console.error(`  Batch error: ${err instanceof Error ? err.message : String(err)}`);
+          const msg = err instanceof Error ? err.message : String(err);
+          console.error(`  Batch error: ${msg}`);
+          if (/HTTP 401|HTTP 403|HTTP 404/.test(msg)) process.exit(1);
           await new Promise((r) => setTimeout(r, Math.max(4000, args.delay * 2)));
         }
         if (have < args.target && args.delay > 0) {
