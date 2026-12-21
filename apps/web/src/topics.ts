@@ -222,6 +222,7 @@ const TOPIC_COVER_IDS = new Set([
   "football",
   "movies",
   "music",
+  "nigerian-culture",
   "general-knowledge",
 ]);
 
