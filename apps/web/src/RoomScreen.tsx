@@ -912,15 +912,17 @@ function Lobby({
   const [sheet, setSheet] = useState<"game" | "settings" | "chat" | "games" | "topics" | null>(
     null,
   );
+  const [chatOpen, setChatOpen] = useState(false);
   const [chatText, setChatText] = useState("");
   const [chatReadCount, setChatReadCount] = useState(room.chat.length);
   const chatListRef = useRef<HTMLOListElement>(null);
-  const unreadChat = sheet === "chat" ? 0 : Math.max(0, room.chat.length - chatReadCount);
+  const chatVisible = chatOpen || sheet === "chat";
+  const unreadChat = chatVisible ? 0 : Math.max(0, room.chat.length - chatReadCount);
 
   useEffect(() => {
     const el = chatListRef.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [room.chat.length, sheet]);
+  }, [room.chat.length, chatVisible]);
   // Whether the settings were reached by choosing a game, which adds Back and Done to them.
   const [guided, setGuided] = useState(false);
   const wide = useMediaQuery(WIDE_LOBBY);
@@ -1399,13 +1401,32 @@ function Lobby({
     setChatReadCount(room.chat.length + 1);
   };
 
+  const sendQuickChat = (text: string) => {
+    client.sendChat(text);
+    setChatReadCount(room.chat.length + 1);
+  };
+
   const chatBody = (
     <>
       {room.chat.length === 0 ? (
         <div className="chat-empty">
-          <Icon name="chat" size={28} />
-          <p>No messages yet.</p>
-          <p className="dim small">Say hi while everyone gathers in the room.</p>
+          <div className="chat-empty-icon" aria-hidden="true">
+            <Icon name="chat" size={24} />
+          </div>
+          <p className="chat-empty-title">No messages yet</p>
+          <p className="dim small">Break the ice while everyone joins.</p>
+          <div className="chat-quick-row">
+            {["Ready! 🔥", "Let’s go!", "Wait 1 sec"].map((preset) => (
+              <button
+                key={preset}
+                type="button"
+                className="chat-quick-chip"
+                onClick={() => sendQuickChat(preset)}
+              >
+                {preset}
+              </button>
+            ))}
+          </div>
         </div>
       ) : (
         <ol ref={chatListRef} className="chat-messages" aria-label="Room chat messages">
@@ -1413,9 +1434,9 @@ function Lobby({
             const mine = msg.playerId === playerId;
             return (
               <li key={msg.id} className={`chat-msg${mine ? " mine" : ""}`}>
-                <Avatar id={msg.avatar} name={msg.nickname} size={26} />
+                {!mine && <Avatar id={msg.avatar} name={msg.nickname} size={28} />}
                 <div className="chat-msg-body">
-                  <span className="chat-msg-who">{mine ? "You" : msg.nickname}</span>
+                  {!mine && <span className="chat-msg-who">{msg.nickname}</span>}
                   <p className="chat-msg-text">{msg.text}</p>
                 </div>
               </li>
@@ -1427,13 +1448,13 @@ function Lobby({
         <input
           value={chatText}
           maxLength={CHAT_MAX_LENGTH}
-          placeholder="Type a message…"
+          placeholder="Message the room…"
           aria-label="Room chat message"
           autoComplete="off"
           onChange={(event) => setChatText(event.target.value)}
         />
         <button type="submit" disabled={!chatText.trim()} aria-label="Send message">
-          <Icon name="send" size={18} />
+          <Icon name="send" size={16} />
         </button>
       </form>
     </>
@@ -1447,12 +1468,19 @@ function Lobby({
   );
 
   // On computers, a card by the game that opens up to the chat (Cult UI's expandable card).
+  const toggleDesktopChat = () => {
+    setChatOpen((prev) => !prev);
+    setChatReadCount(room.chat.length);
+  };
+
   const chatCard = (
     <Expandable
       className="chat-expandable"
       role="region"
       aria-label="Room Chat"
-      transitionDuration={0.3}
+      expanded={chatOpen}
+      onToggle={toggleDesktopChat}
+      transitionDuration={0.28}
       easeType="easeOut"
     >
       {({ isExpanded }) => (
@@ -1461,11 +1489,13 @@ function Lobby({
             className="chat-head"
             aria-label="Room Chat"
             aria-expanded={isExpanded}
-            onClick={() => setChatReadCount(room.chat.length)}
           >
-            <Icon name="chat" size={22} />
+            <Icon name="chat" size={20} />
             <span className="chat-title">Room Chat</span>
-            {room.chat.length > 0 && <span className="chat-count">{room.chat.length}</span>}
+            {unreadChat > 0 && <span className="chat-count">{unreadChat}</span>}
+            {!unreadChat && room.chat.length > 0 && (
+              <span className="chat-total">{room.chat.length}</span>
+            )}
             <span className="t-acc-chevron chat-chevron" data-open={isExpanded} aria-hidden="true">
               <svg viewBox="0 0 16 16" width="16" height="16">
                 <path d="M4 6.5L8 10.5L12 6.5" />
