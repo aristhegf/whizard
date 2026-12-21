@@ -224,7 +224,7 @@
   }
 }
 
-.player {
+.lobby-players .player {
   position: relative;
   display: grid;
   flex: 0 0 auto;
