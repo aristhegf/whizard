@@ -114,7 +114,7 @@ function parseArgs() {
     category: null,
     difficulty: null,
     target: 1000,
-    batch: 40,
+    batch: 25,
     delay: 1500,
     model: process.env.GEMINI_MODEL || "gemini-2.5-flash",
   };
@@ -270,9 +270,34 @@ ${refRule}`;
 }
 
 function extractQuestions(text) {
-  const parsed = JSON.parse(text);
-  if (Array.isArray(parsed)) return parsed;
-  if (parsed && Array.isArray(parsed.questions)) return parsed.questions;
+  const cleaned = String(text ?? "")
+    .replace(/<think>[\s\S]*?<\/think>/gi, "")
+    .replace(/```(?:json)?\s*([\s\S]*?)```/gi, "$1")
+    .trim();
+  const tryParse = (s) => {
+    try {
+      const parsed = JSON.parse(s);
+      if (Array.isArray(parsed)) return parsed;
+      if (parsed && Array.isArray(parsed.questions)) return parsed.questions;
+    } catch {
+      return null;
+    }
+    return null;
+  };
+  const direct = tryParse(cleaned);
+  if (direct) return direct;
+  const arrStart = cleaned.indexOf("[");
+  const arrEnd = cleaned.lastIndexOf("]");
+  if (arrStart !== -1 && arrEnd > arrStart) {
+    const arr = tryParse(cleaned.slice(arrStart, arrEnd + 1));
+    if (arr) return arr;
+  }
+  const objStart = cleaned.indexOf("{");
+  const objEnd = cleaned.lastIndexOf("}");
+  if (objStart !== -1 && objEnd > objStart) {
+    const obj = tryParse(cleaned.slice(objStart, objEnd + 1));
+    if (obj) return obj;
+  }
   return [];
 }
 
@@ -280,22 +305,32 @@ async function callProvider(provider, category, difficulty, count, avoidPrompts)
   const promptText = buildPrompt(category, difficulty, count, avoidPrompts);
 
   if (provider.kind === "groq") {
+    const isReasoning = /gpt-oss|qwen3|deepseek-r1/i.test(provider.model);
+    const body = {
+      model: provider.model,
+      temperature: 0.85,
+      max_tokens: 4096,
+      messages: [
+        {
+          role: "system",
+          content:
+            "You output ONLY valid JSON matching the requested schema. No prose, no markdown fences.",
+        },
+        { role: "user", content: promptText },
+      ],
+      ...(isReasoning ? { reasoning_effort: "low" } : { response_format: { type: "json_object" } }),
+    };
     const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${provider.apiKey}`,
       },
-      body: JSON.stringify({
-        model: provider.model,
-        temperature: 0.9,
-        response_format: { type: "json_object" },
-        messages: [{ role: "user", content: promptText }],
-      }),
+      body: JSON.stringify(body),
     });
     if (!res.ok) throw new Error(`Groq HTTP ${res.status}: ${(await res.text()).slice(0, 260)}`);
     const data = await res.json();
-    return extractQuestions(data?.choices?.[0]?.message?.content ?? "{}");
+    return extractQuestions(data?.choices?.[0]?.message?.content ?? "");
   }
 
   if (provider.kind === "ollama") {
