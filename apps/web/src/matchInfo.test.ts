@@ -32,7 +32,7 @@ describe("game titles", () => {
       "Jigsaw · Medium",
     );
     expect(matchTitle({ game: "logic", category: null, difficulty: "6x6" })).toBe(
-      "Logic · Medium 6×6",
+      "Sudoku · Medium 6×6",
     );
     expect(matchTitle({ game: "connections", category: null, difficulty: "hard" })).toBe(
       "Connections · Hard",

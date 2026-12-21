@@ -255,6 +255,7 @@ function GameCard({
       aria-label={label}
       aria-busy={opening}
       disabled={opening}
+      onPointerDown={() => void import("../RoomScreen")}
       onClick={() => {
         setOpening(true);
         startRoom(undefined, game.starts).catch((error: unknown) => {
@@ -277,7 +278,7 @@ function GameCard({
     >
       {game.cover ? <CardCover cover={game.cover} /> : <CardLandscape art={game.art} />}
       <span className="wx-tile-name" aria-hidden="true">
-        {isPlayable(game) ? game.name : `${game.name} · Soon`}
+        {opening ? "Opening…" : isPlayable(game) ? game.name : `${game.name} · Soon`}
       </span>
       {hit}
       <FavouriteButton id={game.id} name={game.name} />
@@ -317,13 +318,14 @@ function TopicCard({
     >
       {cover ? <CardCover cover={cover} /> : <CardLandscape art={artSrc(topic)} />}
       <span className="wx-tile-name" aria-hidden="true">
-        {topic.name}
+        {opening ? "Opening…" : topic.name}
       </span>
       <button
         className="wx-hit"
         aria-label={`Play ${topic.name} quiz`}
         aria-busy={opening}
         disabled={opening}
+        onPointerDown={() => void import("../RoomScreen")}
         onClick={() => {
           setOpening(true);
           startRoom({ category: topic.id }).catch((error: unknown) => {
