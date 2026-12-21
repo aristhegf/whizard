@@ -86,18 +86,19 @@ function main() {
       fs.writeFileSync(sqlFile, stmts.join("\n") + "\n", "utf8");
 
       if (!args.dryRun) {
+        const wranglerJs = path.join(SERVER_DIR, "node_modules/wrangler/bin/wrangler.js");
         const wranglerArgs = [
-          "exec",
-          "wrangler",
+          wranglerJs,
           "d1",
           "execute",
           "DB",
+          "--yes",
           args.remote ? "--remote" : "--local",
           ...(args.remote ? [] : ["--persist-to", "../web/.wrangler/state"]),
           "--file",
           sqlFile,
         ];
-        execFileSync(process.platform === "win32" ? "pnpm.cmd" : "pnpm", wranglerArgs, {
+        execFileSync(process.execPath, wranglerArgs, {
           cwd: SERVER_DIR,
           stdio: "inherit",
         });
