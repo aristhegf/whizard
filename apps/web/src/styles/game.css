@@ -4,6 +4,10 @@
   padding-bottom: calc(24px + env(safe-area-inset-bottom));
 }
 
+.room-page:has(.results) {
+  padding-block: 0 calc(8px + env(safe-area-inset-bottom));
+}
+
 /* Connection badge (a BeUI animated badge): green when connected, gold while reconnecting. */
 .net {
   font-family: var(--body);
@@ -837,8 +841,8 @@ button.choice:disabled {
 
 .results {
   display: grid;
-  gap: 12px;
-  padding-bottom: 16px;
+  gap: 8px;
+  padding-bottom: 8px;
 }
 
 .results-bar .bar-end {
@@ -849,8 +853,8 @@ button.choice:disabled {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 48px;
-  padding-top: 4px;
+  min-height: 44px;
+  padding-top: 2px;
 }
 
 .bar-pill {
@@ -877,32 +881,33 @@ button.choice:disabled {
 
 .results-layout {
   display: grid;
-  gap: 14px;
+  gap: 10px;
 }
 
 .results-main {
   display: grid;
-  gap: 14px;
+  gap: 10px;
   justify-items: center;
 }
 
 .results-head {
   display: grid;
   justify-items: center;
-  gap: 8px;
+  gap: 6px;
   text-align: center;
 }
 
 .results-title {
-  font-size: clamp(1.85rem, 4.2vw, 2.8rem);
+  margin: 0;
+  font-size: clamp(1.55rem, 3.2vw, 2.2rem);
 }
 
 .solo-score {
   display: grid;
   justify-items: center;
-  gap: 4px;
-  width: min(100%, 360px);
-  padding: 16px 24px;
+  gap: 2px;
+  width: min(100%, 340px);
+  padding: 12px 20px;
   text-align: center;
 }
 
@@ -949,7 +954,7 @@ button.choice:disabled {
 
 .big-score {
   font-family: var(--display);
-  font-size: clamp(2.6rem, 6vw, 3.4rem);
+  font-size: clamp(2.1rem, 4.5vw, 2.75rem);
   font-weight: 800;
   line-height: 1;
   color: var(--gold);
@@ -1150,14 +1155,17 @@ button.choice:disabled {
 }
 
 .results-actions {
-  display: grid;
-  gap: 8px;
-  width: min(100%, 360px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  width: min(100%, 480px);
 }
 
 .results-actions .btn {
-  min-height: 46px;
-  font-size: 0.96rem;
+  flex: 1 1 180px;
+  min-height: 44px;
+  font-size: 0.94rem;
 }
 
 @media (min-width: 768px) {
