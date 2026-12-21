@@ -105,6 +105,7 @@ html {
   scroll-padding-top: calc(var(--bar-h, 0px) + 12px);
   scroll-padding-bottom: 7rem;
   background: var(--bg-deep);
+  touch-action: manipulation;
 }
 
 body {
@@ -114,6 +115,17 @@ body {
   background: transparent;
   color: var(--text);
   overflow-x: hidden;
+  touch-action: manipulation;
+}
+
+button,
+a,
+input,
+select,
+textarea,
+[role="button"],
+[role="switch"] {
+  touch-action: manipulation;
 }
 
 /* The Originkit ring field (RingFieldBackdrop) behind every screen, over the glow below, which is
