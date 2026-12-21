@@ -304,6 +304,33 @@ function extractQuestions(text) {
 async function callProvider(provider, category, difficulty, count, avoidPrompts) {
   const promptText = buildPrompt(category, difficulty, count, avoidPrompts);
 
+  if (provider.kind === "mistral") {
+    const res = await fetch("https://api.mistral.ai/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${provider.apiKey}`,
+      },
+      body: JSON.stringify({
+        model: provider.model,
+        temperature: 0.85,
+        max_tokens: 4096,
+        response_format: { type: "json_object" },
+        messages: [
+          {
+            role: "system",
+            content:
+              "You output ONLY valid JSON matching the requested schema. No prose, no markdown fences.",
+          },
+          { role: "user", content: promptText },
+        ],
+      }),
+    });
+    if (!res.ok) throw new Error(`Mistral HTTP ${res.status}: ${(await res.text()).slice(0, 260)}`);
+    const data = await res.json();
+    return extractQuestions(data?.choices?.[0]?.message?.content ?? "");
+  }
+
   if (provider.kind === "groq") {
     const isReasoning = /gpt-oss|qwen3|deepseek-r1/i.test(provider.model);
     const body = {
@@ -371,8 +398,8 @@ async function callProvider(provider, category, difficulty, count, avoidPrompts)
   return extractQuestions(text);
 }
 
-async function pickGroqModel(apiKey) {
-  if (process.env.GROQ_MODEL) return process.env.GROQ_MODEL;
+async function pickGroqModels(apiKey) {
+  if (process.env.GROQ_MODEL) return [process.env.GROQ_MODEL];
   const res = await fetch("https://api.groq.com/openai/v1/models", {
     headers: { Authorization: `Bearer ${apiKey}` },
   });
@@ -384,33 +411,64 @@ async function pickGroqModel(apiKey) {
     .filter(
       (id) =>
         typeof id === "string" &&
-        !/whisper|tts|guard|prompt-guard|safeguard|embed|vision|orpheus|playai/i.test(id),
+        !/whisper|tts|guard|prompt-guard|safeguard|embed|vision|orpheus|playai|compound/i.test(id),
     );
+  // Highest-TPM fast chat models first so rotation stays blazing fast.
   const preferred = [
-    "llama-3.3-70b-versatile",
     "meta-llama/llama-4-scout-17b-16e-instruct",
     "meta-llama/llama-4-maverick-17b-128e-instruct",
-    "openai/gpt-oss-120b",
-    "qwen/qwen3-32b",
     "llama-3.1-8b-instant",
+    "llama-3.3-70b-versatile",
+    "qwen/qwen3-32b",
+    "openai/gpt-oss-120b",
+    "openai/gpt-oss-20b",
   ];
-  for (const name of preferred) {
-    if (ids.includes(name)) return name;
-  }
-  if (ids.length > 0) return ids[0];
+  const ordered = [
+    ...preferred.filter((name) => ids.includes(name)),
+    ...ids.filter((id) => !preferred.includes(id)),
+  ];
+  if (ordered.length > 0) return ordered;
   throw new Error("No active chat models found on your Groq account.");
 }
 
 async function resolveProvider(args) {
+  if (process.env.MISTRAL_API_KEY) {
+    const model = process.env.MISTRAL_MODEL || "mistral-small-latest";
+    return {
+      kind: "mistral",
+      apiKey: process.env.MISTRAL_API_KEY,
+      model,
+      models: [model],
+      modelIndex: 0,
+    };
+  }
   if (process.env.GROQ_API_KEY) {
-    const model = await pickGroqModel(process.env.GROQ_API_KEY);
-    return { kind: "groq", apiKey: process.env.GROQ_API_KEY, model };
+    const models = await pickGroqModels(process.env.GROQ_API_KEY);
+    return {
+      kind: "groq",
+      apiKey: process.env.GROQ_API_KEY,
+      model: models[0],
+      models,
+      modelIndex: 0,
+    };
   }
   if (process.env.OLLAMA_MODEL) {
-    return { kind: "ollama", apiKey: "", model: process.env.OLLAMA_MODEL };
+    return {
+      kind: "ollama",
+      apiKey: "",
+      model: process.env.OLLAMA_MODEL,
+      models: [process.env.OLLAMA_MODEL],
+      modelIndex: 0,
+    };
   }
   if (process.env.GEMINI_API_KEY) {
-    return { kind: "gemini", apiKey: process.env.GEMINI_API_KEY, model: args.model };
+    return {
+      kind: "gemini",
+      apiKey: process.env.GEMINI_API_KEY,
+      model: args.model,
+      models: [args.model],
+      modelIndex: 0,
+    };
   }
   return null;
 }
@@ -445,12 +503,14 @@ async function main() {
   const provider = await resolveProvider(args);
   if (!provider) {
     console.error(
-      "Set one of: GROQ_API_KEY (free at console.groq.com), OLLAMA_MODEL (local), or GEMINI_API_KEY.",
+      "Set one of: MISTRAL_API_KEY (free 1B tok/mo at console.mistral.ai), GROQ_API_KEY (free at console.groq.com), OLLAMA_MODEL, or GEMINI_API_KEY.",
     );
     console.error("Or run `pnpm bank:fetch-free` for free trivia questions with zero API key!");
     process.exit(1);
   }
-  console.log(`Using provider: ${provider.kind} (${provider.model})`);
+  console.log(
+    `Using provider: ${provider.kind} (${provider.models.length > 1 ? `rotating ${provider.models.length} models, starting with ${provider.model}` : provider.model})`,
+  );
 
   const cats = args.category ? [args.category] : Object.keys(CATEGORIES);
   const diffs = args.difficulty ? [args.difficulty] : DIFFICULTIES;
@@ -503,6 +563,13 @@ async function main() {
           }
         } catch (err) {
           const msg = err instanceof Error ? err.message : String(err);
+          if (/HTTP 429/.test(msg) && provider.models.length > 1) {
+            provider.modelIndex = (provider.modelIndex + 1) % provider.models.length;
+            provider.model = provider.models[provider.modelIndex];
+            console.log(`  429 rate-limit -> rotating to ${provider.model}`);
+            await new Promise((r) => setTimeout(r, 800));
+            continue;
+          }
           console.error(`  Batch error: ${msg}`);
           if (/HTTP 401|HTTP 403|HTTP 404/.test(msg)) process.exit(1);
           await new Promise((r) => setTimeout(r, Math.max(4000, args.delay * 2)));
