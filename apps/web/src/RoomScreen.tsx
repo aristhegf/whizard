@@ -1852,28 +1852,36 @@ function InviteDialog({ code, url, onClose }: { code: string; url: string; onClo
           if (event.target === dialog.current) onClose();
         }}
       >
-        <h2 id="invite-title" className="section-title">
-          Invite Friends to <span translate="no">{code}</span>
-        </h2>
-        <QrCode value={url} label="QR code that opens this room" />
-        <p className="dim small center">Scan to join, or send them the link.</p>
-        <ShareLinkButton url={url} />
-        <a
-          className="btn btn-block"
-          href={`https://wa.me/?text=${encodeURIComponent(`Join my Whizard game room (${code})! ${url}`)}`}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Icon name="share" size={20} />
-          Invite on WhatsApp
-        </a>
-        <button className="btn btn-block" onClick={() => setPinging(true)}>
-          <Icon name="bell" size={20} />
-          Ping Friend
-        </button>
-        <div className="dialog-actions">
-          <button className="btn" onClick={onClose}>
-            Close
+        <div className="invite-head">
+          <h2 id="invite-title" className="invite-title">
+            Invite · <span translate="no">{code}</span>
+          </h2>
+          <button
+            type="button"
+            className="icon-btn invite-close"
+            aria-label="Close"
+            onClick={onClose}
+          >
+            <Icon name="close" size={18} />
+          </button>
+        </div>
+        <div className="invite-qr">
+          <QrCode value={url} label="QR code that opens this room" />
+        </div>
+        <div className="invite-actions">
+          <ShareLinkButton url={url} />
+          <a
+            className="btn invite-btn"
+            href={`https://wa.me/?text=${encodeURIComponent(`Join my Whizard game room (${code})! ${url}`)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Icon name="share" size={16} />
+            WhatsApp
+          </a>
+          <button className="btn invite-btn" onClick={() => setPinging(true)}>
+            <Icon name="bell" size={16} />
+            Ping Friend
           </button>
         </div>
       </dialog>

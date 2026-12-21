@@ -1019,17 +1019,68 @@
   transition: none;
 }
 
-/* The invite dialog: the QR code in the middle, the link, and pinging friends. */
+/* The invite dialog: compact, sharp, fits any phone without scrolling. */
 .invite-dialog {
   display: grid;
   justify-items: center;
-  gap: 14px;
-  width: min(calc(92 * var(--lvw)), 420px);
+  gap: 12px;
+  width: min(calc(88 * var(--lvw)), 320px);
+  padding: 16px;
 }
 
-.invite-dialog .stack,
-.invite-dialog .dialog-actions {
+.invite-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   width: 100%;
+}
+
+.invite-title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.08rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.invite-close {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+}
+
+.invite-qr {
+  width: min(148px, 44vw);
+}
+
+.invite-qr .qr,
+.invite-qr svg,
+.invite-qr img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.invite-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.invite-actions > :first-child {
+  grid-column: 1 / -1;
+}
+
+.invite-actions .btn,
+.invite-actions button {
+  min-height: 38px;
+  padding: 6px 10px;
+  font-size: 0.84rem;
+  border-radius: 12px;
 }
 
 /* Ping a friend: the friends, each with Ping, in a dialog that eases in over the invites. */
