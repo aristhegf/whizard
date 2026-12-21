@@ -19,6 +19,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "bank:status": "node scripts/quiz-bank/generate.mjs --status",
+    "bank:fetch-free": "node scripts/quiz-bank/fetch-free.mjs",
     "bank:generate": "node scripts/quiz-bank/generate.mjs",
     "bank:import:local": "node scripts/quiz-bank/import-d1.mjs --local",
     "bank:import:remote": "node scripts/quiz-bank/import-d1.mjs --remote"
