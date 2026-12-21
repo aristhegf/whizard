@@ -1141,19 +1141,25 @@
   --h: clamp(54px, calc(6.8 * var(--lvh)), 68px);
 }
 
-/* The sign hangs over the page rather than sitting in it. Opening one of its settings makes the
-   sign longer and leaves everything else where it is; past the Game Night card its settings
-   scroll inside it. */
-.lobby.wide .lobby-settings {
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
-  z-index: 2;
+/* Right column: Game Settings sign on top, Game Night directly beneath it, both clear of the
+   bottom-right fire reaction button. */
+.lobby.wide .lobby-right {
   grid-row: 2 / -1;
   grid-column: 3 / 4;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, calc(1.6 * var(--lvh)), 16px);
+  min-height: 0;
+  padding-bottom: 62px;
+  z-index: 2;
+}
+
+.lobby.wide .lobby-settings {
+  position: relative;
+  flex: 0 1 auto;
+  min-height: 0;
+  width: 100%;
   grid-template-rows: auto minmax(0, 1fr);
-  max-height: calc(100% - var(--sign-drop) - 116px);
 }
 
 .lobby.wide .lobby-settings .settings-list {
@@ -1165,15 +1171,19 @@
 }
 
 .lobby.wide .lobby-night {
-  grid-area: public;
-  align-self: end;
-  z-index: 1;
+  flex: 0 0 auto;
   min-width: 0;
   transform: rotate(var(--tilt));
 }
 
 .lobby.wide .lobby-night > * {
   margin: 0;
+  border-radius: var(--radius-lg);
+  border: 3px solid var(--wood);
+  background: linear-gradient(180deg, rgb(30 22 46 / 95%), rgb(14 10 26 / 95%));
+  box-shadow:
+    inset 0 0 0 1.5px rgb(255 200 110 / 22%),
+    0 18px 36px rgb(0 0 0 / 45%);
 }
 
 /* The game, and the chat anchored at the bottom-left opening upwards over the column. */
@@ -1186,10 +1196,14 @@
   min-height: 0;
 }
 
-/* The game's card leans the same way as the sign, everything on it with it. */
+/* The game's card leans the same way as the sign, with the matching warm gold-wood frame. */
 .lobby-left .lobby-game {
   margin-right: 8%;
   transform: rotate(var(--tilt));
+  border: 3px solid var(--wood);
+  box-shadow:
+    inset 0 0 0 1.5px rgb(255 200 110 / 22%),
+    0 18px 36px rgb(0 0 0 / 45%);
 }
 
 /* The chat card sits down by the players and opens upwards without stretching the page. */
@@ -1207,6 +1221,11 @@
 .lobby-chat.chat-card {
   display: block;
   padding: 0;
+  border: 3px solid var(--wood);
+  background: linear-gradient(180deg, rgb(30 22 46 / 95%), rgb(14 10 26 / 95%));
+  box-shadow:
+    inset 0 0 0 1.5px rgb(255 200 110 / 22%),
+    0 18px 36px rgb(0 0 0 / 45%);
 }
 
 .chat-head {

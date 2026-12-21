@@ -1602,23 +1602,25 @@ function Lobby({
             {chatCard}
           </aside>
           {hero}
-          <aside className="lobby-settings" id="room-settings">
-            <h2 className="section-title">
-              <Icon name="settings" size={22} />
-              Game Settings
-            </h2>
-            {/* One set of these controls at a time: while the sheet has them, the sign waits. */}
-            {sheet === "settings" ? (
-              <p className="dim small">They’re open in the panel below.</p>
-            ) : (
-              settingsRows
-            )}
-          </aside>
+          <div className="lobby-right">
+            <aside className="lobby-settings" id="room-settings">
+              <h2 className="section-title">
+                <Icon name="settings" size={22} />
+                Game Settings
+              </h2>
+              {/* One set of these controls at a time: while the sheet has them, the sign waits. */}
+              {sheet === "settings" ? (
+                <p className="dim small">They’re open in the panel below.</p>
+              ) : (
+                settingsRows
+              )}
+            </aside>
+            <div className="lobby-night">
+              <GameNightPanel room={room} client={client} isHost={isHost} />
+            </div>
+          </div>
           {players}
           {dock}
-          <div className="lobby-night">
-            <GameNightPanel room={room} client={client} isHost={isHost} />
-          </div>
         </div>
       ) : (
         <div className="lobby compact">
