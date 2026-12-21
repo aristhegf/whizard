@@ -101,7 +101,7 @@
   min-height: 0;
 }
 
-.lobby-hero > :not(.lobby-mascot) {
+.lobby-hero > :not(.lobby-mascot):not(.lobby-toys) {
   position: relative;
   z-index: 1;
 }
@@ -133,7 +133,17 @@
 }
 
 .lobby-hero > .lobby-toys.is-live {
-  opacity: 1;
+  opacity: 0.58;
+}
+
+@keyframes mascot-float {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) translateY(0);
+  }
+  50% {
+    transform: translate(-50%, -50%) translateY(-8px);
+  }
 }
 
 .lobby-toys canvas {
@@ -1205,81 +1215,98 @@
   padding-block: 4px 8px;
 }
 
-/* The title and the code sit a little right of centre, as in the design, which leaves the
-   mascot room on their left. */
-.lobby.wide {
-  --hero-shift: clamp(100px, calc(17.5 * var(--lvw)), 290px);
-}
-
+/* The title, subtitle and code sit centered in front of the animated mascot. */
 .lobby.wide .lobby-hero {
-  padding-left: var(--hero-shift);
+  text-align: center;
 }
 
-/* Slide to Play sits in the middle of the screen. Its column is a little left of the middle,
-   the left column being narrower than the right, and this makes up the difference. */
 .lobby.wide .lobby-dock {
-  padding-left: calc(var(--right) - var(--left));
+  justify-items: center;
 }
 
 .lobby.wide .lobby-mascot {
-  left: calc(-1 * clamp(20px, calc(2.4 * var(--lvw)), 40px));
-  bottom: -4%;
-  height: min(96%, calc(21 * var(--lvw)), 340px);
+  left: 50%;
+  top: 50%;
+  bottom: auto;
+  transform: translate(-50%, -50%);
+  height: min(98%, calc(22 * var(--lvw)), 340px);
+  opacity: 0.42;
 }
 
-/* Narrower screens: one column, the rest in sheets. ------------------------------------------ */
+/* Narrower screens: one screen tall, no scrolling, the rest in sheets. ---------------------- */
 
 .lobby.compact {
   display: grid;
   /* On a tablet the phone layout stays phone-sized, in the middle, rather than stretched wide. */
   width: min(100%, 672px);
+  height: calc(100dvh / var(--z));
+  max-height: calc(100dvh / var(--z));
+  overflow: hidden;
   margin-inline: auto;
-  padding-inline: 16px;
+  padding-inline: 14px;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
-  gap: clamp(8px, calc(1.5 * var(--lvh)), 14px);
+  gap: clamp(6px, calc(1 * var(--lvh)), 12px);
   /* Room under Slide to play: along the very bottom, a sideways swipe belongs to the phone. */
-  padding-bottom: calc(22px + env(safe-area-inset-bottom));
+  padding-bottom: calc(10px + env(safe-area-inset-bottom));
 }
 
 .lobby.compact .room-bar {
-  min-height: 48px;
-  padding-top: 6px;
+  min-height: 44px;
+  padding-top: 4px;
 }
 
-/* The mascot beside the title and the line under it, then the code full width. */
+/* Centered title, subtitle and room code with the animated mascot softly behind them. */
 .lobby.compact .lobby-hero {
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
-    "mascot title"
-    "mascot sub"
-    "code code";
-  justify-items: start;
-  column-gap: 10px;
+    "title"
+    "sub"
+    "code";
+  justify-items: center;
+  text-align: center;
+  gap: 4px;
+  padding-block: 4px 2px;
 }
 
 .lobby.compact .lobby-mascot {
-  position: static;
-  grid-area: mascot;
-  align-self: center;
-  height: clamp(62px, calc(10 * var(--lvh)), 96px);
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  transform: translate(-50%, -50%);
+  height: min(132px, calc(16 * var(--lvh)));
+  opacity: 0.28;
+  z-index: 0;
+  animation: mascot-float 4.5s ease-in-out infinite;
+}
+
+[data-reduce-motion] .lobby.compact .lobby-mascot {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lobby.compact .lobby-mascot {
+    animation: none;
+  }
 }
 
 .lobby.compact .lobby-title {
   grid-area: title;
-  font-size: clamp(1.8rem, min(calc(8.4 * var(--lvw)), calc(5.2 * var(--lvh))), 3rem);
-  transform-origin: left center;
+  font-size: clamp(1.65rem, min(calc(7.6 * var(--lvw)), calc(4.4 * var(--lvh))), 2.6rem);
+  transform-origin: center center;
 }
 
 .lobby.compact .lobby-sub {
   grid-area: sub;
-  font-size: clamp(0.85rem, calc(3.6 * var(--lvw)), 1rem);
+  font-size: clamp(0.78rem, calc(3.2 * var(--lvw)), 0.94rem);
 }
 
 .lobby.compact .lobby-code {
   grid-area: code;
-  justify-self: stretch;
-  width: auto;
+  justify-self: center;
+  width: min(100%, 360px);
+  margin-top: 4px;
+  padding-block: 10px;
 }
 
 /* The spare height goes above the sheet buttons, which sit down by Start and the thumb. The
@@ -1327,8 +1354,8 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
+  gap: 10px;
+  padding: 8px 12px;
   border-radius: var(--radius);
   border: 1.5px solid var(--line-strong);
   background: rgb(20 14 44 / 82%);
@@ -1362,8 +1389,8 @@
 }
 
 .lobby-game-chip .summary-art {
-  width: 46px;
-  height: 46px;
+  width: 40px;
+  height: 40px;
   border-radius: var(--radius-sm);
 }
 
@@ -1375,7 +1402,7 @@
 }
 
 .chip-text .summary-title {
-  font-size: 1.15rem;
+  font-size: 1.05rem;
 }
 
 .chip-text .summary {
@@ -1385,7 +1412,7 @@
 }
 
 .lobby.compact .lobby-players {
-  --face: 60px;
+  --face: clamp(46px, calc(6.8 * var(--lvh)), 58px);
 }
 
 .lobby-sheets {
@@ -1403,17 +1430,17 @@
   gap: 6px;
   min-width: 0;
   padding-inline: 12px;
-  min-height: 46px;
+  min-height: 42px;
   font-family: var(--body);
   font-weight: 700;
 }
 
 /* Clear of the screen's left edge, where a swipe to the right means "back" to the phone. */
 .lobby.compact .slide-play {
-  --h: 64px;
+  --h: clamp(54px, calc(7.4 * var(--lvh)), 62px);
   justify-self: stretch;
   width: auto;
-  margin-inline: 12px;
+  margin-inline: 8px;
 }
 
 .lobby.compact .room-bar .bar-btn {
