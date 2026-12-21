@@ -25,9 +25,11 @@ export function shippedQuestion(id: string): StoredQuestion | undefined {
 /** How long a Worker reuses the admin edits it loaded. Changes reach new games within this. */
 const CACHE_MS = 15_000;
 let cached: { at: number; rows: StoredQuestion[] } | null = null;
+const categoryCache = new Map<string, { at: number; rows: StoredQuestion[] }>();
 
 export function forgetBank() {
   cached = null;
+  categoryCache.clear();
 }
 
 interface CustomRow {
@@ -61,6 +63,47 @@ async function customQuestions(env: Env, now: number): Promise<StoredQuestion[]>
   const rows = results.flatMap((r) => fromRow(r) ?? []);
   cached = { at: now, rows };
   return rows;
+}
+
+async function customQuestionsForCategory(
+  env: Env,
+  category: string,
+  now: number,
+): Promise<StoredQuestion[]> {
+  const hit = categoryCache.get(category);
+  if (hit && now - hit.at < CACHE_MS) return hit.rows;
+  const { results } = await env.DB.prepare("SELECT * FROM custom_questions WHERE category = ?")
+    .bind(category)
+    .all<CustomRow>();
+  const rows = results.flatMap((r) => fromRow(r) ?? []);
+  categoryCache.set(category, { at: now, rows });
+  return rows;
+}
+
+/**
+ * Loads only one quiz category's questions (shipped + D1 additions/edits), so starting a game
+ * stays fast and lightweight even when D1 holds 36,000+ questions across all categories.
+ */
+export async function loadCategoryBank(
+  env: Env,
+  category: string,
+  now = Date.now(),
+): Promise<Bank> {
+  const shippedForCat = QUESTIONS.filter((q) => q.category === category);
+  let custom: StoredQuestion[] = [];
+  try {
+    custom = await customQuestionsForCategory(env, category, now);
+  } catch (error) {
+    console.error("Couldn’t load category questions", error);
+  }
+  const byId = new Map(shippedForCat.map((q) => [q.id, q]));
+  for (const q of custom) byId.set(q.id, q);
+  const customIds = new Set(custom.map((q) => q.id));
+  return {
+    questions: [...byId.values()],
+    find: (id) => byId.get(id),
+    origin: (id) => (!customIds.has(id) ? "bank" : SHIPPED.has(id) ? "edited" : "added"),
+  };
 }
 
 /**

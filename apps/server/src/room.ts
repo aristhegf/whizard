@@ -62,7 +62,7 @@ import {
 } from "@whizard/protocol";
 import type { Env } from "./env";
 import { count, logActivity, recordPlayerDays, sizeBucket } from "./analytics";
-import { loadBank, recordQuestionStats } from "./bank";
+import { loadCategoryBank, recordQuestionStats } from "./bank";
 import {
   blockedTypedText,
   GAME_OFF_MESSAGE,
@@ -673,7 +673,8 @@ export class Room extends DurableObject<Env> {
     const viewers = (before?.players ?? [])
       .filter((p) => connected.has(p.id))
       .flatMap((p) => viewerKey(p) ?? []);
-    const bank = await loadBank(this.env);
+    const isStandardQuiz = request?.kind === "quiz-questions" && !request.bankId;
+    const bank = isStandardQuiz ? await loadCategoryBank(this.env, request.category) : null;
     const history =
       request &&
       (request.kind === "quiz-questions" && request.bankId
@@ -681,12 +682,12 @@ export class Room extends DurableObject<Env> {
         : historyCategory(request));
     const [seen, retired] = await Promise.all([
       history ? loadSeen(this.env, viewers, history) : new Map(),
-      request?.kind === "quiz-questions" && !request.bankId
+      isStandardQuiz && bank
         ? retiredQuestions(this.env, request.category, bank)
         : new Set<string>(),
     ]);
 
-    let bankQuestions = bank.questions;
+    let bankQuestions = bank?.questions ?? [];
     if (request?.kind === "quiz-questions" && request.bankId) {
       const { results } = await this.env.DB.prepare(
         "SELECT id, prompt, choices, explanation, reference FROM user_bank_questions WHERE bank_id = ? ORDER BY position",
