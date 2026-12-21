@@ -122,18 +122,20 @@
 }
 
 /* The 3D layer over the room's header, behind its title and code, reaching a little past it so
-   the blocks circling the mascot aren't clipped. */
+   the blocks circling the mascot aren't clipped, blended softly so the foreground reads crisply. */
 .lobby-hero > .lobby-toys {
   position: absolute;
-  inset: -16px -96px;
+  inset: -32px -120px;
   z-index: 0;
   pointer-events: none;
   opacity: 0;
+  filter: blur(0.5px) saturate(1.08);
+  mask-image: radial-gradient(ellipse 68% 72% at 50% 50%, rgb(0 0 0 / 85%) 25%, transparent 95%);
   transition: opacity 500ms ease;
 }
 
 .lobby-hero > .lobby-toys.is-live {
-  opacity: 0.58;
+  opacity: 0.34;
 }
 
 @keyframes mascot-float {
@@ -180,12 +182,16 @@
   margin: 0;
   font-weight: 700;
   font-size: clamp(0.95rem, min(calc(1.3 * var(--lvw)), calc(2.3 * var(--lvh))), 1.3rem);
-  text-shadow: 0 2px 10px rgb(7 6 29 / 90%);
+  text-shadow:
+    0 2px 12px rgb(7 6 29 / 98%),
+    0 0 24px rgb(7 6 29 / 90%);
 }
 
-/* The code in the plain box the join card uses. */
+/* The code in the plain box the join card uses, frosted slightly so it pops over the mascot. */
 .lobby-code {
   width: min(100%, 420px);
+  background: rgb(14 12 46 / 84%);
+  backdrop-filter: blur(10px);
 }
 
 /* The players: a face and a name each, then empty seats waiting, straight on the page with no
@@ -1252,8 +1258,9 @@
   top: 50%;
   bottom: auto;
   transform: translate(-50%, -50%);
-  height: min(98%, calc(22 * var(--lvw)), 340px);
-  opacity: 0.42;
+  height: min(135%, calc(30 * var(--lvw)), 460px);
+  opacity: 0.28;
+  mask-image: radial-gradient(ellipse 72% 76% at 50% 48%, #000 40%, transparent 96%);
 }
 
 /* Narrower screens: one screen tall, no scrolling, the rest in sheets. ---------------------- */
@@ -1295,10 +1302,11 @@
 .lobby.compact .lobby-mascot {
   position: absolute;
   left: 50%;
-  top: 44%;
+  top: 46%;
   transform: translate(-50%, -50%);
-  height: min(132px, calc(16 * var(--lvh)));
-  opacity: 0.28;
+  height: min(180px, calc(22 * var(--lvh)));
+  opacity: 0.2;
+  mask-image: radial-gradient(ellipse 72% 76% at 50% 48%, #000 38%, transparent 96%);
   z-index: 0;
   animation: mascot-float 4.5s ease-in-out infinite;
 }
