@@ -399,12 +399,13 @@ async function callProvider(provider, category, difficulty, count, avoidPrompts)
 }
 
 async function pickGroqModels(apiKey) {
-  if (process.env.GROQ_MODEL) return [process.env.GROQ_MODEL];
   const res = await fetch("https://api.groq.com/openai/v1/models", {
     headers: { Authorization: `Bearer ${apiKey}` },
   });
-  if (!res.ok)
+  if (!res.ok) {
+    if (process.env.GROQ_MODEL) return [process.env.GROQ_MODEL];
     throw new Error(`Groq models list HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  }
   const data = await res.json();
   const ids = (data?.data ?? [])
     .map((m) => m?.id)
@@ -427,8 +428,27 @@ async function pickGroqModels(apiKey) {
     ...preferred.filter((name) => ids.includes(name)),
     ...ids.filter((id) => !preferred.includes(id)),
   ];
-  if (ordered.length > 0) return ordered;
-  throw new Error("No active chat models found on your Groq account.");
+  if (ordered.length === 0) {
+    throw new Error("No active chat models found on your Groq account.");
+  }
+  const requested = process.env.GROQ_MODEL?.trim();
+  if (requested) {
+    if (ordered.includes(requested)) {
+      return [requested, ...ordered.filter((id) => id !== requested)];
+    }
+    console.warn(
+      `Warning: GROQ_MODEL="${requested}" is not available on your Groq account. Ignoring it and using: ${ordered.join(", ")}`,
+    );
+  }
+  return ordered;
+}
+
+function parseRetryAfterMs(message) {
+  const secMatch = message.match(/try again in\s+(\d+(?:\.\d+)?)\s*s/i);
+  if (secMatch) return Math.ceil(Number(secMatch[1]) * 1000) + 600;
+  const msMatch = message.match(/try again in\s+(\d+(?:\.\d+)?)\s*ms/i);
+  if (msMatch) return Math.ceil(Number(msMatch[1])) + 600;
+  return 15000;
 }
 
 async function resolveProvider(args) {
@@ -440,6 +460,7 @@ async function resolveProvider(args) {
       model,
       models: [model],
       modelIndex: 0,
+      cooldowns: new Map(),
     };
   }
   if (process.env.GROQ_API_KEY) {
@@ -450,6 +471,7 @@ async function resolveProvider(args) {
       model: models[0],
       models,
       modelIndex: 0,
+      cooldowns: new Map(),
     };
   }
   if (process.env.OLLAMA_MODEL) {
@@ -459,6 +481,7 @@ async function resolveProvider(args) {
       model: process.env.OLLAMA_MODEL,
       models: [process.env.OLLAMA_MODEL],
       modelIndex: 0,
+      cooldowns: new Map(),
     };
   }
   if (process.env.GEMINI_API_KEY) {
@@ -468,6 +491,7 @@ async function resolveProvider(args) {
       model: args.model,
       models: [args.model],
       modelIndex: 0,
+      cooldowns: new Map(),
     };
   }
   return null;
@@ -506,10 +530,11 @@ async function main() {
       "Set one of: MISTRAL_API_KEY (free 1B tok/mo at console.mistral.ai), GROQ_API_KEY (free at console.groq.com), OLLAMA_MODEL, or GEMINI_API_KEY.",
     );
     console.error("Or run `pnpm bank:fetch-free` for free trivia questions with zero API key!");
-    process.exit(1);
+    process.exitCode = 1;
+    return;
   }
   console.log(
-    `Using provider: ${provider.kind} (${provider.models.length > 1 ? `rotating ${provider.models.length} models, starting with ${provider.model}` : provider.model})`,
+    `Using provider: ${provider.kind} (${provider.models.length > 1 ? `rotating ${provider.models.length} models: ${provider.models.join(", ")}` : provider.model})`,
   );
 
   const cats = args.category ? [args.category] : Object.keys(CATEGORIES);
@@ -518,7 +543,8 @@ async function main() {
   for (const cat of cats) {
     if (!CATEGORIES[cat]) {
       console.error(`Unknown category: ${cat}`);
-      process.exit(1);
+      process.exitCode = 1;
+      return;
     }
     const shipped = loadShipped(cat);
     const generated = loadGenerated(cat);
@@ -528,7 +554,8 @@ async function main() {
     for (const diff of diffs) {
       if (!DIFFICULTIES.includes(diff)) {
         console.error(`Unknown difficulty: ${diff}`);
-        process.exit(1);
+        process.exitCode = 1;
+        return;
       }
       let have = all.filter((q) => q.difficulty === diff).length;
       console.log(`\n[${cat} · ${diff}] starting at ${have}/${args.target}`);
@@ -563,15 +590,62 @@ async function main() {
           }
         } catch (err) {
           const msg = err instanceof Error ? err.message : String(err);
-          if (/HTTP 429/.test(msg) && provider.models.length > 1) {
-            provider.modelIndex = (provider.modelIndex + 1) % provider.models.length;
+          if (/HTTP 429/.test(msg)) {
+            const waitMs = parseRetryAfterMs(msg);
+            const now = Date.now();
+            provider.cooldowns.set(provider.model, now + waitMs);
+            let nextIdx = -1;
+            for (let offset = 1; offset <= provider.models.length; offset++) {
+              const idx = (provider.modelIndex + offset) % provider.models.length;
+              const candidate = provider.models[idx];
+              if ((provider.cooldowns.get(candidate) ?? 0) <= now) {
+                nextIdx = idx;
+                break;
+              }
+            }
+            if (nextIdx !== -1 && provider.models[nextIdx] !== provider.model) {
+              provider.modelIndex = nextIdx;
+              provider.model = provider.models[nextIdx];
+              console.log(`  429 rate-limit -> rotating to ${provider.model}`);
+              await new Promise((r) => setTimeout(r, 500));
+            } else {
+              let bestIdx = provider.modelIndex;
+              let earliest = Infinity;
+              for (let i = 0; i < provider.models.length; i++) {
+                const until = provider.cooldowns.get(provider.models[i]) ?? 0;
+                if (until < earliest) {
+                  earliest = until;
+                  bestIdx = i;
+                }
+              }
+              provider.modelIndex = bestIdx;
+              provider.model = provider.models[bestIdx];
+              const sleepMs = Math.max(1000, earliest - Date.now());
+              console.log(
+                `  429 rate-limit -> waiting ${(sleepMs / 1000).toFixed(1)}s for ${provider.model}`,
+              );
+              await new Promise((r) => setTimeout(r, sleepMs));
+            }
+            continue;
+          }
+          if (
+            /HTTP 404|model_not_found|model_decommissioned/i.test(msg) &&
+            provider.models.length > 1
+          ) {
+            const bad = provider.model;
+            provider.models = provider.models.filter((m) => m !== bad);
+            provider.modelIndex = provider.modelIndex % provider.models.length;
             provider.model = provider.models[provider.modelIndex];
-            console.log(`  429 rate-limit -> rotating to ${provider.model}`);
-            await new Promise((r) => setTimeout(r, 800));
+            console.warn(
+              `  Model "${bad}" unavailable -> dropping it and switching to ${provider.model}`,
+            );
             continue;
           }
           console.error(`  Batch error: ${msg}`);
-          if (/HTTP 401|HTTP 403|HTTP 404/.test(msg)) process.exit(1);
+          if (/HTTP 401|HTTP 403|HTTP 404/.test(msg)) {
+            process.exitCode = 1;
+            return;
+          }
           await new Promise((r) => setTimeout(r, Math.max(4000, args.delay * 2)));
         }
         if (have < args.target && args.delay > 0) {
@@ -586,5 +660,5 @@ async function main() {
 
 main().catch((err) => {
   console.error(err);
-  process.exit(1);
+  process.exitCode = 1;
 });
