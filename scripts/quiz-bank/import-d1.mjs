@@ -21,14 +21,29 @@ const SERVER_DIR = path.join(ROOT, "apps/server");
 const CHUNK_SIZE = 250;
 
 function parseArgs() {
-  const args = { remote: false, category: null, dryRun: false };
+  const args = { remote: false, category: null, dryRun: false, config: null };
   for (const raw of process.argv.slice(2)) {
     if (raw === "--remote") args.remote = true;
     else if (raw === "--local") args.remote = false;
     else if (raw === "--dry-run") args.dryRun = true;
     else if (raw.startsWith("--category=")) args.category = raw.slice("--category=".length);
+    else if (raw.startsWith("--config=")) args.config = raw.slice("--config=".length);
   }
   return args;
+}
+
+function resolveRemoteConfig(explicit) {
+  if (explicit) return explicit;
+  const localCfg = path.join(SERVER_DIR, "wrangler.jsonc");
+  const raw = fs.existsSync(localCfg) ? fs.readFileSync(localCfg, "utf8") : "";
+  if (!raw.includes("00000000-0000-0000-0000-000000000000")) return null;
+  // In a sibling git worktree, check the primary checkout's wrangler.jsonc (read-only).
+  const sibling = path.resolve(ROOT, "../whizard/apps/server/wrangler.jsonc");
+  if (fs.existsSync(sibling)) {
+    const sibRaw = fs.readFileSync(sibling, "utf8");
+    if (!sibRaw.includes("00000000-0000-0000-0000-000000000000")) return sibling;
+  }
+  return null;
 }
 
 const sqlStr = (value) => (value == null ? "NULL" : `'${String(value).replace(/'/g, "''")}'`);
@@ -87,12 +102,14 @@ function main() {
 
       if (!args.dryRun) {
         const wranglerJs = path.join(SERVER_DIR, "node_modules/wrangler/bin/wrangler.js");
+        const remoteConfig = args.remote ? resolveRemoteConfig(args.config) : null;
         const wranglerArgs = [
           wranglerJs,
           "d1",
           "execute",
           "DB",
           "--yes",
+          ...(remoteConfig ? ["--config", remoteConfig] : []),
           args.remote ? "--remote" : "--local",
           ...(args.remote ? [] : ["--persist-to", "../web/.wrangler/state"]),
           "--file",
