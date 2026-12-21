@@ -239,7 +239,7 @@ function buildDeduper(existing) {
   return { isDup, add };
 }
 
-async function callGemini(apiKey, model, category, difficulty, count, avoidPrompts) {
+function buildPrompt(category, difficulty, count, avoidPrompts) {
   const meta = CATEGORIES[category];
   const refRule = meta.needsRef
     ? `- EVERY question MUST include a real, accurate "reference" (e.g. "Genesis 6:14" or "Al-Baqarah 2:127").`
@@ -249,7 +249,7 @@ async function callGemini(apiKey, model, category, difficulty, count, avoidPromp
     .map((p) => `- ${p}`)
     .join("\n");
 
-  const promptText = `Generate ${count} brand-new, 100% factually certain multiple-choice trivia questions for Whizard.
+  return `Generate ${count} brand-new, 100% factually certain multiple-choice trivia questions for Whizard.
 Category: ${meta.name} (${category})
 Difficulty: ${difficulty} (${
     difficulty === "easy"
@@ -262,13 +262,60 @@ Cover diverse subtopics: ${meta.cover}.
 STRICTLY AVOID: ${meta.avoid}.
 
 Format rules (EVERY rule is validated automatically):
-- Return ONLY a JSON array of objects, each with: "topic" (1-3 words), "prompt" (<= 115 chars), "choices" (array of 4 strings, each <= 38 chars; index 0 MUST be the correct answer; all 4 plausible & same type; NO "All of the above"), "explanation" (1 plain sentence, <= 155 chars)${meta.needsRef ? ', "reference"' : ""}.
+- Return ONLY a JSON object {"questions": [...]} where each item has: "topic" (1-3 words), "prompt" (<= 115 chars), "choices" (array of 4 strings, each <= 38 chars; index 0 MUST be the correct answer; all 4 plausible & same type; NO "All of the above"), "explanation" (1 plain sentence, <= 155 chars)${meta.needsRef ? ', "reference"' : ""}.
 - The correct answer word/phrase MUST NOT appear inside the prompt.
 - Every question must test a distinct fact — never repeat or rephrase any of these existing prompts:
 ${sampleAvoid || "(none yet)"}
 ${refRule}`;
+}
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+function extractQuestions(text) {
+  const parsed = JSON.parse(text);
+  if (Array.isArray(parsed)) return parsed;
+  if (parsed && Array.isArray(parsed.questions)) return parsed.questions;
+  return [];
+}
+
+async function callProvider(provider, category, difficulty, count, avoidPrompts) {
+  const promptText = buildPrompt(category, difficulty, count, avoidPrompts);
+
+  if (provider.kind === "groq") {
+    const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${provider.apiKey}`,
+      },
+      body: JSON.stringify({
+        model: provider.model,
+        temperature: 0.9,
+        response_format: { type: "json_object" },
+        messages: [{ role: "user", content: promptText }],
+      }),
+    });
+    if (!res.ok) throw new Error(`Groq HTTP ${res.status}: ${(await res.text()).slice(0, 260)}`);
+    const data = await res.json();
+    return extractQuestions(data?.choices?.[0]?.message?.content ?? "{}");
+  }
+
+  if (provider.kind === "ollama") {
+    const host = process.env.OLLAMA_HOST || "http://127.0.0.1:11434";
+    const res = await fetch(`${host}/api/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: provider.model,
+        stream: false,
+        format: "json",
+        messages: [{ role: "user", content: promptText }],
+      }),
+    });
+    if (!res.ok) throw new Error(`Ollama HTTP ${res.status}: ${(await res.text()).slice(0, 260)}`);
+    const data = await res.json();
+    return extractQuestions(data?.message?.content ?? "{}");
+  }
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(provider.model)}:generateContent?key=${encodeURIComponent(provider.apiKey)}`;
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -285,9 +332,25 @@ ${refRule}`;
     throw new Error(`Gemini HTTP ${res.status}: ${body.slice(0, 300)}`);
   }
   const data = await res.json();
-  const text = data?.candidates?.[0]?.content?.parts?.[0]?.text ?? "[]";
-  const parsed = JSON.parse(text);
-  return Array.isArray(parsed) ? parsed : [];
+  const text = data?.candidates?.[0]?.content?.parts?.[0]?.text ?? "{}";
+  return extractQuestions(text);
+}
+
+function resolveProvider(args) {
+  if (process.env.GROQ_API_KEY) {
+    return {
+      kind: "groq",
+      apiKey: process.env.GROQ_API_KEY,
+      model: process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
+    };
+  }
+  if (process.env.OLLAMA_MODEL) {
+    return { kind: "ollama", apiKey: "", model: process.env.OLLAMA_MODEL };
+  }
+  if (process.env.GEMINI_API_KEY) {
+    return { kind: "gemini", apiKey: process.env.GEMINI_API_KEY, model: args.model };
+  }
+  return null;
 }
 
 function printStatus(target) {
@@ -317,14 +380,15 @@ async function main() {
     return;
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    console.error("Missing GEMINI_API_KEY environment variable.");
+  const provider = resolveProvider(args);
+  if (!provider) {
     console.error(
-      "Example: $env:GEMINI_API_KEY='your-key'; pnpm bank:generate -- --category=bible --difficulty=easy",
+      "Set one of: GROQ_API_KEY (free at console.groq.com), OLLAMA_MODEL (local), or GEMINI_API_KEY.",
     );
+    console.error("Or run `pnpm bank:fetch-free` for free trivia questions with zero API key!");
     process.exit(1);
   }
+  console.log(`Using provider: ${provider.kind} (${provider.model})`);
 
   const cats = args.category ? [args.category] : Object.keys(CATEGORIES);
   const diffs = args.difficulty ? [args.difficulty] : DIFFICULTIES;
@@ -352,7 +416,7 @@ async function main() {
         const need = Math.min(args.batch, args.target - have);
         const avoid = all.filter((q) => q.difficulty === diff).map((q) => q.prompt);
         try {
-          const rawBatch = await callGemini(apiKey, args.model, cat, diff, need + 8, avoid);
+          const rawBatch = await callProvider(provider, cat, diff, need + 8, avoid);
           const accepted = [];
           for (const raw of rawBatch) {
             if (have + accepted.length >= args.target) break;
