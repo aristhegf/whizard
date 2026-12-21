@@ -30,7 +30,7 @@ import {
 import { setReduceMotion, useReduceMotionSetting } from "./display";
 import { disablePings, enablePings, localTimeZone, pingSupport, pingsOnThisDevice } from "./pings";
 import { linkTo, navigate } from "./router";
-import { setMuted, useMuted } from "./sounds";
+import { setMusicEnabled, setMuted, useMusicEnabled, useMuted } from "./sounds";
 import { Avatar } from "./ui/Avatar";
 import { AvatarPicker } from "./ui/AvatarPicker";
 import { GoogleLogo } from "./ui/GoogleButton";
@@ -330,6 +330,7 @@ function AvatarSetting({ user }: { user: AccountUser }) {
 /** The same settings as the Settings dialog, which guests and games use. */
 function PlayingSettings({ user }: { user: AccountUser }) {
   const muted = useMuted();
+  const music = useMusicEnabled();
   const reduceMotion = useReduceMotionSetting();
   const { busy, save } = useAccountSetting();
   return (
@@ -339,6 +340,20 @@ function PlayingSettings({ user }: { user: AccountUser }) {
         nameId="pref-sound"
         control={
           <Switch checked={!muted} onChange={(on) => setMuted(!on)} labelledBy="pref-sound" />
+        }
+      />
+      <Row
+        name="Music"
+        nameId="pref-music"
+        control={
+          <Switch
+            checked={music && !muted}
+            onChange={(on) => {
+              if (on && muted) setMuted(false);
+              setMusicEnabled(on);
+            }}
+            labelledBy="pref-music"
+          />
         }
       />
       <Row

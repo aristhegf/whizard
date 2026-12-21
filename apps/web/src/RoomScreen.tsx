@@ -205,7 +205,7 @@ import { RoomGlow } from "./ui/RoomGlow";
 import { QrCode } from "./ui/QrCode";
 import { usePrefersStill } from "./display";
 import { reportInvite } from "./presence";
-import { play } from "./sounds";
+import { play, setMusicMode } from "./sounds";
 import { topicName } from "./topics";
 import { SettingsButton } from "./ui/SettingsDialog";
 import { SlideToPlay } from "./ui/SlideToPlay";
@@ -217,6 +217,30 @@ export function RoomScreen({ code }: { code: string }) {
   useRoomToasts(state, notices);
   // For what needs a yes first: quitting a game in progress, leaving a room with others.
   const ask = useConfirm();
+
+  // Adaptive lightweight synth music: cozy groove in the lobby, upbeat pulse during games.
+  const roomPhase = state.room?.phase ?? null;
+  useEffect(() => {
+    if (roomPhase === "lobby") setMusicMode("lobby");
+    else if (roomPhase === "playing") setMusicMode("game");
+    else setMusicMode("off");
+    return () => setMusicMode("off");
+  }, [roomPhase]);
+
+  // Subtle droplet ping when another player sends a Room Chat message.
+  const lastChatId = useRef<string | null>(null);
+  useEffect(() => {
+    const newest = state.room?.chat.at(-1);
+    if (!newest) return;
+    if (
+      lastChatId.current !== null &&
+      newest.id !== lastChatId.current &&
+      newest.playerId !== state.playerId
+    ) {
+      play("chat");
+    }
+    lastChatId.current = newest.id;
+  }, [state.room?.chat, state.playerId]);
 
   if (state.fatal) return <Notice message={state.fatal} />;
 
