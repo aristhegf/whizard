@@ -257,11 +257,7 @@ export function DailyPage() {
             <Icon name="bolt" size={14} />
             {daily ? `Daily Challenge #${daily.dayNumber}` : "Daily Challenge"}
           </span>
-          <h1 className="daily-title">Crack today’s 5 Emoji Puzzles</h1>
-          <p className="daily-sub">
-            Same five puzzles for everyone today. Keep your streak alive and drop your grid in the
-            group chat.
-          </p>
+          <h1 className="daily-title">Today’s 5 Emoji Puzzles</h1>
           {saved && saved.streak > 0 && (
             <div className="daily-streak-row">
               <span className="daily-streak-pill">

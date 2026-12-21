@@ -1,12 +1,12 @@
 /* Whizard Daily Challenge (/daily) */
 
 .daily-shell {
-  max-width: 620px;
+  max-width: 540px;
   margin: 0 auto;
-  padding: 20px 16px 64px;
+  padding: 6px 14px 12px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 10px;
 }
 
 .daily-head {
@@ -14,13 +14,13 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
 }
 
 .daily-title {
-  margin: 4px 0 0;
+  margin: 0;
   font-family: var(--poster, inherit);
-  font-size: clamp(1.75rem, 4.5vw, 2.4rem);
+  font-size: clamp(1.35rem, 3.2vw, 1.8rem);
   line-height: 1.08;
 }
 
@@ -59,20 +59,20 @@
 .daily-dots {
   display: flex;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
 .daily-dot {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
   display: grid;
   place-items: center;
   font-weight: 800;
-  font-size: 0.88rem;
+  font-size: 0.8rem;
   background: rgb(255 255 255 / 8%);
   border: 1px solid rgb(255 255 255 / 14%);
   color: rgb(255 255 255 / 60%);
@@ -103,10 +103,10 @@
 }
 
 .daily-card {
-  padding: 24px 20px;
+  padding: 16px 16px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 12px;
 }
 
 .daily-card.shake {
@@ -149,21 +149,23 @@
 }
 
 .daily-emojis {
-  margin: 8px 0;
+  margin: 2px 0;
   text-align: center;
-  font-size: clamp(2.8rem, 9vw, 4.2rem);
-  line-height: 1.2;
+  font-size: clamp(2.3rem, 7vw, 3.3rem);
+  line-height: 1.15;
   letter-spacing: 0.08em;
 }
 
 .daily-choices {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 8px;
 }
 
 .daily-choice {
-  padding: 14px 12px;
+  padding: 10px 10px;
+  min-height: 42px;
+  font-size: 0.92rem;
   font-weight: 700;
   text-align: center;
 }
@@ -222,29 +224,32 @@
 
 .daily-grid {
   margin: 0;
-  font-size: 2rem;
+  font-size: 1.55rem;
   letter-spacing: 0.12em;
 }
 
 .daily-score {
   margin: 0;
-  font-size: 1.6rem;
+  font-size: 1.35rem;
 }
 
 .daily-share-actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .daily-recap {
   list-style: none;
-  margin: 8px 0 0;
+  margin: 4px 0 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
+  max-height: 170px;
+  overflow-y: auto;
+  scrollbar-width: thin;
   text-align: left;
 }
 
