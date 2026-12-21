@@ -210,12 +210,13 @@ function cluesAt(state: MindReaderState, now: number): number {
 
 function beginRound(state: MindReaderState, round: number, startsAt: number): MindReaderState {
   const clueMs = clueMsOf(state);
+  const first = round === 0;
   return {
     ...state,
     round,
-    phase: "countdown",
+    phase: first ? "countdown" : "clues",
     startsAt,
-    shown: 0,
+    shown: first ? 0 : 1,
     // Clues 1 to 4 a window each, the last one two.
     endsAt: startsAt + (MIND_READER_CLUES + 1) * clueMs,
     resultEndsAt: null,
@@ -512,7 +513,7 @@ export const mindReaderGame: GameModule<
     if (state.resultEndsAt === null || now < state.resultEndsAt) return state;
     const next = state.round + 1;
     if (next >= state.secrets.length) return { ...state, finishedAt: now, resultEndsAt: null };
-    return beginRound(state, next, now + MIND_READER_COUNTDOWN_MS);
+    return beginRound(state, next, now);
   },
 
   nextWakeAt(state) {

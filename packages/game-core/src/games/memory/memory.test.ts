@@ -187,9 +187,9 @@ describe("memory", () => {
     expect(answered.phase).toBe("result");
     expect(memoryGame.nextWakeAt(answered)).toBe(answered.resultEndsAt);
     const paused = tick(answered, answered.resultEndsAt!);
-    expect(paused.phase).toBe("countdown");
+    expect(paused.phase).toBe("reveal");
     expect(paused.round).toBe(1);
-    expect(paused.roundStartsAt).toBe(answered.resultEndsAt! + MEMORY_RESULT_MS);
+    expect(paused.roundStartsAt).toBe(answered.resultEndsAt!);
   });
 
   it("scores a right answer more the faster it is, and nothing for a wrong one", () => {

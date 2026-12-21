@@ -232,7 +232,9 @@ function nextSubject(state: HowWellState, round: number): HowWellPlayer {
 
 function beginRound(state: HowWellState, round: number, now: number): HowWellState {
   const subject = nextSubject(state, round);
-  const answerStartsAt = now + HOW_WELL_INTRO_MS;
+  // Only show the 3-second countdown before the first round; later rounds open straight away.
+  const first = round === 0;
+  const answerStartsAt = first ? now + HOW_WELL_INTRO_MS : now;
   return {
     ...state,
     history: [
@@ -246,7 +248,7 @@ function beginRound(state: HowWellState, round: number, now: number): HowWellSta
         points: {},
       },
     ],
-    phase: "intro",
+    phase: first ? "intro" : "answer",
     answerStartsAt,
     answerEndsAt: answerStartsAt + state.settings.answerSeconds * 1000,
     revealEndsAt: null,

@@ -273,7 +273,7 @@ describe("whose eyes", () => {
     expect(JSON.stringify(viewOf(state, "bo"))).not.toContain("/photo/0.webp");
     expect(state.revealEndsAt).toBe(state.answerEndsAt + WHOSE_EYES_RESULT_MS);
     state = tick(state, state.revealEndsAt!);
-    expect(viewOf(state, "ada").stage.kind).toBe("intro");
+    expect(viewOf(state, "ada").stage.kind).toBe("answer");
   });
 
   it("shows every face, and how each went, once the game is over", () => {

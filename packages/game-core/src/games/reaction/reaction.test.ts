@@ -422,10 +422,10 @@ describe("reaction", () => {
     // Too early: still showing the times.
     expect(tick(state, resultEndsAt - 1).phase).toBe("result");
     const next = tick(state, resultEndsAt);
-    expect(next.phase).toBe("countdown");
+    expect(next.phase).toBe("wait");
     expect(next.round).toBe(1);
-    expect(next.roundStartsAt).toBe(resultEndsAt + REACTION_COUNTDOWN_MS);
-    expect(viewOf(next, "ada").stage).toMatchObject({ kind: "countdown", round: 1 });
+    expect(next.roundStartsAt).toBe(resultEndsAt);
+    expect(viewOf(next, "ada").stage).toMatchObject({ kind: "wait", round: 1 });
   });
 
   it("says where a late joiner stands, and brings them in next round", () => {

@@ -304,10 +304,11 @@ function startResult(state: ReactionState, at: number): ReactionState {
 /** The round's countdown starts at `startsAt`, with its wait and window worked out. */
 function beginRound(state: ReactionState, round: number, startsAt: number): ReactionState {
   const delay = state.delays[round] ?? WAIT_MIN_MS;
+  const first = round === 0;
   return {
     ...state,
     round,
-    phase: "countdown",
+    phase: first ? "countdown" : "wait",
     roundStartsAt: startsAt,
     signalAt: startsAt + delay,
     roundEndsAt: startsAt + delay + windowMsOf(state) + ARRIVAL_GRACE_MS,
@@ -618,7 +619,7 @@ export const reactionGame: GameModule<
     if (state.resultEndsAt === null || now < state.resultEndsAt) return state;
     const next = state.round + 1;
     if (next >= state.settings.rounds) return { ...state, finishedAt: now, resultEndsAt: null };
-    return beginRound(state, next, now + REACTION_COUNTDOWN_MS);
+    return beginRound(state, next, now);
   },
 
   nextWakeAt(state) {

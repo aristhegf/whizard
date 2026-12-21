@@ -337,7 +337,7 @@ describe("answering", () => {
     s = act(s, "bo", 0);
     expect(tick(s, s.revealEndsAt! - 1).phase).toBe("reveal");
     s = next(s);
-    expect(s.phase).toBe("intro");
+    expect(s.phase).toBe("answer");
     expect(s.history).toHaveLength(2);
     const { state } = playAll(s);
     expect(howWellGame.isFinished(state)).toBe(true);
@@ -462,7 +462,7 @@ describe("void rounds", () => {
       answer: null,
     });
     s = next(s);
-    expect(s.phase).toBe("intro");
+    expect(s.phase).toBe("answer");
     expect(subjectOf(s)).toBe("bo");
   });
 
@@ -538,7 +538,7 @@ describe("leaving and joining", () => {
     expect(s.phase).toBe("reveal");
     expect(viewOf(s, "di").stage).toMatchObject({ kind: "reveal", role: "spectator" });
     s = next(s);
-    expect(viewOf(s, "di").stage).toMatchObject({ kind: "intro", role: "guesser" });
+    expect(viewOf(s, "di").stage).toMatchObject({ kind: "answer", role: "guesser" });
   });
 
   it("someone coming back mid-round can still answer it", () => {
