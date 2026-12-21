@@ -45,28 +45,27 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
       }}
     >
       <header className="settings-head">
-        <span className="settings-badge" aria-hidden="true">
-          <Icon name="settings" size={22} />
-        </span>
-        <div>
-          <h2 id="settings-dialog-title" className="section-title">
-            Settings
-          </h2>
-          <p className="dim small">
-            Sound and motion stay on this device. Your quiz choices follow your account.
-          </p>
-        </div>
+        <h2 id="settings-dialog-title" className="settings-title">
+          Settings
+        </h2>
+        <button
+          type="button"
+          className="icon-btn settings-close"
+          aria-label="Close"
+          onClick={onClose}
+        >
+          <Icon name="close" size={18} />
+        </button>
       </header>
       <section className="settings-card" aria-labelledby="sound-display-title">
         <h3 id="sound-display-title" className="settings-group">
-          Sound &amp; display
+          Audio &amp; Display
         </h3>
         <div className="settings-rows">
           <Toggle
             id="setting-sound"
             icon={muted ? "muted" : "sound"}
             label="Sound"
-            hint="Game sounds and effects"
             checked={!muted}
             onChange={(on) => setMuted(!on)}
           />
@@ -74,7 +73,6 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
             id="setting-music"
             icon="sound"
             label="Music"
-            hint="Lightweight lobby & game music"
             checked={music && !muted}
             onChange={(on) => {
               if (on && muted) setMuted(false);
@@ -85,7 +83,6 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
             id="setting-reduce-motion"
             icon="bolt"
             label="Reduce animations"
-            hint="Keep movement on screen to a minimum"
             checked={reduceMotion}
             onChange={setReduceMotion}
           />
@@ -110,8 +107,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
             >
               Sign in
             </a>{" "}
-            to choose when you see the explanations, and how quickly the next question comes after
-            you answer.
+            for quiz pacing &amp; explanations.
           </p>
         )}
       </section>
@@ -132,7 +128,6 @@ function GameSettings({ user }: { user: AccountUser }) {
       <Choice
         id="setting-explanations"
         label="Explanations"
-        hint="After each question is for solo games. With friends, they wait for the results."
         options={EXPLANATION_CHOICES}
         value={user.showExplanations}
         disabled={busy}
@@ -140,12 +135,7 @@ function GameSettings({ user }: { user: AccountUser }) {
       />
       <Choice
         id="setting-pause"
-        label="After you answer"
-        hint={
-          user.pauseAfterAnswer
-            ? "The result waits 3 seconds, with Skip — long enough to read an explanation."
-            : "The next question comes the moment you answer. Explanations wait for the review at the end."
-        }
+        label="After answer"
         options={AFTER_ANSWER_CHOICES}
         value={user.pauseAfterAnswer}
         disabled={busy}
@@ -158,7 +148,6 @@ function GameSettings({ user }: { user: AccountUser }) {
 function Choice({
   id,
   label,
-  hint,
   options,
   value,
   disabled,
@@ -166,7 +155,6 @@ function Choice({
 }: {
   id: string;
   label: string;
-  hint: string;
   options: readonly (readonly [string, boolean])[];
   value: boolean;
   disabled: boolean;
@@ -184,7 +172,6 @@ function Choice({
         disabled={disabled}
         onPick={onPick}
       />
-      <span className="dim small">{hint}</span>
     </div>
   );
 }
@@ -193,23 +180,20 @@ function Toggle({
   id,
   icon,
   label,
-  hint,
   checked,
   onChange,
 }: {
   id: string;
   icon: IconName;
   label: string;
-  hint: string;
   checked: boolean;
   onChange: (checked: boolean) => void;
 }) {
   return (
     <div className="setting-row toggle-row">
-      <Icon name={icon} size={20} />
-      <span className="toggle-text">
-        <span id={`${id}-label`}>{label}</span>
-        <span className="dim small">{hint}</span>
+      <Icon name={icon} size={17} />
+      <span className="toggle-text" id={`${id}-label`}>
+        {label}
       </span>
       <Switch checked={checked} onChange={onChange} labelledBy={`${id}-label`} />
     </div>
