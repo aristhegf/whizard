@@ -3,28 +3,29 @@
 .rooms-shell {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 20px 16px 64px;
+  padding: 10px 16px 28px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 12px;
 }
 
 .rooms-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 10px;
 }
 
 .rooms-title {
   margin: 0;
-  font-size: clamp(1.9rem, 4.5vw, 2.7rem);
+  font-size: clamp(1.5rem, 3.2vw, 2.1rem);
   line-height: 1.05;
 }
 
 .rooms-sub {
-  margin: 6px 0 0;
+  margin: 3px 0 0;
+  font-size: 0.88rem;
   color: var(--muted, rgb(255 255 255 / 72%));
   max-width: 52ch;
 }
@@ -38,19 +39,19 @@
 .rooms-filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
 }
 
 .rooms-chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 7px 13px;
+  gap: 5px;
+  padding: 5px 11px;
   border-radius: 999px;
   border: 1px solid var(--line, rgb(255 255 255 / 15%));
   background: rgb(255 255 255 / 6%);
   color: #fff;
-  font-size: 0.86rem;
+  font-size: 0.8rem;
   font-weight: 700;
   cursor: pointer;
   transition:
@@ -65,17 +66,17 @@
 }
 
 .rooms-empty {
-  padding: 40px 24px;
+  padding: 24px 18px;
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .rooms-empty h2 {
   margin: 0;
-  font-size: 1.3rem;
+  font-size: 1.15rem;
 }
 
 .rooms-grid {
