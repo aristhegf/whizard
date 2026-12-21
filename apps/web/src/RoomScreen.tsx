@@ -1252,6 +1252,9 @@ function Lobby({
         <Icon name="users" size={20} />
         <span className="setting-label">
           <span id="settings-public-label">Make Public</span>
+          <InfoTip label="About Make Public">
+            When on, anyone on Whizard can find and join this room from Open Rooms.
+          </InfoTip>
         </span>
         <button
           className="switch"
@@ -1477,26 +1480,6 @@ function Lobby({
     </Expandable>
   );
 
-  const makePublic = (
-    <div className="lobby-public">
-      <Icon name="users" size={26} />
-      <span className="setting-label">
-        <span id="public-label">Make Public</span>
-        <InfoTip label="About Make Public">
-          When on, anyone on Whizard can find and join this room from Open Rooms.
-        </InfoTip>
-      </span>
-      <button
-        className="switch"
-        role="switch"
-        aria-checked={room.settings.isPublic}
-        aria-labelledby="public-label"
-        disabled={!isHost}
-        onClick={() => client.configureRoom({ isPublic: !room.settings.isPublic })}
-      />
-    </div>
-  );
-
   // Choosing a game doesn't end at the game: it goes on to its settings, by way of the topics
   // for the quiz, so the host sets it up there and then.
   const pickGame = (next: string) => {
@@ -1604,7 +1587,6 @@ function Lobby({
           </aside>
           {players}
           {dock}
-          {makePublic}
         </div>
       ) : (
         <div className="lobby compact">
