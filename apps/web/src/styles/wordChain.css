@@ -192,8 +192,12 @@
 
 .chain-final-words {
   margin: 0;
-  line-height: 1.6;
+  max-height: 76px;
+  overflow-y: auto;
+  font-size: 0.9rem;
+  line-height: 1.45;
   overflow-wrap: anywhere;
+  scrollbar-width: thin;
 }
 
 @media (max-height: 700px) {
