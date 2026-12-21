@@ -23,6 +23,7 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
+import { useAccount } from "../../account";
 import { CATALOG } from "../../catalog";
 import { AddFromGame } from "../../FriendsScreen";
 import type { RoomClient, RoomSnapshot } from "../../roomClient";
@@ -65,8 +66,9 @@ type Stage<K extends string> = Extract<
   { kind: K }
 >;
 
-/** How long a result shows before the next round, unless the player moves on sooner. */
-const RESULT_MS = 1600;
+/** Wait 3s when the player's pause setting is on; otherwise 0.75s to show the answered round. */
+const PAUSED_RESULT_MS = 3000;
+const QUICK_RESULT_MS = 750;
 
 interface Props {
   view: AnyView;
@@ -628,13 +630,17 @@ export const VERDICT_TONES: Record<RoundOutcome, VerdictTone> = {
 
 function Result({ context, stage }: { context: Context; stage: Stage<"result"> }) {
   const { view, client } = context;
+  const account = useAccount();
+  const user = account.status === "ready" ? account.user : null;
+  const paused = user ? user.pauseAfterAnswer : false;
   const sent = useRef(false);
   const next = () => {
     if (sent.current) return;
     sent.current = true;
     client.act({ type: "next" });
   };
-  const left = useCountdown(stage.isLast ? RESULT_MS + 600 : RESULT_MS, next);
+  const waitMs = paused ? PAUSED_RESULT_MS : QUICK_RESULT_MS;
+  const left = useCountdown(waitMs, next);
   const solved = stage.outcome === "solved";
   useEffect(() => play(solved ? "correct" : "wrong"), [solved]);
 
@@ -662,12 +668,14 @@ function Result({ context, stage }: { context: Context; stage: Stage<"result"> }
         }
       />
       <PlayFaces faces={facesOf(context)} playerId={context.playerId} />
-      <div className="play-actions">
-        <button className="play-pill go" onClick={next}>
-          {stage.isLast ? "Results" : "Next"} in {Math.ceil(left / 1000)}
-          <Icon name="arrowRight" size={20} />
-        </button>
-      </div>
+      {paused && (
+        <div className="play-actions">
+          <button className="play-pill go" onClick={next}>
+            {stage.isLast ? "Results" : "Next"} in {Math.ceil(left / 1000)}
+            <Icon name="arrowRight" size={20} />
+          </button>
+        </div>
+      )}
     </PlayScreen>
   );
 }

@@ -185,12 +185,14 @@ function withPlayer(s: CategoryClashState, id: string, change: (p: ClashPlayer) 
 }
 
 function beginRound(s: CategoryClashState, round: number, at: number): CategoryClashState {
+  // Only show the 3-second countdown before the first round; later rounds open straight away.
+  const first = round === 0;
   return {
     ...s,
     round,
-    phase: "countdown",
+    phase: first ? "countdown" : "answer",
     startsAt: at,
-    endsAt: at + CATEGORY_CLASH_COUNTDOWN_MS,
+    endsAt: at + (first ? CATEGORY_CLASH_COUNTDOWN_MS : s.settings.seconds * 1000),
     challenges: [],
     players: s.players.map((p) => ({ ...p, done: false })),
   };

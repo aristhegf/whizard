@@ -285,10 +285,11 @@ function startResult(state: MemoryState, at: number): MemoryState {
 }
 
 function beginRound(state: MemoryState, round: number, startsAt: number): MemoryState {
+  const first = round === 0;
   return {
     ...state,
     round,
-    phase: "countdown",
+    phase: first ? "countdown" : "reveal",
     roundStartsAt: startsAt,
     questionStartsAt: startsAt + state.settings.revealSeconds * 1000,
     questionEndsAt: startsAt + state.settings.revealSeconds * 1000 + MEMORY_ANSWER_MS,
@@ -537,7 +538,7 @@ export const memoryGame: GameModule<
     if (state.resultEndsAt === null || now < state.resultEndsAt) return state;
     const next = state.round + 1;
     if (next >= state.settings.rounds) return { ...state, finishedAt: now, resultEndsAt: null };
-    return beginRound(state, next, now + MEMORY_COUNTDOWN_MS);
+    return beginRound(state, next, now);
   },
 
   nextWakeAt(state) {

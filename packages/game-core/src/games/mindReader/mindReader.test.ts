@@ -158,8 +158,7 @@ describe("mind reader", () => {
     s = guess(s, "ada", "grey parrot", s.startsAt + 100);
     s = tick(s, s.resultEndsAt!);
     expect(s.round).toBe(1);
-    expect(s.phase).toBe("countdown");
-    s = toClues(s);
+    expect(s.phase).toBe("clues");
     s = tick(s, s.endsAt);
     s = tick(s, s.endsAt + MIND_READER_RESULT_MS);
     expect(mindReaderGame.isFinished(s)).toBe(true);

@@ -43,8 +43,8 @@ import { linkTo } from "../../router";
 type QuestionStage = Extract<QuizStage, { kind: "question" }>;
 type AnswerStage = Extract<QuizStage, { kind: "answer" }>;
 
-/** Guests with friends have no setting of their own: a glance at the result, then the next question. */
-const QUICK_RESULT_MS = 1000;
+/** When the 3-second pause is off: show the answered round briefly (0.75s), then move on. */
+const QUICK_RESULT_MS = 750;
 /** The pause, or an explanation to read: time to take it in, with Skip. */
 const PAUSED_RESULT_MS = 3000;
 
@@ -349,27 +349,16 @@ function Answer({ context, stage }: { context: GameContext; stage: AnswerStage }
   const { view, client } = context;
   const account = useAccount();
   const user = account.status === "ready" ? account.user : null;
-  // Signed-in players choose the pacing in Settings: "Pause 3 seconds" waits (with Skip), and
-  // "Go straight on" asks for the next question before this result has even painted. Guests,
-  // who have no setting of their own, get the explanation flow when solo and a one-second
-  // glance with friends. Explanations show only when the result waits to be read; with friends
-  // they always wait for the results.
+  // Signed-in players choose the pacing in Settings: "Pause 3 seconds" waits 3s (with Skip),
+  // and turning it off still shows the answered round (correct/wrong) for 0.75s before moving on.
   const explained = view.playerCount === 1 && (user?.showExplanations ?? true);
   const paused = user ? user.pauseAfterAnswer : view.playerCount === 1;
-  const straightOn = user !== null && !paused;
   const sent = useRef(false);
   const next = () => {
     if (sent.current) return;
     sent.current = true;
     client.act({ type: "next" });
   };
-  // Straight on: the next question comes immediately, not after a countdown.
-  const goStraightOn = useEffectEvent(() => {
-    if (straightOn) next();
-  });
-  useEffect(() => {
-    goStraightOn();
-  }, [straightOn]);
   const left = useCountdown(paused ? PAUSED_RESULT_MS : QUICK_RESULT_MS, next);
   useEffect(() => play(stage.correct ? "correct" : "wrong"), [stage.correct]);
 

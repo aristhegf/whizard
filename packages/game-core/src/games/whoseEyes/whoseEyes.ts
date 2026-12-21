@@ -229,7 +229,9 @@ function settled(state: WhoseEyesState): boolean {
 }
 
 function beginRound(state: WhoseEyesState, round: number, now: number): WhoseEyesState {
-  const answerStartsAt = now + WHOSE_EYES_INTRO_MS;
+  // Only show the 3-second countdown before the first round; later rounds open straight away.
+  const first = round === 0;
+  const answerStartsAt = first ? now + WHOSE_EYES_INTRO_MS : now;
   return {
     ...state,
     history: [
@@ -243,7 +245,7 @@ function beginRound(state: WhoseEyesState, round: number, now: number): WhoseEye
         points: {},
       },
     ],
-    phase: "intro",
+    phase: first ? "intro" : "answer",
     answerStartsAt,
     answerEndsAt: answerStartsAt + answerMsOf(state),
     revealEndsAt: null,
