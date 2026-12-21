@@ -39,7 +39,7 @@ import {
   type SpotItView,
   type WordRushView,
 } from "@whizard/game-core";
-import { AVATAR_IDS } from "@whizard/protocol";
+import { AVATAR_IDS, CHAT_MAX_LENGTH } from "@whizard/protocol";
 import {
   useEffect,
   useLayoutEffect,
@@ -912,6 +912,15 @@ function Lobby({
   const [sheet, setSheet] = useState<"game" | "settings" | "chat" | "games" | "topics" | null>(
     null,
   );
+  const [chatText, setChatText] = useState("");
+  const [chatReadCount, setChatReadCount] = useState(room.chat.length);
+  const chatListRef = useRef<HTMLOListElement>(null);
+  const unreadChat = sheet === "chat" ? 0 : Math.max(0, room.chat.length - chatReadCount);
+
+  useEffect(() => {
+    const el = chatListRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [room.chat.length, sheet]);
   // Whether the settings were reached by choosing a game, which adds Back and Done to them.
   const [guided, setGuided] = useState(false);
   const wide = useMediaQuery(WIDE_LOBBY);
@@ -1239,6 +1248,20 @@ function Lobby({
           onClick={() => client.configureRoom({ lateJoin: !room.settings.lateJoin })}
         />
       </div>
+      <div className="setting-row toggle-row">
+        <Icon name="users" size={20} />
+        <span className="setting-label">
+          <span id="settings-public-label">Make Public</span>
+        </span>
+        <button
+          className="switch"
+          role="switch"
+          aria-checked={room.settings.isPublic}
+          aria-labelledby="settings-public-label"
+          disabled={!isHost}
+          onClick={() => client.configureRoom({ isPublic: !room.settings.isPublic })}
+        />
+      </div>
     </div>
   );
 
@@ -1364,16 +1387,49 @@ function Lobby({
     </section>
   );
 
+  const sendChatMessage = (event: FormEvent) => {
+    event.preventDefault();
+    const trimmed = chatText.trim();
+    if (!trimmed) return;
+    client.sendChat(trimmed);
+    setChatText("");
+    setChatReadCount(room.chat.length + 1);
+  };
+
   const chatBody = (
     <>
-      <div className="chat-empty">
-        <Icon name="chat" size={30} />
-        <p>Chat is on its way.</p>
-        <p className="dim small">Soon you’ll be able to talk here while everyone gathers.</p>
-      </div>
-      <form className="chat-input" onSubmit={(event) => event.preventDefault()}>
-        <input disabled placeholder="Type a message…" aria-label="Message (coming soon)" />
-        <button type="submit" disabled aria-label="Send">
+      {room.chat.length === 0 ? (
+        <div className="chat-empty">
+          <Icon name="chat" size={28} />
+          <p>No messages yet.</p>
+          <p className="dim small">Say hi while everyone gathers in the room.</p>
+        </div>
+      ) : (
+        <ol ref={chatListRef} className="chat-messages" aria-label="Room chat messages">
+          {room.chat.map((msg) => {
+            const mine = msg.playerId === playerId;
+            return (
+              <li key={msg.id} className={`chat-msg${mine ? " mine" : ""}`}>
+                <Avatar id={msg.avatar} name={msg.nickname} size={26} />
+                <div className="chat-msg-body">
+                  <span className="chat-msg-who">{mine ? "You" : msg.nickname}</span>
+                  <p className="chat-msg-text">{msg.text}</p>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+      <form className="chat-input" onSubmit={sendChatMessage}>
+        <input
+          value={chatText}
+          maxLength={CHAT_MAX_LENGTH}
+          placeholder="Type a message…"
+          aria-label="Room chat message"
+          autoComplete="off"
+          onChange={(event) => setChatText(event.target.value)}
+        />
+        <button type="submit" disabled={!chatText.trim()} aria-label="Send message">
           <Icon name="send" size={18} />
         </button>
       </form>
@@ -1402,10 +1458,11 @@ function Lobby({
             className="chat-head"
             aria-label="Room Chat"
             aria-expanded={isExpanded}
+            onClick={() => setChatReadCount(room.chat.length)}
           >
             <Icon name="chat" size={22} />
             <span className="chat-title">Room Chat</span>
-            <span className="soon-tag">Soon</span>
+            {room.chat.length > 0 && <span className="chat-count">{room.chat.length}</span>}
             <span className="t-acc-chevron chat-chevron" data-open={isExpanded} aria-hidden="true">
               <svg viewBox="0 0 16 16" width="16" height="16">
                 <path d="M4 6.5L8 10.5L12 6.5" />
@@ -1425,15 +1482,17 @@ function Lobby({
       <Icon name="users" size={26} />
       <span className="setting-label">
         <span id="public-label">Make Public</span>
-        <span className="soon-tag">Soon</span>
-        <InfoTip label="About Make Public">Coming soon: anyone can find and join.</InfoTip>
+        <InfoTip label="About Make Public">
+          When on, anyone on Whizard can find and join this room from Open Rooms.
+        </InfoTip>
       </span>
       <button
         className="switch"
         role="switch"
-        aria-checked={false}
+        aria-checked={room.settings.isPublic}
         aria-labelledby="public-label"
-        disabled
+        disabled={!isHost}
+        onClick={() => client.configureRoom({ isPublic: !room.settings.isPublic })}
       />
     </div>
   );
@@ -1581,10 +1640,16 @@ function Lobby({
               <Icon name="settings" size={20} />
               Game Settings
             </button>
-            <button className="btn" onClick={() => setSheet("chat")}>
+            <button
+              className="btn"
+              onClick={() => {
+                setChatReadCount(room.chat.length);
+                setSheet("chat");
+              }}
+            >
               <Icon name="chat" size={20} />
               Chat
-              <span className="soon-tag">Soon</span>
+              {unreadChat > 0 && <span className="chat-count">{unreadChat}</span>}
             </button>
           </div>
           {(room.playlist.length > 0 || room.nightScores.length > 0) && (
@@ -1598,7 +1663,10 @@ function Lobby({
         <BottomSheet
           labelledBy="lobby-sheet-title"
           className="lobby-sheet"
-          onClose={() => setSheet(null)}
+          onClose={() => {
+            if (sheet === "chat") setChatReadCount(room.chat.length);
+            setSheet(null);
+          }}
           header={(close) => (
             <div className="game-sheet-head">
               {back && (

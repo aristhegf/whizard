@@ -2,6 +2,7 @@ import { DurableObject } from "cloudflare:workers";
 import { extraPhotos, uploadedPeople, withPictures } from "./whoseEyes";
 import { WHOSE_EYES_PEOPLE, drawContent, drawWhoseEyes, loadEnglishWords } from "@whizard/content";
 import {
+  addChatMessage,
   applyGameAction,
   chooseGame,
   configureGame,
@@ -152,14 +153,26 @@ export class Room extends DurableObject<Env> {
   private listed: string | undefined;
   /** Per-player reaction cooldown (ms timestamp) so rapid taps don't flood the room. */
   private readonly lastReaction = new Map<string, number>();
+  /** Per-player chat cooldown (ms timestamp) so rapid sends don't spam the room. */
+  private readonly lastChat = new Map<string, number>();
 
   /**
    * Claims this room for a newly generated code, for a game, optionally with settings picked
    * before the room existed (such as a topic). Returns false if the code is already in use.
    */
-  async create(code: string, gameSettings?: unknown, gameId: GameId = "quiz"): Promise<boolean> {
+  async create(
+    code: string,
+    gameSettings?: unknown,
+    gameId: GameId = "quiz",
+    isPublic = false,
+  ): Promise<boolean> {
     if (await this.load()) return false;
-    const state = { ...createRoomState(code, Date.now()), game: defaultGameConfig(gameId) };
+    const base = createRoomState(code, Date.now());
+    const state: RoomState = {
+      ...base,
+      game: defaultGameConfig(gameId),
+      settings: { ...roomSettings(base), isPublic },
+    };
     const [site, rows] = await Promise.all([siteSettings(this.env), getTopics(this.env)]);
     const settings = newRoomSettings(
       state,
@@ -351,6 +364,9 @@ export class Room extends DurableObject<Env> {
       case "react":
         await this.handleReact(ws, message.emoji);
         return;
+      case "chat":
+        await this.handleChat(ws, message.text);
+        return;
       case "setPlaylist": {
         const site = await siteSettings(this.env);
         const valid = message.games.filter((g) => isGameId(g) && !site.gamesOff.includes(g));
@@ -404,6 +420,41 @@ export class Room extends DurableObject<Env> {
       at: now,
     };
     const raw = encode(payload);
+    for (const socket of this.ctx.getWebSockets()) {
+      if (attachmentOf(socket)?.playerId) {
+        try {
+          socket.send(raw);
+        } catch {
+          // Closing sockets will be cleaned up on close.
+        }
+      }
+    }
+  }
+
+  private async handleChat(ws: WebSocket, text: string): Promise<void> {
+    const playerId = attachmentOf(ws)?.playerId;
+    if (!playerId) {
+      sendError(ws, ErrorCode.NotJoined, "You haven’t joined this room.");
+      return;
+    }
+    const now = Date.now();
+    const prev = this.lastChat.get(playerId) ?? 0;
+    if (now - prev < 800) return;
+
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    if (await refusedName(this.env, trimmed)) {
+      sendError(ws, ErrorCode.BadAction, TEXT_BLOCKED_MESSAGE);
+      return;
+    }
+    const state = await this.current(now);
+    if (!state) return;
+    const added = addChatMessage(state, playerId, trimmed, randomToken(6), now);
+    if (!added.ok) return;
+
+    this.lastChat.set(playerId, now);
+    await this.save(added.state);
+    const raw = encode({ type: "chat", message: added.message });
     for (const socket of this.ctx.getWebSockets()) {
       if (attachmentOf(socket)?.playerId) {
         try {

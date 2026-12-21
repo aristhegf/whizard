@@ -32,6 +32,7 @@ export type Section =
   | "stats"
   | "dashboard"
   | "daily"
+  | "rooms"
   | "privacy"
   | null;
 

@@ -8,6 +8,19 @@ export const REACTION_EMOJIS = ["🔥", "😂", "💀", "😱", "🧢", "👏", 
 export type ReactionEmoji = (typeof REACTION_EMOJIS)[number];
 const reactionEmojiSchema = z.enum(REACTION_EMOJIS);
 
+export const CHAT_MAX_LENGTH = 200;
+
+export const chatMessageSchema = z.object({
+  id: z.string(),
+  playerId: z.string(),
+  nickname: z.string(),
+  avatar: z.string().nullable(),
+  text: z.string().max(CHAT_MAX_LENGTH),
+  at: z.number(),
+});
+
+export type ChatMessage = z.infer<typeof chatMessageSchema>;
+
 /** The most a player may send in one message. Server messages can be far bigger: a finished
  * game's review or a full lobby easily passes this, so they have their own, looser cap. */
 export const MAX_MESSAGE_BYTES = 4096;
@@ -70,13 +83,19 @@ export const roomSnapshotSchema = z.object({
   phase: z.enum(["lobby", "playing", "finished"]),
   // Game settings and views are validated by each game's own schema in game-core.
   game: z.object({ id: z.string(), settings: z.unknown() }),
-  settings: z.object({ maxPlayers: z.number().int(), lateJoin: z.boolean() }),
+  settings: z.object({
+    maxPlayers: z.number().int(),
+    lateJoin: z.boolean(),
+    isPublic: z.boolean().default(false),
+  }),
   /** Players who quit the current game and wait in the lobby for the next one. */
   sittingOut: z.array(z.string()),
   /** Queued games for Game Night Playlist mode. */
   playlist: z.array(z.string()).default([]),
   /** Cumulative wins across games played in this room. */
   nightScores: z.array(nightScoreSchema).default([]),
+  /** Recent room chat messages (last 50). */
+  chat: z.array(chatMessageSchema).default([]),
 });
 
 export const clientMessageSchema = z.discriminatedUnion("type", [
@@ -103,7 +122,11 @@ export const clientMessageSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("roomSettings"),
     settings: z
-      .object({ maxPlayers: z.number().int().min(2).max(20), lateJoin: z.boolean() })
+      .object({
+        maxPlayers: z.number().int().min(2).max(20),
+        lateJoin: z.boolean(),
+        isPublic: z.boolean(),
+      })
       .partial(),
   }),
   z.object({ type: z.literal("start") }),
@@ -115,6 +138,8 @@ export const clientMessageSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("rejoinGame") }),
   /** Throw a live emoji reaction into the room. */
   z.object({ type: z.literal("react"), emoji: reactionEmojiSchema }),
+  /** Send a message to the room chat. */
+  z.object({ type: z.literal("chat"), text: z.string().min(1).max(CHAT_MAX_LENGTH) }),
   /** Host only: set the Game Night playlist queue. */
   z.object({ type: z.literal("setPlaylist"), games: z.array(z.string().max(32)).max(8) }),
   /** Host only: advance to the next game in the playlist. */
@@ -139,6 +164,10 @@ export const serverMessageSchema = z.discriminatedUnion("type", [
     nickname: z.string(),
     emoji: reactionEmojiSchema,
     at: z.number(),
+  }),
+  z.object({
+    type: z.literal("chat"),
+    message: chatMessageSchema,
   }),
   z.object({
     type: z.literal("error"),

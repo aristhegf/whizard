@@ -60,6 +60,9 @@ const DashboardPage = lazy(() =>
   import("./pages/DashboardPage").then((m) => ({ default: m.DashboardPage })),
 );
 const DailyPage = lazy(() => import("./pages/DailyPage").then((m) => ({ default: m.DailyPage })));
+const PublicRoomsPage = lazy(() =>
+  import("./pages/PublicRoomsPage").then((m) => ({ default: m.PublicRoomsPage })),
+);
 
 /** Guests get the page that introduces Whizard; people signed in go straight to the games. Blank
  * for the moment it takes to find out, so neither flashes up first. */
@@ -121,6 +124,8 @@ export function App() {
             <StatsPage />
           ) : route.name === "daily" ? (
             <DailyPage />
+          ) : route.name === "rooms" ? (
+            <PublicRoomsPage />
           ) : route.name === "admin" ? (
             <AdminApp section={route.section} item={route.item} />
           ) : route.name === "pricing" ? (

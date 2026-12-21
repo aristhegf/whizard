@@ -51,9 +51,27 @@ export interface RoomSettings {
    * new rooms let late joiners straight into the running game until the host turns it off.
    */
   lateJoin: boolean;
+  /** Whether the room appears on the Open Rooms page so anyone can join. */
+  isPublic: boolean;
 }
 
-export const DEFAULT_ROOM_SETTINGS: RoomSettings = { maxPlayers: MAX_PLAYERS, lateJoin: true };
+export const DEFAULT_ROOM_SETTINGS: RoomSettings = {
+  maxPlayers: MAX_PLAYERS,
+  lateJoin: true,
+  isPublic: false,
+};
+
+export interface RoomChatMessage {
+  id: string;
+  playerId: string;
+  nickname: string;
+  avatar: string | null;
+  text: string;
+  at: number;
+}
+
+export const ROOM_CHAT_LIMIT = 50;
+export const ROOM_CHAT_MAX_LENGTH = 200;
 
 export interface NightScore {
   playerId: string;
@@ -81,6 +99,8 @@ export interface RoomState {
   playlist?: string[];
   /** Running wins tally across games played in this room. */
   nightScores?: Record<string, NightScore>;
+  /** Recent room chat messages (up to 50). */
+  chat?: RoomChatMessage[];
 }
 
 export interface PlayerSnapshot {
@@ -103,6 +123,7 @@ export interface RoomSnapshot {
   sittingOut: string[];
   playlist: string[];
   nightScores: NightScore[];
+  chat: RoomChatMessage[];
 }
 
 /** IDs of players with an open connection right now. */
@@ -140,7 +161,7 @@ export function createRoomState(
 }
 
 export function roomSettings(state: RoomState): RoomSettings {
-  return state.settings ?? DEFAULT_ROOM_SETTINGS;
+  return { ...DEFAULT_ROOM_SETTINGS, ...state.settings };
 }
 
 export type RoomSettingsError = "not_host" | "bad_settings";
@@ -337,6 +358,29 @@ export function isExpired(state: RoomState, connected: ConnectedIds, now: number
   return connected.size === 0 && now - state.lastActivityAt >= ROOM_IDLE_TTL_MS;
 }
 
+/** Appends a chat message from a player in the room (capped to the last 50 messages). */
+export function addChatMessage(
+  state: RoomState,
+  playerId: string,
+  text: string,
+  id: string,
+  now: number,
+): { ok: true; state: RoomState; message: RoomChatMessage } | { ok: false } {
+  const player = state.players.find((p) => p.id === playerId);
+  const cleaned = text.trim().replace(/\s+/g, " ");
+  if (!player || !cleaned || cleaned.length > ROOM_CHAT_MAX_LENGTH) return { ok: false };
+  const message: RoomChatMessage = {
+    id,
+    playerId: player.id,
+    nickname: player.nickname,
+    avatar: player.avatar ?? null,
+    text: cleaned,
+    at: now,
+  };
+  const chat = [...(state.chat ?? []), message].slice(-ROOM_CHAT_LIMIT);
+  return { ok: true, state: { ...state, chat, lastActivityAt: now }, message };
+}
+
 /** Host sets the Game Night playlist queue (up to 8 upcoming games). */
 export function setPlaylist(
   state: RoomState,
@@ -393,6 +437,7 @@ export function toSnapshot(state: RoomState, connected: ConnectedIds): RoomSnaps
     sittingOut: sittingOut(state),
     playlist: state.playlist ?? [],
     nightScores,
+    chat: state.chat ?? [],
   };
 }
 

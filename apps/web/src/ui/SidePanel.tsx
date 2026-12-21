@@ -115,6 +115,7 @@ export type PanelSection =
   | "friends"
   | "dashboard"
   | "daily"
+  | "rooms"
   | null;
 
 export function SidePanel({
@@ -216,6 +217,7 @@ export function SidePanel({
       {create}
       <hr />
       {link("/daily", "bolt", "Daily Challenge", active === "daily")}
+      {link("/rooms", "users", "Open Rooms", active === "rooms")}
       {link("/stats#top-players-title", "trophy", "Leaderboard")}
       {link("/pricing", "wallet", "Pricing", active === "pricing")}
       {user && (
@@ -236,6 +238,7 @@ export function SidePanel({
       {create}
       <hr />
       {link("/daily", "bolt", "Daily Challenge", active === "daily")}
+      {link("/rooms", "users", "Open Rooms", active === "rooms")}
       {link("/stats#top-players-title", "trophy", "Leaderboard")}
       {link("/stats", "chart", "Stats", active === "stats")}
       {link("/pricing", "wallet", "Pricing", active === "pricing")}

@@ -124,6 +124,7 @@ import { categoriesPayload, getTopics, isKnown, topicArt } from "./topics";
 import { getSiteStats } from "./stats";
 import { getCommunityStats } from "./community";
 import { checkDailyGuess, getDaily } from "./daily";
+import { listPublicRooms } from "./liveRooms";
 import { currentSession, hasSessionCookie } from "./sessions";
 import { createBachsCheckout, getGeo, handleBachsWebhook } from "./payments";
 
@@ -185,10 +186,16 @@ async function createRoom({ env, request, ctx }: RequestContext): Promise<Respon
   const text = await request.text();
   let settings: unknown;
   let game: GameId = "quiz";
+  let isPublic = false;
   if (text.length > 0 && text.length < 2048) {
     try {
-      const body = JSON.parse(text) as { settings?: unknown; game?: unknown };
+      const body = JSON.parse(text) as {
+        settings?: unknown;
+        game?: unknown;
+        isPublic?: unknown;
+      };
       settings = body.settings;
+      if (body.isPublic === true) isPublic = true;
       if (body.game !== undefined) {
         if (typeof body.game !== "string" || !isGameId(body.game)) {
           return jsonError(400, "bad_request", "There's no game by that name.");
@@ -231,7 +238,7 @@ async function createRoom({ env, request, ctx }: RequestContext): Promise<Respon
   }
   for (let attempt = 0; attempt < CREATE_ATTEMPTS; attempt++) {
     const code = generateRoomCode();
-    if (await env.ROOMS.getByName(code).create(code, settings, game)) {
+    if (await env.ROOMS.getByName(code).create(code, settings, game, isPublic)) {
       // The deploy's smoke test makes a room each time; it isn't a real one.
       if (!request.headers.has("X-Whizard-Smoke-Test")) {
         const topic = (settings as { category?: unknown } | undefined)?.category;
@@ -315,6 +322,11 @@ async function roomStatus({ env, params }: RequestContext): Promise<Response> {
   return Response.json({ code, ...status }, { headers: { "Cache-Control": "no-store" } });
 }
 
+async function publicRooms({ env }: RequestContext): Promise<Response> {
+  const rooms = await listPublicRooms(env);
+  return Response.json({ rooms }, { headers: { "Cache-Control": "no-store" } });
+}
+
 type Method = "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
 
 const ROUTES: [Method, RegExp, Handler][] = [
@@ -323,6 +335,7 @@ const ROUTES: [Method, RegExp, Handler][] = [
   ["GET", /^\/api\/topics\/([^/]+)\/art$/, getTopicArt],
   ["GET", /^\/api\/whose-eyes\/pictures\/([^/]+)$/, getWhoseEyesPicture],
   ["POST", /^\/api\/rooms$/, createRoom],
+  ["GET", /^\/api\/rooms\/public$/, publicRooms],
   ["GET", /^\/api\/rooms\/([^/]+)$/, roomStatus],
   ["GET", /^\/api\/rooms\/([^/]+)\/ws$/, roomSocket],
   ["POST", /^\/api\/rooms\/([^/]+)\/photo$/, uploadPhoto],

@@ -1,6 +1,7 @@
-import { createRoomState, joinRoom, type RoomState } from "@whizard/game-core";
+import { configureRoom, createRoomState, joinRoom, type RoomState } from "@whizard/game-core";
 import { describe, expect, it } from "vitest";
-import { liveRoomOf } from "./liveRooms";
+import { listPublicRooms, liveRoomOf, saveLiveRoom } from "./liveRooms";
+import { testDb } from "./testDb";
 
 const T0 = 1_700_000_000_000;
 
@@ -28,6 +29,44 @@ describe("the admin rooms list", () => {
       host: "Ada",
       nicknames: ["Ada", "Tolu"],
       createdAt: T0,
+      isPublic: false,
+      maxPlayers: 20,
+      lateJoin: true,
+    });
+  });
+
+  it("lists only open, non-full public rooms in listPublicRooms", async () => {
+    const db = await testDb();
+    const env = { DB: db } as Parameters<typeof saveLiveRoom>[0];
+
+    const pub = configureRoom(join(createRoomState("PUB111", T0), "Ada", "p1"), "p1", {
+      isPublic: true,
+      maxPlayers: 6,
+    });
+    if (!pub.ok) throw new Error(pub.error);
+
+    const priv = join(createRoomState("PRV222", T0), "Tolu", "p1");
+
+    const full = configureRoom(
+      join(join(createRoomState("FUL333", T0), "Kemi", "p1"), "Zoe", "p2"),
+      "p1",
+      { isPublic: true, maxPlayers: 2 },
+    );
+    if (!full.ok) throw new Error(full.error);
+
+    await saveLiveRoom(env, liveRoomOf(pub.state, new Set(["p1"])), T0);
+    await saveLiveRoom(env, liveRoomOf(priv, new Set(["p1"])), T0);
+    await saveLiveRoom(env, liveRoomOf(full.state, new Set(["p1", "p2"])), T0);
+
+    const open = await listPublicRooms(env, T0 + 1_000);
+    expect(open).toHaveLength(1);
+    expect(open[0]).toMatchObject({
+      code: "PUB111",
+      game: "quiz",
+      host: "Ada",
+      players: 1,
+      online: 1,
+      maxPlayers: 6,
     });
   });
 });
