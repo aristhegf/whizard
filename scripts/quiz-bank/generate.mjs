@@ -301,83 +301,108 @@ function extractQuestions(text) {
   return [];
 }
 
-async function callProvider(provider, category, difficulty, count, avoidPrompts) {
+const REQUEST_TIMEOUT_MS = 45000;
+
+async function callOpenAICompat(url, apiKey, model, promptText, label, options = {}) {
+  const { useJsonMode = true, reasoningEffort = null } = options;
+  const body = {
+    model,
+    temperature: 0.85,
+    max_tokens: 4096,
+    messages: [
+      {
+        role: "system",
+        content:
+          "You output ONLY valid JSON matching the requested schema. No prose, no markdown fences.",
+      },
+      { role: "user", content: promptText },
+    ],
+    ...(reasoningEffort ? { reasoning_effort: reasoningEffort } : {}),
+    ...(useJsonMode ? { response_format: { type: "json_object" } } : {}),
+  };
+  const res = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${apiKey}`,
+    },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+  if (!res.ok) throw new Error(`${label} HTTP ${res.status}: ${(await res.text()).slice(0, 260)}`);
+  const data = await res.json();
+  return extractQuestions(data?.choices?.[0]?.message?.content ?? "");
+}
+
+async function callEndpoint(endpoint, category, difficulty, count, avoidPrompts) {
   const promptText = buildPrompt(category, difficulty, count, avoidPrompts);
 
-  if (provider.kind === "mistral") {
-    const res = await fetch("https://api.mistral.ai/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${provider.apiKey}`,
-      },
-      body: JSON.stringify({
-        model: provider.model,
-        temperature: 0.85,
-        max_tokens: 4096,
-        response_format: { type: "json_object" },
-        messages: [
-          {
-            role: "system",
-            content:
-              "You output ONLY valid JSON matching the requested schema. No prose, no markdown fences.",
-          },
-          { role: "user", content: promptText },
-        ],
-      }),
-    });
-    if (!res.ok) throw new Error(`Mistral HTTP ${res.status}: ${(await res.text()).slice(0, 260)}`);
-    const data = await res.json();
-    return extractQuestions(data?.choices?.[0]?.message?.content ?? "");
+  if (endpoint.kind === "nvidia") {
+    return callOpenAICompat(
+      "https://integrate.api.nvidia.com/v1/chat/completions",
+      endpoint.apiKey,
+      endpoint.model,
+      promptText,
+      "NVIDIA",
+      { useJsonMode: false },
+    );
   }
 
-  if (provider.kind === "groq") {
-    const isReasoning = /gpt-oss|qwen3|deepseek-r1/i.test(provider.model);
-    const body = {
-      model: provider.model,
-      temperature: 0.85,
-      max_tokens: 4096,
-      messages: [
-        {
-          role: "system",
-          content:
-            "You output ONLY valid JSON matching the requested schema. No prose, no markdown fences.",
-        },
-        { role: "user", content: promptText },
-      ],
-      ...(isReasoning ? { reasoning_effort: "low" } : { response_format: { type: "json_object" } }),
-    };
-    const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${provider.apiKey}`,
-      },
-      body: JSON.stringify(body),
-    });
-    if (!res.ok) throw new Error(`Groq HTTP ${res.status}: ${(await res.text()).slice(0, 260)}`);
-    const data = await res.json();
-    return extractQuestions(data?.choices?.[0]?.message?.content ?? "");
+  if (endpoint.kind === "cerebras") {
+    const isReasoning = /qwen-3|gpt-oss|deepseek-r1/i.test(endpoint.model);
+    return callOpenAICompat(
+      "https://api.cerebras.ai/v1/chat/completions",
+      endpoint.apiKey,
+      endpoint.model,
+      promptText,
+      "Cerebras",
+      { useJsonMode: !isReasoning },
+    );
   }
 
-  if (provider.kind === "ollama") {
+  if (endpoint.kind === "mistral") {
+    return callOpenAICompat(
+      "https://api.mistral.ai/v1/chat/completions",
+      endpoint.apiKey,
+      endpoint.model,
+      promptText,
+      "Mistral",
+      { useJsonMode: true },
+    );
+  }
+
+  if (endpoint.kind === "groq") {
+    const isReasoning = /gpt-oss|qwen3|deepseek-r1/i.test(endpoint.model);
+    const skipJsonMode = isReasoning || /allam/i.test(endpoint.model);
+    return callOpenAICompat(
+      "https://api.groq.com/openai/v1/chat/completions",
+      endpoint.apiKey,
+      endpoint.model,
+      promptText,
+      "Groq",
+      { useJsonMode: !skipJsonMode, reasoningEffort: isReasoning ? "low" : null },
+    );
+  }
+
+  if (endpoint.kind === "ollama") {
     const host = process.env.OLLAMA_HOST || "http://127.0.0.1:11434";
     const res = await fetch(`${host}/api/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: provider.model,
+        model: endpoint.model,
         stream: false,
         format: "json",
         messages: [{ role: "user", content: promptText }],
       }),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
     if (!res.ok) throw new Error(`Ollama HTTP ${res.status}: ${(await res.text()).slice(0, 260)}`);
     const data = await res.json();
     return extractQuestions(data?.message?.content ?? "{}");
   }
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(provider.model)}:generateContent?key=${encodeURIComponent(provider.apiKey)}`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(endpoint.model)}:generateContent?key=${encodeURIComponent(endpoint.apiKey)}`;
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -388,6 +413,7 @@ async function callProvider(provider, category, difficulty, count, avoidPrompts)
         responseMimeType: "application/json",
       },
     }),
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
   if (!res.ok) {
     const body = await res.text();
@@ -398,9 +424,89 @@ async function callProvider(provider, category, difficulty, count, avoidPrompts)
   return extractQuestions(text);
 }
 
+async function pickNvidiaModels(apiKey) {
+  const preferred = [
+    "meta/llama-3.3-70b-instruct",
+    "meta/llama-4-maverick-17b-128e-instruct",
+    "meta/llama-4-scout-17b-16e-instruct",
+    "meta/llama-3.1-70b-instruct",
+    "meta/llama-3.1-8b-instruct",
+    "nvidia/llama-3.3-nemotron-super-49b-v1",
+    "nvidia/llama-3.1-nemotron-70b-instruct",
+    "qwen/qwen2.5-72b-instruct",
+    "mistralai/mistral-large-2-instruct",
+    "mistralai/mixtral-8x22b-instruct-v0.1",
+    "mistralai/mistral-7b-instruct-v0.3",
+    "google/gemma-2-27b-it",
+    "deepseek-ai/deepseek-v3.1",
+  ];
+  let liveIds = [];
+  try {
+    const res = await fetch("https://integrate.api.nvidia.com/v1/models", {
+      headers: { Authorization: `Bearer ${apiKey}` },
+      signal: AbortSignal.timeout(15000),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      liveIds = (data?.data ?? []).map((m) => m?.id).filter((id) => typeof id === "string");
+    }
+  } catch {
+    // Fall back to curated defaults if /v1/models is temporarily unreachable.
+  }
+  let ordered =
+    liveIds.length > 0 ? preferred.filter((name) => liveIds.includes(name)) : [...preferred];
+  if (ordered.length === 0) {
+    ordered = liveIds
+      .filter(
+        (id) =>
+          /instruct|chat|nemotron|llama|qwen|mistral|gemma/i.test(id) &&
+          !/embed|rerank|vision|vl|guard|reward|parse|ocr|audio|whisper|flux|sdxl|cosmos|video|image/i.test(
+            id,
+          ),
+      )
+      .slice(0, 12);
+  }
+  if (ordered.length === 0) ordered = [...preferred];
+  const requested = process.env.NVIDIA_MODEL?.trim();
+  if (requested) {
+    return [requested, ...ordered.filter((id) => id !== requested)];
+  }
+  return ordered;
+}
+
+async function pickCerebrasModels(apiKey) {
+  const preferred = ["llama-3.3-70b", "qwen-3-32b", "llama3.1-8b", "gpt-oss-120b"];
+  let liveIds = [];
+  try {
+    const res = await fetch("https://api.cerebras.ai/v1/models", {
+      headers: { Authorization: `Bearer ${apiKey}` },
+      signal: AbortSignal.timeout(15000),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      liveIds = (data?.data ?? []).map((m) => m?.id).filter((id) => typeof id === "string");
+    }
+  } catch {
+    // Fall back to curated defaults.
+  }
+  const ordered =
+    liveIds.length > 0
+      ? [
+          ...preferred.filter((name) => liveIds.includes(name)),
+          ...liveIds.filter((id) => !preferred.includes(id)),
+        ]
+      : [...preferred];
+  const requested = process.env.CEREBRAS_MODEL?.trim();
+  if (requested) {
+    return [requested, ...ordered.filter((id) => id !== requested)];
+  }
+  return ordered;
+}
+
 async function pickGroqModels(apiKey) {
   const res = await fetch("https://api.groq.com/openai/v1/models", {
     headers: { Authorization: `Bearer ${apiKey}` },
+    signal: AbortSignal.timeout(15000),
   });
   if (!res.ok) {
     if (process.env.GROQ_MODEL) return [process.env.GROQ_MODEL];
@@ -451,50 +557,58 @@ function parseRetryAfterMs(message) {
   return 15000;
 }
 
-async function resolveProvider(args) {
+async function resolvePool(args) {
+  const endpoints = [];
+  const add = (kind, apiKey, models) => {
+    for (const model of models) {
+      endpoints.push({ kind, apiKey, model, key: `${kind}:${model}` });
+    }
+  };
+
+  if (process.env.NVIDIA_API_KEY) {
+    const models = await pickNvidiaModels(process.env.NVIDIA_API_KEY);
+    add("nvidia", process.env.NVIDIA_API_KEY, models);
+  }
+  if (process.env.CEREBRAS_API_KEY) {
+    const models = await pickCerebrasModels(process.env.CEREBRAS_API_KEY);
+    add("cerebras", process.env.CEREBRAS_API_KEY, models);
+  }
   if (process.env.MISTRAL_API_KEY) {
     const model = process.env.MISTRAL_MODEL || "mistral-small-latest";
-    return {
-      kind: "mistral",
-      apiKey: process.env.MISTRAL_API_KEY,
-      model,
-      models: [model],
-      modelIndex: 0,
-      cooldowns: new Map(),
-    };
+    add("mistral", process.env.MISTRAL_API_KEY, [model]);
   }
   if (process.env.GROQ_API_KEY) {
-    const models = await pickGroqModels(process.env.GROQ_API_KEY);
-    return {
-      kind: "groq",
-      apiKey: process.env.GROQ_API_KEY,
-      model: models[0],
-      models,
-      modelIndex: 0,
-      cooldowns: new Map(),
-    };
+    try {
+      const models = await pickGroqModels(process.env.GROQ_API_KEY);
+      add("groq", process.env.GROQ_API_KEY, models);
+    } catch (err) {
+      console.warn(`Warning: skipping Groq (${err instanceof Error ? err.message : String(err)})`);
+    }
   }
   if (process.env.OLLAMA_MODEL) {
-    return {
-      kind: "ollama",
-      apiKey: "",
-      model: process.env.OLLAMA_MODEL,
-      models: [process.env.OLLAMA_MODEL],
-      modelIndex: 0,
-      cooldowns: new Map(),
-    };
+    add("ollama", "", [process.env.OLLAMA_MODEL]);
   }
   if (process.env.GEMINI_API_KEY) {
-    return {
-      kind: "gemini",
-      apiKey: process.env.GEMINI_API_KEY,
-      model: args.model,
-      models: [args.model],
-      modelIndex: 0,
-      cooldowns: new Map(),
-    };
+    add("gemini", process.env.GEMINI_API_KEY, [args.model]);
   }
-  return null;
+
+  if (endpoints.length === 0) return null;
+  return {
+    endpoints,
+    index: 0,
+    cooldowns: new Map(),
+  };
+}
+
+function nextReadyIndex(pool, startOffset = 1) {
+  const now = Date.now();
+  const len = pool.endpoints.length;
+  for (let offset = startOffset; offset < len + startOffset; offset++) {
+    const idx = (pool.index + offset) % len;
+    const ep = pool.endpoints[idx];
+    if ((pool.cooldowns.get(ep.key) ?? 0) <= now) return idx;
+  }
+  return -1;
 }
 
 function printStatus(target) {
@@ -524,17 +638,18 @@ async function main() {
     return;
   }
 
-  const provider = await resolveProvider(args);
-  if (!provider) {
+  const pool = await resolvePool(args);
+  if (!pool) {
     console.error(
-      "Set one of: MISTRAL_API_KEY (free 1B tok/mo at console.mistral.ai), GROQ_API_KEY (free at console.groq.com), OLLAMA_MODEL, or GEMINI_API_KEY.",
+      "Set one or more of: NVIDIA_API_KEY (build.nvidia.com), CEREBRAS_API_KEY (cloud.cerebras.ai), MISTRAL_API_KEY, GROQ_API_KEY, OLLAMA_MODEL, or GEMINI_API_KEY.",
     );
     console.error("Or run `pnpm bank:fetch-free` for free trivia questions with zero API key!");
     process.exitCode = 1;
     return;
   }
+  const providersSummary = [...new Set(pool.endpoints.map((e) => e.kind))].join(" + ");
   console.log(
-    `Using provider: ${provider.kind} (${provider.models.length > 1 ? `rotating ${provider.models.length} models: ${provider.models.join(", ")}` : provider.model})`,
+    `Using pool (${providersSummary}) — rotating ${pool.endpoints.length} model(s):\n  ${pool.endpoints.map((e) => e.key).join(", ")}`,
   );
 
   const cats = args.category ? [args.category] : Object.keys(CATEGORIES);
@@ -564,8 +679,9 @@ async function main() {
       while (have < args.target) {
         const need = Math.min(args.batch, args.target - have);
         const avoid = all.filter((q) => q.difficulty === diff).map((q) => q.prompt);
+        const current = pool.endpoints[pool.index];
         try {
-          const rawBatch = await callProvider(provider, cat, diff, need + 8, avoid);
+          const rawBatch = await callEndpoint(current, cat, diff, need + 8, avoid);
           const accepted = [];
           for (const raw of rawBatch) {
             if (have + accepted.length >= args.target) break;
@@ -579,10 +695,21 @@ async function main() {
             all.push(...accepted);
             have += accepted.length;
             emptyStreaks = 0;
-            console.log(`  +${accepted.length} accepted -> ${have}/${args.target}`);
+            console.log(
+              `  +${accepted.length} accepted (${current.key}) -> ${have}/${args.target}`,
+            );
+            // Spread load across the pool so individual models stay below TPM limits.
+            if (pool.endpoints.length > 1) {
+              const nextIdx = nextReadyIndex(pool, 1);
+              if (nextIdx !== -1) pool.index = nextIdx;
+            }
           } else {
             emptyStreaks++;
-            console.log(`  +0 accepted (retry ${emptyStreaks}/3)`);
+            console.log(`  +0 accepted (${current.key}, retry ${emptyStreaks}/3)`);
+            if (pool.endpoints.length > 1) {
+              const nextIdx = nextReadyIndex(pool, 1);
+              if (nextIdx !== -1) pool.index = nextIdx;
+            }
             if (emptyStreaks >= 3) {
               console.warn(`  Stopping [${cat} · ${diff}] after 3 empty batches.`);
               break;
@@ -592,37 +719,28 @@ async function main() {
           const msg = err instanceof Error ? err.message : String(err);
           if (/HTTP 429/.test(msg)) {
             const waitMs = parseRetryAfterMs(msg);
-            const now = Date.now();
-            provider.cooldowns.set(provider.model, now + waitMs);
-            let nextIdx = -1;
-            for (let offset = 1; offset <= provider.models.length; offset++) {
-              const idx = (provider.modelIndex + offset) % provider.models.length;
-              const candidate = provider.models[idx];
-              if ((provider.cooldowns.get(candidate) ?? 0) <= now) {
-                nextIdx = idx;
-                break;
-              }
-            }
-            if (nextIdx !== -1 && provider.models[nextIdx] !== provider.model) {
-              provider.modelIndex = nextIdx;
-              provider.model = provider.models[nextIdx];
-              console.log(`  429 rate-limit -> rotating to ${provider.model}`);
-              await new Promise((r) => setTimeout(r, 500));
+            pool.cooldowns.set(current.key, Date.now() + waitMs);
+            const nextIdx = nextReadyIndex(pool, 1);
+            if (nextIdx !== -1 && nextIdx !== pool.index) {
+              pool.index = nextIdx;
+              console.log(
+                `  429 on ${current.key} -> rotating to ${pool.endpoints[pool.index].key}`,
+              );
+              await new Promise((r) => setTimeout(r, 400));
             } else {
-              let bestIdx = provider.modelIndex;
+              let bestIdx = pool.index;
               let earliest = Infinity;
-              for (let i = 0; i < provider.models.length; i++) {
-                const until = provider.cooldowns.get(provider.models[i]) ?? 0;
+              for (let i = 0; i < pool.endpoints.length; i++) {
+                const until = pool.cooldowns.get(pool.endpoints[i].key) ?? 0;
                 if (until < earliest) {
                   earliest = until;
                   bestIdx = i;
                 }
               }
-              provider.modelIndex = bestIdx;
-              provider.model = provider.models[bestIdx];
+              pool.index = bestIdx;
               const sleepMs = Math.max(1000, earliest - Date.now());
               console.log(
-                `  429 rate-limit -> waiting ${(sleepMs / 1000).toFixed(1)}s for ${provider.model}`,
+                `  429 all models cooling -> waiting ${(sleepMs / 1000).toFixed(1)}s for ${pool.endpoints[pool.index].key}`,
               );
               await new Promise((r) => setTimeout(r, sleepMs));
             }
@@ -630,23 +748,47 @@ async function main() {
           }
           if (
             /HTTP 404|model_not_found|model_decommissioned/i.test(msg) &&
-            provider.models.length > 1
+            pool.endpoints.length > 1
           ) {
-            const bad = provider.model;
-            provider.models = provider.models.filter((m) => m !== bad);
-            provider.modelIndex = provider.modelIndex % provider.models.length;
-            provider.model = provider.models[provider.modelIndex];
+            pool.endpoints = pool.endpoints.filter((e) => e.key !== current.key);
+            pool.index = pool.index % pool.endpoints.length;
             console.warn(
-              `  Model "${bad}" unavailable -> dropping it and switching to ${provider.model}`,
+              `  ${current.key} unavailable -> dropping it and switching to ${pool.endpoints[pool.index].key}`,
             );
             continue;
           }
-          console.error(`  Batch error: ${msg}`);
-          if (/HTTP 401|HTTP 403|HTTP 404/.test(msg)) {
+          if (/HTTP 401|HTTP 403/.test(msg)) {
+            const remaining = pool.endpoints.filter((e) => e.kind !== current.kind);
+            if (remaining.length > 0) {
+              pool.endpoints = remaining;
+              pool.index = 0;
+              console.warn(
+                `  Auth error on ${current.kind} -> dropping ${current.kind} and continuing with ${pool.endpoints[0].key}`,
+              );
+              continue;
+            }
+            console.error(`  Batch error: ${msg}`);
             process.exitCode = 1;
             return;
           }
-          await new Promise((r) => setTimeout(r, Math.max(4000, args.delay * 2)));
+          if (
+            /TimeoutError|AbortError|timed out|HTTP 5\d\d/i.test(msg) &&
+            pool.endpoints.length > 1
+          ) {
+            pool.cooldowns.set(current.key, Date.now() + 60000);
+            const nextIdx = nextReadyIndex(pool, 1);
+            pool.index = nextIdx !== -1 ? nextIdx : (pool.index + 1) % pool.endpoints.length;
+            console.warn(
+              `  Slow/5xx on ${current.key} -> cooling 60s, rotating to ${pool.endpoints[pool.index].key}`,
+            );
+            continue;
+          }
+          console.error(`  Batch error (${current.key}): ${msg}`);
+          if (pool.endpoints.length > 1) {
+            const nextIdx = nextReadyIndex(pool, 1);
+            if (nextIdx !== -1) pool.index = nextIdx;
+          }
+          await new Promise((r) => setTimeout(r, Math.max(2500, args.delay)));
         }
         if (have < args.target && args.delay > 0) {
           await new Promise((r) => setTimeout(r, args.delay));
