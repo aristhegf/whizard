@@ -459,12 +459,12 @@ async function pickNvidiaModels(apiKey) {
     ordered = liveIds
       .filter(
         (id) =>
-          /instruct|chat|nemotron|llama|qwen|mistral|gemma/i.test(id) &&
-          !/embed|rerank|vision|vl|guard|reward|parse|ocr|audio|whisper|flux|sdxl|cosmos|video|image/i.test(
+          /instruct|chat|llama|qwen|mistral|gemma/i.test(id) &&
+          !/embed|rerank|vision|vl|guard|reward|parse|ocr|audio|whisper|flux|sdxl|cosmos|video|image|translate|riva|omni|ultra|550b|reasoning/i.test(
             id,
           ),
       )
-      .slice(0, 12);
+      .slice(0, 8);
   }
   if (ordered.length === 0) ordered = [...preferred];
   const requested = process.env.NVIDIA_MODEL?.trim();
@@ -757,13 +757,13 @@ async function main() {
             );
             continue;
           }
-          if (/HTTP 401|HTTP 403/.test(msg)) {
+          if (/HTTP 401|HTTP 402|HTTP 403/.test(msg)) {
             const remaining = pool.endpoints.filter((e) => e.kind !== current.kind);
             if (remaining.length > 0) {
               pool.endpoints = remaining;
               pool.index = 0;
               console.warn(
-                `  Auth error on ${current.kind} -> dropping ${current.kind} and continuing with ${pool.endpoints[0].key}`,
+                `  Auth/billing error on ${current.kind} -> dropping ${current.kind} and continuing with ${pool.endpoints[0].key}`,
               );
               continue;
             }
@@ -772,7 +772,7 @@ async function main() {
             return;
           }
           if (
-            /TimeoutError|AbortError|timed out|HTTP 5\d\d/i.test(msg) &&
+            /TimeoutError|AbortError|timed out|aborted due to timeout|HTTP 5\d\d/i.test(msg) &&
             pool.endpoints.length > 1
           ) {
             pool.cooldowns.set(current.key, Date.now() + 60000);
