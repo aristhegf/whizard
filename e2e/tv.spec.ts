@@ -52,6 +52,16 @@ test("a TV follows a room by its code without joining it", async ({ browser }) =
   await expect(tv.getByText("Question 1 of 5")).toBeVisible();
   await expect(board.getByRole("listitem")).toHaveCount(2);
 
+  await expect(tv.locator(".tv-join")).toHaveText(`Join at ${code}`);
+
+  // How the leaderboard looks is the TV's own choice, and it's remembered there.
+  await tv.getByRole("button", { name: "Podium" }).click();
+  await expect(board.getByRole("list", { name: "Top three" }).getByRole("listitem")).toHaveCount(2);
+  await tv.getByRole("button", { name: "Cards" }).click();
+  await expect(board.getByRole("listitem")).toHaveCount(2);
+  await tv.reload();
+  await expect(tv.getByRole("button", { name: "Cards" })).toHaveAttribute("aria-pressed", "true");
+
   for (let i = 1; i <= 5; i++) {
     for (const page of [host, guest]) {
       await expect(page.locator(".progress")).toContainText(`${i} of 5`, { timeout: 10_000 });
@@ -77,7 +87,7 @@ test("a TV follows a room by its code without joining it", async ({ browser }) =
   await expect(tv.getByRole("list", { name: "Top three" }).getByRole("listitem")).toHaveCount(2);
 
   // It can be pointed at another room at any time.
-  await tv.getByRole("button", { name: "Change room" }).click();
+  await tv.getByRole("button", { name: "Switch room code" }).click();
   await expect(tv).toHaveURL(/\/tv$/);
   await expect(tv.getByLabel("Room code")).toBeVisible();
 });

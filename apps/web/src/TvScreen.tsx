@@ -20,6 +20,7 @@ import { SPRING_LAYOUT } from "./lib/ease";
 import type { RoomClientState, RoomSnapshot } from "./roomClient";
 import { navigate, roomPath, tvPath } from "./router";
 import { play } from "./sounds";
+import { loadTvLook, saveTvLook, type TvLook } from "./storage";
 import { Avatar } from "./ui/Avatar";
 import { useShakeOnError } from "./ui/errorShake";
 import { Icon } from "./ui/Icon";
@@ -28,6 +29,7 @@ import { LogoMark } from "./ui/Logo";
 import { MuteButton } from "./ui/MuteButton";
 import { Podium } from "./ui/Podium";
 import { QrCode } from "./ui/QrCode";
+import { Segmented } from "./ui/SettingControls";
 import { useRoom } from "./useRoom";
 import { useServerNow } from "./useServerNow";
 
@@ -129,6 +131,7 @@ function TvRoom({ code }: { code: string }) {
   const { room, screen: view } = state;
   useKeepAwake();
   useTvSounds(state);
+  const [look, setLook] = useState(loadTvLook);
 
   if (state.fatal) return <PickRoom problem={state.fatal} />;
   if (!room) {
@@ -148,9 +151,17 @@ function TvRoom({ code }: { code: string }) {
       ) : view.final ? (
         <TvResults room={room} view={view} />
       ) : (
-        <TvGame room={room} view={view} serverNow={client.serverNow} />
+        <TvGame room={room} view={view} look={look} serverNow={client.serverNow} />
       )}
-      <TvFoot room={room} live={state.connection === "open"} />
+      <TvFoot
+        room={room}
+        live={state.connection === "open"}
+        look={look}
+        onLook={(next) => {
+          setLook(next);
+          saveTvLook(next);
+        }}
+      />
       <LiveReactions client={client} playerId={null} watching />
     </div>
   );
@@ -167,16 +178,20 @@ const avatarIn = (room: RoomSnapshot) => {
 function TvBar({ room, view }: { room: RoomSnapshot; view: ScreenView | null }) {
   return (
     <header className="tv-bar">
-      <LogoMark />
-      <h1>{view ? gameName(view.game) : "Whizard"}</h1>
-      {view?.progress && <span className="tv-round">{view.progress}</span>}
+      <div className="tv-brand">
+        <LogoMark />
+        <h1>Whizard</h1>
+      </div>
       {view && (
-        <p className="tv-join">
-          <span>
-            Join at <b translate="no">{location.host}</b>
-          </span>
-          <strong translate="no">{room.code}</strong>
-        </p>
+        <>
+          <p className="tv-now">
+            <strong>{gameName(view.game)}</strong>
+            {view.progress && <span>{view.progress}</span>}
+          </p>
+          <p className="tv-join">
+            Join at <strong translate="no">{room.code}</strong>
+          </p>
+        </>
       )}
     </header>
   );
@@ -270,34 +285,66 @@ const ORDINALS = ["1st", "2nd", "3rd"];
 /** The overall standings: the top three on a stage, then everyone else in a list. */
 function TvOverall({ room }: { room: RoomSnapshot }) {
   const standings = overall(room);
-  const avatarOf = avatarIn(room);
-  const rest = standings.slice(3);
   return (
     <>
-      <ol className="tv-stars" aria-label="Top three">
-        {standings.slice(0, 3).map((s, i) => (
-          <li key={s.playerId} className={`tv-star is-${i + 1}`}>
+      <TvStage room={room} standings={standings.slice(0, 3)} raced />
+      {standings.length > 3 && <TvBoard room={room} standings={standings.slice(3)} short />}
+    </>
+  );
+}
+
+/** Three players on a stage: first in the middle and highest, second and third either side. */
+function TvStage({
+  room,
+  standings,
+  raced,
+  moves = NO_MOVES,
+  answered = [],
+}: {
+  room: RoomSnapshot;
+  standings: ScreenStanding[];
+  /** Whether anyone is ahead yet. Until then the stage has no places and no winner. */
+  raced: boolean;
+  moves?: Moves;
+  answered?: string[];
+}) {
+  const still = usePrefersStill();
+  const avatarOf = avatarIn(room);
+  return (
+    <ol className="tv-stars" aria-label="Top three">
+      {standings.map((s, i) => {
+        const gone = isGone(s);
+        const crowned = i === 0 && raced && !gone;
+        return (
+          <motion.li
+            key={s.playerId}
+            layout={still ? false : "position"}
+            transition={SPRING_LAYOUT}
+            className={`tv-star is-${i + 1}${gone ? " is-gone" : ""}`}
+          >
             <div className="tv-star-face">
-              {i === 0 && <Laurel />}
+              {crowned && <Laurel />}
               <Avatar id={avatarOf(s.playerId)} name={s.nickname} size={240} />
-              {i === 0 && <Laurel mirrored />}
+              {crowned && <Laurel mirrored />}
               {/* Two people level share a place. */}
-              <span className="tv-star-place">{ORDINALS[s.rank - 1]}</span>
-              {i === 0 && (
+              {raced && <span className="tv-star-place">{ORDINALS[s.rank - 1]}</span>}
+              {crowned && (
                 <span className="tv-star-cup">
                   <Icon name="trophy" size={40} stroke={2.2} />
                 </span>
               )}
             </div>
             <b>{s.nickname}</b>
-            <span>
+            <span className="tv-star-score">
               {s.value} {s.unit}
+              {STATUS[s.status] && <small>{STATUS[s.status]}</small>}
+              <Moved by={moves.get(s.playerId) ?? 0} />
+              {answered.includes(s.playerId) && <Answered />}
             </span>
-          </li>
-        ))}
-      </ol>
-      {rest.length > 0 && <TvBoard room={room} standings={rest} short />}
-    </>
+          </motion.li>
+        );
+      })}
+    </ol>
   );
 }
 
@@ -340,14 +387,18 @@ function Laurel({ mirrored = false }: { mirrored?: boolean }) {
 function TvGame({
   room,
   view,
+  look,
   serverNow,
 }: {
   room: RoomSnapshot;
   view: ScreenView;
+  look: TvLook;
   serverNow: () => number;
 }) {
   const now = useServerNow(serverNow, view.startsAt !== null || view.endsAt !== null);
   const wait = view.startsAt === null ? 0 : view.startsAt - now;
+  const { standings, answered } = view;
+  const moves = useMoves(standings);
   return (
     <section className="tv-game" aria-label="Leaderboard">
       <div className="tv-game-head">
@@ -358,7 +409,34 @@ function TvGame({
           view.endsAt !== null && <TvClock ms={view.endsAt - now} />
         )}
       </div>
-      <TvBoard room={room} standings={view.standings} answered={view.answered} live />
+      {look === "podium" ? (
+        <>
+          <TvStage
+            room={room}
+            standings={standings.slice(0, 3)}
+            raced={isRaced(standings)}
+            moves={moves}
+            answered={answered}
+          />
+          {standings.length > 3 && (
+            <TvBoard
+              room={room}
+              standings={standings.slice(3)}
+              answered={answered}
+              moves={moves}
+              short
+            />
+          )}
+        </>
+      ) : (
+        <TvBoard
+          room={room}
+          standings={standings}
+          answered={answered}
+          moves={moves}
+          cards={look === "cards"}
+        />
+      )}
     </section>
   );
 }
@@ -379,14 +457,16 @@ function TvClock({ ms }: { ms: number }) {
 
 const MOVE_SHOWN_MS = 4000;
 
+type Moves = ReadonlyMap<string, number>;
+const NO_MOVES: Moves = new Map();
+
 /** Places each player has just gained (or lost, below zero), shown for a moment after it happens. */
-function useMoves(standings: ScreenStanding[], live: boolean): ReadonlyMap<string, number> {
-  const [moves, setMoves] = useState<ReadonlyMap<string, number>>(new Map());
+function useMoves(standings: ScreenStanding[]): Moves {
+  const [moves, setMoves] = useState(NO_MOVES);
   const before = useRef<Map<string, number> | null>(null);
   // As text, so it only changes when somebody’s place does.
   const ranks = JSON.stringify(standings.map((s) => [s.playerId, s.rank]));
   useEffect(() => {
-    if (!live) return;
     const last = before.current;
     const places = JSON.parse(ranks) as [string, number][];
     before.current = new Map(places);
@@ -399,9 +479,9 @@ function useMoves(standings: ScreenStanding[], live: boolean): ReadonlyMap<strin
         }),
       ),
     );
-    const timer = setTimeout(() => setMoves(new Map()), MOVE_SHOWN_MS);
+    const timer = setTimeout(() => setMoves(NO_MOVES), MOVE_SHOWN_MS);
     return () => clearTimeout(timer);
-  }, [ranks, live]);
+  }, [ranks]);
   return moves;
 }
 
@@ -412,41 +492,81 @@ const STATUS: Partial<Record<ScreenStanding["status"], string>> = {
   won: "Winner",
 };
 
+const isGone = (s: ScreenStanding) => s.status === "out" || s.status === "left";
+
+/** Before anyone scores, everyone is level: nobody is in front. */
+const isRaced = (standings: ScreenStanding[]) => standings.some((s) => s.rank > 1);
+
+function Moved({ by }: { by: number }) {
+  if (by === 0) return null;
+  return (
+    <span className={by > 0 ? "tv-move is-up" : "tv-move is-down"}>
+      <span aria-hidden="true">{by > 0 ? "▲" : "▼"}</span>
+      <span className="sr-only">{by > 0 ? "Up" : "Down"}</span> {Math.abs(by)}
+    </span>
+  );
+}
+
+function Answered() {
+  return (
+    <span className="tv-locked" role="img" aria-label="Answered">
+      <Icon name="check" size={20} stroke={3} />
+    </span>
+  );
+}
+
+/** Cards across, so that a full room still fits: at most three rows of them. */
+const cardColumns = (count: number) =>
+  count <= 4 ? count : count <= 10 ? Math.ceil(count / 2) : Math.ceil(count / 3);
+
 function TvBoard({
   room,
   standings,
   answered = [],
-  live = false,
+  moves = NO_MOVES,
   short = false,
+  cards = false,
 }: {
   room: RoomSnapshot;
   standings: ScreenStanding[];
   answered?: string[];
-  /** A game in progress, where who has just moved up or down shows. */
-  live?: boolean;
+  moves?: Moves;
   /** Under the top three, with less height to use: more columns sooner. */
   short?: boolean;
+  /** A card for each player, side by side, rather than a row. */
+  cards?: boolean;
 }) {
-  const moves = useMoves(standings, live);
   const still = usePrefersStill();
   const avatarOf = avatarIn(room);
   const away = new Set(room.players.filter((p) => !p.connected).map((p) => p.id));
   const locked = new Set(answered);
-  // Before anyone scores, everyone is level: nobody is in front.
-  const raced = standings.some((s) => s.rank > 1);
+  const raced = isRaced(standings);
   const count = standings.length;
-  const columns = short ? (count > 10 ? 3 : count > 3 ? 2 : 1) : count > 8 ? 2 : 1;
+  const columns = cards
+    ? cardColumns(count)
+    : short
+      ? count > 10
+        ? 3
+        : count > 3
+          ? 2
+          : 1
+      : count > 8
+        ? 2
+        : 1;
   return (
     <ol
-      className={`tv-board${columns > 1 ? " is-split" : ""}${columns > 2 ? " is-tight" : ""}`}
-      style={{ "--rows": Math.ceil(count / columns) } as CSSProperties}
+      className={
+        cards
+          ? `tv-board is-cards${count > 10 ? " is-packed" : count > 4 ? " is-double" : ""}`
+          : `tv-board${columns > 1 ? " is-split" : ""}${columns > 2 ? " is-tight" : ""}`
+      }
+      style={{ "--rows": Math.ceil(count / columns), "--columns": columns } as CSSProperties}
     >
       {standings.map((s) => {
-        const gone = s.status === "out" || s.status === "left";
+        const gone = isGone(s);
         const note = [STATUS[s.status] ?? (away.has(s.playerId) ? "Reconnecting" : null), s.note]
           .filter(Boolean)
           .join(" · ");
-        const moved = moves.get(s.playerId) ?? 0;
         return (
           <motion.li
             key={s.playerId}
@@ -460,17 +580,8 @@ function TvBoard({
               <b>{s.nickname}</b>
               {note && <small>{note}</small>}
             </span>
-            {moved !== 0 && (
-              <span className={moved > 0 ? "tv-move is-up" : "tv-move is-down"}>
-                <span aria-hidden="true">{moved > 0 ? "▲" : "▼"}</span>
-                <span className="sr-only">{moved > 0 ? "Up" : "Down"}</span> {Math.abs(moved)}
-              </span>
-            )}
-            {locked.has(s.playerId) && (
-              <span className="tv-locked" role="img" aria-label="Answered">
-                <Icon name="check" size={20} stroke={3} />
-              </span>
-            )}
+            <Moved by={moves.get(s.playerId) ?? 0} />
+            {locked.has(s.playerId) && <Answered />}
             <span className="tv-value">
               <b>{s.value}</b>
               <small>{s.unit}</small>
@@ -523,8 +634,24 @@ function TvResults({ room, view }: { room: RoomSnapshot; view: ScreenView }) {
   );
 }
 
+const LOOKS = [
+  ["List", "list"],
+  ["Podium", "podium"],
+  ["Cards", "cards"],
+] as const;
+
 /** The connection, if it's in trouble, what's queued, and the few controls a television needs. */
-function TvFoot({ room, live }: { room: RoomSnapshot; live: boolean }) {
+function TvFoot({
+  room,
+  live,
+  look,
+  onLook,
+}: {
+  room: RoomSnapshot;
+  live: boolean;
+  look: TvLook;
+  onLook: (look: TvLook) => void;
+}) {
   return (
     <footer className="tv-foot">
       {!live ? (
@@ -538,6 +665,13 @@ function TvFoot({ room, live }: { room: RoomSnapshot; live: boolean }) {
         )
       )}
       <div className="tv-controls">
+        {/* Only the live leaderboard has a choice of looks, so it's offered where it shows. */}
+        {room.phase === "playing" && (
+          <div className="tv-looks">
+            <span id="tv-looks">Leaderboard view</span>
+            <Segmented labelledBy="tv-looks" options={LOOKS} value={look} onPick={onLook} />
+          </div>
+        )}
         <MuteButton />
         {document.fullscreenEnabled && (
           <button
@@ -554,7 +688,7 @@ function TvFoot({ room, live }: { room: RoomSnapshot; live: boolean }) {
           </button>
         )}
         <button type="button" className="btn" onClick={() => navigate(tvPath())}>
-          Change room
+          Switch room code
         </button>
       </div>
     </footer>
