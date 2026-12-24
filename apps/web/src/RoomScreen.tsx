@@ -181,7 +181,7 @@ import {
 } from "./games/rounds/RoundsSettingsRows";
 import { Notice } from "./Notice";
 import type { RoomClient, RoomClientState, RoomSnapshot } from "./roomClient";
-import { navigate, roomPath } from "./router";
+import { navigate, roomPath, tvPath } from "./router";
 import { loadAvatar, loadNickname, saveNickname } from "./storage";
 import { Avatar } from "./ui/Avatar";
 import { BottomSheet } from "./ui/BottomSheet";
@@ -463,6 +463,7 @@ function useRoomToasts(state: RoomClientState, notices: GameNotices) {
     hostId: string | null;
     sittingOut: Set<string>;
     phase: string;
+    screens: number;
   } | null>(null);
   const offline = useRef<string | null>(null);
 
@@ -478,7 +479,13 @@ function useRoomToasts(state: RoomClientState, notices: GameNotices) {
     const players = new Map(room.players.map((p) => [p.id, p.nickname]));
     const sittingOut = new Set(room.sittingOut);
     const before = seen.current;
-    seen.current = { players, hostId: room.hostId, sittingOut, phase: room.phase };
+    seen.current = {
+      players,
+      hostId: room.hostId,
+      sittingOut,
+      phase: room.phase,
+      screens: room.screens,
+    };
     // The first snapshot after joining is just who's already here.
     if (!before) return;
     const say = (nickname: string, what: string, status: "info" | "neutral") => {
@@ -489,6 +496,8 @@ function useRoomToasts(state: RoomClientState, notices: GameNotices) {
       );
       if (!said) toast.show({ title: `${nickname} ${what}`, status });
     };
+    // Everyone hears about a screen, so nobody watches a room unseen.
+    if (room.screens > before.screens) say("A TV", "is showing this room", "info");
     for (const [id, nickname] of players) {
       if (!before.players.has(id)) say(nickname, "joined", "info");
     }
@@ -1766,7 +1775,14 @@ function Lobby({
           onClose={() => setEditingMe(false)}
         />
       )}
-      {inviting && <InviteDialog code={room.code} url={url} onClose={() => setInviting(false)} />}
+      {inviting && (
+        <InviteDialog
+          code={room.code}
+          url={url}
+          screens={room.screens}
+          onClose={() => setInviting(false)}
+        />
+      )}
     </div>
   );
 }
@@ -1828,7 +1844,18 @@ function ShareLinkButton({ url }: { url: string }) {
 }
 
 /** Everything for bringing people in: the link, a QR code to scan, and pinging friends. */
-function InviteDialog({ code, url, onClose }: { code: string; url: string; onClose: () => void }) {
+function InviteDialog({
+  code,
+  url,
+  screens,
+  onClose,
+}: {
+  code: string;
+  url: string;
+  /** Televisions showing the room now. */
+  screens: number;
+  onClose: () => void;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   // Arriving from Ping on the friends page goes straight to the friends, where that ping goes out.
   const [pinging, setPinging] = useState(() => new URLSearchParams(location.search).has("ping"));
@@ -1883,6 +1910,18 @@ function InviteDialog({ code, url, onClose }: { code: string; url: string; onClo
             <Icon name="bell" size={16} />
             Ping Friend
           </button>
+        </div>
+        <div className="invite-tv">
+          <Icon name="device" size={20} />
+          <p>
+            <b>{screens > 0 ? "On a TV now" : "Show it on a TV"}</b>
+            <span>
+              Open <span translate="no">{location.host + tvPath()}</span> there and type the code.
+            </span>
+          </p>
+          <a className="btn" href={tvPath(code)} target="_blank" rel="noopener">
+            Open here
+          </a>
         </div>
       </dialog>
       {pinging && <PingFriendsDialog code={code} onClose={() => setPinging(false)} />}

@@ -78,6 +78,10 @@
   gap: 8px;
 }
 
+.react-dock[hidden] {
+  display: none;
+}
+
 .react-toggle {
   display: grid;
   place-items: center;

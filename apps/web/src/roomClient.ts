@@ -9,6 +9,7 @@ import {
   type ReactionEmoji,
   type ServerMessage,
 } from "@whizard/protocol";
+import type { ScreenView } from "@whizard/game-core";
 import { roomSocketUrl } from "./api";
 import {
   clearSession,
@@ -38,6 +39,8 @@ export interface RoomClientState {
   joinError: string | null;
   /** This player’s view of the current game, straight from the server. */
   game: unknown;
+  /** On a television, the view of the game everyone shares. */
+  screen: ScreenView | null;
   /** A problem with the last host action, e.g. not enough questions for the settings. */
   notice: string | null;
   /** Set when the room can’t be used any more; the UI shows it instead of the room. */
@@ -77,15 +80,20 @@ export class RoomClient {
   private clockSamples: { rtt: number; offset: number }[] = [];
   private clockOffset = 0;
 
-  constructor(private readonly code: string) {
+  /** With `screen`, it only watches the room, for a television, and never joins it. */
+  constructor(
+    private readonly code: string,
+    private readonly screen = false,
+  ) {
     this.state = {
       connection: "connecting",
       latencyMs: null,
       playerId: null,
       room: null,
-      joining: loadSession(code) !== null,
+      joining: !screen && loadSession(code) !== null,
       joinError: null,
       game: null,
+      screen: null,
       notice: null,
       fatal: null,
     };
@@ -251,7 +259,7 @@ export class RoomClient {
       if (this.stopped) return;
 
       if (FINAL_CLOSE_CODES.has(event.code)) {
-        if (event.code !== CloseCode.Replaced) clearSession(this.code);
+        if (event.code !== CloseCode.Replaced && !this.screen) clearSession(this.code);
         this.update({
           connection: "closed",
           fatal: this.state.fatal ?? this.finalMessage(event.code),
@@ -297,6 +305,10 @@ export class RoomClient {
       case "game":
         this.update({ game: message.view });
         return;
+      case "screen":
+        if (this.clockSamples.length === 0) this.clockOffset = message.serverTime - Date.now();
+        this.update({ room: message.room, screen: message.view as ScreenView | null });
+        return;
       case "pong": {
         const rtt = performance.now() - message.t;
         this.recordClockSample(rtt, message.serverTime + rtt / 2 - Date.now());
@@ -320,6 +332,12 @@ export class RoomClient {
           for (const listener of this.rejectionListeners) listener(message.message);
         }
         if (QUIET_ERRORS.has(message.code)) return;
+        // Turned away from showing the room: nothing to retry.
+        if (this.screen) {
+          this.stop();
+          this.update({ connection: "closed", fatal: message.message });
+          return;
+        }
         // Once in, a refused name change is a notice like any other.
         if (JOIN_ERRORS.has(message.code) && this.state.playerId === null) {
           this.update({ joining: false, joinError: message.message });
@@ -343,6 +361,10 @@ export class RoomClient {
   }
 
   private sendJoin(): void {
+    if (this.screen) {
+      this.send({ type: "watch", protocolVersion: PROTOCOL_VERSION });
+      return;
+    }
     const session = loadSession(this.code);
     const nickname = this.pendingNickname ?? session?.nickname;
     if (nickname === undefined) return;

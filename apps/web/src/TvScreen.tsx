@@ -1,0 +1,528 @@
+import {
+  normalizeRoomCode,
+  ROOM_CODE_LENGTH,
+  type ScreenStanding,
+  type ScreenView,
+} from "@whizard/game-core";
+import { motion } from "motion/react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type FormEvent,
+} from "react";
+import { fetchRoomStatus } from "./api";
+import { CATALOG, coverSmall } from "./catalog";
+import { usePrefersStill } from "./display";
+import { SPRING_LAYOUT } from "./lib/ease";
+import type { RoomClientState, RoomSnapshot } from "./roomClient";
+import { navigate, roomPath, tvPath } from "./router";
+import { play } from "./sounds";
+import { Avatar } from "./ui/Avatar";
+import { useShakeOnError } from "./ui/errorShake";
+import { Icon } from "./ui/Icon";
+import { LiveReactions } from "./ui/LiveReactions";
+import { LogoMark } from "./ui/Logo";
+import { MuteButton } from "./ui/MuteButton";
+import { Podium } from "./ui/Podium";
+import { QrCode } from "./ui/QrCode";
+import { useRoom } from "./useRoom";
+import { useServerNow } from "./useServerNow";
+
+/**
+ * A room on a television, for a game night: everyone playing and their places as they change, then
+ * the night's overall standings and what the host has lined up next. It only watches. It has no
+ * player, so it takes nobody's place in the room, and the questions stay on the phones.
+ */
+export function TvScreen({ code }: { code: string | null }) {
+  // Everything on the page is sized in rems, which here follow the size of the screen: a
+  // television is read from across the room, whatever resolution it says it has.
+  useLayoutEffect(() => {
+    document.documentElement.classList.add("tv-mode");
+    return () => document.documentElement.classList.remove("tv-mode");
+  }, []);
+
+  const room = code === null ? null : normalizeRoomCode(code);
+  if (!room) {
+    return <PickRoom problem={code === null ? null : "That isn’t a valid room code"} />;
+  }
+  return <TvRoom key={room} code={room} />;
+}
+
+/** Asks which room to show. The last one's reason for closing shows here too. */
+function PickRoom({ problem }: { problem: string | null }) {
+  const [code, setCode] = useState("");
+  const [error, setError] = useState(problem);
+  const [attempt, setAttempt] = useState(0);
+  const { ref, isError, message } = useShakeOnError<HTMLDivElement>(error, attempt);
+  const latest = useRef("");
+
+  const show = async (typed: string) => {
+    latest.current = typed;
+    const fail = (why: string) => {
+      if (latest.current !== typed) return;
+      setError(why);
+      setAttempt((n) => n + 1);
+    };
+    const room = normalizeRoomCode(typed);
+    if (!room) return fail(`Codes are ${ROOM_CODE_LENGTH} letters and numbers`);
+    try {
+      const status = await fetchRoomStatus(room);
+      if (latest.current !== typed) return;
+      if (status) navigate(tvPath(room));
+      else fail("No room with that code");
+    } catch {
+      fail("Couldn’t check. Try again");
+    }
+  };
+
+  return (
+    <div className="tv tv-pick">
+      <form
+        className="tv-pick-form"
+        onSubmit={(event: FormEvent) => {
+          event.preventDefault();
+          void show(code);
+        }}
+      >
+        <LogoMark />
+        <h1>Show a room on this screen</h1>
+        <p>Type the code from the host’s phone.</p>
+        <div ref={ref} className={`tv-code-field t-input${isError ? " is-error" : ""}`}>
+          <input
+            name="code"
+            aria-label="Room code"
+            aria-invalid={isError}
+            aria-describedby="tv-code-error"
+            value={code}
+            maxLength={ROOM_CODE_LENGTH}
+            placeholder={"•".repeat(ROOM_CODE_LENGTH)}
+            autoCapitalize="characters"
+            autoComplete="off"
+            spellCheck={false}
+            autoFocus
+            onChange={(event) => {
+              const typed = event.target.value;
+              latest.current = typed;
+              setCode(typed);
+              setError(null);
+              // The last letter is enough: buttons are slow to reach with a remote.
+              if (normalizeRoomCode(typed)) void show(typed);
+            }}
+          />
+        </div>
+        <p id="tv-code-error" className="tv-code-error" role="alert">
+          {isError && message}
+        </p>
+        <button className="btn btn-gold" type="submit">
+          Show room
+        </button>
+      </form>
+    </div>
+  );
+}
+
+function TvRoom({ code }: { code: string }) {
+  const { client, state } = useRoom(code, true);
+  const { room, screen: view } = state;
+  useKeepAwake();
+  useTvSounds(state);
+
+  if (state.fatal) return <PickRoom problem={state.fatal} />;
+  if (!room) {
+    return (
+      <div className="tv tv-pick" role="status">
+        <p>Finding room {code}…</p>
+      </div>
+    );
+  }
+
+  const inLobby = room.phase === "lobby" || !view;
+  return (
+    <div className="tv">
+      <TvBar room={room} view={inLobby ? null : view} />
+      {inLobby ? (
+        <TvLobby room={room} />
+      ) : view.final ? (
+        <TvResults room={room} view={view} />
+      ) : (
+        <TvGame room={room} view={view} serverNow={client.serverNow} />
+      )}
+      <TvFoot room={room} live={state.connection === "open"} />
+      <LiveReactions client={client} playerId={null} watching />
+    </div>
+  );
+}
+
+const gameOf = (id: string) => CATALOG.find((g) => g.id === id);
+const gameName = (id: string) => gameOf(id)?.name ?? id;
+
+const avatarIn = (room: RoomSnapshot) => {
+  const avatars = new Map(room.players.map((p) => [p.id, p.avatar]));
+  return (id: string) => avatars.get(id) ?? null;
+};
+
+function TvBar({ room, view }: { room: RoomSnapshot; view: ScreenView | null }) {
+  return (
+    <header className="tv-bar">
+      <LogoMark />
+      <h1>{view ? gameName(view.game) : "Whizard"}</h1>
+      {view?.progress && <span className="tv-round">{view.progress}</span>}
+      {view && (
+        <p className="tv-join">
+          <span>
+            Join at <b translate="no">{location.host}</b>
+          </span>
+          <strong translate="no">{room.code}</strong>
+        </p>
+      )}
+    </header>
+  );
+}
+
+function TvLobby({ room }: { room: RoomSnapshot }) {
+  const url = `${location.origin}${roomPath(room.code)}`;
+  return (
+    <div className="tv-lobby">
+      <section className="tv-invite" aria-label="How to join">
+        <div className="tv-qr">
+          <QrCode value={url} label="QR code that opens this room" />
+        </div>
+        <div>
+          <p>
+            Scan, or go to <b translate="no">{location.host}</b> and type
+          </p>
+          <strong className="tv-code" translate="no">
+            {room.code}
+          </strong>
+        </div>
+      </section>
+      {room.nightScores.length > 0 ? (
+        <section className="tv-crowd" aria-label="Overall standings">
+          <h2>Overall tonight</h2>
+          <TvBoard room={room} standings={overall(room)} />
+        </section>
+      ) : (
+        <section className="tv-crowd" aria-label="Players">
+          <h2>
+            {room.players.length === 0
+              ? "Waiting for players"
+              : `${room.players.length} ${room.players.length === 1 ? "player" : "players"} in`}
+          </h2>
+          <ul className={room.players.length > 12 ? "is-packed" : undefined}>
+            {room.players.map((p) => (
+              <li key={p.id} className={p.connected ? undefined : "is-away"}>
+                <Avatar id={p.avatar} name={p.nickname} size={160} />
+                <span>{p.nickname}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <TvNext room={room} current />
+    </div>
+  );
+}
+
+/** What the host has picked and queued. In the lobby the picked game leads the list. */
+function TvNext({ room, current = false }: { room: RoomSnapshot; current?: boolean }) {
+  const [first, ...later] = [...(current ? [room.game.id] : []), ...room.playlist];
+  if (!first) return null;
+  const cover = gameOf(first)?.cover;
+  return (
+    <section className="tv-next" aria-label="Next game">
+      {cover && <img src={coverSmall(cover)} alt="" />}
+      <p>
+        <span>Next game</span>
+        <strong>{gameName(first)}</strong>
+      </p>
+      {later.length > 0 && (
+        <p>
+          <span>Then</span>
+          {later.map(gameName).join(", ")}
+        </p>
+      )}
+    </section>
+  );
+}
+
+/** The night so far: wins across every game this room has played. */
+function overall(room: RoomSnapshot): ScreenStanding[] {
+  const { nightScores } = room;
+  return nightScores.map((s) => ({
+    playerId: s.playerId,
+    nickname: s.nickname,
+    // Level on wins is level overall.
+    rank: nightScores.findIndex((other) => other.wins === s.wins) + 1,
+    value: String(s.wins),
+    unit: s.wins === 1 ? "win" : "wins",
+    note: `${s.games} ${s.games === 1 ? "game" : "games"}`,
+    status: "in",
+  }));
+}
+
+function TvGame({
+  room,
+  view,
+  serverNow,
+}: {
+  room: RoomSnapshot;
+  view: ScreenView;
+  serverNow: () => number;
+}) {
+  const now = useServerNow(serverNow, view.startsAt !== null || view.endsAt !== null);
+  const wait = view.startsAt === null ? 0 : view.startsAt - now;
+  return (
+    <section className="tv-game" aria-label="Leaderboard">
+      <div className="tv-game-head">
+        <h2>Live leaderboard</h2>
+        {wait > 0 ? (
+          <p className="tv-clock">Starts in {Math.ceil(wait / 1000)}</p>
+        ) : (
+          view.endsAt !== null && <TvClock ms={view.endsAt - now} />
+        )}
+      </div>
+      <TvBoard room={room} standings={view.standings} answered={view.answered} live />
+    </section>
+  );
+}
+
+function TvClock({ ms }: { ms: number }) {
+  const seconds = Math.max(0, Math.ceil(ms / 1000));
+  const text =
+    seconds < 60
+      ? String(seconds)
+      : `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+  return (
+    <p className={seconds <= 5 ? "tv-clock is-low" : "tv-clock"} role="timer">
+      <Icon name="clock" size={24} />
+      {text}
+    </p>
+  );
+}
+
+const MOVE_SHOWN_MS = 4000;
+
+/** Places each player has just gained (or lost, below zero), shown for a moment after it happens. */
+function useMoves(standings: ScreenStanding[], live: boolean): ReadonlyMap<string, number> {
+  const [moves, setMoves] = useState<ReadonlyMap<string, number>>(new Map());
+  const before = useRef<Map<string, number> | null>(null);
+  // As text, so it only changes when somebody’s place does.
+  const ranks = JSON.stringify(standings.map((s) => [s.playerId, s.rank]));
+  useEffect(() => {
+    if (!live) return;
+    const last = before.current;
+    const places = JSON.parse(ranks) as [string, number][];
+    before.current = new Map(places);
+    if (!last) return;
+    setMoves(
+      new Map(
+        places.flatMap(([id, rank]) => {
+          const moved = (last.get(id) ?? rank) - rank;
+          return moved === 0 ? [] : [[id, moved] as const];
+        }),
+      ),
+    );
+    const timer = setTimeout(() => setMoves(new Map()), MOVE_SHOWN_MS);
+    return () => clearTimeout(timer);
+  }, [ranks, live]);
+  return moves;
+}
+
+const STATUS: Partial<Record<ScreenStanding["status"], string>> = {
+  done: "Finished",
+  out: "Out",
+  left: "Left",
+  won: "Winner",
+};
+
+function TvBoard({
+  room,
+  standings,
+  answered = [],
+  live = false,
+}: {
+  room: RoomSnapshot;
+  standings: ScreenStanding[];
+  answered?: string[];
+  /** A game in progress, where who has just moved up or down shows. */
+  live?: boolean;
+}) {
+  const moves = useMoves(standings, live);
+  const still = usePrefersStill();
+  const avatarOf = avatarIn(room);
+  const away = new Set(room.players.filter((p) => !p.connected).map((p) => p.id));
+  const locked = new Set(answered);
+  // Before anyone scores, everyone is level: nobody is in front.
+  const raced = standings.some((s) => s.rank > 1);
+  const columns = standings.length > 8 ? 2 : 1;
+  return (
+    <ol
+      className={`tv-board${columns === 2 ? " is-split" : ""}`}
+      style={{ "--rows": Math.ceil(standings.length / columns) } as CSSProperties}
+    >
+      {standings.map((s) => {
+        const gone = s.status === "out" || s.status === "left";
+        const note = [STATUS[s.status] ?? (away.has(s.playerId) ? "Reconnecting" : null), s.note]
+          .filter(Boolean)
+          .join(" · ");
+        const moved = moves.get(s.playerId) ?? 0;
+        return (
+          <motion.li
+            key={s.playerId}
+            layout={still ? false : "position"}
+            transition={SPRING_LAYOUT}
+            className={`tv-row${s.rank === 1 && raced && !gone ? " is-first" : ""}${gone ? " is-gone" : ""}`}
+          >
+            <span className="tv-rank">{s.rank}</span>
+            <Avatar id={avatarOf(s.playerId)} name={s.nickname} size={96} />
+            <span className="tv-who">
+              <b>{s.nickname}</b>
+              {note && <small>{note}</small>}
+            </span>
+            {moved !== 0 && (
+              <span className={moved > 0 ? "tv-move is-up" : "tv-move is-down"}>
+                <span aria-hidden="true">{moved > 0 ? "▲" : "▼"}</span>
+                <span className="sr-only">{moved > 0 ? "Up" : "Down"}</span> {Math.abs(moved)}
+              </span>
+            )}
+            {locked.has(s.playerId) && (
+              <span className="tv-locked" role="img" aria-label="Answered">
+                <Icon name="check" size={20} stroke={3} />
+              </span>
+            )}
+            <span className="tv-value">
+              <b>{s.value}</b>
+              <small>{s.unit}</small>
+            </span>
+          </motion.li>
+        );
+      })}
+    </ol>
+  );
+}
+
+const PODIUM_SHOWN_MS = 12_000;
+
+/** How the game ended, then the night overall and what's next, until the host moves on. */
+function TvResults({ room, view }: { room: RoomSnapshot; view: ScreenView }) {
+  const [podiumOver, setPodiumOver] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setPodiumOver(true), PODIUM_SHOWN_MS);
+    return () => clearTimeout(timer);
+  }, []);
+
+  // A game played alone doesn't count towards the night, so there may be nothing to move on to.
+  if (podiumOver && room.nightScores.length > 0) {
+    return (
+      <div className="tv-overall">
+        <section className="tv-crowd" aria-label="Overall standings">
+          <h2>Overall tonight</h2>
+          <TvBoard room={room} standings={overall(room)} />
+        </section>
+        <TvNext room={room} />
+      </div>
+    );
+  }
+
+  const top = view.standings.filter((s) => s.status !== "left").slice(0, 3);
+  const rest = view.standings.filter((s) => !top.includes(s));
+  return (
+    <div className="tv-results">
+      <Podium
+        entries={top.map((s) => ({
+          playerId: s.playerId,
+          nickname: s.nickname,
+          label: s.value,
+          unit: s.unit,
+        }))}
+        avatarOf={avatarIn(room)}
+      />
+      {rest.length > 0 && <TvBoard room={room} standings={rest} />}
+    </div>
+  );
+}
+
+/** The connection, if it's in trouble, what's queued, and the few controls a television needs. */
+function TvFoot({ room, live }: { room: RoomSnapshot; live: boolean }) {
+  return (
+    <footer className="tv-foot">
+      {!live ? (
+        <p role="status">Connection lost. Reconnecting…</p>
+      ) : (
+        room.phase === "playing" &&
+        room.playlist.length > 0 && (
+          <p>
+            <span>Up next</span> {room.playlist.slice(0, 3).map(gameName).join(", ")}
+          </p>
+        )
+      )}
+      <div className="tv-controls">
+        <MuteButton />
+        {document.fullscreenEnabled && (
+          <button
+            type="button"
+            className="btn"
+            onClick={() => {
+              const change = document.fullscreenElement
+                ? document.exitFullscreen()
+                : document.documentElement.requestFullscreen();
+              change.catch(() => undefined);
+            }}
+          >
+            Full screen
+          </button>
+        )}
+        <button type="button" className="btn" onClick={() => navigate(tvPath())}>
+          Change room
+        </button>
+      </div>
+    </footer>
+  );
+}
+
+/** Players arriving, a game starting and its winner: heard once for the whole room. */
+function useTvSounds({ room }: RoomClientState) {
+  const before = useRef<{ players: number; phase: string } | null>(null);
+  const players = room?.players.length;
+  const phase = room?.phase;
+  useEffect(() => {
+    if (players === undefined || phase === undefined) return;
+    const last = before.current;
+    before.current = { players, phase };
+    if (!last) return;
+    if (phase === "finished" && last.phase === "playing") play("fanfare");
+    else if (phase === "playing" && last.phase !== "playing") play("go");
+    else if (players > last.players) play("join");
+  }, [players, phase]);
+}
+
+/** Stops the screen from sleeping through the game, where the browser can. */
+function useKeepAwake() {
+  useEffect(() => {
+    if (!("wakeLock" in navigator)) return;
+    let lock: WakeLockSentinel | null = null;
+    let stopped = false;
+    const hold = () => {
+      if (document.hidden) return;
+      navigator.wakeLock
+        .request("screen")
+        .then((held) => {
+          if (stopped) void held.release();
+          else lock = held;
+        })
+        // Turned down, such as on low battery: the screen just keeps its own timer.
+        .catch(() => undefined);
+    };
+    hold();
+    // The browser lets go whenever the page is hidden.
+    document.addEventListener("visibilitychange", hold);
+    return () => {
+      stopped = true;
+      document.removeEventListener("visibilitychange", hold);
+      void lock?.release();
+    };
+  }, []);
+}

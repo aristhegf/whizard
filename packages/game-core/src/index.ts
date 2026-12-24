@@ -77,6 +77,7 @@ export {
   type RoomPhase,
   type RosterEntry,
 } from "./session";
+export { screenViewOf, type ScreenStanding, type ScreenView } from "./screen";
 export { GAMES, GAME_IDS, gameModule, isGameId, type GameId } from "./games/registry";
 export type {
   ContentRequest,
