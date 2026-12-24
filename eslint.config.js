@@ -69,6 +69,7 @@ export default tseslint.config(
     files: [
       "*.{js,ts}",
       "apps/web/vite.config.ts",
+      "scripts/**/*.mjs",
       "apps/server/scripts/**/*.mjs",
       "packages/*/scripts/**/*.mjs",
     ],
