@@ -42,6 +42,7 @@ const TopicsPage = lazy(() =>
 const PrivacyScreen = lazy(() =>
   import("./PrivacyScreen").then((m) => ({ default: m.PrivacyScreen })),
 );
+const TvScreen = lazy(() => import("./TvScreen").then((m) => ({ default: m.TvScreen })));
 const RoomScreen = lazy(() => import("./RoomScreen").then((m) => ({ default: m.RoomScreen })));
 const AddFriendScreen = lazy(() =>
   import("./FriendsScreen").then((m) => ({ default: m.AddFriendScreen })),
@@ -74,6 +75,8 @@ function HomeRoute() {
 export function App() {
   const route = useRoute();
   const page = pageOf(route);
+  // A room, or a television showing one: nothing else belongs on screen.
+  const inRoom = route.name === "room" || route.name === "tv";
   useEffect(() => reportPage(page), [page]);
   // Warm the room screen eagerly on home/games so tapping any game opens without waiting on JS.
   useEffect(() => {
@@ -85,12 +88,14 @@ export function App() {
     <>
       <Backdrop />
       <RingFieldBackdrop />
-      {route.name !== "room" && <Announcement />}
+      {!inRoom && <Announcement />}
       <GoogleResult />
       <main>
         <Suspense fallback={null}>
           {route.name === "room" ? (
             <RoomRoute code={route.code} />
+          ) : route.name === "tv" ? (
+            <TvScreen code={route.code} />
           ) : route.name === "games" ? (
             <HomePage />
           ) : route.name === "topics" ? (
@@ -138,9 +143,9 @@ export function App() {
           )}
         </Suspense>
       </main>
-      {route.name !== "room" && route.name !== "admin" && <ReturnToRoom page={page} />}
+      {!inRoom && route.name !== "admin" && <ReturnToRoom page={page} />}
       {/* Not in a room, where there's a game to get on with. */}
-      {route.name !== "room" && route.name !== "admin" && <PingInbox />}
+      {!inRoom && route.name !== "admin" && <PingInbox />}
     </>
   );
 }

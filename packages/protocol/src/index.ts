@@ -74,6 +74,8 @@ export const nightScoreSchema = z.object({
   nickname: z.string(),
   wins: z.number().int(),
   games: z.number().int(),
+  /** Players finished ahead of, over all the games: what separates people level on wins. */
+  beaten: z.number().int().default(0),
 });
 
 export const roomSnapshotSchema = z.object({
@@ -96,6 +98,8 @@ export const roomSnapshotSchema = z.object({
   nightScores: z.array(nightScoreSchema).default([]),
   /** Recent room chat messages (last 50). */
   chat: z.array(chatMessageSchema).default([]),
+  /** Televisions showing this room right now. They watch; they aren't players. */
+  screens: z.number().int().default(0),
 });
 
 export const clientMessageSchema = z.discriminatedUnion("type", [
@@ -107,6 +111,8 @@ export const clientMessageSchema = z.discriminatedUnion("type", [
     guestId: z.string().max(64).optional(),
     avatar: z.string().max(CUSTOM_AVATAR_MAX_LENGTH).optional(),
   }),
+  /** Show this room on a shared screen, such as a television: view only, never a player. */
+  z.object({ type: z.literal("watch"), protocolVersion: z.number().int() }),
   z.object({ type: z.literal("leave") }),
   /** Host only: end the room for everybody, closing it for everyone in it. */
   z.object({ type: z.literal("endRoom") }),
@@ -156,6 +162,13 @@ export const serverMessageSchema = z.discriminatedUnion("type", [
   }),
   z.object({ type: z.literal("room"), room: roomSnapshotSchema }),
   z.object({ type: z.literal("game"), view: z.unknown() }),
+  /** Everything a shared screen shows. `view` is game-core's `ScreenView`, or null in the lobby. */
+  z.object({
+    type: z.literal("screen"),
+    room: roomSnapshotSchema,
+    view: z.unknown(),
+    serverTime: z.number(),
+  }),
   z.object({ type: z.literal("pong"), t: z.number(), serverTime: z.number() }),
   z.object({
     type: z.literal("reaction"),

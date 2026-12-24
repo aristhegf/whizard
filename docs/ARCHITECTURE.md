@@ -281,6 +281,7 @@ JSON messages over one WebSocket per player. Every message has a `type` and is v
 | Client → Server                                                        | Purpose                                                              |
 | ---------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | `join { protocolVersion, nickname, avatar?, guestId?, sessionToken? }` | Join, or rejoin with the token from an earlier `welcome`             |
+| `watch { protocolVersion }`                                            | Show the room on a television (`/tv`): view only, never a player     |
 | `leave {}`                                                             | Leave the room for good                                              |
 | `profile { nickname, avatar? }`                                        | Change your own nickname or avatar between games                     |
 | `ping { t }`                                                           | Measure round-trip time and clock offset                             |
@@ -300,6 +301,9 @@ JSON messages over one WebSocket per player. Every message has a `type` and is v
 | `pong { t, serverTime }`                               | Reply to `ping`                                                         |
 | `error { code, message }`                              | Something was rejected, with a message for the user                     |
 | `game { view }`                                        | This player's view of the game from `viewFor`, including live standings |
+| `screen { room, view, serverTime }`                    | What a television shows: the room without its chat, and `screenViewOf`  |
+
+A television has no player, so it takes no place in the room and doesn't keep it open. Its view (`packages/game-core/src/screen.ts`) is the same few fields for every game: standings, progress, the round's clock and who has answered. The questions are left out on purpose; players have them on their phones. A room can be on up to 10 screens, and players are told when one starts showing it.
 
 The protocol has a version number, so an old client gets a clear "please refresh" message instead of breaking. When a room can't be used (it doesn't exist or has expired, the client is out of date, or the player opened it somewhere else), the server closes the connection with a specific close code and the client shows a message instead of reconnecting.
 

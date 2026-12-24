@@ -22,9 +22,12 @@ const COOLDOWN_MS = 500;
 export function LiveReactions({
   client,
   playerId,
+  watching = false,
 }: {
   client: RoomClient;
   playerId: string | null;
+  /** Shows everyone's reactions without a button to send one, for a television. */
+  watching?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [bursts, setBursts] = useState<FloatingReaction[]>([]);
@@ -90,7 +93,12 @@ export function LiveReactions({
         ))}
       </div>
 
-      <div className={`react-dock${open ? " open" : ""}`} role="region" aria-label="Room reactions">
+      <div
+        className={`react-dock${open ? " open" : ""}`}
+        role="region"
+        aria-label="Room reactions"
+        hidden={watching}
+      >
         {open && (
           <div className="react-tray" role="group" aria-label="Send a reaction">
             {REACTION_EMOJIS.map((emoji) => (

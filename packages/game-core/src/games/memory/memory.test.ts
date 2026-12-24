@@ -3,7 +3,6 @@ import {
   MEMORY_ANSWER_ALLOWANCE_MS,
   MEMORY_ANSWER_MS,
   MEMORY_COUNTDOWN_MS,
-  MEMORY_RESULT_MS,
   memoryGame,
   type MemoryState,
   type MemoryView,

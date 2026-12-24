@@ -63,11 +63,11 @@ test("the Games page has a row for each kind of game, and the strip picks a kind
   for (const kind of ["Quiz", "Brain Games", "Puzzles", "Word & Skill", "Party & Social"]) {
     await expect(page.getByRole("heading", { level: 2, name: kind })).toBeVisible();
   }
-  await expect(page.getByRole("list", { name: "Brain Games games" })).toContainText("Logic");
+  await expect(page.getByRole("list", { name: "Brain Games games" })).toContainText("Sudoku");
   await expect(page.getByRole("list", { name: "Puzzles games" }).getByRole("listitem")).toHaveCount(
     2,
   );
-  await expect(page.getByRole("button", { name: "Play Logic" })).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "Play Sudoku" })).toHaveCount(1);
   await expect(page.getByRole("button", { name: "Play Memory" })).toHaveCount(1);
   // In the Quiz section, the quiz's topics are the games.
   const quiz = page.getByRole("list", { name: "Quiz games" });
@@ -88,8 +88,8 @@ test("the Games page has a row for each kind of game, and the strip picks a kind
   await expect(page).toHaveURL(/\/games\?kind=couples$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Couples");
   const couples = page.getByRole("list", { name: "Couples" }).getByRole("listitem");
-  await expect(couples).toHaveCount(1);
-  await expect(couples).toContainText("How Well Do You Know Me?");
+  await expect(couples).toHaveCount(2);
+  await expect(couples.filter({ hasText: "How Well Do You Know Me?" })).toHaveCount(1);
   await page.getByRole("link", { name: "All games" }).click();
   await expect(page.getByRole("heading", { level: 2, name: "Couples" })).toBeVisible();
 
@@ -162,9 +162,9 @@ for (const viewport of [
     await expect(panel).toBeHidden();
     await expect(page).toHaveURL(/kind=brain$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Brain Games");
-    // Logic, Connections and Mind Reader.
+    // Sudoku, Pattern / Sequences, Connections, Higher or Lower and Mind Reader.
     await expect(page.getByRole("list", { name: "Brain Games" }).getByRole("listitem")).toHaveCount(
-      4,
+      5,
     );
   });
 }

@@ -27,6 +27,8 @@ export type Route =
   | { name: "dashboard" }
   | { name: "daily" }
   | { name: "rooms" }
+  /** A room on a television. Without a code, it asks for one. */
+  | { name: "tv"; code: string | null }
   /** `item` is one thing in the section, e.g. the question being edited. */
   | { name: "admin"; section: string; item: string | null };
 
@@ -71,6 +73,8 @@ export function useRoute(): Route {
   if (/^\/dashboard\/?$/.test(path)) return { name: "dashboard" };
   if (/^\/daily\/?$/.test(path)) return { name: "daily" };
   if (/^\/rooms\/?$/.test(path)) return { name: "rooms" };
+  const tv = /^\/tv(?:\/([^/]+))?\/?$/.exec(path);
+  if (tv) return { name: "tv", code: tv[1] ? decodeURIComponent(tv[1]) : null };
   const admin = /^\/admin(?:\/([a-z-]+)(?:\/([a-z0-9_-]+))?)?\/?$/.exec(path);
   if (admin) return { name: "admin", section: admin[1] ?? "dashboard", item: admin[2] ?? null };
   return { name: "home" };
@@ -78,6 +82,11 @@ export function useRoute(): Route {
 
 export function roomPath(code: string): string {
   return `/r/${encodeURIComponent(code)}`;
+}
+
+/** A room on a television, or the page that asks which one. */
+export function tvPath(code?: string): string {
+  return code ? `/tv/${encodeURIComponent(code)}` : "/tv";
 }
 
 /** Someone's profile page. */

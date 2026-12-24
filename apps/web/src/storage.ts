@@ -8,6 +8,7 @@ const GUEST_ID_KEY = "whizard:guest";
 const VISITOR_ID_KEY = "whizard:visitor";
 const AVATAR_KEY = "whizard:avatar";
 const MY_AVATAR_KEY = "whizard:my-avatar";
+const TV_LOOK_KEY = "whizard:tv-look";
 const SESSIONS_KEY = "whizard:sessions";
 const SESSION_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
@@ -65,6 +66,19 @@ export function loadAvatar(): string | null {
 
 export function saveAvatar(avatar: string): void {
   write(AVATAR_KEY, avatar);
+}
+
+const TV_LOOKS = ["list", "podium", "cards"] as const;
+/** How the live leaderboard is laid out on a television (/tv). */
+export type TvLook = (typeof TV_LOOKS)[number];
+
+export function loadTvLook(): TvLook {
+  const saved = read<string>(TV_LOOK_KEY);
+  return TV_LOOKS.find((look) => look === saved) ?? "list";
+}
+
+export function saveTvLook(look: TvLook): void {
+  write(TV_LOOK_KEY, look);
 }
 
 /** The avatar made in the avatar creator, kept even while a built-in one is picked. */

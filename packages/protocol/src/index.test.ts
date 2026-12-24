@@ -113,6 +113,11 @@ describe("parseServerMessage", () => {
     expect(parseServerMessage(encode(chat))).toEqual(chat);
   });
 
+  it("asks to watch a room without a name to play under", () => {
+    const watch = { type: "watch", protocolVersion: PROTOCOL_VERSION } as const;
+    expect(parseClientMessage(encode(watch))).toEqual(watch);
+  });
+
   it("round-trips a welcome", () => {
     const welcome: ServerMessage = {
       type: "welcome",
@@ -129,6 +134,7 @@ describe("parseServerMessage", () => {
         playlist: [],
         nightScores: [],
         chat: [],
+        screens: 0,
       },
       serverTime: 123,
     };

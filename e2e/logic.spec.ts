@@ -80,9 +80,9 @@ async function start(page: Page, size: "4" | "6" | "9", button: RegExp) {
 
 test("one player cracks a grid, with a wrong number on the way", async ({ page }) => {
   await page.goto("/games");
-  await page.getByRole("button", { name: "Play Logic" }).first().click();
+  await page.getByRole("button", { name: "Play Sudoku" }).first().click();
   await joinAs(page, "Ada");
-  await expect(page.getByRole("heading", { name: "Logic" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sudoku" })).toBeVisible();
   await start(page, "4", /play solo/i);
 
   const clues = await readGrid(page);
@@ -103,7 +103,7 @@ test("one player cracks a grid, with a wrong number on the way", async ({ page }
   const last = empty.at(-1)!;
   await place(page, last, answer[last]!);
 
-  await expect(page.getByRole("heading", { name: "Logic Results" })).toBeVisible({
+  await expect(page.getByRole("heading", { name: "Sudoku Results" })).toBeVisible({
     timeout: 10_000,
   });
   await expect(page.getByText("Solved in")).toBeVisible();
@@ -113,13 +113,13 @@ test("one player cracks a grid, with a wrong number on the way", async ({ page }
 test("two players race on the same grid, and the faster one wins", async ({ browser }) => {
   const host = await newPlayer(browser);
   await host.goto("/games");
-  await host.getByRole("button", { name: "Play Logic" }).first().click();
+  await host.getByRole("button", { name: "Play Sudoku" }).first().click();
   await joinAs(host, "Ada");
 
   const guest = await newPlayer(browser);
   await guest.goto(host.url());
   await joinAs(guest, "Tolu");
-  await expect(guest.getByRole("heading", { name: "Logic" })).toBeVisible();
+  await expect(guest.getByRole("heading", { name: "Sudoku" })).toBeVisible();
 
   await start(host, "4", /start game/i);
   await expect(grid(guest)).toBeVisible({ timeout: 10_000 });
@@ -140,7 +140,7 @@ test("two players race on the same grid, and the faster one wins", async ({ brow
   for (const cell of empty) await place(host, cell, answer[cell]!);
 
   for (const page of [host, guest]) {
-    await expect(page.getByRole("heading", { name: "Logic Results" })).toBeVisible({
+    await expect(page.getByRole("heading", { name: "Sudoku Results" })).toBeVisible({
       timeout: 10_000,
     });
     const rankings = page.getByRole("complementary", { name: "Final Rankings" });
@@ -149,10 +149,10 @@ test("two players race on the same grid, and the faster one wins", async ({ brow
   }
 });
 
-/** Opens Logic from the games page and joins its new room. */
+/** Opens Sudoku from the games page and joins its new room. */
 async function openLogic(page: Page, nickname: string) {
   await page.goto("/games");
-  await page.getByRole("button", { name: "Play Logic" }).first().click();
+  await page.getByRole("button", { name: "Play Sudoku" }).first().click();
   await joinAs(page, nickname);
 }
 
@@ -175,7 +175,7 @@ test("Classic has no clock on screen", async ({ page }) => {
   await start(page, "4", /play solo/i);
   await expect(page.locator(".play-timer")).toHaveCount(0);
   await solveOn(page);
-  await expect(page.getByRole("heading", { name: "Logic Results" })).toBeVisible({
+  await expect(page.getByRole("heading", { name: "Sudoku Results" })).toBeVisible({
     timeout: 10_000,
   });
 });
@@ -219,7 +219,7 @@ test("Elimination: solvers are safe, the fewest cells go out, and the final pick
   expect(final).not.toEqual(first);
 
   for (const page of [host, kemi]) {
-    await expect(page.getByRole("heading", { name: "Logic Results" })).toBeVisible({
+    await expect(page.getByRole("heading", { name: "Sudoku Results" })).toBeVisible({
       timeout: 10_000,
     });
     const rankings = page.getByRole("complementary", { name: "Final Rankings" });

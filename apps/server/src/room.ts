@@ -28,6 +28,7 @@ import {
   randomToken,
   recordNightScores,
   returnToLobby,
+  screenViewOf,
   roomSettings,
   typedTextOf,
   sameNickname,
@@ -48,6 +49,7 @@ import {
   type JoinError,
   type Player,
   type ProfileError,
+  type RoomSnapshot,
   type RoomState,
 } from "@whizard/game-core";
 import {
@@ -93,6 +95,8 @@ interface StoredPhoto {
 export type PhotoResult =
   { ok: true; id: string } | { ok: false; status: number; error: string; message: string };
 const OPEN = 1;
+/** How many televisions can show one room at once. */
+const MAX_SCREENS = 10;
 
 /** Set by the Worker after it checks the sign-in cookie. Never taken from the client. */
 export const ACCOUNT_HEADER = "X-Whizard-Account";
@@ -101,6 +105,8 @@ interface SocketAttachment {
   /** null until the socket joins as a player. */
   playerId: string | null;
   account: AccountIdentity | null;
+  /** A television showing the room: it gets the shared view and can't do anything. */
+  screen?: boolean;
 }
 
 const JOIN_ERROR_MESSAGES: Record<JoinError, string> = {
@@ -283,6 +289,9 @@ export class Room extends DurableObject<Env> {
       case "join":
         await this.handleJoin(ws, message);
         return;
+      case "watch":
+        await this.handleWatch(ws, message);
+        return;
       case "leave":
         await this.handleLeave(ws);
         return;
@@ -421,7 +430,8 @@ export class Room extends DurableObject<Env> {
     };
     const raw = encode(payload);
     for (const socket of this.ctx.getWebSockets()) {
-      if (attachmentOf(socket)?.playerId) {
+      const attachment = attachmentOf(socket);
+      if (attachment?.playerId || attachment?.screen) {
         try {
           socket.send(raw);
         } catch {
@@ -506,7 +516,7 @@ export class Room extends DurableObject<Env> {
       return;
     }
     const attachment = attachmentOf(ws);
-    if (attachment?.playerId) return;
+    if (attachment?.playerId || attachment?.screen) return;
     const account = attachment?.account ?? null;
 
     // A new player's nickname is checked against the blocked words; a returning one keeps theirs.
@@ -552,6 +562,37 @@ export class Room extends DurableObject<Env> {
         detail: result.state.code,
       });
     }
+  }
+
+  /**
+   * A television showing the room. It takes no place in it: it isn't a player, doesn't count
+   * towards how many can join, and doesn't keep the room open once everybody has gone.
+   */
+  private async handleWatch(ws: WebSocket, message: Extract<ClientMessage, { type: "watch" }>) {
+    if (message.protocolVersion !== PROTOCOL_VERSION) {
+      sendError(ws, ErrorCode.OutdatedClient, "Whizard has been updated. Refresh the page.");
+      ws.close(CloseCode.OutdatedClient, "Outdated client");
+      return;
+    }
+    const state = await this.current(Date.now());
+    if (!state) {
+      this.rejectMissingRoom(ws);
+      return;
+    }
+    const attachment = attachmentOf(ws);
+    if (attachment?.playerId || attachment?.screen) return;
+    if (this.screens().length >= MAX_SCREENS) {
+      sendError(ws, ErrorCode.RoomFull, "This room is already on as many screens as it can be.");
+      return;
+    }
+    ws.serializeAttachment({
+      playerId: null,
+      account: null,
+      screen: true,
+    } satisfies SocketAttachment);
+    const snapshot = this.snapshot(state);
+    send(ws, screenMessage(state, snapshot));
+    this.sendToPlayers(snapshot);
   }
 
   private async handleProfile(ws: WebSocket, message: Extract<ClientMessage, { type: "profile" }>) {
@@ -632,9 +673,15 @@ export class Room extends DurableObject<Env> {
   }
 
   private async handleDisconnect(ws: WebSocket) {
-    const playerId = attachmentOf(ws)?.playerId;
+    const attachment = attachmentOf(ws);
+    const playerId = attachment?.playerId;
     const now = Date.now();
     const state = await this.current(now);
+    if (attachment?.screen) {
+      ws.serializeAttachment(null);
+      if (state) this.sendToPlayers(this.snapshot(state));
+      return;
+    }
     if (!playerId || !state) return;
     ws.serializeAttachment(null);
     await this.commit(markDisconnected(state, playerId, this.connectedIds(), now));
@@ -815,7 +862,7 @@ export class Room extends DurableObject<Env> {
     const result = unrecordedResult(next);
     const state = result ? recordNightScores(markRecorded(next), result.summary) : next;
     await this.save(state);
-    const snapshot = toSnapshot(state, this.connectedIds());
+    const snapshot = this.snapshot(state);
     if (joined) {
       send(joined.ws, {
         type: "welcome",
@@ -832,6 +879,11 @@ export class Room extends DurableObject<Env> {
       if (!playerId || ws.readyState !== OPEN) continue;
       if (ws !== joined?.ws) ws.send(roomMessage);
       if (state.session) send(ws, { type: "game", view: gameViewFor(state, playerId) });
+    }
+    const screens = this.screens();
+    if (screens.length > 0) {
+      const screen = encode(screenMessage(state, snapshot));
+      for (const ws of screens) ws.send(screen);
     }
     await this.list(state);
 
@@ -892,6 +944,11 @@ export class Room extends DurableObject<Env> {
   }
 
   private async remove(state: RoomState) {
+    // Whoever was playing has already been sent away; a television may still be showing the room.
+    for (const ws of this.screens()) {
+      ws.serializeAttachment(null);
+      ws.close(CloseCode.RoomExpired, "Room closed");
+    }
     this.cached = null;
     this.listed = undefined;
     await this.ctx.storage.deleteAlarm();
@@ -947,6 +1004,25 @@ export class Room extends DurableObject<Env> {
     return ids;
   }
 
+  /** The televisions showing this room. */
+  private screens(): WebSocket[] {
+    return this.ctx
+      .getWebSockets()
+      .filter((ws) => ws.readyState === OPEN && attachmentOf(ws)?.screen === true);
+  }
+
+  private snapshot(state: RoomState): RoomSnapshot & { screens: number } {
+    return { ...toSnapshot(state, this.connectedIds()), screens: this.screens().length };
+  }
+
+  /** Tells the players about the room when only the televisions showing it have changed. */
+  private sendToPlayers(snapshot: RoomSnapshot & { screens: number }) {
+    const message = encode({ type: "room", room: snapshot });
+    for (const ws of this.ctx.getWebSockets()) {
+      if (attachmentOf(ws)?.playerId && ws.readyState === OPEN) ws.send(message);
+    }
+  }
+
   private socketsFor(playerId: string): WebSocket[] {
     return this.ctx.getWebSockets().filter((ws) => attachmentOf(ws)?.playerId === playerId);
   }
@@ -955,6 +1031,23 @@ export class Room extends DurableObject<Env> {
     sendError(ws, ErrorCode.RoomNotFound, "This room doesn’t exist or has expired.");
     ws.close(CloseCode.RoomNotFound, "Room not found");
   }
+}
+
+/** What a television gets: the room without its chat or anyone's account, and the shared view. */
+function screenMessage(
+  state: RoomState,
+  snapshot: RoomSnapshot & { screens: number },
+): ServerMessage {
+  return {
+    type: "screen",
+    room: {
+      ...snapshot,
+      players: snapshot.players.map((p) => ({ ...p, username: null })),
+      chat: [],
+    },
+    view: screenViewOf(state),
+    serverTime: Date.now(),
+  };
 }
 
 function withoutUndefined<T extends object>(
