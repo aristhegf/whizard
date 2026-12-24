@@ -74,6 +74,7 @@ test("a TV follows a room by its code without joining it", async ({ browser }) =
   await expect(tv.getByRole("heading", { name: "Overall tonight" })).toBeVisible({
     timeout: 20_000,
   });
+  await expect(tv.getByRole("list", { name: "Top three" }).getByRole("listitem")).toHaveCount(2);
 
   // It can be pointed at another room at any time.
   await tv.getByRole("button", { name: "Change room" }).click();

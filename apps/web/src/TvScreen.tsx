@@ -202,7 +202,7 @@ function TvLobby({ room }: { room: RoomSnapshot }) {
       {room.nightScores.length > 0 ? (
         <section className="tv-crowd" aria-label="Overall standings">
           <h2>Overall tonight</h2>
-          <TvBoard room={room} standings={overall(room)} />
+          <TvOverall room={room} />
         </section>
       ) : (
         <section className="tv-crowd" aria-label="Players">
@@ -248,19 +248,93 @@ function TvNext({ room, current = false }: { room: RoomSnapshot; current?: boole
   );
 }
 
-/** The night so far: wins across every game this room has played. */
+/**
+ * The night so far: wins across every game this room has played. People level on wins are
+ * separated by how many players they've finished ahead of.
+ */
 function overall(room: RoomSnapshot): ScreenStanding[] {
   const { nightScores } = room;
   return nightScores.map((s) => ({
     playerId: s.playerId,
     nickname: s.nickname,
-    // Level on wins is level overall.
-    rank: nightScores.findIndex((other) => other.wins === s.wins) + 1,
+    rank: nightScores.findIndex((o) => o.wins === s.wins && o.beaten === s.beaten) + 1,
     value: String(s.wins),
     unit: s.wins === 1 ? "win" : "wins",
     note: `${s.games} ${s.games === 1 ? "game" : "games"}`,
     status: "in",
   }));
+}
+
+const ORDINALS = ["1st", "2nd", "3rd"];
+
+/** The overall standings: the top three on a stage, then everyone else in a list. */
+function TvOverall({ room }: { room: RoomSnapshot }) {
+  const standings = overall(room);
+  const avatarOf = avatarIn(room);
+  const rest = standings.slice(3);
+  return (
+    <>
+      <ol className="tv-stars" aria-label="Top three">
+        {standings.slice(0, 3).map((s, i) => (
+          <li key={s.playerId} className={`tv-star is-${i + 1}`}>
+            <div className="tv-star-face">
+              {i === 0 && <Laurel />}
+              <Avatar id={avatarOf(s.playerId)} name={s.nickname} size={240} />
+              {i === 0 && <Laurel mirrored />}
+              {/* Two people level share a place. */}
+              <span className="tv-star-place">{ORDINALS[s.rank - 1]}</span>
+              {i === 0 && (
+                <span className="tv-star-cup">
+                  <Icon name="trophy" size={40} stroke={2.2} />
+                </span>
+              )}
+            </div>
+            <b>{s.nickname}</b>
+            <span>
+              {s.value} {s.unit}
+            </span>
+          </li>
+        ))}
+      </ol>
+      {rest.length > 0 && <TvBoard room={room} standings={rest} short />}
+    </>
+  );
+}
+
+/** Each leaf of a branch, from its foot to its tip: where it grows, and which way it points. */
+const LEAVES = Array.from({ length: 7 }, (_, i) => {
+  const t = i / 6;
+  return { x: 50 - 34 * Math.sin(t * Math.PI * 0.62), y: 150 - 132 * t, lean: -38 + 62 * t };
+});
+
+/** One side of the winner's laurel. */
+function Laurel({ mirrored = false }: { mirrored?: boolean }) {
+  return (
+    <svg
+      className={mirrored ? "tv-laurel is-mirrored" : "tv-laurel"}
+      viewBox="-12 -8 84 176"
+      aria-hidden="true"
+    >
+      <path
+        d={`M56 162 ${LEAVES.map((l) => `L${l.x.toFixed(1)} ${l.y.toFixed(1)}`).join(" ")}`}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {LEAVES.flatMap(({ x, y, lean }) =>
+        [lean - 36, lean + 44].map((angle) => (
+          <path
+            key={`${y}:${angle}`}
+            d="M0 0C-9 -8 -8 -20 0 -30C8 -20 9 -8 0 0Z"
+            fill="currentColor"
+            transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${angle.toFixed(1)})`}
+          />
+        )),
+      )}
+    </svg>
+  );
 }
 
 function TvGame({
@@ -343,12 +417,15 @@ function TvBoard({
   standings,
   answered = [],
   live = false,
+  short = false,
 }: {
   room: RoomSnapshot;
   standings: ScreenStanding[];
   answered?: string[];
   /** A game in progress, where who has just moved up or down shows. */
   live?: boolean;
+  /** Under the top three, with less height to use: more columns sooner. */
+  short?: boolean;
 }) {
   const moves = useMoves(standings, live);
   const still = usePrefersStill();
@@ -357,11 +434,12 @@ function TvBoard({
   const locked = new Set(answered);
   // Before anyone scores, everyone is level: nobody is in front.
   const raced = standings.some((s) => s.rank > 1);
-  const columns = standings.length > 8 ? 2 : 1;
+  const count = standings.length;
+  const columns = short ? (count > 10 ? 3 : count > 3 ? 2 : 1) : count > 8 ? 2 : 1;
   return (
     <ol
-      className={`tv-board${columns === 2 ? " is-split" : ""}`}
-      style={{ "--rows": Math.ceil(standings.length / columns) } as CSSProperties}
+      className={`tv-board${columns > 1 ? " is-split" : ""}${columns > 2 ? " is-tight" : ""}`}
+      style={{ "--rows": Math.ceil(count / columns) } as CSSProperties}
     >
       {standings.map((s) => {
         const gone = s.status === "out" || s.status === "left";
@@ -420,7 +498,7 @@ function TvResults({ room, view }: { room: RoomSnapshot; view: ScreenView }) {
       <div className="tv-overall">
         <section className="tv-crowd" aria-label="Overall standings">
           <h2>Overall tonight</h2>
-          <TvBoard room={room} standings={overall(room)} />
+          <TvOverall room={room} />
         </section>
         <TvNext room={room} />
       </div>

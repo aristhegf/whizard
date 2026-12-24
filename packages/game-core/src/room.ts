@@ -78,6 +78,11 @@ export interface NightScore {
   nickname: string;
   wins: number;
   games: number;
+  /**
+   * Players finished ahead of, over all the games: what separates people level on wins. Missing
+   * from rooms saved before it was counted.
+   */
+  beaten?: number;
 }
 
 export interface RoomState {
@@ -122,7 +127,7 @@ export interface RoomSnapshot {
   /** Players who quit the current game and are waiting in the lobby for the next one. */
   sittingOut: string[];
   playlist: string[];
-  nightScores: NightScore[];
+  nightScores: Required<NightScore>[];
   chat: RoomChatMessage[];
 }
 
@@ -411,6 +416,7 @@ export function recordNightScores(state: RoomState, summary: GameSummary): RoomS
       nickname,
       wins: prev.wins + (p.placing === 1 ? 1 : 0),
       games: prev.games + 1,
+      beaten: (prev.beaten ?? 0) + summary.players.filter((o) => o.placing > p.placing).length,
     };
   }
   return { ...state, nightScores: scores };
@@ -418,9 +424,9 @@ export function recordNightScores(state: RoomState, summary: GameSummary): RoomS
 
 /** The public view of a room. Never includes session tokens. */
 export function toSnapshot(state: RoomState, connected: ConnectedIds): RoomSnapshot {
-  const nightScores = Object.values(state.nightScores ?? {}).sort(
-    (a, b) => b.wins - a.wins || b.games - a.games || a.nickname.localeCompare(b.nickname),
-  );
+  const nightScores = Object.values(state.nightScores ?? {})
+    .map((s) => ({ ...s, beaten: s.beaten ?? 0 }))
+    .sort((a, b) => b.wins - a.wins || b.beaten - a.beaten || a.nickname.localeCompare(b.nickname));
   return {
     code: state.code,
     hostId: state.hostId,

@@ -74,6 +74,8 @@ export const nightScoreSchema = z.object({
   nickname: z.string(),
   wins: z.number().int(),
   games: z.number().int(),
+  /** Players finished ahead of, over all the games: what separates people level on wins. */
+  beaten: z.number().int().default(0),
 });
 
 export const roomSnapshotSchema = z.object({

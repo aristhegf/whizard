@@ -236,6 +236,137 @@
   display: none;
 }
 
+/* The night's top three, on a stage of light: first in the middle and highest, with a laurel. */
+.tv-stars {
+  position: relative;
+  display: grid;
+  flex: none;
+  grid-template-columns: 1fr 1.35fr 1fr;
+  align-items: end;
+  gap: 1rem;
+  margin: 0;
+  padding: 0 1rem 1rem;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  background:
+    radial-gradient(ellipse at 50% 100%, rgb(13 8 60 / 0%) 20%, #1b1463 95%),
+    repeating-conic-gradient(from 0deg at 50% 105%, #3a2bb0 0deg 6deg, #2c1f93 6deg 12deg);
+  list-style: none;
+}
+
+.tv-star {
+  display: grid;
+  grid-row: 1;
+  justify-items: center;
+  min-width: 0;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.tv-star.is-1 {
+  grid-column: 2;
+  padding-top: 1.1rem;
+}
+
+.tv-star.is-2 {
+  grid-column: 1;
+}
+
+.tv-star.is-3 {
+  grid-column: 3;
+}
+
+.tv-star-face {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.tv-star .avatar {
+  --size: 5.75rem !important;
+  --ring: #fff !important;
+}
+
+.tv-star.is-1 .avatar {
+  --size: 7.75rem !important;
+}
+
+.tv-star > b {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--display);
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.tv-star > span {
+  font-size: 1.2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.tv-star.is-1 > b {
+  font-size: 1.95rem;
+}
+
+.tv-star.is-1 > span {
+  font-size: 1.5rem;
+  color: var(--gold);
+}
+
+.tv-star-place {
+  position: absolute;
+  top: -0.35rem;
+  left: -1.3rem;
+  font-family: var(--display);
+  font-size: 1.6rem;
+  font-weight: 800;
+  text-shadow: 0 0.1rem 0.4rem #1b1463;
+}
+
+.tv-star.is-3 .tv-star-place {
+  color: #ffa563;
+}
+
+.tv-star.is-1 .tv-star-place {
+  top: -0.7rem;
+  left: 2.5rem;
+  font-size: 2rem;
+  color: var(--gold);
+}
+
+.tv-star-cup {
+  position: absolute;
+  top: -0.2rem;
+  right: 2.9rem;
+  display: grid;
+  place-items: center;
+  width: 2.9rem;
+  height: 2.9rem;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ffe066, #f5a623);
+  color: #3a2200;
+}
+
+.tv-star-cup svg {
+  width: 1.8rem;
+  height: 1.8rem;
+}
+
+.tv-laurel {
+  width: 4.2rem;
+  height: 8rem;
+  margin-top: 1.4rem;
+  color: #f7b733;
+}
+
+.tv-laurel.is-mirrored {
+  transform: scaleX(-1);
+}
+
 /* The leaderboard ---------------------------------------------------------------------------- */
 
 .tv-game {
@@ -430,6 +561,47 @@
   font-size: 1.6rem;
 }
 
+/* Under the top three there's less height, so more columns and only what's needed in each. */
+.tv-stars + .tv-board {
+  grid-template-rows: repeat(var(--rows), minmax(0, 4rem));
+}
+
+.tv-stars + .tv-board .tv-who small {
+  display: none;
+}
+
+.tv-board.is-tight {
+  gap: 0.35rem 0.75rem;
+}
+
+.tv-board.is-tight .tv-row {
+  gap: 0.5rem;
+  padding: 0 0.8rem 0 0.3rem;
+  border-radius: 0.6rem;
+}
+
+.tv-board.is-tight .avatar {
+  --size: 1.6rem !important;
+  box-shadow: none;
+}
+
+.tv-board.is-tight .tv-rank {
+  width: 1.9rem;
+  font-size: 1.25rem;
+}
+
+.tv-board.is-tight .tv-who b {
+  font-size: 1.15rem;
+}
+
+.tv-board.is-tight .tv-value b {
+  font-size: 1.3rem;
+}
+
+.tv-board.is-tight .tv-value small {
+  display: none;
+}
+
 /* The end of a game -------------------------------------------------------------------------- */
 
 .tv-results {
@@ -613,5 +785,54 @@
 
   .tv-foot {
     margin-top: auto;
+  }
+
+  .tv-stars {
+    gap: 0.25rem;
+    padding: 0 0.5rem 0.75rem;
+  }
+
+  .tv-star .avatar {
+    --size: 3.75rem !important;
+  }
+
+  .tv-star.is-1 .avatar {
+    --size: 5rem !important;
+  }
+
+  .tv-star > b,
+  .tv-star.is-1 > b {
+    font-size: 1.1rem;
+  }
+
+  .tv-star > span,
+  .tv-star.is-1 > span {
+    font-size: 0.95rem;
+  }
+
+  .tv-star .tv-star-place,
+  .tv-star.is-1 .tv-star-place {
+    left: -0.6rem;
+    font-size: 1.1rem;
+  }
+
+  .tv-star.is-1 .tv-star-place {
+    left: 1.4rem;
+  }
+
+  .tv-laurel {
+    width: 2.1rem;
+    height: 5.2rem;
+  }
+
+  .tv-star-cup {
+    right: 1.4rem;
+    width: 1.9rem;
+    height: 1.9rem;
+  }
+
+  .tv-star-cup svg {
+    width: 1.1rem;
+    height: 1.1rem;
   }
 }

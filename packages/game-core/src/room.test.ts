@@ -253,8 +253,29 @@ describe("toSnapshot", () => {
     const snap = toSnapshot(tallied, connected);
     expect(snap.playlist).toEqual(["impostor", "most-likely-to"]);
     expect(snap.nightScores).toEqual([
-      { playerId: "p2", nickname: "Tolu", wins: 1, games: 1 },
-      { playerId: "p1", nickname: "Ada", wins: 0, games: 1 },
+      { playerId: "p2", nickname: "Tolu", wins: 1, games: 1, beaten: 1 },
+      { playerId: "p1", nickname: "Ada", wins: 0, games: 1, beaten: 0 },
+    ]);
+  });
+
+  it("separates people level on wins by who they finished ahead of", () => {
+    const { state, connected } = roomWith("Ada", "Tolu", "Zee");
+    const tallied = recordNightScores(state, {
+      category: null,
+      difficulty: null,
+      mode: null,
+      rounds: 5,
+      players: ["p3", "p2", "p1"].map((playerId, i) => ({
+        playerId,
+        placing: i + 1,
+        score: 100 - i,
+        correct: null,
+      })),
+    });
+    expect(toSnapshot(tallied, connected).nightScores.map((s) => s.nickname)).toEqual([
+      "Zee",
+      "Tolu",
+      "Ada",
     ]);
   });
 });
