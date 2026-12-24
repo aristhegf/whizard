@@ -169,7 +169,7 @@ test("saves settings and uses the account name in rooms", async ({ page }) => {
   };
   let settings = await openSettings();
   const explanations = settings.getByRole("group", { name: "Explanations" });
-  const pause = settings.getByRole("group", { name: "After you answer" });
+  const pause = settings.getByRole("group", { name: "After answer" });
   const pressed = (group: typeof pause, name: string) =>
     expect(group.getByRole("button", { name })).toHaveAttribute("aria-pressed", "true");
   await pressed(explanations, "After each question");

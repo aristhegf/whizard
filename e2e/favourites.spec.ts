@@ -8,10 +8,10 @@ test("a signed-in player keeps favourite games and quiz topics across a reload",
   await signUp(page, uniqueUsername());
 
   await page.goto("/games");
-  const logic = page.getByRole("button", { name: "Add Logic to favourites" }).first();
-  await logic.click();
+  const sudoku = page.getByRole("button", { name: "Add Sudoku to favourites" }).first();
+  await sudoku.click();
   await expect(
-    page.getByRole("button", { name: "Remove Logic from favourites" }).first(),
+    page.getByRole("button", { name: "Remove Sudoku from favourites" }).first(),
   ).toHaveAttribute("aria-pressed", "true");
 
   const bible = page.getByRole("button", { name: "Add Bible to favourites" }).first();
@@ -24,17 +24,17 @@ test("a signed-in player keeps favourite games and quiz topics across a reload",
 
   await page.reload();
   await expect(
-    page.getByRole("button", { name: "Remove Logic from favourites" }).first(),
+    page.getByRole("button", { name: "Remove Sudoku from favourites" }).first(),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Remove Bible from favourites" }).first(),
   ).toBeVisible();
 
   // And one comes off again.
-  await page.getByRole("button", { name: "Remove Logic from favourites" }).first().click();
+  await page.getByRole("button", { name: "Remove Sudoku from favourites" }).first().click();
   await page.reload();
   await expect(
-    page.getByRole("button", { name: "Add Logic to favourites" }).first(),
+    page.getByRole("button", { name: "Add Sudoku to favourites" }).first(),
   ).toHaveAttribute("aria-pressed", "false");
   await expect(
     page.getByRole("button", { name: "Remove Bible from favourites" }).first(),
@@ -43,7 +43,7 @@ test("a signed-in player keeps favourite games and quiz topics across a reload",
 
 test("a guest who presses a heart is asked to sign in", async ({ page }) => {
   await page.goto("/games");
-  await page.getByRole("button", { name: "Add Logic to favourites" }).first().click();
+  await page.getByRole("button", { name: "Add Sudoku to favourites" }).first().click();
   await expect(page.getByText("Sign in to save favourites")).toBeVisible();
   await expect(page).toHaveURL(/\/games$/);
   await page.getByRole("button", { name: "Sign in", exact: true }).last().click();
@@ -58,7 +58,7 @@ test("the Dashboard shows the player's favourites, playable and removable", asyn
   await expect(page.getByText("Tap the heart on any game to keep it here.")).toBeVisible();
 
   await page.goto("/games");
-  await page.getByRole("button", { name: "Add Logic to favourites" }).first().click();
+  await page.getByRole("button", { name: "Add Sudoku to favourites" }).first().click();
   await page.getByRole("button", { name: "Add Bible to favourites" }).first().click();
   await expect(
     page.getByRole("button", { name: "Remove Bible from favourites" }).first(),
@@ -67,10 +67,10 @@ test("the Dashboard shows the player's favourites, playable and removable", asyn
   await page.goto("/dashboard");
   const row = page.getByRole("list", { name: "Your favourite games" });
   // Newest first.
-  await expect(row.getByRole("button", { name: /^Play / })).toHaveText([/Bible/, /Logic/]);
+  await expect(row.getByRole("button", { name: /^Play / })).toHaveText([/Bible/, /Sudoku/]);
 
-  await row.getByRole("button", { name: "Remove Logic from favourites" }).click();
-  await expect(row.getByRole("button", { name: "Play Logic" })).toHaveCount(0);
+  await row.getByRole("button", { name: "Remove Sudoku from favourites" }).click();
+  await expect(row.getByRole("button", { name: "Play Sudoku" })).toHaveCount(0);
 
   await row.getByRole("button", { name: "Play Bible" }).click();
   await expect(page).toHaveURL(/\/r\//);

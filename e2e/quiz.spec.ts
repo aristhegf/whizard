@@ -269,7 +269,7 @@ test("the lobby has a QR code and room limits", async ({ browser }) => {
   await openRoom(host);
   // The QR code is with the other ways in, under the invite button in the bar.
   await host.getByRole("button", { name: "Invite friends" }).click();
-  const invite = host.getByRole("dialog", { name: /Invite Friends/ });
+  const invite = host.getByRole("dialog", { name: /^Invite/ });
   await expect(invite.getByRole("img", { name: "QR code that opens this room" })).toBeVisible();
   await invite.getByRole("button", { name: "Close" }).click();
   await openSettings(host);

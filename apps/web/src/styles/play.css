@@ -3,9 +3,10 @@
 
 .play {
   gap: 8px;
-  /* The screen's full height, so the notice line sits at the very bottom. */
+  /* The screen's full height less the room page's padding, so the notice line sits at the very
+     bottom and nothing scrolls. */
   grid-template-rows: auto 1fr auto;
-  min-height: calc(100dvh - 16px - env(safe-area-inset-bottom));
+  min-height: calc(100dvh - 24px - env(safe-area-inset-bottom));
 }
 
 .play-top {

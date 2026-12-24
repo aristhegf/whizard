@@ -55,11 +55,13 @@ test("medium: type the answer with the letter count shown, through to the result
       await field.press("Enter");
       if (i < 2) await expect(page.locator(".emoji-tries s")).toHaveCount(i + 1);
     }
-    await expect(page.locator(".emoji-answer")).toBeVisible({ timeout: 8_000 });
-    await page.getByRole("button", { name: /^(Next|Results) in/ }).click();
+    // The answer shows for a moment, then the next round comes by itself.
+    await expect(page.locator(".emoji-tries s")).toHaveCount(0, { timeout: 8_000 });
   }
 
-  await expect(page.locator(".rounds-review li")).toHaveCount(5, { timeout: 15_000 });
+  const review = page.locator(".rounds-review li");
+  await expect(review).toHaveCount(5, { timeout: 15_000 });
+  await expect(review.filter({ hasText: "Out of tries" })).toHaveCount(5);
 });
 
 test("sayings are filled in against their dashes, even on Easy", async ({ page }) => {
