@@ -75,7 +75,8 @@ function tint(ctx: CanvasRenderingContext2D, px: number, colour: string) {
 
 /** How far the eyebrows move and tilt for each look, for the left brow; the right mirrors it. */
 const BROWS: Record<BrowPose, { dy: number; tilt: number }> = {
-  relaxed: { dy: 0, tilt: 0 },
+  // Drawn a little cross; lifting the inner ends makes the usual look a friendly one.
+  relaxed: { dy: 0, tilt: -7 },
   raised: { dy: -20, tilt: 0 },
   worried: { dy: -8, tilt: -10 },
   cross: { dy: 8, tilt: 12 },
@@ -103,6 +104,11 @@ function drawLayer(ctx: CanvasRenderingContext2D, img: HTMLImageElement, layer: 
       ctx.clip();
       // Eyes further apart (or closer) move out from (or in to) the middle.
       if (layer.shift) ctx.translate(side === "left" ? -layer.shift : layer.shift, 0);
+    }
+    if (layer.below !== undefined) {
+      ctx.beginPath();
+      ctx.rect(0, layer.below, GRID, GRID);
+      ctx.clip();
     }
     if (layer.dy) ctx.translate(0, layer.dy);
     if (moved && side) {

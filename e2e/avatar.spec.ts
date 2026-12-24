@@ -43,10 +43,14 @@ test("a guest's own avatar goes into the room, and friends see it", async ({ bro
   await expect(host).toHaveURL(/\/r\/[A-Z0-9]{6}$/);
   const roomUrl = host.url();
 
-  // Players aren't offered the creator until more of the art is in, but the page works.
+  // Making your own starts from the ready-made avatar that's picked.
   await expect(host.getByLabel("Choose a nickname")).toBeVisible();
-  await expect(host.getByRole("button", { name: "Make your own avatar" })).toBeHidden();
-  await host.goto(`/avatar?back=${encodeURIComponent(new URL(roomUrl).pathname)}`);
+  await host.getByRole("radio", { name: "Avatar 9" }).click();
+  await host.getByRole("button", { name: "Make your own avatar" }).click();
+  await expect(host.getByRole("img", { name: "Your avatar" })).toHaveAttribute(
+    "data-avatar",
+    /\.cap\..*\.varsity\./,
+  );
   await makeAvatar(host);
 
   // Back on the join screen, with the new avatar picked.

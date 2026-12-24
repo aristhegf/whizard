@@ -1,6 +1,7 @@
 import { AVATAR_IDS, isCustomAvatar, type AvatarId } from "@whizard/protocol";
 import { decodeAvatar } from "../avatar/code";
 import { swatchOf } from "../avatar/parts";
+import { SAMPLES } from "../avatar/samples";
 import { useAvatarPicture } from "../avatar/render";
 import type { CSSProperties } from "react";
 
@@ -16,8 +17,6 @@ export function fallbackAvatar(seed: string): AvatarId {
   for (const char of seed) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
   return AVATAR_IDS[hash % AVATAR_IDS.length]!;
 }
-
-const RINGS = ["#ffb14a", "#4aa8ff", "#ff5fa2", "#35d39a", "#b57bff"];
 
 export function Avatar({
   id,
@@ -36,9 +35,7 @@ export function Avatar({
   const avatar = isAvatar(id) ? id : fallbackAvatar(name);
   const colour =
     ring ??
-    (custom
-      ? swatchOf("background", decodeAvatar(custom).background).colour
-      : RINGS[AVATAR_IDS.indexOf(avatar) % RINGS.length]);
+    swatchOf("background", (custom ? decodeAvatar(custom) : SAMPLES[avatar]).background).colour;
   return (
     <img
       className="avatar"

@@ -38,6 +38,11 @@ export interface PartOption {
   recolour?: boolean;
   /** Head accessories that don't fit under a hat. */
   noHat?: boolean;
+  /**
+   * Hair: the style that shows below a hat covering the top of the head. Long styles are their
+   * own; big ones are pressed to a short cut.
+   */
+  underHat?: string;
   /** The poses this option has art for. */
   poses?: readonly string[];
   /**
@@ -110,16 +115,13 @@ export const EXPRESSIONS: readonly Expression[] = [
   { id: "thinking", name: "Thinking", mouth: "m3", brows: "worried" },
 ];
 
-/**
- * Whether players are offered the avatar creator. Until enough finished art is in, only admins
- * see it (and anyone with the link to /avatar).
- */
-export const CREATOR_OPEN = false;
+/** Whether players are offered the avatar creator. When it's off, only admins see it. */
+export const CREATOR_OPEN = true;
 
 export const NONE = "none";
 const none = (name = "None"): PartOption => ({ id: NONE, name, files: [] });
 
-// Twelve of each (all eight eye shapes), picked to look clearly different from each other. Ids
+// Twelve or so of each (all eight eye shapes), picked to look clearly different from each other. Ids
 // are kept when styles are dropped, so saved avatars keep theirs (and ones whose style went get
 // the default).
 
@@ -138,18 +140,37 @@ const LASHES = [1, 3, 5, 7, 9, 11, 13, 15, 18, 19, 21, 24];
 /** Lashes tall enough to reach the brows, and how far the brows move up to leave a gap. */
 const BROW_LIFTS: Record<number, number> = { 21: 9 };
 const BROWS = [1, 2, 4, 5, 7, 8, 9, 10, 11, 13, 15, 18];
-const MOUTHS = [1, 3, 15, 20, 24, 28, 13, 6, 19, 21, 22, 16];
+const MOUTHS = [30, 1, 3, 15, 20, 24, 28, 13, 6, 19, 21, 22, 16];
 /**
  * Hairstyles, and the files each one has: the hair behind the neck, the hair, its shadow on the
- * skin, a hair cuff. Styles drawn on the head template (`hc`) fit it as they are.
+ * skin, a hair cuff. Styles drawn on the head template (`hc`) fit it as they are; `hd` styles are
+ * painted by scripts/avatar-art.
  */
-const HAIR: readonly { id: string; files: string[] }[] = [
-  { id: "hc1", files: ["front", "shadow"] },
-  { id: "hc2", files: ["front", "shadow"] },
-  { id: "hb2", files: ["back", "front"] },
-  { id: "hb3", files: ["front"] },
-  { id: "hb4", files: ["front", "details"] },
+const HAIR: readonly { id: string; name: string; files: string[]; underHat?: string }[] = [
+  { id: "hd3", name: "Low cut", files: ["front", "shadow"], underHat: "hd3" },
+  { id: "hc2", name: "Short curls", files: ["front", "shadow"], underHat: "hc2" },
+  { id: "hd4", name: "Curly top", files: ["front", "shadow"], underHat: "hd3" },
+  { id: "hd1", name: "Afro", files: ["back", "front", "shadow"], underHat: "hd3" },
+  { id: "hd2", name: "Two puffs", files: ["front", "details", "shadow"], underHat: "hd3" },
+  { id: "hd5", name: "Twists", files: ["back", "front", "shadow", "hat-back", "hat-front"] },
+  { id: "hb4", name: "Braided bun", files: ["front", "details"], underHat: "hb4" },
+  { id: "hb3", name: "Curly updo", files: ["front"], underHat: "hb3" },
+  { id: "hc1", name: "Long and straight", files: ["back", "front", "shadow"], underHat: "hc1" },
+  { id: "hb2", name: "Long waves", files: ["back", "front"], underHat: "hb2" },
 ];
+
+/** A part modelled or painted by scripts/avatar-art. */
+const made = (
+  id: string,
+  name: string,
+  files: string[],
+  extra: Partial<PartOption> = {},
+): PartOption => ({ id, name, files, ext: "webp", poses: ["front"], ...extra });
+/** Hats reach above the grid, like tall hair. */
+const hat = (id: string, name: string, files: string[], extra: Partial<PartOption> = {}) =>
+  made(id, name, files, { above: 200, ...extra });
+const accessory = (id: string, name: string, extra: Partial<PartOption> = {}) =>
+  made(id, name, ["accessory", "shadow"], extra);
 
 /** The finished art arrives one part at a time; a category with only None isn't offered yet. */
 export const PARTS: Record<PartCategory, readonly PartOption[]> = {
@@ -166,10 +187,8 @@ export const PARTS: Record<PartCategory, readonly PartOption[]> = {
   // Drawn in grey and coloured with the hair colour.
   hair: [
     none("Bald"),
-    ...HAIR.map(({ id, files }, i) => ({
-      id,
-      name: `Hair ${i + 1}`,
-      files,
+    ...HAIR.map((style) => ({
+      ...style,
       ext: "webp" as const,
       // Tall styles reach above the grid.
       above: 200,
@@ -217,15 +236,61 @@ export const PARTS: Record<PartCategory, readonly PartOption[]> = {
     paintedFor: "skin" as const,
     poses: ["front"],
   })),
-  facialHair: [none()],
-  glasses: [none()],
-  earrings: [none()],
-  headwear: [none()],
-  top: [none()],
-  jacket: [none()],
-  headAccessory: [none()],
-  faceAccessory: [none()],
-  neckAccessory: [none()],
+  // Drawn in grey and coloured with the hair colour.
+  facialHair: [
+    none(),
+    made("beard", "Full beard", ["facial-hair"]),
+    made("goatee", "Goatee", ["facial-hair"]),
+    made("tash", "Moustache", ["facial-hair"]),
+  ],
+  glasses: [
+    none(),
+    made("round", "Gold rounds", ["glasses", "shadow"]),
+    made("square", "Black frames", ["glasses", "shadow"]),
+    made("shades", "Shades", ["glasses", "shadow"]),
+    made("hearts", "Hearts", ["glasses", "shadow"]),
+  ],
+  earrings: [
+    none(),
+    made("studs", "Gold studs", ["earrings"]),
+    made("hoops", "Gold hoops", ["earrings"]),
+    made("beads", "Coral drops", ["earrings"]),
+  ],
+  headwear: [
+    none(),
+    hat("cap", "Cap", ["front", "details", "shadow"], { covers: "top", recolour: true }),
+    hat("beanie", "Beanie", ["front", "shadow"], { covers: "top", recolour: true }),
+    hat("fila", "Fila", ["front", "details", "shadow"], { covers: "top", recolour: true }),
+    hat("hijab", "Hijab", ["back", "front", "shadow"], { covers: "all", recolour: true }),
+    hat("crown", "Crown", ["details", "shadow"], { covers: "none" }),
+  ],
+  // Everyone is dressed: there's no None, and avatars from before there were clothes get the
+  // default top.
+  top: [
+    made("tee", "T-shirt", ["front", "shadow"]),
+    made("hoodie", "Hoodie", ["back", "front", "details", "shadow"]),
+    made("sweater", "Roll neck", ["back", "front", "shadow"]),
+    made("shirt", "Shirt", ["back", "front", "details", "shadow"]),
+    made("kaftan", "Kaftan", ["front", "details", "shadow"]),
+  ],
+  jacket: [
+    none(),
+    made("varsity", "Varsity jacket", ["back", "front", "details", "shadow"]),
+    made("blazer", "Blazer", ["back", "front", "details", "shadow"]),
+  ],
+  headAccessory: [
+    none(),
+    accessory("headphones", "Headphones", { above: 200, noHat: true }),
+    accessory("headband", "Headband", { above: 200, noHat: true }),
+    accessory("flower", "Flower", { above: 200, noHat: true }),
+    accessory("bow", "Bow", { above: 200, noHat: true }),
+  ],
+  faceAccessory: [
+    none(),
+    made("freckles", "Freckles", ["accessory"]),
+    accessory("plaster", "Plaster"),
+  ],
+  neckAccessory: [none(), accessory("chain", "Gold chain"), accessory("coral", "Coral beads")],
 };
 
 export const FOLDERS: Record<PartCategory, string> = {
@@ -302,6 +367,8 @@ export const PALETTES: Record<PaletteName, readonly Swatch[]> = {
     ["Black", "#2b2733"],
     ["Grey", "#9a97a3"],
     ["White", "#f2f0f5"],
+    ["Lilac", "#cdb8f2"],
+    ["Brown", "#8a5a3c"],
   ]),
   background: swatches([
     ["Gold", "#ffb14a"],

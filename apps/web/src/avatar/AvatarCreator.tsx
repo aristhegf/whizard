@@ -5,6 +5,7 @@ import { navigate } from "../router";
 import { loadAvatar, loadMyAvatar, saveAvatar, saveMyAvatar } from "../storage";
 import { TopLayout } from "../ui/Chrome";
 import { useAction } from "../ui/common";
+import { isAvatar } from "../ui/Avatar";
 import { Icon } from "../ui/Icon";
 import { decodeAvatar, DEFAULT_PARTS, encodeAvatar, randomParts, type AvatarParts } from "./code";
 import {
@@ -21,6 +22,7 @@ import {
   type PartCategory,
 } from "./parts";
 import { useAvatarPicture, type View } from "./render";
+import { SAMPLES } from "./samples";
 
 // "Build your Whizard": the avatar is the hero on its stage, with a wardrobe of parts beside it.
 // Every choice is shown on the player's own avatar. Expressions are the game's to pull (for its
@@ -228,7 +230,10 @@ function backPath(): string {
 function startingParts(avatar: string | null | undefined): AvatarParts {
   if (isCustomAvatar(avatar)) return decodeAvatar(avatar);
   const mine = loadMyAvatar();
-  return isCustomAvatar(mine) ? decodeAvatar(mine) : DEFAULT_PARTS;
+  if (isCustomAvatar(mine)) return decodeAvatar(mine);
+  // Their first: from the ready-made one they picked, so it's theirs to change.
+  const from = new URLSearchParams(location.search).get("from") ?? avatar;
+  return isAvatar(from) ? SAMPLES[from] : DEFAULT_PARTS;
 }
 
 /** Moving to a pose keeps each part the pose has art for, and swaps out any it hasn't. */

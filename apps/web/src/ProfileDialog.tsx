@@ -68,7 +68,7 @@ export function ProfileDialog({
           onPick={setAvatar}
           onMake={() => {
             if (nickname.trim()) saveNickname(nickname);
-            openAvatarCreator();
+            openAvatarCreator(avatar);
           }}
           labelledBy="profile-avatar-label"
           size={48}

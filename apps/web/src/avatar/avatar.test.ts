@@ -1,7 +1,8 @@
 import { existsSync } from "node:fs";
-import { AVATAR_FIELDS, isCustomAvatar } from "@whizard/protocol";
+import { AVATAR_FIELDS, AVATAR_IDS, isCustomAvatar } from "@whizard/protocol";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_PARTS, decodeAvatar, encodeAvatar, randomParts, type AvatarParts } from "./code";
+import { SAMPLES, sampleCode } from "./samples";
 import { avatarLayers, MAIN_GREY, tintTable } from "./layers";
 import {
   EXPRESSIONS,
@@ -114,7 +115,37 @@ describe("the parts' art", () => {
   });
 });
 
+describe("the ready-made avatars", () => {
+  it("are made only of parts and colours the creator has", () => {
+    for (const id of AVATAR_IDS) expect(decodeAvatar(sampleCode(id))).toEqual(SAMPLES[id]);
+  });
+
+  it("all look different, and are all dressed", () => {
+    expect(new Set(AVATAR_IDS.map(sampleCode)).size).toBe(AVATAR_IDS.length);
+    for (const id of AVATAR_IDS) expect(SAMPLES[id].top).not.toBe("none");
+  });
+});
+
 describe("avatar layers", () => {
+  it("shows the hair below a hat, pressing big styles to a short cut", () => {
+    const hair = (style: string) =>
+      avatarLayers(parts({ hair: style, headwear: "cap" })).layers.filter((l) =>
+        l.src.includes("/hair/"),
+      );
+    expect(hair("hd1").map((l) => l.src)).toEqual([
+      "/art/avatar-parts/front/hair/hd3/shadow.webp",
+      "/art/avatar-parts/front/hair/hd3/front.webp",
+    ]);
+    expect(hair("hc1").some((l) => l.src.includes("/hc1/back"))).toBe(true);
+    for (const l of [...hair("hd1"), ...hair("hc1")]) expect(l.below).toBeGreaterThan(0);
+  });
+
+  it("draws the mouth over a beard", () => {
+    const list = avatarLayers(parts({ facialHair: "beard" })).layers.map((l) => l.src);
+    const at = (part: string) => list.findIndex((s) => s.includes(part));
+    expect(at("/mouth/")).toBeGreaterThan(at("/facial-hair/"));
+  });
+
   it("draws the painted head for the skin tone, without colouring it", () => {
     const [head] = avatarLayers(parts({ skin: "6" })).layers;
     expect(head).toEqual({ src: "/art/avatar-parts/front/face-shape/classic/head-6.webp" });

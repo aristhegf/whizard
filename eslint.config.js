@@ -75,4 +75,9 @@ export default tseslint.config(
     ],
     languageOptions: { globals: globals.node },
   },
+  {
+    // The avatar art's studio runs partly in Node, partly in the browser it opens.
+    files: ["scripts/avatar-art/*.{js,mjs}"],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
 );

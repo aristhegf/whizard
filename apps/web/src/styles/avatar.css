@@ -135,6 +135,25 @@
   padding: 4px 10px;
 }
 
+/* On phones and tablets the stage is over the wardrobe, so it's kept short: the parts show too. */
+@media (max-width: 999px) {
+  .builder-stage {
+    gap: 8px;
+    padding: 16px 14px 12px;
+  }
+
+  .builder-stage .builder-picture {
+    width: min(210px, 52vw);
+  }
+
+  .builder-stage .builder-actions .btn {
+    flex: 1 1 0;
+    padding-inline: 8px;
+    font-size: 0.95rem;
+    white-space: nowrap;
+  }
+}
+
 /* The wardrobe ------------------------------------------------------------------------------ */
 
 .builder-wardrobe {
