@@ -1,6 +1,14 @@
 import { configureRoom, createRoomState, joinRoom, type RoomState } from "@whizard/game-core";
 import { describe, expect, it } from "vitest";
-import { listPublicRooms, liveRoomOf, saveLiveRoom } from "./liveRooms";
+import {
+  forgetRoomOf,
+  listPublicRooms,
+  liveRoomOf,
+  removeLiveRoom,
+  roomOf,
+  saveLiveRoom,
+  saveRoomOf,
+} from "./liveRooms";
 import { testDb } from "./testDb";
 
 const T0 = 1_700_000_000_000;
@@ -68,5 +76,30 @@ describe("the admin rooms list", () => {
       online: 1,
       maxPlayers: 6,
     });
+  });
+});
+
+describe("the room an account is in", () => {
+  it("is the last one they joined, until they leave it or it closes", async () => {
+    const db = await testDb();
+    const env = { DB: db } as Parameters<typeof saveLiveRoom>[0];
+    await db
+      .prepare("INSERT INTO users (id, username, display_name, created_at) VALUES (?, ?, ?, ?)")
+      .bind("u1", "ada", "Ada", T0)
+      .run();
+
+    expect(await roomOf(env, "u1")).toBeNull();
+    await saveRoomOf(env, "u1", "AAA111");
+    await saveRoomOf(env, "u1", "BBB222");
+    expect(await roomOf(env, "u1")).toBe("BBB222");
+    // Leaving the earlier one late changes nothing.
+    await forgetRoomOf(env, "u1", "AAA111");
+    expect(await roomOf(env, "u1")).toBe("BBB222");
+    await forgetRoomOf(env, "u1", "BBB222");
+    expect(await roomOf(env, "u1")).toBeNull();
+
+    await saveRoomOf(env, "u1", "CCC333");
+    await removeLiveRoom(env, "CCC333");
+    expect(await roomOf(env, "u1")).toBeNull();
   });
 });

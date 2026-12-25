@@ -264,7 +264,7 @@ stateDiagram-v2
 - **Room codes** are 6 characters from an alphabet with no look-alike characters (no `0/O`, `1/I/L`). That gives about 890 million combinations. Creating a room claims the code in its Durable Object. If the code is already in use, the server tries another.
 - **Room state** lives in Durable Object storage, so it survives hibernation and restarts. The rules for joining, leaving, host handover and expiry are pure functions in `game-core`, and the Durable Object applies them.
 - **Players who drop** stay in the room, shown as offline, for 10 minutes so they can come back.
-- **Host handover:** if the host leaves, the longest-connected player becomes host right away. If the host only loses connection or taps back by mistake, they keep the role for 2 minutes first, so a locked phone doesn't hand it over. Either way it's only standing in: the room keeps its `owner` (whoever opened it, known again by their player, account or browser), and the role goes back to them as soon as they return. **Change Host** in the lobby, or **Pick new host** when leaving, hands the role over for good (`transferHost`): the new host becomes the owner, and the old one doesn't get it back by rejoining. Someone standing in only passes on the standing in. The results' **Home** button asks before leaving a room with others in it, and offers the host **Pick next game**. Every other page shows a "Return to your room" bar while the room is still open, so a host who went back can walk straight back in, with everyone still there.
+- **Host handover:** if the host leaves, the longest-connected player becomes host right away. If the host only loses connection or taps back by mistake, they keep the role for 2 minutes first, so a locked phone doesn't hand it over. Either way it's only standing in: the room keeps its `owner` (whoever opened it, known again by their player, account or browser), and the role goes back to them as soon as they return. **Change Host** in the lobby, or **Pick new host** when leaving, hands the role over for good (`transferHost`): the new host becomes the owner, and the old one doesn't get it back by rejoining. Someone standing in only passes on the standing in. The results' **Home** button asks before leaving a room with others in it, and offers the host **Pick next game**. Every other page shows a "Return to your room" bar while the room is still open (see [Reconnection](#reconnection)), so a host who went back can walk straight back in, with everyone still there.
 - **Quitting a game** mid-game takes a player back to the room page, not home: they stay in the room while the others play on, and they're in the next game (`quitGame`; the room snapshot lists them in `sittingOut`). If nobody is left playing, the game ends. Once a game is over, the host can start the next one or change the settings from there, which brings everyone back to the lobby.
 - **Ending a game:** every game's **Quit** button asks first, and the host with others in the room is offered both choices: quit alone, or **End for everyone**, which brings everyone back to the room (`backToLobby` — host-only, allowed while the game runs, no results recorded) so the host can change the settings and start again. A player without the host's hat is only asked about quitting themselves, and someone on their own is simply asked. A host waiting in the room while the game runs without them has **End Game** in the room's bar. Either way, everyone else hears it in a toast: “Ada ended the game.”
 - **Ending the room:** the host can end it for everybody at once with **End Room** in the bar, which asks first, then sends every player home with the reason and deletes the room (`endRoom`; a close code of its own, 4405). Anyone else trying is refused (`not_host`), and a host who only lost connection still keeps the grace period above — ending a room is a choice, never something that happens to them.
@@ -278,22 +278,23 @@ stateDiagram-v2
 
 JSON messages over one WebSocket per player. Every message has a `type` and is validated with zod on both ends. Messages that fail validation are dropped.
 
-| Client → Server                                                        | Purpose                                                              |
-| ---------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `join { protocolVersion, nickname, avatar?, guestId?, sessionToken? }` | Join, or rejoin with the token from an earlier `welcome`             |
-| `watch { protocolVersion }`                                            | Show the room on a television (`/tv`): view only, never a player     |
-| `leave {}`                                                             | Leave the room for good                                              |
-| `profile { nickname, avatar? }`                                        | Change your own nickname or avatar between games                     |
-| `ping { t }`                                                           | Measure round-trip time and clock offset                             |
-| `chooseGame { game }`                                                  | Host switches the room to another game in the lobby                  |
-| `configure { settings }`                                               | Host changes the game settings in the lobby                          |
-| `roomSettings { maxPlayers?, lateJoin? }`                              | Host changes who can join                                            |
-| `transferHost { playerId }`                                            | Host makes another player in the room the host                       |
-| `start {}`                                                             | Host starts a game, or plays again from the results                  |
-| `action { action }`                                                    | A game move (an answer, "next"), validated by the game's own schema  |
-| `backToLobby {}`                                                       | Host returns everyone to the lobby to change settings                |
-| `quitGame {}`                                                          | Quit the running game but stay in the room for the next one          |
-| `rejoinGame {}`                                                        | Go back into the running game after quitting it, with the score kept |
+| Client → Server                                                                | Purpose                                                                                              |
+| ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `join { protocolVersion, nickname, avatar?, guestId?, sessionToken?, claim? }` | Join, or rejoin with the token from an earlier `welcome`. `claim` asks for an offline player's place |
+| `answerClaim { id, accept }`                                                   | Says whether someone asking for an offline player's place is them                                    |
+| `watch { protocolVersion }`                                                    | Show the room on a television (`/tv`): view only, never a player                                     |
+| `leave {}`                                                                     | Leave the room for good                                                                              |
+| `profile { nickname, avatar? }`                                                | Change your own nickname or avatar between games                                                     |
+| `ping { t }`                                                                   | Measure round-trip time and clock offset                                                             |
+| `chooseGame { game }`                                                          | Host switches the room to another game in the lobby                                                  |
+| `configure { settings }`                                                       | Host changes the game settings in the lobby                                                          |
+| `roomSettings { maxPlayers?, lateJoin? }`                                      | Host changes who can join                                                                            |
+| `transferHost { playerId }`                                                    | Host makes another player in the room the host                                                       |
+| `start {}`                                                                     | Host starts a game, or plays again from the results                                                  |
+| `action { action }`                                                            | A game move (an answer, "next"), validated by the game's own schema                                  |
+| `backToLobby {}`                                                               | Host returns everyone to the lobby to change settings                                                |
+| `quitGame {}`                                                                  | Quit the running game but stay in the room for the next one                                          |
+| `rejoinGame {}`                                                                | Go back into the running game after quitting it, with the score kept                                 |
 
 | Server → Client                                        | Purpose                                                                 |
 | ------------------------------------------------------ | ----------------------------------------------------------------------- |
@@ -311,6 +312,13 @@ The protocol has a version number, so an old client gets a clear "please refresh
 ### Reconnection
 
 On first join the server issues a random `sessionToken`, which the browser keeps in `localStorage` for a day. If a phone locks, the network drops or the tab is closed and reopened, the client reconnects with backoff and sends the token. The room restores that player's place: same player, same score, same question. Opening the same room in a second tab moves the player there, and the first tab says so.
+
+Without the token, a returning player is still the same player, with their place, score and tonight's wins:
+
+- **Known by their browser or account.** The browser's guest ID, or the account they're signed in to, finds their place (`placeOf`), whether they're offline or their old connection hasn't dropped yet. Someone using one account on two devices under two names keeps two places. Players who left or timed out are remembered (`former`) and come back under the same player ID; someone an admin removed isn't.
+- **On a browser the room doesn't know,** the nickname alone proves nothing, so it never hands over the place. If that player is offline, or hasn't been heard from for 20 seconds, the join screen offers **That's me, let me back in** (`join` with `claim`). The host sees "Tolu wants back in. Is it them?" on whatever screen they're on and answers with `answerClaim`; while the host is away, anyone in the room can.
+
+**Opening the site** (`/` or `/games`) takes a player straight back into the room they're in (`ReturnToRoom`): the last one in this browser, or for someone signed in, the one their account is in on any device (`GET /api/me/room`, from `account_rooms`). It offers the bar instead when the room is open in another tab or device, when they're alone in it with no game running, or when they moved to another page themselves. Leaving the room, or hiding the bar, ends it.
 
 ## Fair timing and scoring
 

@@ -118,6 +118,7 @@ export function loadSession(code: string): RoomSession | null {
 }
 
 export function saveSession(code: string, session: Omit<RoomSession, "savedAt">): void {
+  if (hiddenRoom() === code) write(HIDDEN_ROOM_KEY, null);
   write(SESSIONS_KEY, { ...loadSessions(), [code]: { ...session, savedAt: Date.now() } });
 }
 
@@ -125,6 +126,17 @@ export function clearSession(code: string): void {
   const sessions = loadSessions();
   delete sessions[code];
   write(SESSIONS_KEY, sessions);
+}
+
+const HIDDEN_ROOM_KEY = "whizard:hidden-room";
+
+/** The room this browser left, or hid the way back to. Going into it again brings that back. */
+export function hiddenRoom(): string | null {
+  return read<string>(HIDDEN_ROOM_KEY);
+}
+
+export function hideRoom(code: string): void {
+  write(HIDDEN_ROOM_KEY, code);
 }
 
 const DISMISSED_KEY = "whizard:dismissed-announcement";

@@ -92,6 +92,14 @@ export interface RoomOwner {
   guestId: string | null;
 }
 
+/** Someone who left the room or was dropped, so they're the same player if they come back. */
+export interface FormerPlayer extends RoomOwner {
+  sessionToken: string;
+}
+
+/** How many former players a room remembers. */
+const FORMER_PLAYERS_KEPT = 40;
+
 export interface RoomState {
   code: string;
   createdAt: number;
@@ -105,6 +113,8 @@ export interface RoomState {
   owner?: RoomOwner | null;
   /** In join order. */
   players: Player[];
+  /** Newest first. Missing from rooms saved before it was kept. */
+  former?: FormerPlayer[];
   lastActivityAt: number;
   /** The game picked in the lobby and its settings. */
   game: GameConfig;
@@ -223,6 +233,61 @@ export function configureRoom(
   return { ok: true, state: { ...state, settings: next } };
 }
 
+/**
+ * The place in the room that's already this person's, if they have one: by the token this
+ * browser was given, else the browser itself, else their account. Someone playing on two devices
+ * with one account keeps two places, unless they come in under the name they're already using.
+ */
+export function placeOf(
+  state: RoomState,
+  request: JoinRequest,
+  connected: ConnectedIds,
+): Player | null {
+  const { sessionToken, guestId, account } = request;
+  const otherAccount = (p: Player) =>
+    !!account && !!p.account && p.account.userId !== account.userId;
+  return (
+    state.players.find((p) => sessionToken !== undefined && p.sessionToken === sessionToken) ??
+    state.players.find((p) => !!guestId && p.guestId === guestId && !otherAccount(p)) ??
+    state.players.find(
+      (p) =>
+        !!account &&
+        p.account?.userId === account.userId &&
+        (!connected.has(p.id) || sameNickname(p.nickname, request.nickname)),
+    ) ??
+    null
+  );
+}
+
+/**
+ * Puts someone back in a place in the room: the same player, with their score. For a place that
+ * isn't provably theirs (`placeOf`), only once somebody in the room has said it's them.
+ */
+export function returnToPlace(
+  state: RoomState,
+  place: Player,
+  request: JoinRequest,
+  connected: ConnectedIds,
+  now: number,
+): Extract<JoinResult, { ok: true }> {
+  // Signing in between visits upgrades the player; a signed-out reconnect keeps what they had.
+  const player = {
+    ...place,
+    lastSeenAt: now,
+    account: request.account ?? place.account,
+    guestId: request.guestId ?? place.guestId,
+    avatar: request.avatar ?? place.avatar ?? null,
+  };
+  const players = state.players.map((p) => (p.id === player.id ? player : p));
+  const next = recogniseOwner({ ...state, players, lastActivityAt: now }, player, connected);
+  return {
+    ok: true,
+    rejoined: true,
+    player,
+    state: settle(next, with_(connected, player.id), now),
+  };
+}
+
 export function joinRoom(
   state: RoomState,
   request: JoinRequest,
@@ -230,28 +295,8 @@ export function joinRoom(
   now: number,
   newIds: () => { id: string; sessionToken: string },
 ): JoinResult {
-  const existing =
-    request.sessionToken !== undefined
-      ? state.players.find((p) => p.sessionToken === request.sessionToken)
-      : undefined;
-
-  if (existing) {
-    // Signing in between visits upgrades the player; a signed-out reconnect keeps what they had.
-    const player = {
-      ...existing,
-      lastSeenAt: now,
-      account: request.account ?? existing.account,
-      avatar: request.avatar ?? existing.avatar ?? null,
-    };
-    const players = state.players.map((p) => (p.id === player.id ? player : p));
-    const next = recogniseOwner({ ...state, players, lastActivityAt: now }, player, connected);
-    return {
-      ok: true,
-      rejoined: true,
-      player,
-      state: settle(next, with_(connected, player.id), now),
-    };
-  }
+  const place = placeOf(state, request, connected);
+  if (place) return returnToPlace(state, place, request, connected, now);
 
   // Someone who was in the running game and left the room (or was dropped after a long time
   // offline) comes back as the same player, and picks the game up where they left it.
@@ -259,21 +304,24 @@ export function joinRoom(
     account: request.account ?? null,
     guestId: request.guestId ?? null,
   });
+  // Between games they're the same player too, so tonight's wins stay with them.
+  const formerId = returning?.playerId ?? formerPlayer(state, request)?.playerId;
   const taken = (name: string) => state.players.some((p) => sameNickname(p.nickname, name));
   const nickname =
     returning && !taken(returning.nickname)
       ? returning.nickname
       : normalizeNickname(request.nickname);
   if (!nickname) return { ok: false, error: "nickname_invalid" };
+  // Checked before the room being full: an offline player's place may be this person's own.
+  if (taken(nickname)) return { ok: false, error: "nickname_taken" };
   if (state.players.length >= Math.min(roomSettings(state).maxPlayers, MAX_PLAYERS)) {
     return { ok: false, error: "room_full" };
   }
-  if (taken(nickname)) return { ok: false, error: "nickname_taken" };
 
   const fresh = newIds();
   const player: Player = {
     ...fresh,
-    id: returning?.playerId ?? fresh.id,
+    id: formerId ?? fresh.id,
     nickname,
     joinedAt: now,
     lastSeenAt: now,
@@ -282,7 +330,12 @@ export function joinRoom(
     avatar: request.avatar ?? null,
   };
   let next: RoomState = recogniseOwner(
-    { ...state, players: [...state.players, player], lastActivityAt: now },
+    {
+      ...state,
+      players: [...state.players, player],
+      former: (state.former ?? []).filter((f) => f.playerId !== player.id),
+      lastActivityAt: now,
+    },
     player,
     connected,
   );
@@ -290,10 +343,30 @@ export function joinRoom(
   else if (roomSettings(state).lateJoin) next = gamePlayerJoined(next, player, now);
   return {
     ok: true,
-    rejoined: returning !== null,
+    rejoined: formerId !== undefined,
     player,
     state: settle(next, with_(connected, player.id), now),
   };
+}
+
+/** The player this person was when they were last in the room, if it isn't in it now. */
+function formerPlayer(state: RoomState, request: JoinRequest): FormerPlayer | undefined {
+  const { sessionToken, guestId, account } = request;
+  return (state.former ?? []).find(
+    (f) =>
+      !state.players.some((p) => p.id === f.playerId) &&
+      (f.sessionToken === sessionToken ||
+        (!!account && f.userId === account.userId) ||
+        (!!guestId && f.guestId === guestId && !(account && f.userId))),
+  );
+}
+
+function remember(state: RoomState, gone: readonly Player[]): FormerPlayer[] {
+  const ids = new Set(gone.map((p) => p.id));
+  return [
+    ...gone.map((p) => ({ ...ownerFrom(p), sessionToken: p.sessionToken })),
+    ...(state.former ?? []).filter((f) => !ids.has(f.playerId)),
+  ].slice(0, FORMER_PLAYERS_KEPT);
 }
 
 export function leaveRoom(
@@ -303,18 +376,31 @@ export function leaveRoom(
   now: number,
 ): RoomState {
   const players = state.players.filter((p) => p.id !== playerId);
-  const next = gamePlayerLeft({ ...withOwner(state), players, lastActivityAt: now }, playerId, now);
+  const former = remember(
+    state,
+    state.players.filter((p) => p.id === playerId),
+  );
+  const next = gamePlayerLeft(
+    { ...withOwner(state), players, former, lastActivityAt: now },
+    playerId,
+    now,
+  );
   return settle(next, without(connected, playerId), now);
 }
 
-/** A player is sent away by an admin. Unlike leaving, they don't get the host role back. */
+/**
+ * A player is sent away by an admin. Unlike leaving, they don't get the host role back, and
+ * they'd come back as someone new.
+ */
 export function removePlayer(
   state: RoomState,
   playerId: string,
   connected: ConnectedIds,
   now: number,
 ): RoomState {
-  const left = leaveRoom(state, playerId, connected, now);
+  const after = leaveRoom(state, playerId, connected, now);
+  const former = (after.former ?? []).filter((f) => f.playerId !== playerId);
+  const left = { ...after, former };
   return left.owner?.playerId === playerId ? withOwner({ ...left, owner: null }) : left;
 }
 
@@ -426,7 +512,11 @@ export function settle(before: RoomState, connected: ConnectedIds, now: number):
   );
   let pruned: RoomState = state;
   if (gone.length > 0) {
-    pruned = { ...state, players: state.players.filter((p) => !gone.includes(p)) };
+    pruned = {
+      ...state,
+      players: state.players.filter((p) => !gone.includes(p)),
+      former: remember(state, gone),
+    };
     // The game stops waiting for them. If they come back, they pick it up where they were.
     for (const p of gone) pruned = gamePlayerLeft(pruned, p.id, now);
   }

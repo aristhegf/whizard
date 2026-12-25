@@ -25,11 +25,13 @@ import {
   rejoinGame,
   nextDeadline,
   photoPicture,
+  placeOf,
   randomSeed,
   randomToken,
   recordNightScores,
   removePlayer,
   returnToLobby,
+  returnToPlace,
   screenViewOf,
   roomSettings,
   typedTextOf,
@@ -51,6 +53,7 @@ import {
   type GameId,
   type GameResult,
   type JoinError,
+  type JoinResult,
   type Player,
   type ProfileError,
   type RoomSnapshot,
@@ -78,7 +81,7 @@ import {
   TOPIC_UNAVAILABLE_MESSAGE,
   topicOf,
 } from "./gameRules";
-import { liveRoomOf, removeLiveRoom, saveLiveRoom } from "./liveRooms";
+import { forgetRoomOf, liveRoomOf, removeLiveRoom, saveLiveRoom, saveRoomOf } from "./liveRooms";
 import { recordMatch } from "./matches";
 import { blockedWords, NAME_BLOCKED_MESSAGE, recordName, refusedName } from "./moderation";
 import { retiredQuestions } from "./reports";
@@ -111,7 +114,24 @@ interface SocketAttachment {
   account: AccountIdentity | null;
   /** A television showing the room: it gets the shared view and can't do anything. */
   screen?: boolean;
+  /** Waiting for the room to say that an offline player's place is theirs. */
+  claim?: Claim;
+  /** The room said it wasn't: this connection can't ask again. */
+  refused?: boolean;
 }
+
+interface Claim {
+  id: string;
+  /** The place they're asking for. */
+  playerId: string;
+  guestId: string | null;
+}
+
+/**
+ * Pages ping every 5 seconds. A phone that has locked or lost its signal can look connected long
+ * after it stopped, so past this the player may be asked for from another browser.
+ */
+const QUIET_AFTER_MS = 20_000;
 
 const JOIN_ERROR_MESSAGES: Record<JoinError, string> = {
   nickname_invalid: "Pick a nickname between 1 and 20 characters.",
@@ -161,6 +181,9 @@ export class Room extends DurableObject<Env> {
   private cached: RoomState | null | undefined;
   /** What was last written to the admin rooms list, so unchanged rooms aren't rewritten. */
   private listed: string | undefined;
+  /** When each player's page last sent anything. */
+  private readonly lastHeard = new Map<string, number>();
+  private readonly startedAt = Date.now();
   /** Per-player reaction cooldown (ms timestamp) so rapid taps don't flood the room. */
   private readonly lastReaction = new Map<string, number>();
   /** Per-player chat cooldown (ms timestamp) so rapid sends don't spam the room. */
@@ -195,21 +218,31 @@ export class Room extends DurableObject<Env> {
   }
 
   /**
-   * Whether the room still exists, for the "return to your room" bar, and whether it has room
-   * for someone new, for the room code box.
+   * Whether the room still exists, for the "return to your room" bar, and whether there's no
+   * getting in, for the room code box: an offline player's place may be the asker's own. With an
+   * account, also whether it's connected right now.
    */
-  async status(): Promise<{
+  async status(userId?: string): Promise<{
     phase: "lobby" | "playing" | "finished";
+    players: number;
     online: number;
     full: boolean;
+    here: boolean;
   } | null> {
     const state = await this.current(Date.now());
     if (!state) return null;
     const settings = roomSettings(state);
+    const connected = this.connectedIds();
     return {
       phase: phaseOf(state),
-      online: this.connectedIds().size,
-      full: state.players.length >= Math.min(settings.maxPlayers, MAX_PLAYERS),
+      players: state.players.length,
+      online: connected.size,
+      full:
+        state.players.length >= Math.min(settings.maxPlayers, MAX_PLAYERS) &&
+        state.players.every((p) => connected.has(p.id)),
+      here:
+        userId !== undefined &&
+        state.players.some((p) => p.account?.userId === userId && connected.has(p.id)),
     };
   }
 
@@ -286,18 +319,24 @@ export class Room extends DurableObject<Env> {
       return;
     }
     await this.receive(ws, message);
-    if (message.id !== undefined && ws.readyState === OPEN) {
-      send(ws, { type: "ack", id: message.id });
+    if (message.msgId !== undefined && ws.readyState === OPEN) {
+      send(ws, { type: "ack", id: message.msgId });
     }
   }
 
   private async receive(ws: WebSocket, message: ClientMessage): Promise<void> {
+    const heardFrom = attachmentOf(ws)?.playerId;
+    if (heardFrom) this.lastHeard.set(heardFrom, Date.now());
+
     switch (message.type) {
       case "ping":
         send(ws, { type: "pong", t: message.t, serverTime: Date.now() });
         return;
       case "join":
         await this.handleJoin(ws, message);
+        return;
+      case "answerClaim":
+        await this.handleAnswerClaim(ws, message);
         return;
       case "watch":
         await this.handleWatch(ws, message);
@@ -306,7 +345,7 @@ export class Room extends DurableObject<Env> {
         await this.handleLeave(ws);
         return;
       case "transferHost":
-        await this.handleGame(ws, message.id, (state, playerId) => {
+        await this.handleGame(ws, message.msgId, (state, playerId) => {
           const result = transferHost(state, playerId, message.playerId, this.connectedIds());
           return result.ok || result.error === "not_host"
             ? result
@@ -320,7 +359,7 @@ export class Room extends DurableObject<Env> {
         await this.handleProfile(ws, message);
         return;
       case "roomSettings":
-        await this.handleGame(ws, message.id, (state, playerId) => {
+        await this.handleGame(ws, message.msgId, (state, playerId) => {
           const result = configureRoom(state, playerId, withoutUndefined(message.settings));
           return result.ok ? result : { ok: false, error: result.error };
         });
@@ -332,7 +371,7 @@ export class Room extends DurableObject<Env> {
           sendError(ws, ErrorCode.BadSettings, GAME_OFF_MESSAGE);
           return;
         }
-        await this.handleGame(ws, message.id, (state, playerId) => {
+        await this.handleGame(ws, message.msgId, (state, playerId) => {
           const result = chooseGame(state, playerId, game);
           if (!result.ok || result.state === state) return result;
           // Admins' defaults and topics that are off apply here too, as for a new room.
@@ -353,7 +392,7 @@ export class Room extends DurableObject<Env> {
         ]);
         const topic = topicOf(message.settings);
         const off = topic !== null && site.topicsOff.includes(topic);
-        await this.handleGame(ws, message.id, (state, playerId) =>
+        await this.handleGame(ws, message.msgId, (state, playerId) =>
           problems.length > 0
             ? { ok: false, error: "bad_settings", message: TOPIC_UNAVAILABLE_MESSAGE }
             : off
@@ -367,7 +406,7 @@ export class Room extends DurableObject<Env> {
         if ((await this.load())?.game.id === "word-chain") {
           setWordChainDictionary(await loadEnglishWords());
         }
-        await this.handleStart(ws, message.id);
+        await this.handleStart(ws, message.msgId);
         return;
       case "action":
         if (await this.refusedText(ws, message.action)) return;
@@ -375,20 +414,22 @@ export class Room extends DurableObject<Env> {
         if ((await this.load())?.session?.gameId === "word-chain") {
           setWordChainDictionary(await loadEnglishWords());
         }
-        await this.handleGame(ws, message.id, (state, playerId, now) =>
+        await this.handleGame(ws, message.msgId, (state, playerId, now) =>
           applyGameAction(state, playerId, message.action, now),
         );
         return;
       case "backToLobby":
-        await this.handleGame(ws, message.id, (state, playerId) => returnToLobby(state, playerId));
+        await this.handleGame(ws, message.msgId, (state, playerId) =>
+          returnToLobby(state, playerId),
+        );
         return;
       case "quitGame":
-        await this.handleGame(ws, message.id, (state, playerId, now) =>
+        await this.handleGame(ws, message.msgId, (state, playerId, now) =>
           quitGame(state, playerId, now),
         );
         return;
       case "rejoinGame":
-        await this.handleGame(ws, message.id, (state, playerId, now) =>
+        await this.handleGame(ws, message.msgId, (state, playerId, now) =>
           rejoinGame(state, playerId, now),
         );
         return;
@@ -396,19 +437,19 @@ export class Room extends DurableObject<Env> {
         await this.handleReact(ws, message.emoji);
         return;
       case "chat":
-        await this.handleChat(ws, message.text, message.id);
+        await this.handleChat(ws, message.text, message.msgId);
         return;
       case "setPlaylist": {
         const site = await siteSettings(this.env);
         const valid = message.games.filter((g) => isGameId(g) && !site.gamesOff.includes(g));
-        await this.handleGame(ws, message.id, (state, playerId) =>
+        await this.handleGame(ws, message.msgId, (state, playerId) =>
           setPlaylist(state, playerId, valid),
         );
         return;
       }
       case "nextPlaylistGame": {
         const [site, rows] = await Promise.all([siteSettings(this.env), getTopics(this.env)]);
-        await this.handleGame(ws, message.id, (state, playerId) => {
+        await this.handleGame(ws, message.msgId, (state, playerId) => {
           if (state.hostId !== playerId) return { ok: false, error: "not_host" };
           const queue = state.playlist ?? [];
           const nextId = queue[0];
@@ -542,11 +583,13 @@ export class Room extends DurableObject<Env> {
     if (attachment?.playerId || attachment?.screen) return;
     const account = attachment?.account ?? null;
 
+    const avatar = isAvatarValue(message.avatar) ? message.avatar : undefined;
+    const request = { ...message, avatar, account };
     // A new player's nickname is checked against the blocked words; a returning one keeps theirs.
-    const returning =
-      message.sessionToken !== undefined &&
-      before.players.some((p) => p.sessionToken === message.sessionToken);
-    if (!returning && (await refusedName(this.env, message.nickname))) {
+    if (
+      !placeOf(before, request, this.connectedIds()) &&
+      (await refusedName(this.env, message.nickname))
+    ) {
       sendError(ws, ErrorCode.NicknameInvalid, NAME_BLOCKED_MESSAGE);
       return;
     }
@@ -560,28 +603,62 @@ export class Room extends DurableObject<Env> {
     }
     if (attachmentOf(ws)?.playerId) return;
 
-    const avatar = isAvatarValue(message.avatar) ? message.avatar : undefined;
-    const result = joinRoom(
-      state,
-      { ...message, avatar, account },
-      this.connectedIds(),
-      now,
-      () => ({
-        id: randomToken(9),
-        sessionToken: randomToken(24),
-      }),
-    );
+    const result = joinRoom(state, request, this.connectedIds(), now, () => ({
+      id: randomToken(9),
+      sessionToken: randomToken(24),
+    }));
     if (!result.ok) {
-      sendError(ws, result.error, JOIN_ERROR_MESSAGES[result.error]);
+      const nickname = normalizeNickname(message.nickname);
+      const holder =
+        result.error === "nickname_taken" && nickname && !attachment?.refused
+          ? state.players.find((p) => sameNickname(p.nickname, nickname) && this.away(p.id, now))
+          : undefined;
+      if (holder && message.claim) {
+        ws.serializeAttachment({
+          playerId: null,
+          account,
+          claim: { id: randomToken(6), playerId: holder.id, guestId: message.guestId ?? null },
+        } satisfies SocketAttachment);
+        this.sendToPlayers(this.snapshot(state));
+        return;
+      }
+      if (attachment?.claim) this.dropClaim(ws, state);
+      if (holder) {
+        send(ws, {
+          type: "error",
+          code: ErrorCode.NicknameTaken,
+          message: `${holder.nickname} is in this room but offline.`,
+          away: true,
+        });
+      } else {
+        sendError(ws, result.error, JOIN_ERROR_MESSAGES[result.error]);
+      }
       return;
     }
+    await this.seat(ws, result, account);
+  }
 
+  /** Whether a player is offline, or looks connected but hasn't been heard from for a while. */
+  private away(playerId: string, now: number): boolean {
+    const heard = this.lastHeard.get(playerId) ?? this.startedAt;
+    return !this.connectedIds().has(playerId) || now - heard >= QUIET_AFTER_MS;
+  }
+
+  /** Gives a connection its player's place, taking it over from any other they had open. */
+  private async seat(
+    ws: WebSocket,
+    result: Extract<JoinResult, { ok: true }>,
+    account: AccountIdentity | null,
+  ) {
     for (const other of this.socketsFor(result.player.id)) {
       other.serializeAttachment(null);
       other.close(CloseCode.Replaced, "Opened somewhere else");
     }
     ws.serializeAttachment({ playerId: result.player.id, account } satisfies SocketAttachment);
+    this.lastHeard.set(result.player.id, Date.now());
     await this.commit(result.state, { ws, player: result.player });
+    if (account)
+      await this.noteAccount(() => saveRoomOf(this.env, account.userId, result.state.code));
     if (!result.rejoined) {
       // The second person in is what makes it a shared room rather than a solo one.
       const shared = result.state.players.length === 2;
@@ -593,6 +670,98 @@ export class Room extends DurableObject<Env> {
         target: result.state.code,
         detail: result.state.code,
       });
+    }
+  }
+
+  /** Finding a way back from another device is a nice-to-have: it must never break the room. */
+  private async noteAccount(write: () => Promise<void>) {
+    try {
+      await write();
+    } catch (error) {
+      console.error("Couldn’t note which room an account is in", error);
+    }
+  }
+
+  /**
+   * The room says whether someone asking for an offline player's place is that player. The host
+   * decides; while the host is away (it may be them asking), anyone here can.
+   */
+  private async handleAnswerClaim(
+    ws: WebSocket,
+    message: Extract<ClientMessage, { type: "answerClaim" }>,
+  ) {
+    const playerId = attachmentOf(ws)?.playerId;
+    const now = Date.now();
+    const state = await this.current(now);
+    if (!playerId || !state) {
+      sendError(ws, ErrorCode.NotJoined, "You haven’t joined this room.");
+      return;
+    }
+    if (state.hostId !== playerId && state.hostId && !this.away(state.hostId, now)) {
+      sendError(ws, ErrorCode.NotHost, "Only the host can do that.");
+      return;
+    }
+    const asking = this.claims().find((c) => c.claim.id === message.id);
+    // Already answered, or they gave up.
+    if (!asking) return;
+    const account = attachmentOf(asking.ws)?.account ?? null;
+    const place = state.players.find((p) => p.id === asking.claim.playerId);
+    if (!message.accept || !place || !this.away(place.id, now)) {
+      asking.ws.serializeAttachment({
+        playerId: null,
+        account,
+        refused: !message.accept,
+      } satisfies SocketAttachment);
+      sendError(
+        asking.ws,
+        ErrorCode.NicknameTaken,
+        message.accept
+          ? JOIN_ERROR_MESSAGES.nickname_taken
+          : "They said that isn’t you. Pick another nickname to join.",
+      );
+      this.sendToPlayers(this.snapshot(state));
+      return;
+    }
+    const request = {
+      nickname: place.nickname,
+      guestId: asking.claim.guestId ?? undefined,
+      account,
+    };
+    await this.seat(
+      asking.ws,
+      returnToPlace(state, place, request, this.connectedIds(), now),
+      account,
+    );
+  }
+
+  /** Connections waiting for the room to say an offline player's place is theirs. */
+  private claims(): { ws: WebSocket; claim: Claim }[] {
+    return this.ctx.getWebSockets().flatMap((ws) => {
+      const claim = attachmentOf(ws)?.claim;
+      return claim && ws.readyState === OPEN ? [{ ws, claim }] : [];
+    });
+  }
+
+  private dropClaim(ws: WebSocket, state: RoomState) {
+    const account = attachmentOf(ws)?.account ?? null;
+    ws.serializeAttachment({ playerId: null, account } satisfies SocketAttachment);
+    this.sendToPlayers(this.snapshot(state));
+  }
+
+  /** Tells anyone asking for a place that it has gone: its player came back, or timed out. */
+  private settleClaims(state: RoomState, now: number) {
+    for (const { ws, claim } of this.claims()) {
+      const place = state.players.some((p) => p.id === claim.playerId);
+      if (place && this.away(claim.playerId, now)) continue;
+      const account = attachmentOf(ws)?.account ?? null;
+      ws.serializeAttachment({ playerId: null, account } satisfies SocketAttachment);
+      sendError(
+        ws,
+        ErrorCode.NicknameTaken,
+        place
+          ? JOIN_ERROR_MESSAGES.nickname_taken
+          : "That nickname is free again. Tap Join to come in.",
+      );
     }
   }
 
@@ -687,9 +856,15 @@ export class Room extends DurableObject<Env> {
   }
 
   private async handleLeave(ws: WebSocket) {
-    const playerId = attachmentOf(ws)?.playerId;
+    const attachment = attachmentOf(ws);
+    const playerId = attachment?.playerId;
     const now = Date.now();
     const state = await this.current(now);
+    if (attachment?.claim && state) {
+      // Not in the room yet: they've stopped asking for an offline player's place.
+      this.dropClaim(ws, state);
+      return;
+    }
     if (!playerId || !state) {
       sendError(ws, ErrorCode.NotJoined, "You haven’t joined this room.");
       return;
@@ -697,6 +872,8 @@ export class Room extends DurableObject<Env> {
     ws.serializeAttachment(null);
     const next = leaveRoom(state, playerId, this.connectedIds(), now);
     ws.close(1000, "Left the room");
+    const userId = state.players.find((p) => p.id === playerId)?.account?.userId;
+    if (userId) await this.noteAccount(() => forgetRoomOf(this.env, userId, state.code));
     // The last one out closes the room, rather than leaving it open for half an hour.
     if (next.players.length === 0) {
       await this.remove(next);
@@ -713,6 +890,11 @@ export class Room extends DurableObject<Env> {
     if (attachment?.screen) {
       ws.serializeAttachment(null);
       if (state) this.sendToPlayers(this.snapshot(state));
+      return;
+    }
+    if (attachment?.claim && state) {
+      ws.serializeAttachment(null);
+      this.sendToPlayers(this.snapshot(state));
       return;
     }
     if (!playerId || !state) return;
@@ -900,6 +1082,7 @@ export class Room extends DurableObject<Env> {
     const result = unrecordedResult(next);
     const state = result ? recordNightScores(markRecorded(next), result.summary) : next;
     await this.save(state);
+    this.settleClaims(state, Date.now());
     const snapshot = this.snapshot(state);
     if (joined) {
       send(joined.ws, {
@@ -987,6 +1170,7 @@ export class Room extends DurableObject<Env> {
       ws.serializeAttachment(null);
       ws.close(CloseCode.RoomExpired, "Room closed");
     }
+    for (const { ws } of this.claims()) this.rejectMissingRoom(ws);
     this.cached = null;
     this.listed = undefined;
     await this.ctx.storage.deleteAlarm();
@@ -1049,12 +1233,16 @@ export class Room extends DurableObject<Env> {
       .filter((ws) => ws.readyState === OPEN && attachmentOf(ws)?.screen === true);
   }
 
-  private snapshot(state: RoomState): RoomSnapshot & { screens: number } {
-    return { ...toSnapshot(state, this.connectedIds()), screens: this.screens().length };
+  private snapshot(state: RoomState): FullSnapshot {
+    return {
+      ...toSnapshot(state, this.connectedIds()),
+      screens: this.screens().length,
+      claims: this.claims().map(({ claim }) => ({ id: claim.id, playerId: claim.playerId })),
+    };
   }
 
-  /** Tells the players about the room when only the televisions showing it have changed. */
-  private sendToPlayers(snapshot: RoomSnapshot & { screens: number }) {
+  /** Tells the players about the room when its state hasn't changed: a television, or someone asking. */
+  private sendToPlayers(snapshot: FullSnapshot) {
     const message = encode({ type: "room", room: snapshot });
     for (const ws of this.ctx.getWebSockets()) {
       if (attachmentOf(ws)?.playerId && ws.readyState === OPEN) ws.send(message);
@@ -1071,17 +1259,21 @@ export class Room extends DurableObject<Env> {
   }
 }
 
+/** The room, with what's known only from its connections. */
+type FullSnapshot = RoomSnapshot & {
+  screens: number;
+  claims: { id: string; playerId: string }[];
+};
+
 /** What a television gets: the room without its chat or anyone's account, and the shared view. */
-function screenMessage(
-  state: RoomState,
-  snapshot: RoomSnapshot & { screens: number },
-): ServerMessage {
+function screenMessage(state: RoomState, snapshot: FullSnapshot): ServerMessage {
   return {
     type: "screen",
     room: {
       ...snapshot,
       players: snapshot.players.map((p) => ({ ...p, username: null })),
       chat: [],
+      claims: [],
     },
     view: screenViewOf(state),
     serverTime: Date.now(),

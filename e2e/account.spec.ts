@@ -400,3 +400,36 @@ test("the profile signs out and opens settings from the top, and settings can't 
   await page.getByRole("link", { name: "Edit profile" }).click();
   await expect(page.getByLabel("Display name")).toHaveValue("Ada");
 });
+
+test("a signed-in player finds their room again on another device", async ({ browser }) => {
+  const newPage = async () => (await browser.newContext()).newPage();
+  const ada = await newPage();
+  await ada.goto("/");
+  await createRoomFromMenu(ada);
+  await ada.getByLabel("Choose a nickname").fill("Ada");
+  await ada.getByRole("button", { name: "Join", exact: true }).click();
+  const players = ada.getByRole("list", { name: "Players" }).getByRole("listitem");
+  await expect(players).toHaveCount(1);
+  const roomUrl = ada.url();
+
+  const phone = await newPage();
+  await withPasskeys(phone);
+  await signUp(phone, uniqueUsername(), "Tolu");
+  await phone.goto(roomUrl);
+  await expect(players).toHaveCount(2);
+
+  // The same account, on a browser that has never been in the room.
+  const laptop = await newPage();
+  await laptop.context().addCookies(await phone.context().cookies());
+  // While the phone is still in the room, it's only offered.
+  await laptop.goto("/");
+  await expect(laptop.getByRole("region", { name: "Your room" })).toBeVisible();
+  await expect(laptop).toHaveURL(/\/$/);
+
+  await phone.close();
+  await expect(players.filter({ hasText: "Tolu" })).toContainText("Offline");
+  await laptop.reload();
+  await expect(laptop).toHaveURL(roomUrl);
+  await expect(players.filter({ hasText: "Tolu" })).not.toContainText("Offline");
+  await expect(players).toHaveCount(2);
+});

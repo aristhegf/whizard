@@ -201,6 +201,7 @@ import { GameNoticeContext, GameNotices } from "./ui/gameNotice";
 import { GameNightPanel, NextPlaylistBanner } from "./ui/GameNightBar";
 import { Icon } from "./ui/Icon";
 import { LiveReactions } from "./ui/LiveReactions";
+import { SeatClaims } from "./ui/SeatClaims";
 import { RoomGlow } from "./ui/RoomGlow";
 import { QrCode } from "./ui/QrCode";
 import { usePrefersStill } from "./display";
@@ -461,6 +462,7 @@ export function RoomScreen({ code }: { code: string }) {
             Sending…
           </p>
         )}
+        {joined && room && <SeatClaims room={room} client={client} playerId={state.playerId!} />}
         {joined && <LiveReactions client={client} playerId={state.playerId} />}
       </div>
     </GameNoticeContext.Provider>
@@ -633,6 +635,9 @@ function JoinScreen({
   // Someone who has played before goes straight in with the same name and avatar. They can
   // change either in the lobby. If the name is taken here, the form below asks for another.
   const autoJoined = useRef(false);
+  // Once they've asked for their place back, "Use another name" shows the form.
+  const [asked, setAsked] = useState(false);
+  const gaveUp = asked && !state.joining;
   // While the account loads, there may be a name coming: wait rather than flash the form.
   const goingStraightIn = (!!known || account.status === "loading") && !state.joinError;
   useEffect(() => {
@@ -659,7 +664,16 @@ function JoinScreen({
           <span className="code-label">Room Code</span>
           <strong translate="no">{code}</strong>
         </div>
-        {(state.joining || goingStraightIn) && !state.joinError ? (
+        {state.claiming ? (
+          <>
+            <p className="muted center" aria-live="polite">
+              Asking the room to let you back in…
+            </p>
+            <button className="btn btn-block" type="button" onClick={() => client.cancelClaim()}>
+              Use another name
+            </button>
+          </>
+        ) : (state.joining || goingStraightIn) && !state.joinError && !gaveUp ? (
           <p className="muted center" aria-live="polite">
             Joining…
           </p>
@@ -706,6 +720,19 @@ function JoinScreen({
               <p className="error" role="alert">
                 {state.joinError}
               </p>
+            )}
+            {state.nameAway && (
+              <button
+                className="btn btn-gold btn-block"
+                type="button"
+                disabled={disabled}
+                onClick={() => {
+                  setAsked(true);
+                  client.claim(nickname);
+                }}
+              >
+                That’s me, let me back in
+              </button>
             )}
           </>
         )}
