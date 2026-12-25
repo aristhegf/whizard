@@ -128,6 +128,8 @@ export interface RoomState {
   playlist?: string[];
   /** Running wins tally across games played in this room. */
   nightScores?: Record<string, NightScore>;
+  /** Player IDs whose wins count for another row of the tally: one person, joined more than once. */
+  sameAs?: Record<string, string>;
   /** Recent room chat messages (up to 50). */
   chat?: RoomChatMessage[];
   /**
@@ -599,18 +601,19 @@ export function recordNightScores(state: RoomState, summary: GameSummary): RoomS
   if (summary.players.length < 2) return state;
   const scores: Record<string, NightScore> = { ...(state.nightScores ?? {}) };
   for (const p of summary.players) {
+    const row = state.sameAs?.[p.playerId] ?? p.playerId;
     const nickname =
       state.players.find((pl) => pl.id === p.playerId)?.nickname ??
-      scores[p.playerId]?.nickname ??
+      scores[row]?.nickname ??
       "Player";
-    const prev = scores[p.playerId] ?? {
-      playerId: p.playerId,
+    const prev = scores[row] ?? {
+      playerId: row,
       nickname,
       wins: 0,
       games: 0,
     };
-    scores[p.playerId] = {
-      playerId: p.playerId,
+    scores[row] = {
+      playerId: row,
       nickname,
       wins: prev.wins + (p.placing === 1 ? 1 : 0),
       games: prev.games + 1,
@@ -620,10 +623,62 @@ export function recordNightScores(state: RoomState, summary: GameSummary): RoomS
   return { ...state, nightScores: scores };
 }
 
+/**
+ * The host says some rows of tonight's standings are one person, who joined more than once: they
+ * become one row, with everything added up, and whatever they win from here on goes to it. Two
+ * players who are both here now can't be one person.
+ */
+export function combineScores(
+  state: RoomState,
+  playerId: string,
+  rows: readonly string[],
+  connected: ConnectedIds,
+): { ok: true; state: RoomState } | { ok: false; error: "not_host" | "bad_settings" } {
+  if (state.hostId !== playerId) return { ok: false, error: "not_host" };
+  const scores = { ...(state.nightScores ?? {}) };
+  const sameAs = state.sameAs ?? {};
+  const ids = [...new Set(rows.map((id) => sameAs[id] ?? id))];
+  const combined = ids.flatMap((id) => scores[id] ?? []);
+  const isOneOf = (id: string) => ids.includes(sameAs[id] ?? id);
+  const here = state.players.filter((p) => isOneOf(p.id));
+  if (
+    combined.length < 2 ||
+    combined.length !== ids.length ||
+    here.filter((p) => connected.has(p.id)).length > 1
+  ) {
+    return { ok: false, error: "bad_settings" };
+  }
+  // Known by the name they have now, else the one they played most under.
+  const present = here.find((p) => connected.has(p.id)) ?? here[0];
+  const main = combined.reduce((a, b) => (b.games > a.games ? b : a));
+  const sum = (of: (s: NightScore) => number) => combined.reduce((n, s) => n + of(s), 0);
+  for (const id of ids) delete scores[id];
+  scores[main.playerId] = {
+    playerId: main.playerId,
+    nickname: present?.nickname ?? main.nickname,
+    wins: sum((s) => s.wins),
+    games: sum((s) => s.games),
+    beaten: sum((s) => s.beaten ?? 0),
+  };
+  const moved = [...ids, ...Object.keys(sameAs).filter(isOneOf)]
+    .filter((id) => id !== main.playerId)
+    .map((id) => [id, main.playerId]);
+  return {
+    ok: true,
+    state: { ...state, nightScores: scores, sameAs: { ...sameAs, ...Object.fromEntries(moved) } },
+  };
+}
+
 /** The public view of a room. Never includes session tokens. */
 export function toSnapshot(state: RoomState, connected: ConnectedIds): RoomSnapshot {
   const nightScores = Object.values(state.nightScores ?? {})
-    .map((s) => ({ ...s, beaten: s.beaten ?? 0 }))
+    .map((s) => ({
+      ...s,
+      // Someone who joined more than once is shown as the player they are now.
+      playerId:
+        state.players.find((p) => (state.sameAs?.[p.id] ?? p.id) === s.playerId)?.id ?? s.playerId,
+      beaten: s.beaten ?? 0,
+    }))
     .sort((a, b) => b.wins - a.wins || b.beaten - a.beaten || a.nickname.localeCompare(b.nickname));
   return {
     code: state.code,

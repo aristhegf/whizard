@@ -17,6 +17,7 @@ export {
   ROOM_CHAT_MAX_LENGTH,
   ROOM_IDLE_TTL_MS,
   addChatMessage,
+  combineScores,
   configureRoom,
   createRoomState,
   isExpired,
