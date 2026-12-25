@@ -86,6 +86,18 @@ test("a TV follows a room by its code without joining it", async ({ browser }) =
   });
   await expect(tv.getByRole("list", { name: "Top three" }).getByRole("listitem")).toHaveCount(2);
 
+  // The guest was the host all along, on another phone: the host adds their rows into one.
+  await guest.close();
+  await host.getByRole("button", { name: "Change Game" }).click();
+  await host.getByRole("button", { name: "Someone listed twice?" }).click();
+  const sheet = host.getByRole("dialog", { name: "Same person?" });
+  for (const row of await sheet.getByRole("checkbox").all()) await row.check();
+  await sheet.getByRole("button", { name: /Combine into one with \d wins?/ }).click();
+  const standings = host.getByRole("list", { name: "Squad standings tonight" });
+  await expect(standings.getByRole("listitem")).toHaveCount(1);
+  await expect(host.getByRole("button", { name: "Someone listed twice?" })).toHaveCount(0);
+  await expect(tv.getByRole("list", { name: "Top three" }).getByRole("listitem")).toHaveCount(1);
+
   // It can be pointed at another room at any time.
   await tv.getByRole("button", { name: "Switch room code" }).click();
   await expect(tv).toHaveURL(/\/tv$/);
