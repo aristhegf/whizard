@@ -22,6 +22,7 @@ import { useShareResults } from "../../share/ShareResults";
 import { levelName, modeName, parseJigsawSettings } from "./JigsawSettingsPanel";
 import { KNOB_REACH, PIECE_SIZE, pieceShapes } from "./pieceShape";
 import { InsaneBoard } from "./InsaneBoard";
+import { PhotoPeek } from "./PhotoPeek";
 import {
   type Face,
   PlayBoard,
@@ -301,7 +302,7 @@ function Playing(props: Props & { board: number[]; startsAt: number }) {
                   />
                   {/* Phones have no side panel, so the picture to copy sits under the board. */}
                   <figure className="jigsaw-peek">
-                    <img src={view.picture.src} alt="" />
+                    <PhotoPeek src={view.picture.src} aspect={view.cols / view.rows} />
                     <figcaption>{view.picture.name}</figcaption>
                   </figure>
                 </>
@@ -310,7 +311,7 @@ function Playing(props: Props & { board: number[]; startsAt: number }) {
             <aside className="jigsaw-side">
               <LiveBoard {...props} />
               <figure className="panel jigsaw-reference">
-                <img src={view.picture.src} alt="" />
+                <PhotoPeek src={view.picture.src} aspect={view.cols / view.rows} />
                 <figcaption className="dim small">{view.picture.name}</figcaption>
               </figure>
             </aside>

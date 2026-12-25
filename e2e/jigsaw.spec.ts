@@ -273,6 +273,14 @@ test("Insane: pieces come out of the tray, snap onto their spot, and stay where 
     .locator("[data-piece]")
     .evaluateAll((els) => els.slice(0, 2).map((el) => Number((el as HTMLElement).dataset.piece)));
 
+  // Looking at the full picture doesn't disturb the pieces, and Escape goes back to them.
+  await page.getByRole("button", { name: "See the full picture" }).first().click();
+  const full = page.getByRole("dialog", { name: "The full picture" });
+  await expect(full).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(full).toBeHidden();
+  await expect(tray.getByRole("listitem")).toHaveCount(100);
+
   // Near its spot, it snaps in.
   await dragFromTray(
     first!,
@@ -378,6 +386,21 @@ test("Insane keeps a photo's own shape: the canvas is as wide as the photo", asy
 
   await page.getByRole("button", { name: /play solo/i }).press("Enter");
   await expect(page.locator(".insane-view")).toBeVisible({ timeout: 10_000 });
+  // Tapping the small picture opens the whole photo, in its own shape; a tap puts it away.
+  await page.getByRole("button", { name: "See the full picture" }).first().tap();
+  const full = page.getByRole("dialog", { name: "The full picture" });
+  await expect(full).toBeVisible();
+  await expect(full.getByRole("img")).toHaveJSProperty("complete", true);
+  // Once it has finished growing, it fills the phone's width.
+  const screen = page.viewportSize()!;
+  await expect
+    .poll(async () => (await full.boundingBox())!.width)
+    .toBeGreaterThan(screen.width * 0.85);
+  const shown = (await full.boundingBox())!;
+  expect(shown.width / shown.height).toBeGreaterThan(1.3);
+  await full.getByRole("img").tap();
+  await expect(full).toBeHidden();
+
   // The photo is wider than tall, so the canvas is too, in about a hundred pieces.
   const box = (await page.locator(".insane-canvas").boundingBox())!;
   expect(box.width / box.height).toBeGreaterThan(1.3);
