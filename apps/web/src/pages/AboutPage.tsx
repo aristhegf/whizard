@@ -1,4 +1,4 @@
-import { AVATAR_IDS } from "@whizard/protocol";
+import { SAMPLE_ORDER } from "../avatar/samples";
 import type { CSSProperties } from "react";
 import { fetchCommunityStats } from "../api";
 import { linkTo } from "../router";
@@ -181,7 +181,7 @@ export function AboutPage() {
             </div>
             <div className="impact-people">
               <span className="impact-faces" aria-hidden="true">
-                {AVATAR_IDS.slice(0, 6).map((id) => (
+                {SAMPLE_ORDER.slice(0, 6).map((id) => (
                   <Avatar key={id} id={id} name="" size={40} />
                 ))}
               </span>

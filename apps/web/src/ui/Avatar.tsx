@@ -15,7 +15,8 @@ export function isAvatar(value: string | null | undefined): value is AvatarId {
 export function fallbackAvatar(seed: string): AvatarId {
   let hash = 0;
   for (const char of seed) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-  return AVATAR_IDS[hash % AVATAR_IDS.length]!;
+  // Only ever these, so nobody's changes when more are added.
+  return AVATAR_IDS[hash % 12]!;
 }
 
 export function Avatar({

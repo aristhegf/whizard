@@ -25,7 +25,7 @@ const RESERVED_USERNAMES: ReadonlySet<string> = new Set([
   "whizard",
 ]);
 
-/** The avatar pictures players can choose from. */
+/** The ready-made avatars players can choose from. New ones are only ever added to the end. */
 export const AVATAR_IDS = [
   "a01",
   "a02",
@@ -39,6 +39,12 @@ export const AVATAR_IDS = [
   "a10",
   "a11",
   "a12",
+  "a13",
+  "a14",
+  "a15",
+  "a16",
+  "a17",
+  "a18",
 ] as const;
 export type AvatarId = (typeof AVATAR_IDS)[number];
 

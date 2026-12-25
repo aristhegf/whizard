@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { AVATAR_FIELDS, AVATAR_IDS, isCustomAvatar } from "@whizard/protocol";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_PARTS, decodeAvatar, encodeAvatar, randomParts, type AvatarParts } from "./code";
-import { SAMPLES, sampleCode } from "./samples";
+import { SAMPLE_ORDER, SAMPLES, sampleCode } from "./samples";
 import { avatarLayers, MAIN_GREY, tintTable } from "./layers";
 import {
   EXPRESSIONS,
@@ -118,6 +118,16 @@ describe("the parts' art", () => {
 describe("the ready-made avatars", () => {
   it("are made only of parts and colours the creator has", () => {
     for (const id of AVATAR_IDS) expect(decodeAvatar(sampleCode(id))).toEqual(SAMPLES[id]);
+  });
+
+  it("are all offered, once each", () => {
+    expect([...SAMPLE_ORDER].sort()).toEqual([...AVATAR_IDS]);
+  });
+
+  it("have a mix of skin tones and mouths", () => {
+    const count = (field: "skin" | "mouth") => new Set(AVATAR_IDS.map((id) => SAMPLES[id][field]));
+    expect(count("skin").size).toBeGreaterThanOrEqual(7);
+    expect(count("mouth").size).toBeGreaterThanOrEqual(8);
   });
 
   it("all look different, and are all dressed", () => {

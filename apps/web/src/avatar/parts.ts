@@ -140,7 +140,7 @@ const LASHES = [1, 3, 5, 7, 9, 11, 13, 15, 18, 19, 21, 24];
 /** Lashes tall enough to reach the brows, and how far the brows move up to leave a gap. */
 const BROW_LIFTS: Record<number, number> = { 21: 9 };
 const BROWS = [1, 2, 4, 5, 7, 8, 9, 10, 11, 13, 15, 18];
-const MOUTHS = [30, 1, 3, 15, 20, 24, 28, 13, 6, 19, 21, 22, 16];
+const MOUTHS = [30, 31, 32, 33, 34, 35, 36, 1, 3, 15, 20, 24, 28, 13, 6, 19, 21, 22, 16];
 /**
  * Hairstyles, and the files each one has: the hair behind the neck, the hair, its shadow on the
  * skin, a hair cuff. Styles drawn on the head template (`hc`) fit it as they are; `hd` styles are
@@ -153,6 +153,9 @@ const HAIR: readonly { id: string; name: string; files: string[]; underHat?: str
   { id: "hd1", name: "Afro", files: ["back", "front", "shadow"], underHat: "hd3" },
   { id: "hd2", name: "Two puffs", files: ["front", "details", "shadow"], underHat: "hd3" },
   { id: "hd5", name: "Twists", files: ["back", "front", "shadow", "hat-back", "hat-front"] },
+  { id: "hd6", name: "Side sweep", files: ["front", "shadow"], underHat: "hd6" },
+  { id: "hd7", name: "Short waves", files: ["front", "shadow"], underHat: "hd7" },
+  { id: "hd8", name: "Bob", files: ["back", "front", "shadow"], underHat: "hd8" },
   { id: "hb4", name: "Braided bun", files: ["front", "details"], underHat: "hb4" },
   { id: "hb3", name: "Curly updo", files: ["front"], underHat: "hb3" },
   { id: "hc1", name: "Long and straight", files: ["back", "front", "shadow"], underHat: "hc1" },
@@ -322,17 +325,21 @@ const swatches = (list: [string, string][]): Swatch[] =>
   list.map(([name, colour], i) => ({ id: String(i), name, colour }));
 
 export const PALETTES: Record<PaletteName, readonly Swatch[]> = {
-  // One painted head per tone: head-0 (lightest) to head-7.
-  skin: swatches([
-    ["Tone 1", "#f7ac7a"],
-    ["Tone 2", "#ee9e67"],
-    ["Tone 3", "#dd844e"],
-    ["Tone 4", "#d2703b"],
-    ["Tone 5", "#c25e34"],
-    ["Tone 6", "#be5c2e"],
-    ["Tone 7", "#863e24"],
-    ["Tone 8", "#622d1e"],
-  ]),
+  // One painted head per tone (`head-3` for id 3), shown lightest first.
+  skin: [
+    { id: "8", name: "Fair", colour: "#f7c6a4" },
+    { id: "9", name: "Light", colour: "#ebba92" },
+    ...swatches([
+      ["Tone 1", "#f7ac7a"],
+      ["Tone 2", "#ee9e67"],
+      ["Tone 3", "#dd844e"],
+      ["Tone 4", "#d2703b"],
+      ["Tone 5", "#c25e34"],
+      ["Tone 6", "#be5c2e"],
+      ["Tone 7", "#863e24"],
+      ["Tone 8", "#622d1e"],
+    ]),
+  ],
   eyes: swatches([
     ["Dark brown", "#4b261c"],
     ["Brown", "#7a3e12"],

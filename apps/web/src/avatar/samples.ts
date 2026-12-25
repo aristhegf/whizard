@@ -2,15 +2,24 @@ import { AVATAR_IDS, type AvatarId, type CustomAvatar } from "@whizard/protocol"
 import { DEFAULT_PARTS, encodeAvatar, type AvatarParts } from "./code";
 
 // The ready-made avatars offered to new players, each put together from the creator's own parts.
-// They're saved and sent as their short ids (a01 to a12) and shown from pictures drawn ahead of
+// They're saved and sent as their short ids (a01, a02…) and shown from pictures drawn ahead of
 // time, so the join screen is quick. After changing one, or any art or drawing code they use, run
 // `node scripts/avatar-art/samples.mjs` to draw the pictures again.
 
 const RECIPES: Record<AvatarId, Partial<AvatarParts>> = {
-  a01: { hair: "hd1", skin: "4", eyes: "e2", lashes: "none", top: "hoodie", background: "0" },
+  a01: {
+    hair: "hd1",
+    skin: "4",
+    mouth: "m30",
+    eyes: "e2",
+    lashes: "none",
+    top: "hoodie",
+    background: "0",
+  },
   a02: {
     hair: "hb2",
     skin: "5",
+    mouth: "m35",
     eyes: "e4",
     lashes: "l9",
     brows: "b1",
@@ -20,10 +29,12 @@ const RECIPES: Record<AvatarId, Partial<AvatarParts>> = {
     background: "2",
   },
   a03: {
-    hair: "hd4",
+    hair: "hd7",
     hairColour: "1",
-    skin: "2",
+    skin: "9",
+    mouth: "m33",
     eyes: "e1",
+    eyeColour: "1",
     lashes: "none",
     brows: "b9",
     top: "hoodie",
@@ -33,6 +44,7 @@ const RECIPES: Record<AvatarId, Partial<AvatarParts>> = {
   a04: {
     hair: "hd2",
     skin: "4",
+    mouth: "m34",
     eyes: "e2",
     lashes: "l7",
     brows: "b1",
@@ -44,6 +56,7 @@ const RECIPES: Record<AvatarId, Partial<AvatarParts>> = {
   a05: {
     hair: "hc2",
     skin: "6",
+    mouth: "m3",
     eyes: "e3",
     lashes: "none",
     brows: "b10",
@@ -55,7 +68,8 @@ const RECIPES: Record<AvatarId, Partial<AvatarParts>> = {
   },
   a06: {
     hair: "hc1",
-    skin: "2",
+    skin: "0",
+    mouth: "m32",
     eyes: "e4",
     lashes: "l11",
     brows: "b1",
@@ -67,6 +81,7 @@ const RECIPES: Record<AvatarId, Partial<AvatarParts>> = {
   a07: {
     hair: "hd3",
     skin: "6",
+    mouth: "m31",
     eyes: "e2",
     lashes: "none",
     brows: "b7",
@@ -79,6 +94,7 @@ const RECIPES: Record<AvatarId, Partial<AvatarParts>> = {
   },
   a08: {
     skin: "4",
+    mouth: "m1",
     eyes: "e4",
     lashes: "l9",
     brows: "b1",
@@ -90,6 +106,7 @@ const RECIPES: Record<AvatarId, Partial<AvatarParts>> = {
   a09: {
     hair: "hc2",
     skin: "4",
+    mouth: "m28",
     eyes: "e2",
     lashes: "none",
     brows: "b8",
@@ -103,6 +120,7 @@ const RECIPES: Record<AvatarId, Partial<AvatarParts>> = {
   a10: {
     hair: "hd5",
     skin: "7",
+    mouth: "m36",
     eyes: "e3",
     lashes: "l5",
     brows: "b1",
@@ -112,14 +130,14 @@ const RECIPES: Record<AvatarId, Partial<AvatarParts>> = {
     background: "4",
   },
   a11: {
-    hair: "hd3",
-    hairColour: "1",
-    skin: "3",
+    hair: "hd6",
+    hairColour: "2",
+    skin: "8",
+    mouth: "m35",
     eyes: "e2",
+    eyeColour: "4",
     lashes: "none",
-    brows: "b1",
-    mouth: "m1",
-    facialHair: "goatee",
+    brows: "b4",
     glasses: "square",
     top: "shirt",
     topColour: "11",
@@ -130,6 +148,7 @@ const RECIPES: Record<AvatarId, Partial<AvatarParts>> = {
     hair: "hd1",
     hairColour: "2",
     skin: "3",
+    mouth: "m30",
     eyes: "e1",
     lashes: "l3",
     brows: "b2",
@@ -140,6 +159,84 @@ const RECIPES: Record<AvatarId, Partial<AvatarParts>> = {
     topColour: "0",
     background: "0",
   },
+  a13: {
+    hair: "hd8",
+    skin: "9",
+    mouth: "m36",
+    eyes: "e6",
+    lashes: "l3",
+    brows: "b1",
+    glasses: "hearts",
+    top: "tee",
+    topColour: "1",
+    background: "3",
+  },
+  a14: {
+    hair: "hb2",
+    hairColour: "5",
+    skin: "8",
+    mouth: "m30",
+    eyes: "e4",
+    eyeColour: "3",
+    lashes: "l7",
+    brows: "b1",
+    earrings: "studs",
+    top: "sweater",
+    background: "4",
+  },
+  a15: {
+    hair: "hd6",
+    skin: "2",
+    mouth: "m31",
+    eyes: "e2",
+    lashes: "none",
+    brows: "b10",
+    facialHair: "beard",
+    top: "kaftan",
+    topColour: "7",
+    background: "0",
+  },
+  a16: {
+    hair: "hd7",
+    hairColour: "4",
+    skin: "8",
+    mouth: "m34",
+    eyes: "e1",
+    eyeColour: "2",
+    lashes: "none",
+    brows: "b2",
+    faceAccessory: "freckles",
+    top: "tee",
+    topColour: "4",
+    background: "1",
+  },
+  a17: {
+    hair: "hc1",
+    hairColour: "1",
+    skin: "3",
+    mouth: "m35",
+    eyes: "e4",
+    eyeColour: "1",
+    lashes: "l9",
+    brows: "b2",
+    earrings: "hoops",
+    top: "kaftan",
+    topColour: "2",
+    background: "3",
+  },
+  a18: {
+    hair: "hd7",
+    skin: "9",
+    mouth: "m32",
+    eyes: "e6",
+    lashes: "none",
+    brows: "b5",
+    headAccessory: "headphones",
+    top: "tee",
+    topColour: "11",
+    jacket: "varsity",
+    background: "5",
+  },
 };
 
 export const SAMPLES = Object.fromEntries(
@@ -148,3 +245,11 @@ export const SAMPLES = Object.fromEntries(
 
 /** The whole code of a ready-made avatar, for drawing it or making it your own. */
 export const sampleCode = (id: AvatarId): CustomAvatar => encodeAvatar(SAMPLES[id]);
+
+/** The order they're offered in: mixed, so every row has all sorts of people in it. */
+export const SAMPLE_ORDER: readonly AvatarId[] = [
+  ...(["a01", "a14", "a05", "a13", "a02"] as const),
+  ...(["a18", "a04", "a11", "a07", "a17"] as const),
+  ...(["a09", "a16", "a08", "a15", "a10"] as const),
+  ...(["a03", "a12", "a06"] as const),
+];

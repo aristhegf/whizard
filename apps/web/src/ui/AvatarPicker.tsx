@@ -1,7 +1,8 @@
-import { AVATAR_IDS, isCustomAvatar } from "@whizard/protocol";
+import { isCustomAvatar } from "@whizard/protocol";
 import { useEffect } from "react";
 import { useAccount } from "../account";
 import { CREATOR_OPEN } from "../avatar/parts";
+import { SAMPLE_ORDER } from "../avatar/samples";
 import { navigate } from "../router";
 import { loadMyAvatar, saveMyAvatar } from "../storage";
 import { Avatar, avatarUrl, isAvatar } from "./Avatar";
@@ -69,13 +70,13 @@ export function AvatarPicker({
           <Avatar id={mine} name="" size={size} />
         </button>
       )}
-      {AVATAR_IDS.map((id, i) => (
+      {SAMPLE_ORDER.map((id) => (
         <button
           key={id}
           type="button"
           role="radio"
           aria-checked={value === id}
-          aria-label={`Avatar ${i + 1}`}
+          aria-label={`Avatar ${Number(id.slice(1))}`}
           disabled={disabled}
           onClick={() => onPick(id)}
         >
