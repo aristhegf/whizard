@@ -11,9 +11,11 @@ import {
 } from "@whizard/protocol";
 import type { ScreenView } from "@whizard/game-core";
 import { roomSocketUrl } from "./api";
+import { holdRoom } from "./openRoom";
 import {
   clearSession,
   guestId,
+  hideRoom,
   loadAvatar,
   loadSession,
   saveAvatar,
@@ -37,6 +39,10 @@ export interface RoomClientState {
   room: RoomSnapshot | null;
   joining: boolean;
   joinError: string | null;
+  /** The nickname is an offline player's, who might be this person: they can ask to be let in. */
+  nameAway: boolean;
+  /** Waiting for the room to say that offline player is them. */
+  claiming: boolean;
   /** This player’s view of the current game, straight from the server. */
   game: unknown;
   /** On a television, the view of the game everyone shares. */
@@ -74,6 +80,7 @@ export class RoomClient {
   private reconnectTimer: ReturnType<typeof setTimeout> | undefined;
   private attempts = 0;
   private stopped = true;
+  private release: (() => void) | null = null;
   private pendingNickname: string | null = null;
   private readonly rejectionListeners = new Set<(message: string) => void>();
   private readonly reactionListeners = new Set<(reaction: RoomReaction) => void>();
@@ -92,6 +99,8 @@ export class RoomClient {
       room: null,
       joining: !screen && loadSession(code) !== null,
       joinError: null,
+      nameAway: false,
+      claiming: false,
       game: null,
       screen: null,
       notice: null,
@@ -129,6 +138,8 @@ export class RoomClient {
 
   stop(): void {
     this.stopped = true;
+    this.release?.();
+    this.release = null;
     clearInterval(this.pingTimer);
     clearTimeout(this.reconnectTimer);
     this.socket?.close(1000);
@@ -138,8 +149,27 @@ export class RoomClient {
   join(nickname: string, avatar?: string): void {
     this.pendingNickname = nickname;
     if (avatar) saveAvatar(avatar);
-    this.update({ joining: true, joinError: null });
+    this.update({ joining: true, joinError: null, nameAway: false, claiming: false });
     this.sendJoin();
+  }
+
+  /** Says the offline player with this nickname is them, and asks the room to let them back in. */
+  claim(nickname: string): void {
+    this.pendingNickname = nickname;
+    this.update({ claiming: true, joinError: null, nameAway: false });
+    this.sendJoin();
+  }
+
+  /** Stops asking, to join under another name instead. */
+  cancelClaim(): void {
+    this.send({ type: "leave" });
+    this.pendingNickname = null;
+    this.update({ claiming: false });
+  }
+
+  /** Tells the room whether someone asking for an offline player's place is that player. */
+  answerClaim(id: string, accept: boolean): void {
+    this.send({ type: "answerClaim", id, accept });
   }
 
   /** Changes this player's nickname or avatar, between games. */
@@ -228,6 +258,8 @@ export class RoomClient {
   leave(): void {
     this.send({ type: "leave" });
     clearSession(this.code);
+    // Offline, the room doesn't hear it: don't bring them back to a room they chose to leave.
+    hideRoom(this.code);
     this.stop();
   }
 
@@ -266,6 +298,8 @@ export class RoomClient {
 
       if (FINAL_CLOSE_CODES.has(event.code)) {
         if (event.code !== CloseCode.Replaced && !this.screen) clearSession(this.code);
+        this.release?.();
+        this.release = null;
         this.update({
           connection: "closed",
           fatal: this.state.fatal ?? this.finalMessage(event.code),
@@ -288,8 +322,14 @@ export class RoomClient {
           saveNickname(me.nickname);
         }
         this.pendingNickname = null;
+        this.release ??= holdRoom(this.code);
         if (this.clockSamples.length === 0) this.clockOffset = message.serverTime - Date.now();
-        this.update({ playerId: message.playerId, room: message.room, joining: false });
+        this.update({
+          playerId: message.playerId,
+          room: message.room,
+          joining: false,
+          claiming: false,
+        });
         return;
       }
       case "room": {
@@ -346,7 +386,12 @@ export class RoomClient {
         }
         // Once in, a refused name change is a notice like any other.
         if (JOIN_ERRORS.has(message.code) && this.state.playerId === null) {
-          this.update({ joining: false, joinError: message.message });
+          this.update({
+            joining: false,
+            claiming: false,
+            joinError: message.message,
+            nameAway: message.away === true,
+          });
         } else if (
           message.code === ErrorCode.RoomNotFound ||
           message.code === ErrorCode.OutdatedClient
@@ -381,6 +426,7 @@ export class RoomClient {
       guestId: guestId(),
       ...(loadAvatar() ? { avatar: loadAvatar()! } : {}),
       ...(session ? { sessionToken: session.sessionToken } : {}),
+      ...(this.state.claiming ? { claim: true } : {}),
     });
   }
 
