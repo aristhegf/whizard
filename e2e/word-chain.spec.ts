@@ -55,6 +55,12 @@ async function letterOn(page: Page): Promise<string> {
 /** Plays a real word for the letter shown, one not used yet in the chain. */
 async function playWord(page: Page, used: Set<string>) {
   const letter = await letterOn(page);
+  // The game's own starting word counts as used too.
+  const chain = await page
+    .getByRole("list", { name: /^The chain/ })
+    .getByRole("listitem")
+    .allTextContents();
+  for (const word of chain) used.add(word.trim().toLowerCase());
   const word = WORDS[letter]!.find((w) => !used.has(w))!;
   used.add(word);
   const field = page.getByLabel(/^A word/);
@@ -87,9 +93,12 @@ test("solo: words join the chain, a made-up word costs a life, three end it", as
   // A made-up word starting right costs a life; three and the chain is over.
   for (let i = 0; i < 3; i++) {
     const l = await letterOn(page);
-    await field.fill(`${l}zqxv`);
+    // A different word each time, so the last one's message isn't taken for this one's.
+    const madeUp = `${l}zqxv${"bcd"[i]}`;
+    await field.fill(madeUp);
     await field.press("Enter");
-    if (i < 2) await expect(page.locator(".chain-event")).toContainText("isn't a word we know");
+    if (i < 2)
+      await expect(page.locator(".chain-event")).toContainText(`“${madeUp}” isn't a word we know`);
   }
   await expect(page.getByRole("heading", { name: "Word Chain Results" })).toBeVisible({
     timeout: 10_000,
