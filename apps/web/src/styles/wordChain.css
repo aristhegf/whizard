@@ -154,8 +154,33 @@
   box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 35%, transparent);
 }
 
-.chain-field.waiting {
-  opacity: 0.75;
+/* Someone else's turn: a line in the field's place, the same height, so nothing jumps.
+   The play column lays its forms out with display: contents, so the gap is the column's own. */
+.chain-form.waiting {
+  display: grid;
+  gap: inherit;
+}
+
+.chain-form.waiting .chain-field,
+.chain-wait {
+  grid-area: 1 / 1;
+}
+
+.chain-form.waiting .chain-field {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.chain-form.waiting .chain-field input {
+  caret-color: transparent;
+}
+
+.chain-wait {
+  align-self: center;
+  color: var(--muted);
+  font-size: 1.1rem;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .chain-prefix {
