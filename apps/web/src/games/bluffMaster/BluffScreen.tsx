@@ -31,6 +31,8 @@ import {
   rowsFrom,
   Staged,
   timerMs,
+  PickVerdict,
+  useVerdictSound,
 } from "../play";
 
 interface Props {
@@ -302,6 +304,9 @@ function Pick(props: Props & { stage: PickStage }) {
   const remaining = Math.max(0, stage.deadline - Math.max(now, stage.startsAt));
   const locked = mine || picked !== null || remaining === 0 || now < stage.startsAt;
 
+  const judged = view.myPick?.choice != null ? view.myPick : null;
+  useVerdictSound(`bluff:${stage.round}`, judged?.correct ?? null);
+
   if (stage.round === 0 && view.mode === "classic" && now < stage.startsAt) {
     return <GetReady {...props} startsAt={stage.startsAt} />;
   }
@@ -353,6 +358,7 @@ function Pick(props: Props & { stage: PickStage }) {
               className={[
                 "bluff-statement",
                 picked === i ? "picked" : "",
+                picked === i && judged ? (judged.correct ? "right" : "wrong") : "",
                 picked !== null && picked !== i ? "dimmed" : "",
                 mine && stage.myLie === i ? "my-lie" : "",
               ]
@@ -372,13 +378,21 @@ function Pick(props: Props & { stage: PickStage }) {
         ))}
       </ol>
       <p className="play-note" role="status">
-        {mine
-          ? `${stage.picked.length} of ${stage.voters} have picked`
-          : picked !== null
-            ? `Locked in${view.playerCount > 1 ? ` · ${stage.picked.length} of ${stage.voters} picked` : ""}`
-            : remaining === 0
-              ? "Time’s up"
-              : "Tap the lie"}
+        {mine ? (
+          `${stage.picked.length} of ${stage.voters} have picked`
+        ) : picked !== null ? (
+          judged ? (
+            <PickVerdict correct={judged.correct} points={judged.points}>
+              {view.playerCount > 1 && `${stage.picked.length} of ${stage.voters} picked`}
+            </PickVerdict>
+          ) : (
+            "Locked in…"
+          )
+        ) : remaining === 0 ? (
+          "Time’s up"
+        ) : (
+          "Tap the lie"
+        )}
       </p>
     </BluffPlay>
   );
@@ -406,10 +420,7 @@ function Reveal(props: Props & { stage: RevealStage }) {
   const points = bluffer ? stage.blufferPoints : (mine?.points ?? 0);
   const last = stage.round + 1 >= view.rounds;
 
-  useEffect(() => {
-    play(bluffer ? (fooled > 0 ? "correct" : "wrong") : mine?.correct ? "correct" : "wrong");
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- judged once, on entry
-  }, []);
+  useVerdictSound(`bluff:${stage.round}`, bluffer ? fooled > 0 : (mine?.correct ?? false));
 
   return (
     <BluffPlay props={props} round={stage.round}>

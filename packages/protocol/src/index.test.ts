@@ -148,3 +148,16 @@ describe("parseServerMessage", () => {
     ).toBeNull();
   });
 });
+
+describe("message ids", () => {
+  it("carries an id on any message, and does without one", () => {
+    const start = { type: "start", msgId: "abc1" } as const;
+    expect(parseClientMessage(encode(start))).toEqual(start);
+    expect(parseClientMessage(encode({ type: "start" }))).toEqual({ type: "start" });
+    expect(parseClientMessage(JSON.stringify({ type: "start", msgId: "x".repeat(25) }))).toBeNull();
+    expect(parseServerMessage(encode({ type: "ack", id: "abc1" }))).toEqual({
+      type: "ack",
+      id: "abc1",
+    });
+  });
+});

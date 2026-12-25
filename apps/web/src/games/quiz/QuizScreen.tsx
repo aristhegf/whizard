@@ -170,20 +170,24 @@ function QuizPlay({
 export function Choices({
   choices,
   picked,
+  pickedCorrect,
   disabled,
   onPick,
 }: {
   choices: string[];
   picked: number | null;
+  /** Whether the pick was right, once the server has said. */
+  pickedCorrect?: boolean | null;
   disabled: boolean;
   onPick: (choice: number) => void;
 }) {
+  const judged = pickedCorrect == null ? "" : pickedCorrect ? " correct" : " wrong";
   return (
     <div className="choices">
       {choices.map((text, i) => (
         <button
           key={i}
-          className={`choice${picked === i ? " picked" : ""}`}
+          className={`choice${picked === i ? ` picked${judged}` : ""}`}
           disabled={disabled}
           onClick={() => onPick(i)}
         >

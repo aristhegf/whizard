@@ -457,6 +457,11 @@ export function RoomScreen({ code }: { code: string }) {
         {joined && room && (
           <NextPlaylistBanner room={room} client={client} isHost={room.hostId === state.playerId} />
         )}
+        {state.sending && (
+          <p className="sending-note" role="status">
+            Sending…
+          </p>
+        )}
         {joined && room && <SeatClaims room={room} client={client} playerId={state.playerId!} />}
         {joined && <LiveReactions client={client} playerId={state.playerId} />}
       </div>

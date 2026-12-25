@@ -100,7 +100,13 @@ export function answerElimination(
 // Views ---------------------------------------------------------------------------------------
 
 export type EliminationStage = KnockoutStage<
-  { prompt: string; choices: string[]; myChoice: number | null },
+  {
+    prompt: string;
+    choices: string[];
+    myChoice: number | null;
+    /** Whether that was right: told to whoever picked it at once, never to anyone still choosing. */
+    myCorrect: boolean | null;
+  },
   QuizReviewItem,
   { review: QuizReviewItem[] }
 >;
@@ -134,6 +140,7 @@ export function viewElimination(state: EliminationState, playerId: string): Elim
         prompt: question.prompt,
         choices: question.choices,
         myChoice: player?.answers.find((a) => a.index === state.index)?.choice ?? null,
+        myCorrect: player?.answers.find((a) => a.index === state.index)?.correct ?? null,
       }),
       reveal: (_question, index, player) => reviewItem(state, player, index),
       done: (player) => ({

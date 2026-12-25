@@ -132,6 +132,26 @@ export interface RoomState {
   sameAs?: Record<string, string>;
   /** Recent room chat messages (up to 50). */
   chat?: RoomChatMessage[];
+  /**
+   * IDs of the last messages done for each player, newest last. A phone that lost its connection
+   * sends again what it never heard back about, and this keeps it from counting twice.
+   */
+  handled?: Record<string, string[]>;
+}
+
+/** How many messages are remembered for each player: far more than a dropped connection holds. */
+export const HANDLED_LIMIT = 40;
+
+export function wasHandled(state: RoomState, playerId: string, id: string | undefined): boolean {
+  return id !== undefined && !!state.handled?.[playerId]?.includes(id);
+}
+
+export function markHandled(state: RoomState, playerId: string, id: string | undefined): RoomState {
+  if (id === undefined) return state;
+  const here = new Set(state.players.map((p) => p.id));
+  const kept = Object.entries(state.handled ?? {}).filter(([player]) => here.has(player));
+  const mine = [...(state.handled?.[playerId] ?? []), id].slice(-HANDLED_LIMIT);
+  return { ...state, handled: { ...Object.fromEntries(kept), [playerId]: mine } };
 }
 
 export interface PlayerSnapshot {

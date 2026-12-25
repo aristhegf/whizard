@@ -104,6 +104,7 @@ function Countdown(props: Props & { stage: Stage<"countdown"> }) {
 
 function PickWord(props: Props & { stage: Stage<"pick"> }) {
   const { client, stage } = props;
+  const [picked, setPicked] = useState<number | null>(null);
   const now = useServerNow(client.serverNow);
   const remaining = Math.max(0, stage.deadline - now);
 
@@ -128,7 +129,11 @@ function PickWord(props: Props & { stage: Stage<"pick"> }) {
                     key={word}
                     type="button"
                     className="btn btn-gold draw-word-btn"
+                    aria-pressed={picked === idx}
+                    disabled={picked !== null && picked !== idx}
                     onClick={() => {
+                      if (picked !== null) return;
+                      setPicked(idx);
                       play("go");
                       client.act({ type: "pickWord", index: idx });
                     }}

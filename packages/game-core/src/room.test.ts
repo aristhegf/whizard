@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_QUIZ_SETTINGS } from "./games/quiz/settings";
 import {
   DISCONNECTED_PLAYER_TTL_MS,
+  HANDLED_LIMIT,
   HOST_GRACE_MS,
   MAX_PLAYERS,
   ROOM_IDLE_TTL_MS,
@@ -13,6 +14,7 @@ import {
   joinRoom,
   leaveRoom,
   markDisconnected,
+  markHandled,
   nextDeadline,
   recordNightScores,
   placeOf,
@@ -23,6 +25,7 @@ import {
   toSnapshot,
   transferHost,
   updatePlayer,
+  wasHandled,
   type ConnectedIds,
   type JoinRequest,
   type RoomState,
@@ -694,5 +697,22 @@ describe("room settings", () => {
       ok: false,
       error: "game_in_progress",
     });
+  });
+});
+
+describe("messages sent again after a dropped connection", () => {
+  it("remembers the latest from each player, and forgets those who have left", () => {
+    let { state } = roomWith("Ada", "Tolu");
+    state = markHandled(state, "p1", "a1");
+    expect(wasHandled(state, "p1", "a1")).toBe(true);
+    expect(wasHandled(state, "p2", "a1")).toBe(false);
+    expect(wasHandled(state, "p1", undefined)).toBe(false);
+    for (let i = 2; i <= HANDLED_LIMIT + 1; i++) state = markHandled(state, "p1", `a${i}`);
+    expect(wasHandled(state, "p1", "a1")).toBe(false);
+    expect(state.handled!.p1).toHaveLength(HANDLED_LIMIT);
+
+    state = leaveRoom(state, "p1", new Set(["p2"]), T0);
+    state = markHandled(state, "p2", "b1");
+    expect(Object.keys(state.handled!)).toEqual(["p2"]);
   });
 });

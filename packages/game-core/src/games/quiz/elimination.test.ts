@@ -123,6 +123,16 @@ function play(
 }
 
 describe("a game", () => {
+  it("tells whoever has answered how they did, and nobody else", () => {
+    const { state } = play(setup(["ada", "bola", "chidi"]), T0 + START_COUNTDOWN_MS, { ada: 500 }, [
+      "bola",
+    ]);
+    expect(view(state, "ada").stage).toMatchObject({ kind: "question", myCorrect: true });
+    expect(view(state, "bola").stage).toMatchObject({ kind: "question", myCorrect: false });
+    expect(view(state, "chidi").stage).toMatchObject({ kind: "question", myCorrect: null });
+    expect(JSON.stringify(view(state, "ada"))).not.toContain("correctChoice");
+  });
+
   it("knocks out the lowest scores each round until two play the final", () => {
     const names = ["ada", "bola", "chidi", "dayo", "efe"];
     let s = setup(names);

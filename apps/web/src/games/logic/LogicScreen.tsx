@@ -114,6 +114,14 @@ function Playing(props: Props & { grid: number[]; startsAt: number }) {
   const now = useServerNow(client.serverNow);
   const { size } = view;
   const [selected, setSelected] = useState<number | null>(null);
+  // A number shows in its cell as soon as it's placed, until the server says whether it's right.
+  const [placing, setPlacing] = useState<{ cell: number; value: number; wrongAt: number } | null>(
+    null,
+  );
+  const waiting =
+    placing && grid[placing.cell] === 0 && (view.lastWrong?.at ?? 0) === placing.wrongAt
+      ? placing
+      : null;
   const started = now >= startsAt;
   const countdown = Math.max(1, Math.ceil((startsAt - now) / 1000));
   const over = view.solution !== null;
@@ -142,6 +150,8 @@ function Playing(props: Props & { grid: number[]; startsAt: number }) {
 
   const place = (value: number) => {
     if (!started || over || selected === null || grid[selected] !== 0) return;
+    if (waiting?.cell === selected) return;
+    setPlacing({ cell: selected, value, wrongAt: view.lastWrong?.at ?? 0 });
     client.act({ type: "place", cell: selected, value });
   };
 
@@ -278,6 +288,7 @@ function Playing(props: Props & { grid: number[]; startsAt: number }) {
                 "logic-cell",
                 given ? "given" : mine ? "mine" : "",
                 missed ? "missed" : "",
+                waiting?.cell === cell && !over ? "placing" : "",
                 selected === cell ? "selected" : related(cell) ? "related" : "",
                 selectedValue && value === selectedValue && !missed ? "same" : "",
                 flash ? "wrong" : "",
@@ -298,7 +309,7 @@ function Playing(props: Props & { grid: number[]; startsAt: number }) {
                   disabled={over}
                   onClick={() => setSelected(cell)}
                 >
-                  {flash ? wrong.value : value || ""}
+                  {flash ? wrong.value : value || (waiting?.cell === cell ? waiting.value : "")}
                 </button>
               );
             })}

@@ -297,3 +297,18 @@ button.bluff-statement:disabled {
   border-style: dashed;
   color: var(--accent-soft);
 }
+
+.bluff-statement.picked.right,
+.bluff-statement.picked.wrong {
+  opacity: 1;
+}
+
+.bluff-statement.picked.right {
+  background: linear-gradient(170deg, rgb(15 198 128 / 45%), var(--night));
+  box-shadow: 0 0 0 2px var(--ok);
+}
+
+.bluff-statement.picked.wrong {
+  background: linear-gradient(170deg, rgb(229 53 76 / 45%), var(--night));
+  box-shadow: 0 0 0 2px var(--bad-text);
+}

@@ -108,3 +108,14 @@
   margin: 0;
   text-align: center;
 }
+
+/* Your own pick, judged at once, while others are still choosing. */
+.pat-choice.picked.right {
+  background: #0fae70;
+  box-shadow: 0 0 0 2px #4ade80;
+}
+
+.pat-choice.picked.wrong {
+  background: #d7324a;
+  box-shadow: 0 0 0 2px #f87171;
+}

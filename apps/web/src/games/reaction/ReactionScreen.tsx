@@ -126,7 +126,9 @@ function Round(props: Props & { stage: CountdownStage | WaitStage }) {
   const remaining = Math.max(0, endsAt - now);
   const myTap = view.myTap;
   const missed = !myTap && now >= endsAt;
-  const locked = !!myTap || missed;
+  // The right tile lights up as it's tapped; the time comes back from the server.
+  const [tapped, setTapped] = useState(false);
+  const locked = !!myTap || tapped || missed;
   const [wrongCell, setWrongCell] = useState<number | null>(null);
   // Wrong tiles never reach the server; they're counted here and reported with the tap,
   // so a first-try find (no misses) is what feeds the streak bonus.
@@ -166,6 +168,7 @@ function Round(props: Props & { stage: CountdownStage | WaitStage }) {
       flash.current = window.setTimeout(() => setWrongCell(null), 500);
       return;
     }
+    setTapped(true);
     client.act({
       type: "tap",
       choice: index,

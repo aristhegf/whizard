@@ -107,7 +107,7 @@ export const roomSnapshotSchema = z.object({
   claims: z.array(z.object({ id: z.string(), playerId: z.string() })).default([]),
 });
 
-export const clientMessageSchema = z.discriminatedUnion("type", [
+const clientMessageBody = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("join"),
     protocolVersion: z.number().int(),
@@ -168,6 +168,17 @@ export const clientMessageSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("nextPlaylistGame") }),
 ]);
 
+export const MESSAGE_ID_MAX_LENGTH = 24;
+
+/**
+ * Any message can carry a `msgId`. The server answers it with an `ack`, and does it once however
+ * many times it arrives, so a client whose connection dropped can safely send it again.
+ */
+export const clientMessageSchema = z.intersection(
+  z.object({ msgId: z.string().min(1).max(MESSAGE_ID_MAX_LENGTH).optional() }),
+  clientMessageBody,
+);
+
 export const serverMessageSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("welcome"),
@@ -198,6 +209,8 @@ export const serverMessageSchema = z.discriminatedUnion("type", [
     type: z.literal("chat"),
     message: chatMessageSchema,
   }),
+  /** The message with this `msgId` was dealt with: done, or turned down with an error. */
+  z.object({ type: z.literal("ack"), id: z.string() }),
   z.object({
     type: z.literal("error"),
     code: z.enum(Object.values(ErrorCode) as [ErrorCode, ...ErrorCode[]]),

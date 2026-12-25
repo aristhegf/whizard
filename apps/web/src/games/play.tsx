@@ -1,4 +1,5 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { play } from "../sounds";
 import { CATALOG } from "../catalog";
 import { usePrefersStill } from "../display";
 import { PlayToast } from "../ui/gameNotice";
@@ -123,6 +124,46 @@ export type VerdictTone = "good" | "bad" | "late" | "info";
  * How your answer went, as a moment rather than a line of text: a mark that pops in, the word
  * big, and the points counting up. A right answer glows, a wrong one shakes.
  */
+/** The last verdict a sound was played for. */
+let heardVerdict = "";
+
+/**
+ * The right or wrong sound, once for each question: as the player's own pick is judged, and at
+ * the reveal only if they hadn't heard it by then. `id` names the question; null isn't judged.
+ */
+export function useVerdictSound(id: string, correct: boolean | null) {
+  useEffect(() => {
+    if (correct === null || heardVerdict === id) return;
+    heardVerdict = id;
+    play(correct ? "correct" : "wrong");
+  }, [id, correct]);
+}
+
+/**
+ * How your pick did, the moment it's judged, while others may still be choosing. It shares its
+ * line with `children`, such as how many have answered. The right answer waits for the reveal,
+ * so nobody can read it off your screen.
+ */
+export function PickVerdict({
+  correct,
+  points = 0,
+  children,
+}: {
+  correct: boolean;
+  points?: number;
+  children?: ReactNode;
+}) {
+  return (
+    <>
+      <b className={`pick-verdict ${correct ? "good" : "bad"}`}>
+        {correct ? "Correct!" : "Wrong"}
+        {points > 0 && ` +${points.toLocaleString()}`}
+      </b>
+      {children && <> · {children}</>}
+    </>
+  );
+}
+
 export function PlayVerdict({
   tone,
   children,

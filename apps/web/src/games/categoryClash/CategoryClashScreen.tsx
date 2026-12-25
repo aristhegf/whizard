@@ -296,6 +296,13 @@ function Vote(props: Props & { stage: Stage<"vote"> }) {
   const { client, stage } = props;
   const now = useServerNow(client.serverNow);
   const remaining = Math.max(0, stage.endsAt - now);
+  // Votes show as they're tapped, rather than once they've been to the server and back.
+  const [votes, setVotes] = useState<Record<string, boolean>>({});
+  const voteOf = (c: { key: string; myVote: boolean | null }) => votes[c.key] ?? c.myVote;
+  const vote = (key: string, accept: boolean) => {
+    setVotes((all) => ({ ...all, [key]: accept }));
+    client.act({ type: "vote", round: stage.round, key, accept });
+  };
   return (
     <ClashPlay
       props={props}
@@ -318,22 +325,18 @@ function Vote(props: Props & { stage: Stage<"vote"> }) {
               >
                 <button
                   type="button"
-                  className={`clash-vote yes${c.myVote === true ? " picked" : ""}`}
-                  aria-pressed={c.myVote === true}
-                  onClick={() =>
-                    client.act({ type: "vote", round: stage.round, key: c.key, accept: true })
-                  }
+                  className={`clash-vote yes${voteOf(c) === true ? " picked" : ""}`}
+                  aria-pressed={voteOf(c) === true}
+                  onClick={() => vote(c.key, true)}
                 >
                   <Icon name="check" size={18} stroke={3} />
                   <span>Counts</span>
                 </button>
                 <button
                   type="button"
-                  className={`clash-vote no${c.myVote === false ? " picked" : ""}`}
-                  aria-pressed={c.myVote === false}
-                  onClick={() =>
-                    client.act({ type: "vote", round: stage.round, key: c.key, accept: false })
-                  }
+                  className={`clash-vote no${voteOf(c) === false ? " picked" : ""}`}
+                  aria-pressed={voteOf(c) === false}
+                  onClick={() => vote(c.key, false)}
                 >
                   <Icon name="close" size={18} stroke={3} />
                   <span>Doesn’t</span>
