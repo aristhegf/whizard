@@ -1,7 +1,6 @@
 import {
   WHOSE_EYES_ANSWER_SECONDS,
   WHOSE_EYES_MODES,
-  WHOSE_EYES_REVEALS,
   WHOSE_EYES_ROUNDS,
   whoseEyesSettingsSchema,
   type WhoseEyesMode,
@@ -22,14 +21,8 @@ export const whoseEyesModeName = (mode: WhoseEyesMode) =>
   WHOSE_EYES_MODES.find((m) => m.id === mode)?.name ?? mode;
 
 /** The lobby's one line: "Auto, Classic, 10 rounds, 15s each". */
-export const whoseEyesSummary = ({
-  mode,
-  categories,
-  rounds,
-  answerSeconds,
-  reveal,
-}: WhoseEyesSettings) =>
-  `${categoriesLabel(categories)}, ${whoseEyesModeName(mode)}, ${rounds} rounds, ${answerSeconds}s each${reveal === "end" ? ", answers at the end" : ""}`;
+export const whoseEyesSummary = ({ mode, categories, rounds, answerSeconds }: WhoseEyesSettings) =>
+  `${categoriesLabel(categories)}, ${whoseEyesModeName(mode)}, ${rounds} rounds, ${answerSeconds}s each`;
 
 /**
  * Whose Eyes?' rows in the lobby's Room Settings list: the game mode, which is Auto (a mixture of
@@ -91,14 +84,6 @@ export function WhoseEyesSettingsRows({
         id="eyes-scoring"
         editable={editable}
         onChange={(mode) => onChange({ ...settings, mode })}
-      />
-      <ModeRow
-        modes={WHOSE_EYES_REVEALS}
-        value={settings.reveal}
-        label="Show answers"
-        id="eyes-reveal"
-        editable={editable}
-        onChange={(reveal) => onChange({ ...settings, reveal })}
       />
       <LengthRow
         label="Rounds"

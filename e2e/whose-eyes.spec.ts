@@ -82,6 +82,11 @@ test("solo Classic: wrong names are struck off, the right one scores, and the re
   await expect(card.locator(`img[src$="${first.photo}"]`)).toBeVisible();
   await expect(card.locator(".eyes-credit")).toContainText("Photo:");
   await expect(page.locator(".play-verdict.good")).toBeVisible();
+  // It counts down to the next round by itself, or goes straight on when skipped.
+  const skip = page.getByRole("button", { name: /^Skip/ });
+  await expect(skip).toContainText(/[1-6]/);
+  await skip.click();
+  await expect(page.getByText("Round 2 of 5")).toBeVisible({ timeout: 2_000 });
 
   // The rest of the rounds, then the results.
   for (let round = 2; round <= 5; round++) {
@@ -150,17 +155,26 @@ test("the game mode is Auto or the categories picked in the pop-up", async ({ pa
   await expect(page.locator(".eyes-picked")).toHaveCount(0);
 });
 
-test("answers at the end: rounds run straight on, then every face is shown with the results", async ({
+test("a player can keep the answers for the end in their own settings, during the game", async ({
   page,
 }) => {
   await openWhoseEyes(page, "Ada");
   await openSettings(page);
   await pickCategories(page, "Nollywood");
   await chooseSetting(page, "Rounds", "5");
-  await chooseSetting(page, "Show answers", "end");
+  // The room has no say in it.
+  await expect(page.getByText("Show answers")).toHaveCount(0);
   await closeSheet(page);
-  await expect(page.locator(".summary")).toContainText("answers at the end");
   await page.getByRole("button", { name: /play solo/i }).press("Enter");
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  const settings = page.getByRole("dialog", { name: "Settings", exact: true });
+  const answers = settings.getByRole("group", { name: "Show answers" });
+  await expect(answers.getByRole("button", { name: "After each round" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await answers.getByRole("button", { name: "At the end" }).click();
+  await settings.getByRole("button", { name: "Done" }).click();
 
   const named: string[] = [];
   for (let round = 1; round <= 5; round++) {

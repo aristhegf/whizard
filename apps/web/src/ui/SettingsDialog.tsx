@@ -2,6 +2,11 @@ import type { AccountUser } from "@whizard/protocol";
 import { useEffect, useRef, useState } from "react";
 import { useAccount } from "../account";
 import { setReduceMotion, useReduceMotionSetting } from "../display";
+import {
+  REVEAL_CHOICES,
+  setRevealEachRound,
+  useRevealEachRound,
+} from "../games/whoseEyes/revealSetting";
 import { linkTo } from "../router";
 import { setMusicEnabled, setMuted, useMusicEnabled, useMuted } from "../sounds";
 import { Icon, type IconName } from "./Icon";
@@ -14,7 +19,7 @@ import {
 } from "./SettingControls";
 
 /**
- * Sound and display for everyone, remembered on this device. Signed-in players also choose how
+ * Sound, display and when Whose Eyes? shows its answers for everyone, remembered on this device. Signed-in players also choose how
  * quiz answers are shown, saved to their account.
  */
 export function SettingsDialog({ onClose }: { onClose: () => void }) {
@@ -22,6 +27,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const muted = useMuted();
   const music = useMusicEnabled();
   const reduceMotion = useReduceMotionSetting();
+  const revealEachRound = useRevealEachRound();
   const account = useAccount();
   const user = account.status === "ready" ? account.user : null;
   const signIn = linkTo("/account");
@@ -110,6 +116,21 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
             for quiz pacing &amp; explanations.
           </p>
         )}
+      </section>
+      <section className="settings-card" aria-labelledby="eyes-settings-title">
+        <h3 id="eyes-settings-title" className="settings-group">
+          Whose Eyes?
+        </h3>
+        <div className="settings-rows">
+          <Choice
+            id="setting-eyes-answers"
+            label="Show answers"
+            options={REVEAL_CHOICES}
+            value={revealEachRound}
+            disabled={false}
+            onPick={setRevealEachRound}
+          />
+        </div>
       </section>
       <div className="dialog-actions">
         <button className="btn btn-primary" onClick={onClose}>

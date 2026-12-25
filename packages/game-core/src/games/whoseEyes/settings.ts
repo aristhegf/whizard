@@ -38,23 +38,6 @@ export const WHOSE_EYES_TOPIC_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 /** The most categories a host can pick; Auto has no limit. */
 export const WHOSE_EYES_CATEGORIES_MAX = 40;
 
-/** When the whole photo and the name are shown: after every round, or all together at the end. */
-export const WHOSE_EYES_REVEALS = [
-  {
-    id: "each",
-    name: "After each round",
-    description: "Every round ends by showing the full photo and who it was.",
-  },
-  {
-    id: "end",
-    name: "At the end",
-    description:
-      "No one sees who it was until the game is over, then every photo and name is shown.",
-  },
-] as const;
-
-export type WhoseEyesReveal = (typeof WHOSE_EYES_REVEALS)[number]["id"];
-
 const settingsShape = z.object({
   mode: z.enum(WHOSE_EYES_MODES.map((m) => m.id) as [WhoseEyesMode, ...WhoseEyesMode[]]),
   /** The categories the host picked, or none for Auto: a mixture of them all. */
@@ -64,10 +47,6 @@ const settingsShape = z.object({
     .transform((ids) => [...new Set(ids)]),
   rounds: z.literal(WHOSE_EYES_ROUNDS),
   answerSeconds: z.literal(WHOSE_EYES_ANSWER_SECONDS),
-  // Rooms set up before this was a choice show the faces after each round, as they did.
-  reveal: z
-    .enum(WHOSE_EYES_REVEALS.map((r) => r.id) as [WhoseEyesReveal, ...WhoseEyesReveal[]])
-    .default("each"),
 });
 
 export type WhoseEyesSettings = z.infer<typeof settingsShape>;
@@ -94,7 +73,6 @@ export const DEFAULT_WHOSE_EYES_SETTINGS: WhoseEyesSettings = {
   categories: [],
   rounds: 10,
   answerSeconds: 15,
-  reveal: "each",
 };
 
 /** One famous person per round from the categories (none: from them all), all different. */

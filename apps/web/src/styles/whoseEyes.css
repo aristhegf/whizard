@@ -272,6 +272,15 @@
   align-items: center;
 }
 
+/* Skip, or the wait for the others, right under the photo; the same height, so nothing moves. */
+.eyes-skip {
+  align-items: center;
+  justify-content: center;
+  max-width: 300px;
+  min-height: 72px;
+  margin: 6px auto 0;
+}
+
 /* With the faces kept for the end: a note under the round's result. */
 .eyes-later {
   display: flex;

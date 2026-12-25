@@ -570,7 +570,6 @@ export {
   WHOSE_EYES_POINTS_MAX,
   WHOSE_EYES_POINTS_MIN,
   WHOSE_EYES_REVEAL_MS,
-  WHOSE_EYES_RESULT_MS,
   standingsOf as whoseEyesStandings,
   whoseEyesGame,
   whoseEyesPoints,
@@ -589,7 +588,6 @@ export {
   DEFAULT_WHOSE_EYES_SETTINGS,
   WHOSE_EYES_ANSWER_SECONDS,
   WHOSE_EYES_MODES,
-  WHOSE_EYES_REVEALS,
   WHOSE_EYES_ROUNDS,
   WHOSE_EYES_TOPIC_IDS,
   WHOSE_EYES_TOPICS,
@@ -600,7 +598,6 @@ export {
   type WhoseEyesCredit,
   type WhoseEyesMode,
   type WhoseEyesPerson,
-  type WhoseEyesReveal,
   type WhoseEyesSettings,
   type WhoseEyesTopic,
 } from "./games/whoseEyes/settings";

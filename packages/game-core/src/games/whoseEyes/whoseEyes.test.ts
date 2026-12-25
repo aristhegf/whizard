@@ -12,7 +12,6 @@ import {
   WHOSE_EYES_MAX_TRIES,
   WHOSE_EYES_POINTS_MAX,
   WHOSE_EYES_POINTS_MIN,
-  WHOSE_EYES_RESULT_MS,
   WHOSE_EYES_REVEAL_MS,
   whoseEyesGame,
   whoseEyesPoints,
@@ -26,7 +25,6 @@ const CLASSIC: WhoseEyesSettings = {
   categories: ["nigerian-music"],
   rounds: 5,
   answerSeconds: 10,
-  reveal: "each",
 };
 const SPEED: WhoseEyesSettings = { ...CLASSIC, mode: "speed" };
 const ANSWER_MS = CLASSIC.answerSeconds * 1000;
@@ -262,22 +260,49 @@ describe("whose eyes", () => {
     expect(whoseEyesGame.isFinished(state)).toBe(true);
   });
 
-  it("keeps the faces for the end when asked: a moment's result, then the next round", () => {
-    let state = tick(setup(["ada", "bo"], { ...CLASSIC, reveal: "end" }), T0 + WHOSE_EYES_INTRO_MS);
-    state = guess(state, "ada", "Burna");
+  it("moves on from the reveal once everyone still here has skipped it", () => {
+    let state = tick(setup(["ada", "bo", "cy"]), T0 + WHOSE_EYES_INTRO_MS);
     state = tick(state, state.answerEndsAt);
-    const result = viewOf(state, "ada").stage;
-    expect(result).toMatchObject({ kind: "result", firstId: "ada" });
-    // Neither the name nor the photo yet.
-    expect(JSON.stringify(viewOf(state, "bo"))).not.toContain("Burna");
-    expect(JSON.stringify(viewOf(state, "bo"))).not.toContain("/photo/0.webp");
-    expect(state.revealEndsAt).toBe(state.answerEndsAt + WHOSE_EYES_RESULT_MS);
-    state = tick(state, state.revealEndsAt!);
-    expect(viewOf(state, "ada").stage.kind).toBe("answer");
+    const at = state.answerEndsAt + 1000;
+    const skip = (id: string, round = 0) => {
+      const result = whoseEyesGame.onAction(state, id, { type: "skip", round }, at);
+      if ("rejected" in result) throw new Error(result.rejected);
+      state = result;
+    };
+    skip("ada");
+    skip("ada");
+    expect(viewOf(state, "bo").stage).toMatchObject({ kind: "reveal", skipped: ["ada"] });
+    state = whoseEyesGame.onPlayerLeft(state, "cy", at);
+    expect(state.phase).toBe("reveal");
+    skip("bo");
+    expect(viewOf(state, "ada").stage).toMatchObject({ kind: "answer", round: 1, startsAt: at });
+    // A late one for the round before does nothing, now or at the next reveal.
+    skip("ada", 0);
+    state = tick(state, state.answerEndsAt);
+    skip("ada", 0);
+    expect(viewOf(state, "ada").stage).toMatchObject({ kind: "reveal", round: 1, skipped: [] });
+  });
+
+  it("moves on when the only one who hasn't skipped leaves, and to the results after the last", () => {
+    let state = tick(setup(["ada", "bo"], { ...CLASSIC, rounds: 5 }), T0 + WHOSE_EYES_INTRO_MS);
+    for (let round = 0; round < 5; round++) {
+      state = tick(state, state.answerEndsAt);
+      state = whoseEyesGame.onAction(
+        state,
+        "ada",
+        { type: "skip", round },
+        state.answerEndsAt + 10,
+      ) as WhoseEyesState;
+      if (round === 0) {
+        state = whoseEyesGame.onPlayerLeft(state, "bo", state.answerEndsAt + 20);
+        expect(state.phase).toBe("answer");
+      }
+    }
+    expect(whoseEyesGame.isFinished(state)).toBe(true);
   });
 
   it("shows every face, and how each went, once the game is over", () => {
-    let state = setup(["ada"], { ...CLASSIC, rounds: 5, reveal: "end" });
+    let state = setup(["ada"], { ...CLASSIC, rounds: 5 });
     for (let round = 0; round < 5; round++) {
       state = tick(state, state.answerStartsAt);
       if (round % 2 === 0)
@@ -294,10 +319,9 @@ describe("whose eyes", () => {
     expect(viewOf(setup(), "ada").recap).toBeNull();
   });
 
-  it("shows the faces after each round unless told otherwise, as rooms made before did", () => {
-    const { reveal, ...older } = DEFAULT_WHOSE_EYES_SETTINGS;
-    void reveal;
-    expect(whoseEyesSettingsSchema.parse(older).reveal).toBe("each");
+  it("drops the old choice of when to show the faces from rooms that saved one", () => {
+    const saved = { ...DEFAULT_WHOSE_EYES_SETTINGS, reveal: "end" };
+    expect(whoseEyesSettingsSchema.parse(saved)).toEqual(DEFAULT_WHOSE_EYES_SETTINGS);
   });
 
   it("is on Auto unless categories are picked, each only once", () => {
