@@ -18,6 +18,7 @@ import {
   randomCreature,
   type Creature,
   type CreatureCategory,
+  type CreatureOption,
   type CreaturePalette,
 } from "./creature";
 import { useAvatarPicture, type View } from "./render";
@@ -309,28 +310,39 @@ function Options({
   creature: Creature;
   onPick: (id: string) => void;
 }) {
+  const options = CREATURE_PARTS[row.field];
+  const grid = (list: readonly CreatureOption[]) => (
+    <div className="wardrobe-options">
+      {list.map((option) => (
+        <button
+          key={option.id}
+          type="button"
+          role="radio"
+          aria-checked={creature[row.field] === option.id}
+          aria-label={option.name}
+          onClick={() => onPick(option.id)}
+        >
+          <Picture
+            code={encodeCreature({ ...creature, [row.field]: option.id })}
+            size={88}
+            view={row.view}
+          />
+          <span>{option.name}</span>
+        </button>
+      ))}
+    </div>
+  );
+  const nigerian = options.filter((o) => o.nigerian);
   return (
-    <div className="wardrobe-row">
+    <div className="wardrobe-row" role="radiogroup" aria-label={label}>
       {row.label && <h2 className="wardrobe-label">{row.label}</h2>}
-      <div className="wardrobe-options" role="radiogroup" aria-label={label}>
-        {CREATURE_PARTS[row.field].map((option) => (
-          <button
-            key={option.id}
-            type="button"
-            role="radio"
-            aria-checked={creature[row.field] === option.id}
-            aria-label={option.name}
-            onClick={() => onPick(option.id)}
-          >
-            <Picture
-              code={encodeCreature({ ...creature, [row.field]: option.id })}
-              size={88}
-              view={row.view}
-            />
-            <span>{option.name}</span>
-          </button>
-        ))}
-      </div>
+      {grid(options.filter((o) => !o.nigerian))}
+      {nigerian.length > 0 && (
+        <>
+          <h2 className="wardrobe-label">Nigerian</h2>
+          {grid(nigerian)}
+        </>
+      )}
     </div>
   );
 }

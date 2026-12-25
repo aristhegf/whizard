@@ -144,6 +144,8 @@ Look look(float m,vec3 q){
   else if(m<25.5) k.c=lin(vec3(.42,.80,.42));
   else if(m<27.5&&m>26.5){ k.c=lin(vec3(1.,.55,.08)); k.gloss=.4; k.pw=50.; }
   else if(m<26.5){ k.c=lin(vec3(1.,.90,1.)); k.gloss=.2; }
+  else if(m<28.5) k.c=lin(vec3(.86,.10,.13));
+  else if(m<29.5) k.c=lin(vec3(.55,.10,.07));
   else { k.tint=true; if(m>SKIN+.5) k.c=GREY*.62; }
   return k; }
 vec3 lit(vec3 q,vec3 n,Look k){
@@ -368,6 +370,40 @@ const outfits = {
   bowtie: part(
     `vec3 q=p-vec3(0,806,146); float ax=abs(q.x); float w=ell(vec3(ax-72.,q.y,q.z),vec3(70,28.+ax*.34,28.)); w-=3.*sin(atan(q.y,ax+6.)*13.)*smoothstep(0.,40.,ax); vec2 r=vec2(w*.9,1); return pick(r,vec2(ell(q-vec3(0,0,10),vec3(26,30,26)),2));`,
   ),
+  // Nigerian clothes. The agbada: a wide Yoruba robe, embroidered round the neck, over a shirt.
+  agbada: part(
+    `float c=smin(ell(p-vec3(0,1080,-30),vec3(392,300,200)),ell(p-vec3(0,846,-20),vec3(226,62,172)),50.); c+=7.*sin(s.x*.085+p.y*.030)*smoothstep(150.,240.,s.x)*smoothstep(840.,900.,p.y); vec2 r=vec2(c,1);
+    if(p.z>0.){ vec2 q=vec2(s.x,p.y); float k=smin(length(q-vec2(0,790))-92.,length(vec2(q.x,max(q.y-912.,0.)))-22.,30.);
+      if(k<0.) r.y=3.; float g=min(abs(k-8.)-7.,abs(k-31.)-4.); if(p.x<0.){ float l=length(q-vec2(122,950)), a=atan(q.x-122.,q.y-950.); g=min(g,max(abs(mod(l+a*3.183,20.)-10.)-4.5,l-54.)); } else { vec2 o=q-vec2(122,900); float u=abs(mod(o.x+17.,34.)-17.); g=min(g,max(u-13.*clamp(1.-o.y/108.,0.,1.),max(abs(o.x)-50.,abs(o.y-54.)-54.))); g=min(g,max(abs(o.y+9.)-4.,abs(o.x)-54.)); }
+      vec2 d=q-vec2(0,1000); float e=abs(d.x)+abs(d.y); g=min(g,min(abs(e-34.)-5.,e-13.)); 
+      r=pick(r,vec2(smax(abs(c)-5.,g,4.)*.8,10)); } return r;`,
+  ),
+  // The isiagu: an Igbo shirt with lions' heads on it, and gold buttons on a chain.
+  isiagu: part(
+    `float t=torso(p+vec3(0,UP,0))-10.; vec2 r=vec2(t,1); float n=smax(abs(length(p.xz*vec2(1.,1.1)-vec2(0,-10))-138.)-9.,abs(p.y-816.-p.z*.10)-26.,8.); r=pick(r,vec2(n*.9,2)); 
+    if(p.z>0.){ float w=smax(abs(t)-5.,s.x-21.,4.); r=pick(r,vec2(w,2)); for(int i=0;i<3;i++){ float y=884.+float(i)*62.; r=pick(r,vec2(ell(vec3(p.x,p.y-y,t-6.),vec3(13,13,10)),10));
+        vec2 h=vec2(p.x,p.y-y-31.); float sag=26.*(1.-h.y*h.y/961.); if(i<2) r=pick(r,vec2(max(length(vec2(abs(p.x-sag)-0.,t-9.))-4.6-1.6*sin(p.y*.55),abs(h.y)-31.)*.7,10)); }
+      vec2 c=vec2(92,908); if(length(s.xy-vec2(126,1016))<length(s.xy-c)) c=vec2(126,1016);
+      vec2 q=(s.xy-c)*vec2(sign(p.x),1.); float l=length(q), a=atan(q.x,q.y); vec3 f=vec3(q,t); vec2 e=vec2(abs(q.x),q.y);
+      r=pick(r,vec2(smax(l-44.-3.5*cos(a*13.),abs(t-1.)-9.,7.)*.8,27)); r=pick(r,vec2(ell(vec3(e.x-20.,q.y+27.,t-9.),vec3(11,11,9)),10)); r=pick(r,vec2(ell(f-vec3(0,-2,9),vec3(29,28,13)),24));
+      r=pick(r,vec2(ell(vec3(e.x-8.,q.y-13.,t-19.),vec3(12,10,8)),11)); r=pick(r,vec2(ell(vec3(q.x,q.y-3.,t-25.),vec3(8,6,6)),12)); r=pick(r,vec2(ell(vec3(e.x-12.,q.y+9.,t-20.),vec3(4,5.5,4)),12)); } return r;`,
+  ),
+  // Ankara: a wax print of flowers and diamonds, on the player's colour.
+  ankara: part(
+    `vec3 z=p+vec3(0,UP,0); float t=torso(z)-10.; t=smin(t,cap2(vec3(s.x,z.yz),vec3(150,826,-10),vec3(236,930,10),62.,74.),20.); vec2 r=vec2(t,1); vec2 q=vec2(p.x,p.y-936.); float row=floor(q.y/62.+.5); q.y-=row*62.; q.x=mod(q.x+(mod(row,2.)>.5?62.:0.)+62.,124.)-62.;
+    float l=length(q), a=atan(q.x,q.y), f=l-31.-7.*cos(a*8.); r.y=l<9.?12.:l<18.?24.:f<-7.?11.:f<0.?12.:1.; vec2 d=abs(vec2(abs(q.x)-62.,q.y)); float e=d.x+d.y*1.3; if(e<21.) r.y=e<9.?11.:27.;
+    float n=length(vec2(length(p.xz*vec2(1.,1.1)-vec2(0,-10))-146.,(p.y-806.-p.z*.12)*.8))-17.; return pick(r,vec2(n,2));`,
+  ),
+  // Strings of coral beads over a wrapper, as worn at Edo weddings.
+  coral: part(
+    `vec3 z=p+vec3(0,UP,0); float t=torso(z); vec2 r=vec2(1e4,0); float w=smax(t-11.,(994.+s.x*s.x*.0003-p.y)*.8,8.); r=vec2(w,1); r=pick(r,vec2(length(vec2(t-10.,p.y-1002.-s.x*s.x*.0003))-9.,10));
+    vec3 c=vec3(p.x,(p.y-776.)*.92,p.z*.35); float l=length(c), a=atan(p.x,p.z>0.?c.y:-c.y); for(int i=0;i<6;i++){ float R=74.+float(i)*25., k=floor(6.28318*R/23.), u=(fract(a*k/6.28318)-.5)*6.28318*R/k; r=pick(r,vec2((length(vec3(l-R,u,t-7.))-12.6)*.75,(i==2&&mod(floor(a*k/6.28318),4.)<.5)?10.:23.)); } return r;`,
+  ),
+  // A Hausa kaftan, embroidered down the front.
+  kaftan: part(
+    `float t=torso(p+vec3(0,UP,0))-10.; vec2 r=vec2(t,1); float n=smax(abs(length(p.xz*vec2(1.,1.1)-vec2(0,-10))-138.)-9.,abs(p.y-816.-p.z*.10)-24.,8.); r=pick(r,vec2(n*.9,1));
+    if(p.z>0.){ float y=p.y-830., b=max(s.x-72.,y-184.), u=mod(y,44.)-22.; b=max(b,(s.x+y-184.-32.)*.75); float g=abs(b+5.)-4.; g=min(g,max(abs(s.x-10.)-3.,y-150.)); float e=abs(s.x-39.)+abs(u); g=min(g,max(min(abs(e-20.)-4.,e-8.),b+14.)); r=pick(r,vec2(smax(abs(t)-4.5,g,3.)*.9,11)); r=pick(r,vec2(length(vec2(n,p.y-798.-p.z*.10))-5.,11)); } return r;`,
+  ),
 };
 
 const hats = {
@@ -416,11 +452,36 @@ const hats = {
   flowers: part(
     `vec2 r=vec2(1e4,0); for(int i=0;i<7;i++){ float a=(float(i)-3.)*.42; vec3 c=vec3(sin(a)*232.,262.-cos(a)*16.+abs(a)*18.,cos(a)*176.); vec3 q=p-c; q.xz=rot(a)*q.xz; q.yz=rot(.45)*q.yz; float t=atan(q.x,q.y); float big=mod(float(i),2.)<.5?1.:.74; float pet=length(q.xy)-(36.+13.*cos(t*5.))*big; r=pick(r,vec2(smax(pet,abs(q.z-6.)-9.,9.)*.7,mod(float(i),2.)<.5?1.:11.)); r=pick(r,vec2(length(q-vec3(0,0,16))-14.*big,24)); vec3 l=q-vec3(44,16,-10); r=pick(r,vec2(ell(l,vec3(34,15,8)),25)); } return r;`,
   ),
+  // Nigerian headwear. The gele: a stiff cloth wrapped round the head and pleated into a fan.
+  gele: part(
+    `float Y=290.+HATY; vec2 r=vec2(1e4,0); vec3 q=p-vec3(0,Y,0); q.xy=rot(-.13)*q.xy; float l=length(q.xy), a=atan(q.x,-q.y);
+  for(int i=0;i<4;i++){ float k=float(i), R=168.+k*46.+9.*cos(a*(11.+k))-34.*a*a*(.6-.1*k), z=132.-k*62.-l*l*(.00115-.0001*k)+11.*sin(a*(17.+k*2.)+k)*smoothstep(30.,170.,l); float d=smax(abs(q.z-z)-9.,l-R,12.); d=smax(d,abs(a)*70.-150.,10.); r=pick(r,vec2(d*.55,1)); r=pick(r,vec2(smax(abs(q.z-z)-11.,abs(l-R+17.)-5.,4.)*.55,10)); }
+  float h=headD(p), w=p.y-Y+p.x*.16; float b=h-13.-7.*sin(w*.13+p.x*.012)*step(0.,p.z); b=smax(b,w-22.,14.); b=smax(b,-w-120.,20.); r=pick(r,vec2(b*.7,1)); r=pick(r,vec2(length(vec2(h-16.,w-13.))-6.,10)); return r;`,
+  ),
+  // The Hausa cap, white and stiff, embroidered in the player's colour.
+  hula: part(
+    `float w=mix(262.,226.,smoothstep(300.,70.,p.y)); vec3 q=p; float d=smax(length(q.xz*vec2(1.,1.06))-w,abs(q.y-190.)-106.,34.); vec2 r=vec2(d,11); float a=atan(p.x,p.z)*8./3.14159*1.5, u=abs(fract(a)-.5), y=p.y-190.+p.z*.03; float e=u*76.+abs(y)*.9;
+  float g=min(abs(e-34.)-5.,e-15.); g=min(g,min(abs(abs(y)-52.)-4.,abs(abs(y)-84.)-9.)); g=min(g,abs((1.-u*2.)*38.*.9+abs(y)*.9-34.-24.)*1.-3.); if(p.y<92.) g=min(abs(length(p.xz)-150.)-8.,abs(length(p.xz)-90.)-5.); return pick(r,vec2(smax(abs(d)-4.,g,3.)*.8,1));`,
+  ),
+  // The okpu agu: the Igbo knitted cap in red, white and black.
+  okpu: part(
+    `float a=atan(p.x,p.z), Y=292.+HATY; vec3 c=vec3(p.x,p.y-Y,p.z*1.05); float sh=puff(c,vec3(250,214,250),2.5); sh-=3.5*abs(sin(a*22.)); float y=p.y-Y+p.z*.03; float b=mod(-y-24.,76.); vec2 r=vec2(smax(sh,y,12.)*.8,y>-44.||b<30.?28.:b<42.?11.:b<64.?12.:11.);
+  float cuff=length(vec2(max(abs(length(c.xz)-246.)-6.,0.),max(abs(y+8.)-20.,0.)))-12.-3.5*abs(sin(a*22.)); r=pick(r,vec2(cuff*.8,28)); vec3 q=p-vec3(0,Y-236.,0); return pick(r,vec2((length(q)-50.-10.*noise(p*.12))*.8,28));`,
+  ),
+  // The okuku: an Edo crown of coral beads.
+  okuku: part(
+    `float Y=296.+HATY; vec3 q=p-vec3(0,Y,0); float sh=puff(q,vec3(250,190,240),2.25), y=q.y+p.z*.03; vec2 r=vec2(smax(sh,y,8.)*.8,29); float R=length(q), T=acos(clamp(-q.y/R,-1.,1.)), st=.118, row=floor(T/st+.5), a=atan(q.x,q.z), k=max(1.,floor(6.28318*sin(max(row*st,.02))/st+.5)), u=(fract(a*k/6.28318+.5)-.5)*6.28318/k*sin(T);
+  r=pick(r,vec2(smax((length(vec3((T-row*st)*R,u*R,sh-3.))-14.5)*.6,y+4.,2.),23)); float bk=60., bu=(fract(a*bk/6.28318)-.5)*6.28318/bk*length(p.xz); r=pick(r,vec2((length(vec3(sh-10.,y-4.,bu))-15.)*.65,mod(floor(a*bk/6.28318),5.)<.5?10.:23.));
+  for(int i=0;i<2;i++){ float f=float(i); vec3 A=vec3(120.+f*70.,140.+f*50.+HATY,10), B=vec3(150.+f*110.,-10.+f*62.+HATY,10), ab=B-A; float L=length(ab), t=clamp(dot(s-A,ab)/(L*L),0.,1.); float n=floor(L/24.), b=floor(t*n+.5)/n; r=pick(r,vec2((length(s-A-ab*b)-13.)*.8,23)); r=pick(r,vec2(length(s-B-ab/L*22.)-19.,10)); }
+  float ro=length(p.xy-vec2(0,232.+HATY)); r=pick(r,vec2(smax(ro-27.,abs(sh-10.)-12.,8.)*.8,10)); r=pick(r,vec2(ell(vec3(p.xy-vec2(0,232.+HATY),sh-22.),vec3(15,15,12)),23)); return r;`,
+  ),
 };
 
 // What some kinds have on top goes away, or to the sides, under hats that cover the head.
 const TUCKS = ["dragon", "unicorn", "martian", "ember"];
-const COVERS = ["wizard", "fila", "beanie", "party"];
+const COVERS = ["wizard", "fila", "beanie", "party", "gele", "hula", "okpu", "okuku"];
+/** Hats that follow the head by themselves. */
+const FITTED = ["beanie", "headphones", "gele", "okpu", "okuku"];
 
 /** Moves a part's solid down the picture. */
 const moved = (glsl, by) => glsl.replace("vec2 part(vec3 p){", `vec2 part(vec3 p){ p.y-=${by};`);
@@ -483,16 +544,15 @@ export const CREATURE_PARTS = Object.keys(SHAPES).flatMap((shape) => {
     ...Object.entries(hats).flatMap(([id, glsl]) =>
       Object.keys(KINDS).map((kind) => ({
         out: `${shape}/hat/${id}/${kind}`,
-        // The beanie and headphones follow the head by themselves.
         glsl: program(
           shape,
           kind,
-          ["beanie", "headphones"].includes(id) ? glsl : moved(glsl, "HATY"),
+          FITTED.includes(id) ? glsl : moved(glsl, "HATY"),
           COVERS.includes(id),
         ),
         pass: 1,
         area: { top: -190, bottom: 680, left: 40, right: 984 },
-        files: id === "crown" ? PLAIN : COLOURED,
+        files: ["crown", "okpu", "okuku"].includes(id) ? PLAIN : COLOURED,
       })),
     ),
   ];

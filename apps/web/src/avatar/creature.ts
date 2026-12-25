@@ -28,6 +28,8 @@ export interface CreatureOption {
   tuckedTop?: number;
   /** Head shapes: how much higher than on the round one everything on top sits. */
   lift?: number;
+  /** Shown together in the creator, under their own heading. */
+  nigerian?: boolean;
 }
 
 export type CreatureCategory =
@@ -53,6 +55,7 @@ const both = (id: string, name: string, extra: Partial<CreatureOption> = {}): Cr
 });
 const coloured = (id: string, name: string, extra: Partial<CreatureOption> = {}) =>
   both(id, name, { coloured: true, ...extra });
+const nigerian = (option: CreatureOption): CreatureOption => ({ ...option, nigerian: true });
 
 export const CREATURE_PARTS: Record<CreatureCategory, readonly CreatureOption[]> = {
   shape: [
@@ -127,12 +130,16 @@ export const CREATURE_PARTS: Record<CreatureCategory, readonly CreatureOption[]>
     none,
     coloured("wizard", "Wizard hat", { top: -138, covers: true }),
     { ...plain("crown", "Crown"), top: -33 },
-    coloured("fila", "Fila", { top: 40, covers: true }),
     coloured("beanie", "Beanie", { top: 48, covers: true }),
     coloured("party", "Party hat", { top: -62, covers: true }),
     coloured("headphones", "Headphones", { top: 134 }),
     coloured("bow", "Bow", { top: 150 }),
     coloured("flowers", "Flowers", { top: 190 }),
+    nigerian(coloured("gele", "Gele", { top: -20, covers: true })),
+    nigerian(coloured("fila", "Fila", { top: 40, covers: true })),
+    nigerian(coloured("hula", "Hausa cap", { top: 80, covers: true })),
+    nigerian({ ...plain("okpu", "Okpu agu"), top: 0, covers: true }),
+    nigerian({ ...plain("okuku", "Coral crown"), top: -50, covers: true }),
   ],
   outfit: [
     none,
@@ -142,6 +149,11 @@ export const CREATURE_PARTS: Record<CreatureCategory, readonly CreatureOption[]>
     coloured("robe", "Star robe"),
     coloured("scarf", "Scarf"),
     coloured("bowtie", "Bow tie"),
+    nigerian(coloured("agbada", "Agbada")),
+    nigerian(coloured("isiagu", "Isiagu")),
+    nigerian(coloured("kaftan", "Kaftan")),
+    nigerian(coloured("ankara", "Ankara")),
+    nigerian(coloured("coral", "Coral beads")),
   ],
 };
 

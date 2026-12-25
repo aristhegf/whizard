@@ -64,6 +64,15 @@ describe("creature art", () => {
   });
 });
 
+describe("ready-made avatars", () => {
+  it("show off Nigerian clothes, a different set on each", () => {
+    const outfits = CREATURE_PARTS.outfit.filter((o) => o.nigerian).map((o) => o.id);
+    const worn = Object.values(SAMPLES).map((s) => s.outfit);
+    expect(outfits.length).toBeGreaterThan(0);
+    for (const id of outfits) expect(worn.filter((w) => w === id)).toHaveLength(1);
+  });
+});
+
 describe("drawing a creature", () => {
   it("draws every part made for the head's shape", () => {
     for (const src of srcs({ shape: "square", hat: "crown", glasses: "round" }))

@@ -249,6 +249,10 @@
   color: var(--text);
 }
 
+.wardrobe-options + .wardrobe-label {
+  margin-top: 10px;
+}
+
 .wardrobe-options {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
