@@ -125,6 +125,23 @@ test("two players take turns, and it's clear whose turn it is", async ({ browser
     timeout: 10_000,
   });
 
+  // No field out of turn, and stray typing goes nowhere; it stays focused to keep phones' keyboards up.
+  const field = second.locator(".chain-field");
+  const input = second.locator("#chain-word");
+  await expect(second.locator(".chain-wait")).toHaveText(`${firstName} is thinking of a word…`);
+  await expect(field).toHaveCSS("opacity", "0");
+  // The line sits where the field was, clear of the players under it.
+  const line = (await second.locator(".chain-wait").boundingBox())!;
+  const place = (await field.boundingBox())!;
+  const facesBelow = async () =>
+    (await second.locator(".play-faces").boundingBox())!.y - (await field.boundingBox())!.y;
+  const waitingGap = await facesBelow();
+  expect(line.y).toBeGreaterThanOrEqual(place.y);
+  expect(line.y + line.height).toBeLessThanOrEqual(place.y + place.height);
+  await expect(input).toBeFocused();
+  await second.keyboard.type("early");
+  await expect(input).toHaveValue("");
+
   const used = new Set<string>();
   const word = await playWord(first, used);
   await expect(second.getByText("Your turn!")).toBeVisible({ timeout: 10_000 });
@@ -134,6 +151,10 @@ test("two players take turns, and it's clear whose turn it is", async ({ browser
       .getByRole("listitem")
       .last(),
   ).toHaveText(word);
+  await expect(field).toHaveCSS("opacity", "1");
+  expect(await facesBelow()).toBeCloseTo(waitingGap, 0);
+  await expect(input).toBeFocused();
+  await expect(first.locator(".chain-field")).toHaveCSS("opacity", "0");
   // Lives show with each player's score.
   await expect(first.locator(".chain-turn")).not.toHaveClass(/mine/);
 });

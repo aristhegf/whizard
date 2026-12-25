@@ -171,6 +171,13 @@ function Turn(props: Props & { stage: TurnStage }) {
   const [note, setNote] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const { ref: field, shake } = useErrorShake<HTMLDivElement>();
+  // A turn that ends half-typed leaves nothing behind for the next one.
+  const [wasMine, setWasMine] = useState(mine);
+  if (wasMine !== mine) {
+    setWasMine(mine);
+    setTyped("");
+    setNote(null);
+  }
 
   // Your turn: a sound and the field, so you can type straight away.
   useEffect(() => {
@@ -249,22 +256,26 @@ function Turn(props: Props & { stage: TurnStage }) {
         {event ? eventText(event, names, playerId) : `Starting word: ${view.chain[0]!.word}`}
       </p>
       {canType ? (
-        <form className="chain-form" onSubmit={submit}>
-          <label className="sr-only" htmlFor="chain-word">
-            {stage.letter ? `A word starting with ${stage.letter}` : "A word"}
+        // Out of turn the field is out of sight but stays focused: phones close the keyboard when a
+        // field goes, and iPhones won't open it again without a tap, which a short turn can't spare.
+        <form className={`chain-form${mine ? "" : " waiting"}`} onSubmit={submit}>
+          <label className={mine ? "sr-only" : "chain-wait"} htmlFor="chain-word">
+            {!mine
+              ? `${whose ?? "Someone"} is thinking of a word…`
+              : stage.letter
+                ? `A word starting with ${stage.letter}`
+                : "A word"}
           </label>
-          <div ref={field} className={`t-input chain-field${mine ? "" : " waiting"}`}>
+          <div ref={field} className="t-input chain-field">
             <input
               ref={input}
               id="chain-word"
               value={typed}
               maxLength={30}
               placeholder={
-                mine
-                  ? stage.letter
-                    ? `Word starting with ${stage.letter.toUpperCase()}…`
-                    : "Type any word…"
-                  : "Get one ready…"
+                stage.letter
+                  ? `Word starting with ${stage.letter.toUpperCase()}…`
+                  : "Type any word…"
               }
               autoFocus
               autoComplete="off"
@@ -273,6 +284,7 @@ function Turn(props: Props & { stage: TurnStage }) {
               spellCheck={false}
               enterKeyHint="go"
               onChange={(e) => {
+                if (!mine) return;
                 setTyped(e.target.value);
                 setNote(null);
               }}
