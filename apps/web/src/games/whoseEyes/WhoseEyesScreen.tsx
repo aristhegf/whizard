@@ -1,6 +1,5 @@
 import {
   WHOSE_EYES_GUESS_MAX_LENGTH,
-  whoseEyesTopicName,
   type WhoseEyesStage,
   type WhoseEyesView,
 } from "@whizard/game-core";
@@ -30,6 +29,7 @@ import {
   timerMs,
   type VerdictTone,
 } from "../play";
+import { categoriesLabel, categoryName, useCategories } from "./categories";
 import { whoseEyesModeName } from "./WhoseEyesSettingsRows";
 
 interface Props {
@@ -54,6 +54,8 @@ const ART = "/art/games/whose-eyes.webp";
 
 export function WhoseEyesScreen(props: Props) {
   const { view } = props;
+  // Category names in here follow the live list.
+  useCategories();
   switch (view.stage.kind) {
     case "done":
       return <Results {...props} />;
@@ -216,7 +218,7 @@ function Guess(props: Props & { stage: GuessStage }) {
   }, [solved]);
 
   const label = roundLabel(stage.round, view.rounds);
-  const topic = whoseEyesTopicName(view.topic);
+  const topic = categoryName(stage.category);
 
   if (!open) {
     return (
@@ -228,7 +230,7 @@ function Guess(props: Props & { stage: GuessStage }) {
           <p className="countdown-label">Whose eyes?</p>
           <CountdownNumber value={countdown} />
           <span className="pill pill-glow">
-            {topic} · {whoseEyesModeName(view.mode)}
+            {categoriesLabel(view.categories)} · {whoseEyesModeName(view.mode)}
           </span>
         </div>
       </PlayFrame>
@@ -475,12 +477,12 @@ function Results({ view, client, isHost, room, playerId, onQuit }: Props) {
   const podium = stayed.slice(0, 3);
   const usernames = room.players.flatMap((p) => (p.username ? [p.username] : []));
   const me = view.me;
-  const topic = whoseEyesTopicName(view.topic);
+  const topic = categoriesLabel(view.categories);
   const subtitle = `${topic} · ${whoseEyesModeName(view.mode)} · ${view.rounds} rounds`;
   useEffect(() => play("fanfare"), []);
 
   const text = me
-    ? `I named ${me.correct} of ${view.rounds} famous faces from just their eyes on Whose Eyes? (${topic}) on Whizard! Can you beat me?`
+    ? `I named ${me.correct} of ${view.rounds} famous faces from just their eyes on Whose Eyes?${view.categories.length > 0 ? ` (${topic})` : ""} on Whizard! Can you beat me?`
     : "Can you name famous people from just their eyes? Play Whose Eyes? on Whizard!";
   const { open: share, dialog: shareDialog } = useShareResults(
     buildCard({

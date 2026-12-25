@@ -36,10 +36,6 @@ const person = (overrides: Record<string, unknown> = {}) => ({
   topic: "nollywood",
   name: "Ada Test-Star",
   also: ["Ada Star"],
-  author: "Jo Photographer",
-  license: "Own photo",
-  licenseUrl: "",
-  source: "",
   eyes: WEBP,
   photo: JPEG,
   ...overrides,
@@ -82,13 +78,13 @@ describe("whose eyes uploads", () => {
     const photo = await call(env, added.photo);
     expect(photo.headers.get("Content-Type")).toBe("image/jpeg");
 
-    const drawn = await uploadedPeople(env, "nollywood");
+    const drawn = await uploadedPeople(env, ["nollywood"]);
     expect(drawn).toHaveLength(1);
     expect(drawn[0]).toMatchObject({
       name: "Ada Test-Star",
       answers: ["Ada Test-Star", "Ada Star"],
     });
-    expect(await uploadedPeople(env, "football")).toEqual([]);
+    expect(await uploadedPeople(env, ["football"])).toEqual([]);
 
     const list = (await (await call(env, "/api/admin/whose-eyes", { headers })).json()) as {
       people: { id: string; starter: boolean }[];
@@ -96,14 +92,57 @@ describe("whose eyes uploads", () => {
     expect(list.people.find((p) => p.id === added.id)?.starter).toBe(false);
   });
 
-  it("needs no credit for the photo", async () => {
+  it("takes no credit for the photo", async () => {
     const { env, headers } = await adminEnv();
-    const { author, license, licenseUrl, source, ...bare } = person();
-    void [author, license, licenseUrl, source];
-    const response = await post(env, headers, bare);
-    expect(response.status).toBe(201);
+    const response = await post(env, headers, person({ author: "Jo", license: "Own photo" }));
     const added = await personIn<{ credit: Record<string, string> }>(response);
     expect(added.credit).toEqual({ author: "", license: "", licenseUrl: "", source: "" });
+  });
+
+  it("makes a category, fills it, and lets a game draw from it", async () => {
+    const { env, headers } = await adminEnv();
+    const json = { ...headers, "Content-Type": "application/json" };
+    const make = (name: string) =>
+      call(env, "/api/admin/whose-eyes/categories", {
+        method: "POST",
+        headers: json,
+        body: JSON.stringify({ name }),
+      });
+    const remove = (id: string) =>
+      call(env, `/api/admin/whose-eyes/categories/${id}`, { method: "DELETE", headers });
+    const offered = async () =>
+      (
+        (await (await call(env, "/api/whose-eyes/categories")).json()) as {
+          categories: { id: string; name: string; people: number }[];
+        }
+      ).categories;
+
+    const made = await make("  Gospel   Stars ");
+    expect(made.status).toBe(201);
+    expect(await made.json()).toEqual({ id: "gospel-stars", name: "Gospel Stars", custom: true });
+    expect((await make("gospel stars")).status).toBe(409);
+    expect((await make("Nollywood")).status).toBe(409);
+    expect((await make("  ")).status).toBe(400);
+    expect((await offered()).at(-1)).toEqual({
+      id: "gospel-stars",
+      name: "Gospel Stars",
+      people: 0,
+    });
+
+    const added = await personIn<{ id: string }>(
+      await post(env, headers, person({ topic: "gospel-stars" })),
+    );
+    expect((await offered()).at(-1)!.people).toBe(1);
+    expect(await uploadedPeople(env, ["gospel-stars"])).toHaveLength(1);
+    // Auto takes everyone.
+    expect(await uploadedPeople(env, [])).toHaveLength(1);
+    expect((await post(env, headers, person({ topic: "no-such" }))).status).toBe(400);
+
+    // Only an empty one can go, and never one that ships with the game.
+    expect((await remove("gospel-stars")).status).toBe(409);
+    await call(env, `/api/admin/whose-eyes/${added.id}`, { method: "DELETE", headers });
+    expect((await remove("gospel-stars")).status).toBe(204);
+    expect((await remove("football")).status).toBe(404);
   });
 
   it("deletes an upload, and its pictures go with it", async () => {
@@ -143,7 +182,7 @@ describe("whose eyes uploads", () => {
     expect(body.person.id).toBe(first.id);
     expect(body.person.answers).toContain("Ada T");
     expect((await call(env, body.photo.eyes)).status).toBe(200);
-    expect(await uploadedPeople(env, "nollywood")).toHaveLength(1);
+    expect(await uploadedPeople(env, ["nollywood"])).toHaveLength(1);
     // A starter person too: Omah Lay is in the starter set.
     const omah = await post(env, headers, person({ topic: "nigerian-music", name: "Omah Lay" }));
     const omahBody = (await omah.json()) as { added: string; person: { id: string } };
@@ -179,7 +218,7 @@ describe("whose eyes uploads", () => {
       "Ada",
       "The Star of Lagos",
     ]);
-    expect((await uploadedPeople(env, "nollywood"))[0]!.answers).toContain("The Star of Lagos");
+    expect((await uploadedPeople(env, ["nollywood"]))[0]!.answers).toContain("The Star of Lagos");
     // Genevieve Nnaji is in Nollywood's starter set.
     const taken = await patch(["Genevieve"]);
     expect(taken.status).toBe(409);
@@ -212,7 +251,7 @@ describe("whose eyes uploads", () => {
     expect(list.people.find((p) => p.id === tiwa)?.photos).toHaveLength(2);
 
     // Over many games, every one of her three photos turns up.
-    const extras = await extraPhotos(env, { topic: "nigerian-music" });
+    const extras = await extraPhotos(env, { topics: ["nigerian-music"] });
     const tiwaPerson = WHOSE_EYES_PEOPLE.find((p) => p.id === tiwa)!;
     const shown = new Set<string>();
     for (let seed = 1; seed <= 60; seed++)

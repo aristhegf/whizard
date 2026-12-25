@@ -23,7 +23,7 @@ import {
 const T0 = 1_000_000;
 const CLASSIC: WhoseEyesSettings = {
   mode: "classic",
-  topic: "nigerian-music",
+  categories: ["nigerian-music"],
   rounds: 5,
   answerSeconds: 10,
   reveal: "each",
@@ -128,7 +128,7 @@ describe("whose eyes", () => {
     );
     expect(whoseEyesGame.contentNeeded(CLASSIC, 3)).toEqual({
       kind: "whose-eyes-people",
-      topic: "nigerian-music",
+      categories: ["nigerian-music"],
       count: 5,
     });
   });
@@ -298,6 +298,29 @@ describe("whose eyes", () => {
     const { reveal, ...older } = DEFAULT_WHOSE_EYES_SETTINGS;
     void reveal;
     expect(whoseEyesSettingsSchema.parse(older).reveal).toBe("each");
+  });
+
+  it("is on Auto unless categories are picked, each only once", () => {
+    expect(DEFAULT_WHOSE_EYES_SETTINGS.categories).toEqual([]);
+    const picked = { ...CLASSIC, categories: ["football", "gospel-stars", "football"] };
+    expect(whoseEyesSettingsSchema.parse(picked).categories).toEqual(["football", "gospel-stars"]);
+    expect(whoseEyesSettingsSchema.safeParse({ ...CLASSIC, categories: ["No!"] }).success).toBe(
+      false,
+    );
+    const mixed = tick(setup(["ada"], picked), T0 + WHOSE_EYES_INTRO_MS);
+    expect(whoseEyesGame.summarize(mixed).category).toBe("mixed");
+    // The hint is the category of whoever is showing.
+    expect(viewOf(mixed, "ada").stage).toMatchObject({ category: "nigerian-music" });
+  });
+
+  it("carries on with the one topic of a room set up before there could be several", () => {
+    const { categories, ...rest } = CLASSIC;
+    void categories;
+    const older = { ...rest, topic: "football" };
+    expect(whoseEyesSettingsSchema.parse(older).categories).toEqual(["football"]);
+    expect(whoseEyesGame.contentNeeded(older as unknown as WhoseEyesSettings, 1)).toMatchObject({
+      categories: ["football"],
+    });
   });
 
   it("scores between the floor and the top", () => {

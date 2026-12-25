@@ -53,7 +53,7 @@ function Members({ members, onChange }: { members: StaffMember[]; onChange: () =
         id="staff-title"
         icon="userPlus"
         title="Staff"
-        subtitle="Staff can add Whose Eyes? photos and look at the analytics. Nothing else."
+        subtitle="Staff can add Whose Eyes? photos and categories, and look at the analytics. Nothing else."
       />
       {members.length > 0 && (
         <ul className="user-list admins-list">

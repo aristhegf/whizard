@@ -164,7 +164,7 @@ function historyCategory(request: ContentRequest): string {
   if (request.kind === "how-well-questions") return "how-well";
   if (request.kind === "bluff-sets") return "bluff-master";
   if (request.kind === "higher-lower-rounds") return "higher-lower";
-  if (request.kind === "whose-eyes-people") return `whose-eyes:${request.topic}`;
+  if (request.kind === "whose-eyes-people") return "whose-eyes";
   if (request.kind === "emoji-puzzles") return "emoji-decoder";
   if (request.kind === "mind-reader-secrets") return "mind-reader";
   if (request.kind === "word-chain") return "word-chain";
@@ -987,13 +987,13 @@ export class Room extends DurableObject<Env> {
       }
     }
 
-    // Whose Eyes? draws from the starter set and the people admins added to the topic.
+    // Whose Eyes? draws from the starter set and the people added to the categories since.
     // Each comes with one of their photos, picked at random from their own and any added since.
     const [uploaded, extras] =
       request?.kind === "whose-eyes-people"
         ? await Promise.all([
-            uploadedPeople(this.env, request.topic),
-            extraPhotos(this.env, { topic: request.topic }),
+            uploadedPeople(this.env, request.categories),
+            extraPhotos(this.env, { topics: request.categories }),
           ])
         : [[], new Map()];
 
@@ -1007,10 +1007,13 @@ export class Room extends DurableObject<Env> {
           return [{ id: `jigsaw:photo:${req.photo}`, picture }];
         }
         if (req.kind === "whose-eyes-people") {
-          const people = drawWhoseEyes(req.topic, req.count, seed, { recent: room.recent, seen }, [
-            ...WHOSE_EYES_PEOPLE,
-            ...uploaded,
-          ]);
+          const people = drawWhoseEyes(
+            req.categories,
+            req.count,
+            seed,
+            { recent: room.recent, seen },
+            [...WHOSE_EYES_PEOPLE, ...uploaded],
+          );
           drawn = people.map((p) => p.id);
           return withPictures(people, extras, seed);
         }

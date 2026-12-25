@@ -43,7 +43,7 @@ const SUBTITLES: Record<string, string> = {
   games: "Which games and topics are on, and what new rooms start with.",
   topics: "The catalogue of subjects: names, colours, pictures and questions.",
   "whose-eyes": "The famous people in Whose Eyes?, and adding more from a photo.",
-  staff: "Who can add Whose Eyes? photos, and how many they’ve added.",
+  staff: "Who can add to Whose Eyes?, and how many photos they’ve added.",
   payments: "Pro members, and payments recorded by hand.",
 };
 

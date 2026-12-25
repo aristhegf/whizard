@@ -68,7 +68,7 @@ const person = (name: string, also: string[] = []) => ({
 });
 
 describe("staff", () => {
-  it("lets staff into exactly four admin endpoints, and players into none", async () => {
+  it("lets staff into exactly five admin endpoints, and players into none", async () => {
     const { helper, player } = await setUp();
     const open: string[] = [];
     const routes = await adminRoutes();
@@ -83,6 +83,7 @@ describe("staff", () => {
       "GET whose-eyes",
       "POST whose-eyes",
       "POST whose-eyes/1/photos",
+      "POST whose-eyes/categories",
     ]);
   });
 

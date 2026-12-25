@@ -1,6 +1,5 @@
 import { WHOSE_EYES_PEOPLE } from "@whizard/content";
 import {
-  WHOSE_EYES_TOPIC_IDS,
   WHOSE_EYES_TOPICS,
   matchesAnswer,
   seededRng,
@@ -75,13 +74,20 @@ function personOf(row: PersonRow): WhoseEyesPerson {
   };
 }
 
-/** The people admins added to a topic, for a game to draw from with the starter set. */
-export async function uploadedPeople(env: Env, topic: string): Promise<WhoseEyesPerson[]> {
+/** `IN (…)` for these categories; none means every one, as in a game on Auto. */
+const inTopics = (topics: readonly string[]) =>
+  topics.length === 0 ? "" : `WHERE topic IN (${topics.map(() => "?").join(", ")})`;
+
+/** The people added to these categories, for a game to draw from with the starter set. */
+export async function uploadedPeople(
+  env: Env,
+  topics: readonly string[],
+): Promise<WhoseEyesPerson[]> {
   try {
     const { results } = await env.DB.prepare(
-      `SELECT ${COLUMNS} FROM whose_eyes_people WHERE topic = ?`,
+      `SELECT ${COLUMNS} FROM whose_eyes_people ${inTopics(topics)}`,
     )
-      .bind(topic)
+      .bind(...topics)
       .all<PersonRow>();
     return results.map(personOf);
   } catch (error) {
@@ -127,20 +133,20 @@ export interface WhoseEyesExtraPhoto {
   photo: string;
 }
 
-/** The photos added to people, by person id: every person in a topic, or just one person. */
+/** The photos added to people, by person id: everyone in some categories (none: in all), or one person. */
 export async function extraPhotos(
   env: Env,
-  where: { topic: string } | { personId: string } | "all",
+  where: { topics: readonly string[] } | { personId: string },
 ): Promise<Map<string, WhoseEyesExtraPhoto[]>> {
   const byPerson = new Map<string, WhoseEyesExtraPhoto[]>();
   try {
     const sql = "SELECT id, person_id, eyes_key, photo_key FROM whose_eyes_photos";
     const statement =
-      where === "all"
-        ? env.DB.prepare(`${sql} ORDER BY created_at`)
-        : "topic" in where
-          ? env.DB.prepare(`${sql} WHERE topic = ? ORDER BY created_at`).bind(where.topic)
-          : env.DB.prepare(`${sql} WHERE person_id = ? ORDER BY created_at`).bind(where.personId);
+      "topics" in where
+        ? env.DB.prepare(`${sql} ${inTopics(where.topics)} ORDER BY created_at`).bind(
+            ...where.topics,
+          )
+        : env.DB.prepare(`${sql} WHERE person_id = ? ORDER BY created_at`).bind(where.personId);
     const { results } = await statement.all<{
       id: string;
       person_id: string;
@@ -194,35 +200,145 @@ export interface AdminWhoseEyesPerson extends WhoseEyesPerson {
   photos: WhoseEyesExtraPhoto[];
 }
 
+/** A category: one that ships with the code, or (`custom`) one made on the photo page. */
+export interface WhoseEyesCategory {
+  id: string;
+  name: string;
+  custom: boolean;
+}
+
+/** Every category, the shipped ones first and then the rest, oldest first. */
+async function allCategories(env: Env): Promise<WhoseEyesCategory[]> {
+  const { results } = await env.DB.prepare(
+    "SELECT id, name FROM whose_eyes_categories ORDER BY created_at, id",
+  ).all<{ id: string; name: string }>();
+  return [
+    ...WHOSE_EYES_TOPICS.map((t) => ({ ...t, custom: false })),
+    ...results.map((c) => ({ ...c, custom: true })),
+  ];
+}
+
+/** `GET /api/whose-eyes/categories`: what a host can pick, each with how many faces it has. */
+export async function getWhoseEyesCategories({ env }: RequestContext): Promise<Response> {
+  const [categories, { results }] = await Promise.all([
+    allCategories(env),
+    env.DB.prepare("SELECT topic, COUNT(*) AS n FROM whose_eyes_people GROUP BY topic").all<{
+      topic: string;
+      n: number;
+    }>(),
+  ]);
+  const added = new Map(results.map((r) => [r.topic, r.n]));
+  return Response.json(
+    {
+      categories: categories.map(({ id, name }) => ({
+        id,
+        name,
+        people: WHOSE_EYES_PEOPLE.filter((p) => p.topic === id).length + (added.get(id) ?? 0),
+      })),
+    },
+    { headers: NO_STORE },
+  );
+}
+
+const CATEGORY_NAME_MAX = 30;
+const categorySchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, "Give the category a name.")
+    .max(CATEGORY_NAME_MAX, `Category names can be up to ${CATEGORY_NAME_MAX} characters.`),
+});
+
+/** `POST /api/admin/whose-eyes/categories` with `{ name }`: a new, empty category. */
+export async function addWhoseEyesCategory(context: RequestContext): Promise<Response> {
+  requireSameOrigin(context);
+  const { user } = await requireStaff(context);
+  const { env } = context;
+  let body: unknown;
+  try {
+    body = await context.request.json();
+  } catch {
+    throw new HttpError(400, "bad_request", "That wasn’t valid JSON.");
+  }
+  const parsed = categorySchema.safeParse(body);
+  if (!parsed.success) {
+    throw new HttpError(400, "invalid_category", parsed.error.issues[0]?.message ?? "Check it.");
+  }
+  const name = parsed.data.name.replace(/\s+/g, " ");
+  const known = await allCategories(env);
+  if (known.some((c) => c.name.toLowerCase() === name.toLowerCase())) {
+    throw new HttpError(409, "category_exists", "There’s already a category with that name.");
+  }
+  // The id comes from the name; one without Latin letters or digits gets a random one.
+  const slug =
+    name
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "") || randomKey().slice(0, 8);
+  let id = slug;
+  for (let n = 2; id === "mixed" || known.some((c) => c.id === id); n++) id = `${slug}-${n}`;
+  const db = env.DB;
+  await db.batch([
+    db
+      .prepare(
+        "INSERT INTO whose_eyes_categories (id, name, created_at, created_by) VALUES (?, ?, ?, ?)",
+      )
+      .bind(id, name, Date.now(), user.id),
+    logAdmin(db, user.id, "whose-eyes:category-add", name),
+  ]);
+  return Response.json({ id, name, custom: true } satisfies WhoseEyesCategory, {
+    status: 201,
+    headers: NO_STORE,
+  });
+}
+
+/** `DELETE /api/admin/whose-eyes/categories/:id`: an added category, once nobody is in it. */
+export async function deleteWhoseEyesCategory(context: RequestContext): Promise<Response> {
+  requireSameOrigin(context);
+  const { user } = await requireAdmin(context);
+  const id = decodeURIComponent(context.params[0] ?? "");
+  const db = context.env.DB;
+  const category = (await allCategories(context.env)).find((c) => c.id === id && c.custom);
+  if (!category) throw new HttpError(404, "not_found", "That category isn’t one that was added.");
+  const { meta } = await db
+    .prepare(
+      `DELETE FROM whose_eyes_categories
+        WHERE id = ?1 AND NOT EXISTS (SELECT 1 FROM whose_eyes_people WHERE topic = ?1)`,
+    )
+    .bind(id)
+    .run();
+  if (!meta.changes) {
+    throw new HttpError(409, "not_empty", "Take the people out of that category first.");
+  }
+  await logAdmin(db, user.id, "whose-eyes:category-delete", category.name).run();
+  return new Response(null, { status: 204, headers: NO_STORE });
+}
+
 /** `GET /api/admin/whose-eyes`: every person in every topic, starter set and uploads. */
 export async function listWhoseEyes(context: RequestContext): Promise<Response> {
   await requireStaff(context);
   const { results } = await context.env.DB.prepare(
     `SELECT ${COLUMNS} FROM whose_eyes_people ORDER BY created_at`,
   ).all<PersonRow>();
-  const extras = await extraPhotos(context.env, "all");
+  const extras = await extraPhotos(context.env, { topics: [] });
   const people: AdminWhoseEyesPerson[] = [
     ...WHOSE_EYES_PEOPLE.map((p) => ({ ...p, starter: true })),
     ...results.map((row) => ({ ...personOf(row), starter: false })),
   ].map((p) => ({ ...p, photos: extras.get(p.id) ?? [] }));
-  return Response.json({ topics: WHOSE_EYES_TOPICS, people }, { headers: NO_STORE });
+  return Response.json({ topics: await allCategories(context.env), people }, { headers: NO_STORE });
 }
 
 const text = (max: number, message: string) => z.string().trim().min(1, message).max(max, message);
 
 const uploadSchema = z.object({
-  topic: z.enum(WHOSE_EYES_TOPIC_IDS, "Pick a topic."),
+  topic: z.string("Pick a category."),
   name: text(NAME_MAX, `Give their name, up to ${NAME_MAX} characters.`),
   /** Other names that count, besides `name`. */
   also: z
     .array(text(NAME_MAX, `Other names can be up to ${NAME_MAX} characters.`))
     .max(ANSWERS_MAX),
-  // A photo's credit is optional: the admin page doesn't ask for one. Left out, the reveal
-  // shows none.
-  author: z.string().trim().max(200, "The credit can be up to 200 characters.").default(""),
-  license: z.string().trim().max(60, "The licence can be up to 60 characters.").default(""),
-  licenseUrl: z.union([z.literal(""), z.url("The licence link isn’t a web address.")]).default(""),
-  source: z.union([z.literal(""), z.url("The source link isn’t a web address.")]).default(""),
   /** Base64 of the cropped pictures, JPEG or WebP. */
   eyes: z.base64("The eyes picture didn’t come through."),
   photo: z.base64("The photo didn’t come through."),
@@ -331,9 +447,12 @@ export async function addWhoseEyes(context: RequestContext): Promise<Response> {
   const [photo, photoType] = decodePicture(input.photo, PHOTO_MAX_BYTES, "photo");
 
   const { env } = context;
+  if (!(await allCategories(env)).some((c) => c.id === input.topic)) {
+    throw new HttpError(400, "unknown_category", "That category isn’t there any more.");
+  }
   const others = [
     ...WHOSE_EYES_PEOPLE.filter((p) => p.topic === input.topic),
-    ...(await uploadedPeople(env, input.topic)),
+    ...(await uploadedPeople(env, [input.topic])),
   ];
   const pictures: [[Uint8Array, string], [Uint8Array, string]] = [
     [eyes, eyesType],
@@ -367,7 +486,7 @@ export async function addWhoseEyes(context: RequestContext): Promise<Response> {
     throw new HttpError(
       409,
       "name_clash",
-      `“${clash.answer}” is too close to ${clash.person}, who is already in this topic. Leave it out.`,
+      `“${clash.answer}” is too close to ${clash.person}, who is already in this category. Leave it out.`,
     );
   }
 
@@ -379,17 +498,13 @@ export async function addWhoseEyes(context: RequestContext): Promise<Response> {
         `INSERT INTO whose_eyes_people
           (id, topic, name, answers, author, license, license_url, source,
            eyes_key, eyes, eyes_type, photo_key, photo, photo_type, created_at, created_by)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         VALUES (?, ?, ?, ?, '', '', '', '', ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .bind(
         id,
         input.topic,
         input.name,
         JSON.stringify(answers),
-        input.author,
-        input.license,
-        input.licenseUrl,
-        input.source,
         randomKey(),
         eyes,
         eyesType,
@@ -472,14 +587,14 @@ export async function updateWhoseEyesNames(context: RequestContext): Promise<Res
   const also = [...new Set(parsed.data.also)].filter((a) => a !== person.name);
   const others = [
     ...WHOSE_EYES_PEOPLE.filter((p) => p.topic === person.topic),
-    ...(await uploadedPeople(env, person.topic)),
+    ...(await uploadedPeople(env, [person.topic])),
   ].filter((o) => o.id !== person.id);
   const clash = clashOf(also, others);
   if (clash) {
     throw new HttpError(
       409,
       "name_clash",
-      `“${clash.answer}” is too close to ${clash.person}, who is already in this topic.`,
+      `“${clash.answer}” is too close to ${clash.person}, who is already in this category.`,
     );
   }
   const saved = await saveAnswers(env, user.id, person, [person.name, ...also]);

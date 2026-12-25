@@ -362,6 +362,31 @@ export interface AdminWhoseEyesPerson {
   photos: WhoseEyesExtraPhoto[];
 }
 
+/** A Whose Eyes? category: one that ships with the game, or one added since (`custom`). */
+export interface WhoseEyesCategory {
+  id: string;
+  name: string;
+  custom: boolean;
+}
+
+/** A category as a host picks it: `people` is how many faces it has, once known. */
+export interface WhoseEyesCategoryInfo {
+  id: string;
+  name: string;
+  people: number | null;
+}
+
+export async function fetchWhoseEyesCategories(): Promise<WhoseEyesCategoryInfo[]> {
+  const response = await fetch("/api/whose-eyes/categories");
+  if (!response.ok) throw new Error(`Couldn’t load the categories (${response.status})`);
+  return ((await response.json()) as { categories: WhoseEyesCategoryInfo[] }).categories;
+}
+
+export const addWhoseEyesCategory = (name: string) =>
+  adminPost<WhoseEyesCategory>("whose-eyes/categories", { name });
+export const deleteWhoseEyesCategory = (id: string) =>
+  adminPost<void>(`whose-eyes/categories/${encodeURIComponent(id)}`, undefined, "DELETE");
+
 export interface WhoseEyesUpload {
   topic: string;
   name: string;
@@ -372,9 +397,7 @@ export interface WhoseEyesUpload {
 }
 
 export const fetchAdminWhoseEyes = () =>
-  adminGet<{ topics: { id: string; name: string }[]; people: AdminWhoseEyesPerson[] }>(
-    "whose-eyes",
-  );
+  adminGet<{ topics: WhoseEyesCategory[]; people: AdminWhoseEyesPerson[] }>("whose-eyes");
 
 /**
  * Adds someone new, or, when the name is someone already in the topic, adds the photo to them

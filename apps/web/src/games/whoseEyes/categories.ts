@@ -1,0 +1,52 @@
+import { WHOSE_EYES_TOPICS } from "@whizard/game-core";
+import { useSyncExternalStore } from "react";
+import { fetchWhoseEyesCategories, type WhoseEyesCategoryInfo } from "../../api";
+
+/** Asked for again after this long, so a category made since turns up. */
+const FRESH_MS = 30_000;
+
+// The ones that ship with the game, until the live list is in.
+let list: WhoseEyesCategoryInfo[] = WHOSE_EYES_TOPICS.map((t) => ({ ...t, people: null }));
+let askedAt = 0;
+const listeners = new Set<() => void>();
+
+/** Loads the live categories, unless that was done a moment ago. */
+export function refreshCategories(): void {
+  const now = Date.now();
+  if (now - askedAt < FRESH_MS) return;
+  askedAt = now;
+  fetchWhoseEyesCategories().then(
+    (live) => {
+      list = live;
+      listeners.forEach((listener) => listener());
+    },
+    () => {
+      askedAt = 0;
+    },
+  );
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  refreshCategories();
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+/** Every Whose Eyes? category, live. */
+export const useCategories = () => useSyncExternalStore(subscribe, () => list);
+
+/** What a category is called; one that's gone or not loaded yet, from its id. */
+export const categoryName = (id: string): string =>
+  list.find((c) => c.id === id)?.name ??
+  id.replace(
+    /(^|-)([a-z])/g,
+    (_, dash: string, letter: string) => `${dash && " "}${letter.toUpperCase()}`,
+  );
+
+/** The categories being played: "Auto", "Football", "Football & Nollywood", "3 categories". */
+export function categoriesLabel(ids: readonly string[]): string {
+  if (ids.length === 0) return "Auto";
+  return ids.length <= 2 ? ids.map(categoryName).join(" & ") : `${ids.length} categories`;
+}

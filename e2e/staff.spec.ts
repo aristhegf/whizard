@@ -53,10 +53,27 @@ test("staff can add Whose Eyes? photos and read analytics, and an admin sees wha
   await expect(page.getByRole("list", { name: "Mohamed Salah’s photos" })).toBeVisible();
   await expect(page.getByRole("button", { name: /^Remove/ })).toHaveCount(0);
 
+  // They can make a category too, but not delete it.
+  const category = `Test ${staff.username.slice(-6)}`;
+  await page.getByRole("button", { name: "New person" }).click();
+  await page.getByRole("button", { name: "New category" }).click();
+  await page.getByLabel("New category’s name").fill(category);
+  await page.getByRole("button", { name: "Create" }).click();
+  await expect(page.getByRole("button", { name: `${category} · 0` })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(page.getByText("No one here yet.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Delete category" })).toHaveCount(0);
+  await admin.page.goto("/admin/whose-eyes");
+  await admin.page.getByRole("button", { name: `${category} · 0` }).click();
+  await admin.page.getByRole("button", { name: "Delete category" }).click();
+  await expect(admin.page.getByRole("button", { name: `${category} · 0` })).toHaveCount(0);
+
   await page.getByRole("link", { name: "Analytics", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Visitors Over Time" })).toBeVisible();
 
-  await admin.page.reload();
+  await admin.page.goto("/admin/staff");
   await expect(activity.locator(".admin-kpi", { hasText: "Today" }).locator("dd")).toHaveText("1");
   await expect(activity.getByRole("listitem").filter({ hasText: "Mohamed Salah" })).toHaveCount(1);
 

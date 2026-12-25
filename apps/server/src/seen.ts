@@ -13,7 +13,7 @@ export function viewerKey(player: Pick<RosterEntry, "account" | "guestId">): str
 }
 
 /**
- * For each question in a category, how many of these players have seen it and when. A
+ * For each question in a category, or a part of it ("whose-eyes:football"), how many of these players have seen it and when. A
  * failure returns nothing, so a game still starts, just without the history.
  */
 export async function loadSeen(
@@ -27,10 +27,10 @@ export async function loadSeen(
     const { results } = await env.DB.prepare(
       `SELECT question_id, COUNT(*) AS players, MAX(seen_at) AS last_seen_at
          FROM seen_questions
-        WHERE category = ? AND viewer IN (${viewers.map(() => "?").join(", ")})
+        WHERE (category = ? OR category LIKE ? || ':%') AND viewer IN (${viewers.map(() => "?").join(", ")})
         GROUP BY question_id`,
     )
-      .bind(category, ...viewers)
+      .bind(category, category, ...viewers)
       .all<{ question_id: string; players: number; last_seen_at: number }>();
     for (const row of results) {
       seen.set(row.question_id, { players: row.players, lastSeenAt: row.last_seen_at });

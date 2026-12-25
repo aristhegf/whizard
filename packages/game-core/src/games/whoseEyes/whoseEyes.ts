@@ -4,6 +4,7 @@ import type { GameModule, Rejection } from "../types";
 import { matchesAnswer } from "../answers";
 import {
   DEFAULT_WHOSE_EYES_SETTINGS,
+  whoseEyesCategories,
   whoseEyesSettingsSchema,
   type WhoseEyesContentRequest,
   type WhoseEyesCredit,
@@ -124,6 +125,8 @@ export type WhoseEyesStage =
   | {
       kind: "intro" | "answer";
       round: number;
+      /** The category of whoever it is, as a hint. */
+      category: WhoseEyesTopic;
       role: WhoseEyesRole;
       eyes: string;
       startsAt: number;
@@ -175,7 +178,8 @@ export interface WhoseEyesRecap {
 export interface WhoseEyesView {
   game: "whose-eyes";
   mode: WhoseEyesMode;
-  topic: WhoseEyesTopic;
+  /** The categories being played; none is Auto, a mixture of them all. */
+  categories: string[];
   rounds: number;
   answerMs: number;
   maxTries: number;
@@ -407,6 +411,7 @@ function stageFor(state: WhoseEyesState, playerId: string): WhoseEyesStage {
     round: index,
     role: player && inRound(player, index) ? "player" : "spectator",
     eyes: round.person.eyes,
+    category: round.person.topic,
     startsAt: state.answerStartsAt,
     deadline: state.answerEndsAt,
     participants: taking,
@@ -422,7 +427,7 @@ function viewFor(state: WhoseEyesState, playerId: string): WhoseEyesView {
   return {
     game: "whose-eyes",
     mode: state.settings.mode,
-    topic: state.settings.topic,
+    categories: whoseEyesCategories(state.settings),
     rounds: roundCount(state),
     answerMs: answerMsOf(state),
     maxTries: WHOSE_EYES_MAX_TRIES,
@@ -462,7 +467,7 @@ export const whoseEyesGame: GameModule<
 
   contentNeeded: (settings): WhoseEyesContentRequest => ({
     kind: "whose-eyes-people",
-    topic: settings.topic,
+    categories: whoseEyesCategories(settings),
     count: settings.rounds,
   }),
 
@@ -580,8 +585,9 @@ export const whoseEyesGame: GameModule<
 
   summarize(state) {
     const stayed = standingsOf(state).filter((s) => !s.left);
+    const categories = whoseEyesCategories(state.settings);
     return {
-      category: state.settings.topic,
+      category: categories.length === 1 ? categories[0]! : "mixed",
       difficulty: null,
       mode: state.settings.mode,
       rounds: state.history.filter((r) => r.over).length,
