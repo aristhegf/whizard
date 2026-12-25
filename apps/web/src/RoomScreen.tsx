@@ -1094,12 +1094,6 @@ function Lobby({
     </Tooltip>
   );
 
-  const gameArt = (
-    <span className={fullPicture ? "summary-art picture" : "summary-art"}>
-      <img src={art} alt="" />
-    </span>
-  );
-
   const changeGame = canEdit && (
     <button
       className="btn change-game"
@@ -1766,58 +1760,71 @@ function Lobby({
           {hero}
           {players}
           <LobbyFloor roomCode={room.code} players={toyPlayers} />
-          <div className="panel game-summary lobby-game-card">
-            <div className="lobby-game-chip">
-              {gameArt}
-              <span className="chip-text">
-                <h2 className="summary-title">{title}</h2>
-                <span className="summary dim small">
-                  {jigsaw ? `${pictureName(jigsaw.picture)}, ${summary}` : summary}
-                </span>
-              </span>
-              {/* Stretched over the whole line, so tapping anywhere on it opens the game. */}
+          <section className="lobby-tray game-summary" aria-label="The game">
+            <button
+              className={fullPicture ? "tray-box picture" : "tray-box"}
+              style={wash(game)}
+              aria-label="About the Game"
+              onClick={() => setSheet("game")}
+            >
+              <img src={art} alt="" />
+            </button>
+            <div className="tray-bubbles">
+              {(room.playlist.length > 0 || room.nightScores.length > 0) && (
+                <button
+                  className="tray-bubble"
+                  aria-label="Scores"
+                  onClick={() => setSheet("scores")}
+                >
+                  <Icon name="trophy" size={28} />
+                </button>
+              )}
               <button
-                className="chip-open"
-                aria-label="About the Game"
-                onClick={() => setSheet("game")}
-              >
-                <Icon name="chevronRight" size={20} />
-              </button>
-            </div>
-            <div className="lobby-buttons">
-              {changeGame}
-              <button
-                className="btn"
+                className="tray-bubble chat"
+                aria-label={unreadChat > 0 ? `Chat, ${unreadChat} new` : "Chat"}
                 onClick={() => {
-                  setGuided(false);
-                  setSheet("settings");
+                  setChatReadCount(room.chat.length);
+                  setSheet("chat");
                 }}
               >
-                <Icon name="settings" size={18} />
-                Game Settings
+                <Icon name="chat" size={30} />
+                {unreadChat > 0 && <span className="chat-count">{unreadChat}</span>}
               </button>
             </div>
-          </div>
-          <div className="lobby-buttons">
+            <div className="tray-name">
+              <h2
+                className={`tray-title${title.length > 13 ? " long" : title.length > 8 ? " mid" : ""}`}
+              >
+                {title}
+              </h2>
+              {/* Every setting in words; the tiles show only the main ones. */}
+              <span id="tray-setup" className="summary sr-only">
+                {jigsaw ? `${pictureName(jigsaw.picture)}, ${summary}` : summary}
+              </span>
+              {changeGame}
+            </div>
             <button
-              className="btn"
+              className="tray-settings"
+              aria-label="Game Settings"
+              aria-describedby="tray-setup"
               onClick={() => {
-                setChatReadCount(room.chat.length);
-                setSheet("chat");
+                setGuided(false);
+                setSheet("settings");
               }}
             >
-              <Icon name="chat" size={20} />
-              Chat
-              {unreadChat > 0 && <span className="chat-count">{unreadChat}</span>}
+              <span className="tray-tiles">
+                {mainSettings(summary, title).map((part) => (
+                  <span key={part} className="tray-tile">
+                    {part}
+                  </span>
+                ))}
+              </span>
+              <span className="tray-tile more">
+                <Icon name="settings" size={24} />
+              </span>
             </button>
-            {(room.playlist.length > 0 || room.nightScores.length > 0) && (
-              <button className="btn" onClick={() => setSheet("scores")}>
-                <Icon name="trophy" size={18} />
-                Scores
-              </button>
-            )}
-          </div>
-          {dock}
+            {dock}
+          </section>
         </div>
       )}
 
@@ -1972,6 +1979,21 @@ function Lobby({
       )}
     </div>
   );
+}
+
+/**
+ * The first few of a game's settings, for the big tiles on a phone: as many as fit on one line,
+ * without what its name already says. The rest are in the settings themselves.
+ */
+function mainSettings(summary: string | null, title: string): string[] {
+  const parts = (summary ?? "").split(", ").filter((part) => part && !title.includes(part));
+  const shown: string[] = [];
+  for (const part of parts) {
+    const length = shown.join("").length + part.length;
+    if (shown.length === 3 || (shown.length > 0 && length > 30)) break;
+    if (!shown.includes(part)) shown.push(part);
+  }
+  return shown;
 }
 
 /** One of the things to do in a sheet of them: its name, and what it does in a line. */

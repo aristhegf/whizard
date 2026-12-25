@@ -218,6 +218,7 @@ test("the host can switch the room to another game", async ({ browser }) => {
     await expectSetting(page, /^Level/, "auto");
     await closeSheet(page);
   }
+  await expect(guest.locator(".tray-tiles")).toContainText("Speed");
   await expect(guest.getByText("Speed, Auto, 10 rounds, 30s each")).toBeVisible();
 });
 
