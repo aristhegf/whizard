@@ -299,8 +299,8 @@ export class RoomClient {
   }
 
   /** Host only: advance to the next game in the playlist. */
-  nextPlaylistGame(): void {
-    this.deliver({ type: "nextPlaylistGame" });
+  nextPlaylistGame(game: string): void {
+    this.deliver({ type: "nextPlaylistGame", game });
   }
 
   /** Host only: make another player the host. */

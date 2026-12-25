@@ -198,7 +198,8 @@ import { canGenerateArt, preloadGeneratingArt } from "./ui/GeneratingArt";
 import { LobbyFloor, LobbyMascot } from "./ui/toys/LobbyToys";
 import { useToast } from "./ui/toast";
 import { GameNoticeContext, GameNotices } from "./ui/gameNotice";
-import { CombineSheet, GameNightPanel, NextPlaylistBanner } from "./ui/GameNightBar";
+import { CombineSheet, GameNightPanel } from "./ui/GameNightBar";
+import { GameQueue, NextGameContext, QueueThumb, gameName } from "./ui/gameQueue";
 import { Icon, type IconName } from "./ui/Icon";
 import { LiveReactions } from "./ui/LiveReactions";
 import { SeatClaims } from "./ui/SeatClaims";
@@ -395,77 +396,81 @@ export function RoomScreen({ code }: { code: string }) {
       run: () => client.backToLobby(),
     });
 
+  const queued = room?.playlist[0];
+  const nextGame = queued
+    ? { name: gameName(queued), go: () => client.nextPlaylistGame(queued) }
+    : null;
+
   return (
     <GameNoticeContext.Provider value={notices}>
-      <div className="page room-page">
-        <h1 className="sr-only">Whizard room {code}</h1>
-        {view?.game === "jigsaw" ? (
-          <JigsawScreen {...gameProps} view={view} />
-        ) : view?.game === "connections" ? (
-          <ConnectionsScreen {...gameProps} view={view} />
-        ) : view?.game === "logic" ? (
-          <LogicScreen {...gameProps} view={view} />
-        ) : view?.game === "reaction" ? (
-          <ReactionScreen {...gameProps} view={view} />
-        ) : view?.game === "memory" ? (
-          <MemoryScreen {...gameProps} view={view} />
-        ) : view?.game === "most-likely-to" ? (
-          <MostLikelyToScreen {...gameProps} view={view} />
-        ) : view?.game === "impostor" ? (
-          <ImpostorScreen {...gameProps} view={view} />
-        ) : view?.game === "how-well" ? (
-          <HowWellScreen {...gameProps} view={view} />
-        ) : view?.game === "bluff-master" ? (
-          <BluffScreen {...gameProps} view={view} />
-        ) : view?.game === "higher-lower" ? (
-          <HigherLowerScreen {...gameProps} view={view} />
-        ) : view?.game === "whose-eyes" ? (
-          <WhoseEyesScreen {...gameProps} view={view} />
-        ) : view?.game === "mind-reader" ? (
-          <MindReaderScreen {...gameProps} view={view} />
-        ) : view?.game === "word-chain" ? (
-          <WordChainScreen {...gameProps} view={view} />
-        ) : view?.game === "category-clash" ? (
-          <CategoryClashScreen {...gameProps} view={view} />
-        ) : view?.game === "would-you-rather" ? (
-          <WouldYouRatherScreen {...gameProps} view={view} />
-        ) : view?.game === "draw-and-guess" ? (
-          <DrawAndGuessScreen {...gameProps} view={view} />
-        ) : view?.game === "predict-me" ? (
-          <PredictMeScreen {...gameProps} view={view} />
-        ) : view?.game === "patterns" ? (
-          <PatternsScreen {...gameProps} view={view} />
-        ) : view && view.game !== "quiz" && "mode" in view ? (
-          <RoundsEliminationScreen {...gameProps} view={view} />
-        ) : view && view.game !== "quiz" ? (
-          <RoundsScreen {...gameProps} view={view} />
-        ) : view ? (
-          <QuizScreen {...gameProps} view={view} />
-        ) : joined ? (
-          <Lobby
-            client={client}
-            state={state}
-            room={room!}
-            playerId={state.playerId!}
-            sittingOut={sittingOut}
-            onLeave={leave}
-            onEndGame={endGame}
-          />
-        ) : (
-          <JoinScreen code={code} state={state} client={client} />
-        )}
-        {joined && room && (
-          <NextPlaylistBanner room={room} client={client} isHost={room.hostId === state.playerId} />
-        )}
-        {state.sending && (
-          <p className="sending-note" role="status">
-            Sending…
-          </p>
-        )}
-        {joined && room && <SeatClaims room={room} client={client} playerId={state.playerId!} />}
-        {/* The button is for the game; in the room there's the chat. */}
-        {joined && <LiveReactions client={client} playerId={state.playerId} watching={!inGame} />}
-      </div>
+      <NextGameContext.Provider value={nextGame}>
+        <div className="page room-page">
+          <h1 className="sr-only">Whizard room {code}</h1>
+          {view?.game === "jigsaw" ? (
+            <JigsawScreen {...gameProps} view={view} />
+          ) : view?.game === "connections" ? (
+            <ConnectionsScreen {...gameProps} view={view} />
+          ) : view?.game === "logic" ? (
+            <LogicScreen {...gameProps} view={view} />
+          ) : view?.game === "reaction" ? (
+            <ReactionScreen {...gameProps} view={view} />
+          ) : view?.game === "memory" ? (
+            <MemoryScreen {...gameProps} view={view} />
+          ) : view?.game === "most-likely-to" ? (
+            <MostLikelyToScreen {...gameProps} view={view} />
+          ) : view?.game === "impostor" ? (
+            <ImpostorScreen {...gameProps} view={view} />
+          ) : view?.game === "how-well" ? (
+            <HowWellScreen {...gameProps} view={view} />
+          ) : view?.game === "bluff-master" ? (
+            <BluffScreen {...gameProps} view={view} />
+          ) : view?.game === "higher-lower" ? (
+            <HigherLowerScreen {...gameProps} view={view} />
+          ) : view?.game === "whose-eyes" ? (
+            <WhoseEyesScreen {...gameProps} view={view} />
+          ) : view?.game === "mind-reader" ? (
+            <MindReaderScreen {...gameProps} view={view} />
+          ) : view?.game === "word-chain" ? (
+            <WordChainScreen {...gameProps} view={view} />
+          ) : view?.game === "category-clash" ? (
+            <CategoryClashScreen {...gameProps} view={view} />
+          ) : view?.game === "would-you-rather" ? (
+            <WouldYouRatherScreen {...gameProps} view={view} />
+          ) : view?.game === "draw-and-guess" ? (
+            <DrawAndGuessScreen {...gameProps} view={view} />
+          ) : view?.game === "predict-me" ? (
+            <PredictMeScreen {...gameProps} view={view} />
+          ) : view?.game === "patterns" ? (
+            <PatternsScreen {...gameProps} view={view} />
+          ) : view && view.game !== "quiz" && "mode" in view ? (
+            <RoundsEliminationScreen {...gameProps} view={view} />
+          ) : view && view.game !== "quiz" ? (
+            <RoundsScreen {...gameProps} view={view} />
+          ) : view ? (
+            <QuizScreen {...gameProps} view={view} />
+          ) : joined ? (
+            <Lobby
+              client={client}
+              state={state}
+              room={room!}
+              playerId={state.playerId!}
+              sittingOut={sittingOut}
+              onLeave={leave}
+              onEndGame={endGame}
+            />
+          ) : (
+            <JoinScreen code={code} state={state} client={client} />
+          )}
+          {state.sending && (
+            <p className="sending-note" role="status">
+              Sending…
+            </p>
+          )}
+          {joined && room && <SeatClaims room={room} client={client} playerId={state.playerId!} />}
+          {/* The button is for the game; in the room there's the chat. */}
+          {joined && <LiveReactions client={client} playerId={state.playerId} watching={!inGame} />}
+        </div>
+      </NextGameContext.Provider>
     </GameNoticeContext.Provider>
   );
 }
@@ -990,6 +995,7 @@ function Lobby({
     | "settings"
     | "chat"
     | "scores"
+    | "queue"
     | "games"
     | "topics"
     | "leave"
@@ -1616,6 +1622,7 @@ function Lobby({
   const flowSheet =
     sheet === "games" ||
     sheet === "topics" ||
+    sheet === "queue" ||
     sheet === "leave" ||
     sheet === "hosting" ||
     sheet === "host" ||
@@ -1748,7 +1755,7 @@ function Lobby({
               )}
             </aside>
             <div className="lobby-night">
-              <GameNightPanel room={room} client={client} isHost={isHost} />
+              <GameNightPanel room={room} isHost={isHost} onQueue={() => setSheet("queue")} />
             </div>
           </div>
           {players}
@@ -1770,7 +1777,7 @@ function Lobby({
               <img src={art} alt="" />
             </button>
             <div className="tray-bubbles">
-              {(room.playlist.length > 0 || room.nightScores.length > 0) && (
+              {room.nightScores.length > 0 && (
                 <button
                   className="tray-bubble"
                   aria-label="Scores"
@@ -1823,6 +1830,28 @@ function Lobby({
                 <Icon name="settings" size={24} />
               </span>
             </button>
+            {(isHost || room.playlist.length > 0) && (
+              <button className="tray-queue" onClick={() => setSheet("queue")}>
+                {room.playlist.length > 0 ? (
+                  <>
+                    <span className="tray-queue-games">
+                      {room.playlist.slice(0, 4).map((id, at) => (
+                        <QueueThumb key={`${id}-${at}`} id={id} />
+                      ))}
+                    </span>
+                    <span className="tray-queue-text">
+                      Up next: {gameName(room.playlist[0]!)}
+                      {room.playlist.length > 1 && ` and ${room.playlist.length - 1} more`}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <Icon name="plus" size={22} stroke={2.6} />
+                    <span className="tray-queue-text">Queue the next games</span>
+                  </>
+                )}
+              </button>
+            )}
             {dock}
           </section>
         </div>
@@ -1860,7 +1889,21 @@ function Lobby({
               ) : sheet === "chat" ? (
                 chat
               ) : sheet === "scores" ? (
-                <GameNightPanel room={room} client={client} isHost={isHost} />
+                <GameNightPanel room={room} isHost={isHost} />
+              ) : sheet === "queue" ? (
+                <GameQueue
+                  room={room}
+                  client={client}
+                  isHost={isHost}
+                  onPlayNext={
+                    room.phase === "playing"
+                      ? null
+                      : () => {
+                          client.nextPlaylistGame(room.playlist[0]!);
+                          close();
+                        }
+                  }
+                />
               ) : sheet === "leave" ? (
                 <div className="host-choices">
                   <SheetOption
@@ -2190,6 +2233,7 @@ const SHEET_TITLES = {
   hosting: "Host Options",
   leave: "Leave or End Room?",
   scores: "Tonight",
+  queue: "Up Next",
   game: "About the Game",
   settings: "Game Settings",
   chat: "Room Chat",

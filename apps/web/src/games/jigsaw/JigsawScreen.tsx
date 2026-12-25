@@ -14,6 +14,7 @@ import { play } from "../../sounds";
 import { useServerNow } from "../../useServerNow";
 import { Avatar } from "../../ui/Avatar";
 import { Brand } from "../../ui/Chrome";
+import { NextGameButton, WaitingForNextGame } from "../../ui/gameQueue";
 import { Icon } from "../../ui/Icon";
 import { Podium } from "../../ui/Podium";
 import { CATALOG } from "../../catalog";
@@ -545,13 +546,14 @@ function Results({ view, client, isHost, room, playerId, onQuit }: Props) {
                 <Icon name="play" size={20} fill />
                 Next Jigsaw
               </button>
+              <NextGameButton />
               <button className="btn" onClick={() => client.backToLobby()}>
                 <Icon name="games" size={22} />
                 Change Picture
               </button>
             </div>
           ) : (
-            <p className="muted center">Waiting for the host to start the next game.</p>
+            <WaitingForNextGame />
           )}
         </section>
 
