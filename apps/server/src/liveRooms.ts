@@ -119,4 +119,29 @@ export async function listPublicRooms(env: Env, now = Date.now()): Promise<Publi
 
 export async function removeLiveRoom(env: Env, code: string) {
   await env.DB.prepare("DELETE FROM live_rooms WHERE code = ?").bind(code).run();
+  await env.DB.prepare("DELETE FROM account_rooms WHERE code = ?").bind(code).run();
+}
+
+/** Notes the room a signed-in player is in, so any device they sign in on can offer it. */
+export async function saveRoomOf(env: Env, userId: string, code: string, now = Date.now()) {
+  await env.DB.prepare(
+    `INSERT INTO account_rooms (user_id, code, joined_at) VALUES (?, ?, ?)
+     ON CONFLICT (user_id) DO UPDATE SET code = excluded.code, joined_at = excluded.joined_at`,
+  )
+    .bind(userId, code, now)
+    .run();
+}
+
+/** They left the room for good. If they've been in another since, that one stays. */
+export async function forgetRoomOf(env: Env, userId: string, code: string) {
+  await env.DB.prepare("DELETE FROM account_rooms WHERE user_id = ? AND code = ?")
+    .bind(userId, code)
+    .run();
+}
+
+export async function roomOf(env: Env, userId: string): Promise<string | null> {
+  const row = await env.DB.prepare("SELECT code FROM account_rooms WHERE user_id = ?")
+    .bind(userId)
+    .first<{ code: string }>();
+  return row?.code ?? null;
 }

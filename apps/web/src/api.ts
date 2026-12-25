@@ -93,9 +93,23 @@ export async function uploadRoomPhoto(
 export interface RoomStatus {
   code: string;
   phase: "lobby" | "playing" | "finished";
+  /** Everyone in the room, offline players included. */
+  players: number;
   online: number;
   /** No room for anyone new. */
   full: boolean;
+}
+
+/** The open room a signed-in player is in, whichever device they joined it on. */
+export interface MyRoom extends RoomStatus {
+  /** Whether they're connected to it right now, on some device. */
+  here: boolean;
+}
+
+export async function fetchMyRoom(): Promise<MyRoom | null> {
+  const response = await fetch("/api/me/room");
+  if (!response.ok) throw new Error(`Could not check for a room (${response.status})`);
+  return ((await response.json()) as { room: MyRoom | null }).room;
 }
 
 export interface PublicRoomListing {

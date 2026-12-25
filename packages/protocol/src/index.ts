@@ -100,6 +100,11 @@ export const roomSnapshotSchema = z.object({
   chat: z.array(chatMessageSchema).default([]),
   /** Televisions showing this room right now. They watch; they aren't players. */
   screens: z.number().int().default(0),
+  /**
+   * People asking for an offline player's place from a browser the room doesn't know. The host
+   * (or anyone here, while the host is away) says whether it's them.
+   */
+  claims: z.array(z.object({ id: z.string(), playerId: z.string() })).default([]),
 });
 
 export const clientMessageSchema = z.discriminatedUnion("type", [
@@ -110,7 +115,11 @@ export const clientMessageSchema = z.discriminatedUnion("type", [
     sessionToken: z.string().max(100).optional(),
     guestId: z.string().max(64).optional(),
     avatar: z.string().max(CUSTOM_AVATAR_MAX_LENGTH).optional(),
+    /** The nickname is an offline player's, and this is them: ask the room to let them back in. */
+    claim: z.boolean().optional(),
   }),
+  /** Answers someone asking for an offline player's place. */
+  z.object({ type: z.literal("answerClaim"), id: z.string().max(64), accept: z.boolean() }),
   /** Show this room on a shared screen, such as a television: view only, never a player. */
   z.object({ type: z.literal("watch"), protocolVersion: z.number().int() }),
   z.object({ type: z.literal("leave") }),
@@ -188,6 +197,8 @@ export const serverMessageSchema = z.discriminatedUnion("type", [
     type: z.literal("error"),
     code: z.enum(Object.values(ErrorCode) as [ErrorCode, ...ErrorCode[]]),
     message: z.string(),
+    /** With `nickname_taken`: whoever has the name is offline, so this could be them. */
+    away: z.boolean().optional(),
   }),
 ]);
 

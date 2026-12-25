@@ -352,6 +352,7 @@ export async function cleanUp(env: Env, now: number) {
     env.DB.prepare("DELETE FROM recent_names WHERE at < ?").bind(now - 7 * 24 * 60 * 60 * 1000),
     // Rooms remove themselves when they close; this catches any that couldn't.
     env.DB.prepare("DELETE FROM live_rooms WHERE updated_at < ?").bind(now - 24 * 60 * 60 * 1000),
+    env.DB.prepare("DELETE FROM account_rooms WHERE joined_at < ?").bind(now - 24 * 60 * 60 * 1000),
     env.DB.prepare("DELETE FROM player_days WHERE day < ?").bind(
       dayOf(now - 400 * 24 * 60 * 60 * 1000),
     ),

@@ -135,6 +135,7 @@ describe("parseServerMessage", () => {
         nightScores: [],
         chat: [],
         screens: 0,
+        claims: [],
       },
       serverTime: 123,
     };

@@ -25,6 +25,7 @@ import {
   changeUsername,
   checkUsername,
   getPasskeys,
+  requireUser,
   signOut,
   updateMe,
 } from "./account";
@@ -124,7 +125,7 @@ import { categoriesPayload, getTopics, isKnown, topicArt } from "./topics";
 import { getSiteStats } from "./stats";
 import { getCommunityStats } from "./community";
 import { checkDailyGuess, getDaily } from "./daily";
-import { listPublicRooms } from "./liveRooms";
+import { listPublicRooms, roomOf } from "./liveRooms";
 import { currentSession, hasSessionCookie } from "./sessions";
 import { createBachsCheckout, getGeo, handleBachsWebhook } from "./payments";
 
@@ -313,6 +314,17 @@ async function presenceSocket({ request, env, url }: RequestContext): Promise<Re
   return env.PRESENCE.getByName("site").fetch(new Request(request, { headers }));
 }
 
+/** `GET /api/me/room`: `{ room }`, the open room the signed-in player is in, or null. */
+async function myRoom(context: RequestContext): Promise<Response> {
+  const { user } = await requireUser(context);
+  const code = await roomOf(context.env, user.id);
+  const status = code && (await context.env.ROOMS.getByName(code).status(user.id));
+  return Response.json(
+    { room: status ? { code, ...status } : null },
+    { headers: { "Cache-Control": "no-store" } },
+  );
+}
+
 /** Whether a room is still open. Used to offer a way back to it from other pages. */
 async function roomStatus({ env, params }: RequestContext): Promise<Response> {
   const code = normalizeRoomCode(decodeURIComponent(params[0] ?? ""));
@@ -404,6 +416,7 @@ const ROUTES: [Method, RegExp, Handler][] = [
   ["POST", /^\/api\/me\/username$/, changeUsername],
   ["GET", /^\/api\/usernames\/([^/]+)$/, checkUsername],
   ["GET", /^\/api\/me\/export$/, exportMe],
+  ["GET", /^\/api\/me\/room$/, myRoom],
   ["GET", /^\/api\/me\/stats$/, getStats],
   ["GET", /^\/api\/me\/matches$/, getMatches],
   ["GET", /^\/api\/me\/passkeys$/, getPasskeys],

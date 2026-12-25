@@ -151,6 +151,102 @@ test("shows players who lose connection as offline", async ({ browser }) => {
   await expect(playerRow(host, "Tolu")).toContainText("Offline");
 });
 
+/** Shuts a page and opens the site again in the same browser, as a player coming back does. */
+async function reopen(page: Page, url: string): Promise<Page> {
+  const context = page.context();
+  await page.close();
+  const next = await context.newPage();
+  await next.goto(url);
+  return next;
+}
+
+test("opening the site goes straight back into the room you're in", async ({ browser }) => {
+  const host = await newPlayer(browser);
+  const roomUrl = await createRoom(host, "Ada");
+  const guest = await newPlayer(browser);
+  await guest.goto(roomUrl);
+  await joinAs(guest, "Tolu");
+  await expect(players(host)).toHaveCount(2);
+
+  const back = await reopen(guest, "/");
+  await expect(back).toHaveURL(roomUrl);
+  await expect(playerRow(back, "Tolu")).toContainText("You");
+  await expect(players(host)).toHaveCount(2);
+
+  // A second tab doesn't pull them out of the first: it offers the way back instead.
+  const second = await back.context().newPage();
+  await second.goto("/");
+  await expect(second.getByRole("region", { name: "Your room" })).toBeVisible();
+  await expect(second).toHaveURL(/\/$/);
+  await expect(playerRow(back, "Tolu")).toContainText("You");
+  await second.close();
+
+  // Leaving for good is the end of it.
+  await back.getByRole("button", { name: "Leave" }).click();
+  await agree(back, "Leave");
+  await expect(back).toHaveURL(/\/$/);
+  await back.reload();
+  await expect(back.getByLabel("Room code")).toBeVisible();
+  await expect(back.getByRole("region", { name: "Your room" })).toHaveCount(0);
+  await expect(back).toHaveURL(/\/$/);
+});
+
+test("a browser that lost its place in the room gets it back by name", async ({ browser }) => {
+  const host = await newPlayer(browser);
+  const roomUrl = await createRoom(host, "Ada");
+  const guest = await newPlayer(browser);
+  await guest.goto(roomUrl);
+  await joinAs(guest, "Tolu");
+  await expect(players(host)).toHaveCount(2);
+
+  await guest.evaluate(() => localStorage.removeItem("whizard:sessions"));
+  const back = await reopen(guest, roomUrl);
+  await expect(playerRow(back, "Tolu")).toContainText("You");
+  await expect(players(host)).toHaveCount(2);
+});
+
+test("an offline player on a new browser gets back in once the host says it's them", async ({
+  browser,
+}) => {
+  const host = await newPlayer(browser);
+  const roomUrl = await createRoom(host, "Ada");
+  const guest = await newPlayer(browser);
+  await guest.goto(roomUrl);
+  await joinAs(guest, "Tolu");
+  await expect(players(host)).toHaveCount(2);
+  await guest.close();
+  await expect(playerRow(host, "Tolu")).toContainText("Offline");
+
+  // Someone else with the name is turned away, and can join under another.
+  const stranger = await newPlayer(browser);
+  await stranger.goto(roomUrl);
+  await joinAs(stranger, "Tolu");
+  await expect(stranger.getByRole("alert")).toHaveText("Tolu is in this room but offline.");
+  await stranger.getByRole("button", { name: "That’s me, let me back in" }).click();
+  const asked = host.getByRole("region", { name: "Someone coming back" });
+  await expect(asked).toContainText("Tolu wants back in. Is it them?");
+  await asked.getByRole("button", { name: "No" }).click();
+  await expect(stranger.getByRole("alert")).toContainText("They said that isn’t you");
+  await expect(asked).toHaveCount(0);
+  await joinAs(stranger, "Kemi");
+  await expect(players(host)).toHaveCount(3);
+
+  const back = await newPlayer(browser);
+  await back.goto(roomUrl);
+  await joinAs(back, "Tolu");
+  await back.getByRole("button", { name: "That’s me, let me back in" }).click();
+  // Changing their mind takes the question away again.
+  await expect(asked).toBeVisible();
+  await back.getByRole("button", { name: "Use another name" }).click();
+  await expect(asked).toHaveCount(0);
+  await joinAs(back, "Tolu");
+  await back.getByRole("button", { name: "That’s me, let me back in" }).click();
+  await asked.getByRole("button", { name: "Let in" }).click();
+  await expect(playerRow(back, "Tolu")).toContainText("You");
+  await expect(players(host)).toHaveCount(3);
+  await expect(playerRow(host, "Tolu")).not.toContainText("Offline");
+});
+
 test("the host role passes on when the host leaves", async ({ browser }) => {
   const host = await newPlayer(browser);
   const roomUrl = await createRoom(host, "Ada");

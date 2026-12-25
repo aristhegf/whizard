@@ -14,7 +14,9 @@ import {
   markDisconnected,
   nextDeadline,
   recordNightScores,
+  placeOf,
   removePlayer,
+  returnToPlace,
   setPlaylist,
   settle,
   toSnapshot,
@@ -205,9 +207,9 @@ describe("the host coming back", () => {
     room.exit("p1");
     expect(room.state.hostId).toBe("p2");
     const back = room.enter("Ada");
-    expect(back).not.toBe("p1");
+    expect(back).toBe("p1");
     expect(room.state.hostId).toBe(back);
-    // And again, as the new player they now are.
+    // And again.
     room.exit(back);
     expect(room.state.hostId).toBe("p2");
     expect(room.enter("Ada")).toBe(room.state.hostId);
@@ -299,6 +301,90 @@ describe("the host coming back", () => {
     room.connected.delete("p1");
     room.enter("Ada");
     expect(room.state.hostId).toBe("p2");
+  });
+});
+
+describe("coming back to your place", () => {
+  const T1 = T0 + 1000;
+
+  function roomOf(...players: JoinRequest[]) {
+    const connected = new Set<string>();
+    const newIds = ids();
+    let state = createRoomState("ABCDEF", T0);
+    for (const request of players) {
+      const result = joinRoom(state, request, connected, T0, newIds);
+      if (!result.ok) throw new Error(result.error);
+      state = result.state;
+      connected.add(result.player.id);
+    }
+    const back = (request: JoinRequest) => joinRoom(state, request, connected, T1, newIds);
+    return { state, connected, back };
+  }
+  const ada = { nickname: "Ada", guestId: "ada-browser" };
+  const tolu = { nickname: "Tolu", guestId: "tolu-browser" };
+  const account = { userId: "u2", username: "tolu" };
+
+  it("knows a browser that lost its token, even before the old connection has dropped", () => {
+    const room = roomOf(ada, tolu);
+    expect(room.back(tolu)).toMatchObject({ ok: true, rejoined: true, player: { id: "p2" } });
+    room.connected.delete("p2");
+    const result = room.back(tolu);
+    expect(result).toMatchObject({ ok: true, rejoined: true, player: { id: "p2" } });
+    expect(result.ok && result.state.players).toHaveLength(2);
+  });
+
+  it("knows an account on another device", () => {
+    const room = roomOf(ada, { ...tolu, account });
+    const elsewhere = { nickname: "Tolu", guestId: "laptop", account };
+    expect(room.back(elsewhere)).toMatchObject({ ok: true, player: { id: "p2" } });
+    // Playing on both at once, under two names, stays possible.
+    const second = { ...elsewhere, nickname: "Tolu 2" };
+    expect(room.back(second)).toMatchObject({ ok: true, rejoined: false });
+    room.connected.delete("p2");
+    expect(room.back(second)).toMatchObject({ ok: true, player: { id: "p2", nickname: "Tolu" } });
+  });
+
+  it("doesn't give an offline player's place to someone who only knows the name", () => {
+    const room = roomOf(ada, { ...tolu, account });
+    room.connected.delete("p2");
+    const taken = { ok: false, error: "nickname_taken" };
+    expect(room.back({ nickname: "Tolu", guestId: "stranger" })).toEqual(taken);
+    // A shared browser, signed in to a different account.
+    const other = { userId: "u9", username: "kemi" };
+    expect(room.back({ ...tolu, account: other })).toEqual(taken);
+  });
+
+  it("gives it to them once the room has said it's them, and knows them from then on", () => {
+    const room = roomOf(ada, tolu);
+    room.connected.delete("p2");
+    const request = { nickname: "Tolu", guestId: "new-browser" };
+    const place = room.state.players[1]!;
+    const { state, player } = returnToPlace(room.state, place, request, room.connected, T1);
+    expect(player).toMatchObject({ id: "p2", nickname: "Tolu" });
+    expect(placeOf(state, request, new Set())?.id).toBe("p2");
+  });
+
+  it("keeps tonight's wins with someone who left, or was dropped, and came back", () => {
+    const wins = { p2: { playerId: "p2", nickname: "Tolu", wins: 3, games: 4 } };
+    const room = roomOf(ada, tolu);
+    const left = leaveRoom({ ...room.state, nightScores: wins }, "p2", room.connected, T1);
+    const away = markDisconnected(room.state, "p2", room.connected, T0);
+    const dropped = settle(away, new Set(["p1"]), T0 + DISCONNECTED_PLAYER_TTL_MS);
+    for (const state of [left, dropped]) {
+      expect(state.players).toHaveLength(1);
+      const result = joinRoom(state, tolu, new Set(["p1"]), T1, ids());
+      expect(result).toMatchObject({ ok: true, rejoined: true, player: { id: "p2" } });
+    }
+  });
+
+  it("treats someone an admin removed as new", () => {
+    const room = roomOf(ada, tolu);
+    const state = removePlayer(room.state, "p2", room.connected, T1);
+    const result = joinRoom(state, tolu, new Set(["p1"]), T1, () => ({
+      id: "p9",
+      sessionToken: "t9",
+    }));
+    expect(result).toMatchObject({ ok: true, rejoined: false, player: { id: "p9" } });
   });
 });
 
