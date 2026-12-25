@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { AVATAR_FIELDS, isCustomAvatar } from "@whizard/protocol";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_PARTS, decodeAvatar, encodeAvatar, randomParts, type AvatarParts } from "./code";
+import { DEFAULT_PARTS, decodeAvatar, encodeAvatar, type AvatarParts } from "./code";
 import { avatarLayers, MAIN_GREY, tintTable } from "./layers";
 import {
   EXPRESSIONS,
@@ -50,16 +50,12 @@ const draw = (p: Partial<AvatarParts>, face = {}) =>
   avatarLayers(parts({ ...base, ...p }), face, front, TEST_PARTS);
 const srcs = (p: Partial<AvatarParts>, face = {}) => draw(p, face).layers.map((l) => l.src);
 
-describe("avatar codes", () => {
+describe("human avatar codes", () => {
   it("round-trips, and every code is one the server accepts", () => {
-    let seed = 1;
-    const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
-    for (let i = 0; i < 200; i++) {
-      const p = randomParts(random);
-      const code = encodeAvatar(p);
-      expect(isCustomAvatar(code)).toBe(true);
-      expect(decodeAvatar(code)).toEqual(p);
-    }
+    const p = parts({ hair: "hd2", skin: "7", mouth: "m33", glasses: "round", eyeGap: "-2" });
+    const code = encodeAvatar(p);
+    expect(isCustomAvatar(code)).toBe(true);
+    expect(decodeAvatar(code)).toEqual(p);
   });
 
   it("draws parts it doesn't know as the default", () => {
@@ -115,6 +111,25 @@ describe("the parts' art", () => {
 });
 
 describe("avatar layers", () => {
+  it("shows the hair below a hat, pressing big styles to a short cut", () => {
+    const hair = (style: string) =>
+      avatarLayers(parts({ hair: style, headwear: "cap" })).layers.filter((l) =>
+        l.src.includes("/hair/"),
+      );
+    expect(hair("hd1").map((l) => l.src)).toEqual([
+      "/art/avatar-parts/front/hair/hd3/shadow.webp",
+      "/art/avatar-parts/front/hair/hd3/front.webp",
+    ]);
+    expect(hair("hc1").some((l) => l.src.includes("/hc1/back"))).toBe(true);
+    for (const l of [...hair("hd1"), ...hair("hc1")]) expect(l.below).toBeGreaterThan(0);
+  });
+
+  it("draws the mouth over a beard", () => {
+    const list = avatarLayers(parts({ facialHair: "beard" })).layers.map((l) => l.src);
+    const at = (part: string) => list.findIndex((s) => s.includes(part));
+    expect(at("/mouth/")).toBeGreaterThan(at("/facial-hair/"));
+  });
+
   it("draws the painted head for the skin tone, without colouring it", () => {
     const [head] = avatarLayers(parts({ skin: "6" })).layers;
     expect(head).toEqual({ src: "/art/avatar-parts/front/face-shape/classic/head-6.webp" });

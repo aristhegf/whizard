@@ -47,8 +47,16 @@
 
 .avatar-picker {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 8px;
+}
+
+/* Smaller on a short phone, so Join still shows under them. */
+@media (max-height: 720px) and (max-width: 799px) {
+  .avatar-picker {
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
 }
 
 .avatar-picker button {

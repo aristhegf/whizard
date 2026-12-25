@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   AVATAR_FIELDS,
+  CREATURE_FIELDS,
   CUSTOM_AVATAR_MAX_LENGTH,
   USERNAME_CHANGE_INTERVAL_MS,
   avatarSchema,
   isAvatarValue,
+  isCreatureAvatar,
   isCustomAvatar,
   nextUsernameChange,
 } from "./accounts";
@@ -32,6 +34,10 @@ describe("avatars", () => {
     expect(isAvatarValue(code)).toBe(true);
     expect(isCustomAvatar(code)).toBe(true);
     expect(isCustomAvatar("a01")).toBe(false);
+    const creature = ["w2", ...CREATURE_FIELDS.map((_, i) => String(i))].join(".");
+    expect(isAvatarValue(creature)).toBe(true);
+    expect(isCreatureAvatar(creature)).toBe(true);
+    expect(isCreatureAvatar(code)).toBe(false);
     expect(avatarSchema.safeParse(code).success).toBe(true);
   });
 
@@ -45,7 +51,7 @@ describe("avatars", () => {
       code.replace("part-0", "Part-0"),
       code.replace("part-0", "part_0"),
       code.replace("part-0", "x".repeat(17)),
-      "w2" + code.slice(2),
+      "w3" + code.slice(2),
       "<script>",
     ]) {
       expect(isAvatarValue(bad)).toBe(false);

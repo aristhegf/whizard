@@ -135,6 +135,25 @@
   padding: 4px 10px;
 }
 
+/* On phones and tablets the stage is over the wardrobe, so it's kept short: the parts show too. */
+@media (max-width: 999px) {
+  .builder-stage {
+    gap: 8px;
+    padding: 16px 14px 12px;
+  }
+
+  .builder-stage .builder-picture {
+    width: min(210px, 52vw);
+  }
+
+  .builder-stage .builder-actions .btn {
+    flex: 1 1 0;
+    padding-inline: 8px;
+    font-size: 0.95rem;
+    white-space: nowrap;
+  }
+}
+
 /* The wardrobe ------------------------------------------------------------------------------ */
 
 .builder-wardrobe {
@@ -163,13 +182,6 @@
   display: none;
 }
 
-@media (min-width: 1000px) {
-  .wardrobe-rail {
-    flex-wrap: wrap;
-    overflow: visible;
-  }
-}
-
 .wardrobe-rail button {
   flex: none;
   display: grid;
@@ -181,6 +193,18 @@
   color: var(--muted);
   font-weight: 800;
   font-size: 0.74rem;
+}
+
+@media (min-width: 1000px) {
+  .wardrobe-rail {
+    gap: 2px;
+    overflow: visible;
+  }
+
+  .wardrobe-rail button {
+    flex: 1 1 0;
+    min-width: 0;
+  }
 }
 
 .wardrobe-rail img,
@@ -223,6 +247,10 @@
 .wardrobe-label {
   font: 800 0.95rem/1.2 var(--display);
   color: var(--text);
+}
+
+.wardrobe-options + .wardrobe-label {
+  margin-top: 10px;
 }
 
 .wardrobe-options {
@@ -285,53 +313,6 @@
       center / 16px no-repeat,
     var(--gold);
   box-shadow: 0 2px 6px rgb(0 0 0 / 40%);
-}
-
-.eye-gap {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.eye-gap button {
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  color: var(--text);
-  background: rgb(255 255 255 / 8%);
-  box-shadow:
-    0 0 0 2px rgb(255 255 255 / 14%),
-    0 4px 10px rgb(3 2 20 / 40%);
-}
-
-.eye-gap button:hover:not(:disabled) {
-  color: var(--gold);
-  box-shadow:
-    0 0 0 2px var(--gold),
-    0 4px 10px rgb(3 2 20 / 40%);
-}
-
-.eye-gap button:disabled {
-  opacity: 0.35;
-}
-
-.eye-gap-meter {
-  display: flex;
-  gap: 6px;
-}
-
-.eye-gap-meter i {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: rgb(255 255 255 / 18%);
-}
-
-.eye-gap-meter i.on {
-  background: var(--gold);
-  box-shadow: 0 0 10px rgb(255 212 63 / 60%);
 }
 
 .wardrobe-swatches {

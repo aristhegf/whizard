@@ -675,7 +675,7 @@ function JoinScreen({
               onMake={() => {
                 // Keep what they typed for when they come back.
                 if (nickname.trim()) saveNickname(nickname);
-                openAvatarCreator();
+                openAvatarCreator(avatar);
               }}
               labelledBy="avatar-label"
               size={56}
