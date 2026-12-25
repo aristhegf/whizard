@@ -5,7 +5,7 @@
 
 export const GRID = 1024;
 
-const COMMON = /* glsl */ `#version 300 es
+export const COMMON = /* glsl */ `#version 300 es
 precision highp float;
 out vec4 outColour;
 uniform vec2 uOrigin;   // grid position of the picture's top left corner

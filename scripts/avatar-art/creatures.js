@@ -1,0 +1,525 @@
+// The Whizard creatures: every part of them, modelled as solids on one shared head so that
+// everything fits. Same axes as studio.js: x from the middle, y down, z towards the viewer.
+//
+// A part is rendered twice at each pixel, on the creature and off it. Where the part itself shows,
+// it's saved in grey (`front`, for the player's colour) or in its own colours (`details`). Where
+// the creature's skin shows, only the difference is saved, as see-through black or white, so
+// shadows, dimples and eyelids work on every skin colour.
+import { COMMON } from "./studio.js";
+
+/** The picture's window on the grid, and its size in pixels. */
+export const WINDOW = { x: -88, y: -190, size: 1200 };
+export const PIXELS = 768;
+
+const KINDS = {
+  whizzy: 0,
+  bear: 1,
+  cat: 2,
+  bunny: 3,
+  pup: 4,
+  dragon: 5,
+  unicorn: 6,
+  martian: 7,
+  elf: 8,
+  ember: 9,
+};
+
+// The creature ---------------------------------------------------------------------------------
+const BODY = /* glsl */ `
+const float SKIN=50.;
+const vec3 EYE=vec3(116.,470.,0.);
+float headD(vec3 p){ return smin(ell(p-vec3(0,455,0),vec3(292,250,240)),ell(p-vec3(0,548,8),vec3(312,198,246)),90.); }
+float torso(vec3 p){ vec3 s=vec3(abs(p.x),p.yz);
+  return smin(ell(p-vec3(0,965,-10),vec3(196,258,150)),cap(s,vec3(140,915,-30),vec3(215,1060,-10),50.),40.); }
+vec3 catEar(vec3 s){ vec3 q=s-vec3(196,240,-10); q.xy=rot(.42)*q.xy; return q; }
+vec3 bunnyEar(vec3 s){ vec3 q=s-vec3(118,130,-20); q.xy=rot(-.16)*q.xy; return q; }
+vec3 elfEar(vec3 s){ vec3 q=s-vec3(300,455,-20); q.xy=rot(.42)*q.xy; return q; }
+vec3 uniEar(vec3 s){ vec3 q=s-vec3(176,226,-10); q.xy=rot(.38)*q.xy; return q; }
+float leaf(vec3 q,vec3 r){ return max(ell(q-vec3(r.x*.35,0,0),r),ell(q+vec3(r.x*.35,0,0),r)); }
+vec2 creature(vec3 p){
+  vec3 s=vec3(abs(p.x),p.yz); float d=smin(headD(p),torso(p),30.); vec2 own=vec2(1e4,0);
+  if(KIND==1) { d=smin(d,ell(s-vec3(252,268,-20),vec3(78,78,44)),30.); }
+  if(KIND==2){ vec3 q=catEar(s); d=smin(d,smax(ell(q,vec3(84,150,46)),q.y-60.,20.),24.); }
+  if(KIND==3) d=smin(d,ell(bunnyEar(s),vec3(62,196,40)),26.);
+  if(KIND==4){ float e=smin(cap2(s,vec3(206,270,10),vec3(306,330,20),40.,50.),cap2(s,vec3(306,330,20),vec3(334,486,30),50.,66.),40.); e=smax(e,abs(p.z-22.)-34.,26.); own=vec2(e,SKIN+1.); }
+  if(KIND==5){ vec3 q=s-vec3(150,250,0); float h=clamp(-q.y/150.,0.,1.); q.x-=46.*h-52.*h*h; float r=mix(46.,9.,pow(h,.85));
+    float c=smax(smax(length(q.xz)-r-3.*sin(q.y*.24),-q.y-150.,10.),q.y-60.,8.)*.8; own=vec2(c,22);
+    for(int i=0;i<3&&!TUCKED;i++){ float k=float(i); vec3 w=p-vec3(0,214.+k*k*8.,30.+k*62.); own=pick(own,vec2(smax(ell(w,vec3(26.-k*4.,34.-k*7.,30)),0.,1.),SKIN+1.)); } }
+  if(KIND==6){ vec3 q=uniEar(s); d=smin(d,smax(leaf(q,vec3(74,110,38)),q.y-60.,16.),18.); }
+  if(KIND==6&&!TUCKED){
+    vec3 n=p-vec3(0,230,70); n.yz=rot(.16)*n.yz; float h=clamp(-n.y/236.,0.,1.); float a=atan(n.x,n.z);
+    float c=length(n.xz)-mix(42.,5.,h)-4.*sin(a+n.y*.15); own=vec2(smax(smax(c,-n.y-240.,6.),n.y-50.,6.)*.75,10); }
+  if(KIND==7){ vec3 a=TUCKED?vec3(236,316,0):vec3(96,236,20), b=TUCKED?vec3(330,150,0):vec3(168,70,20); float st=cap(s,a,mix(a,b,.55)+vec3(-14,0,0),12.); st=smin(st,cap(s,mix(a,b,.55)+vec3(-14,0,0),b,11.),14.); d=smin(d,st,26.);
+    own=vec2(length(s-b)-38.,24); }
+  if(KIND==8){ vec3 q=elfEar(s); float e=cap2(q,vec3(-20,0,0),vec3(128,-30,-10),58.,10.); e=smax(e,abs(q.z)-24.,18.); d=smin(d,e,26.); }
+  if(KIND==9&&!TUCKED){ float t=cap2(p,vec3(-8,256,0),vec3(-66,136,10),50.,13.); t=smin(t,cap2(p,vec3(8,256,0),vec3(-4,150,0),50.,30.),24.); t=smin(t,cap2(p,vec3(-4,150,0),vec3(46,56,0),30.,9.),26.); t=smin(t,cap2(p,vec3(22,256,0),vec3(112,166,0),44.,12.),20.); d=smin(d,t,26.); }
+  return pick(vec2(d,SKIN),own); }
+// Inner ears.
+vec4 bodyDecal(vec3 p){ vec3 s=vec3(abs(p.x),p.yz); float e=0.;
+  if(KIND==1) e=smoothstep(1.,.86,length((s.xy-vec2(256,264))/48.));
+  if(KIND==2) e=smoothstep(1.,.86,length((catEar(s).xy-vec2(-4,6))/vec2(48,104)));
+  if(KIND==3) e=smoothstep(1.,.86,length((bunnyEar(s).xy-vec2(0,10))/vec2(32,146)));
+  if(KIND==6) e=smoothstep(1.,.86,length((uniEar(s).xy-vec2(0,10))/vec2(28,74)));
+  if(KIND==8){ vec2 q=elfEar(s).xy; e=smoothstep(1.,.8,length((q-vec2(42,-7))/vec2(62,24))); }
+  return vec4(1.,.55,.66,e*.85*step(0.,p.z)*smoothstep(4.,20.,headD(p))); }
+`;
+
+// What a part can change: nothing, unless it says otherwise.
+const DEFAULTS = {
+  part: "vec2 part(vec3 p){ return vec2(1e4,0); }",
+  /** Cuts the mouth into the head. */
+  cut: "vec2 cut(vec3 p,vec2 b){ return b; }",
+  /** Flat colour on the skin. */
+  decal: "vec4 decal(vec3 p){ return vec4(0); }",
+};
+
+const LIGHT = /* glsl */ `
+layout(location=1) out vec4 outDetails;
+bool gOn=true;
+vec2 scene(vec3 p){ vec2 b=creature(p); if(!gOn) return b; return pick(cut(p,b),part(p)); }
+vec3 nrm(vec3 p){ vec2 k=vec2(1,-1); float e=.9; return normalize(k.xyy*scene(p+k.xyy*e).x+k.yyx*scene(p+k.yyx*e).x+k.yxy*scene(p+k.yxy*e).x+k.xxx*scene(p+k.xxx*e).x); }
+const vec3 KEY=normalize(vec3(-.45,-.72,.62));
+float occ(vec3 p,vec3 n){ float o=0.,w=1.; for(int i=1;i<=5;i++){ float h=float(i*i)*3.4; o+=w*max(h-scene(p+n*h).x,0.)/h; w*=.72; } return clamp(1.-o*.4,0.,1.); }
+float shd(vec3 p){ float r=1.,t=9.; for(int i=0;i<34;i++){ float h=scene(p+KEY*t).x; r=min(r,.5+.5*h/(.2*t+4.)); if(r<=0.||t>450.) break; t+=clamp(h*.8,6.,40.); } r=clamp(r,0.,1.); return r*r*(3.-2.*r); }
+float studio(vec3 r){ float v=.1+.28*smoothstep(-.6,.9,-r.y); v+=1.1*smoothstep(.72,.93,dot(r,normalize(vec3(-.45,-.62,.62)))); v+=.5*smoothstep(.8,.96,dot(r,normalize(vec3(.85,-.1,.45)))); v+=.22*smoothstep(.75,.95,dot(r,normalize(vec3(-.2,.8,.5)))); return v; }
+vec3 lin(vec3 c){ return pow(c,vec3(2.2)); }
+const vec3 GREY=vec3(.262);
+struct Look { vec3 c; float gloss,pw; bool metal,tint; float shine; };
+Look look(float m,vec3 q){
+  Look k=Look(GREY,.10,22.,false,false,0.); float side=sign(q.x);
+  if(m<1.5) k.tint=true;
+  else if(m<2.5){ k.tint=true; k.c=GREY*.42; }
+  else if(m<3.5){ k.tint=true; k.c=GREY*1.7; }
+  else if(m<10.5){ k.c=lin(vec3(1.,.70,.17)); k.metal=true; }
+  else if(m<11.5){ k.c=lin(vec3(1.,.985,.96)); k.gloss=.3; k.pw=60.; }
+  else if(m<12.5){ k.c=lin(vec3(.13,.11,.18)); k.gloss=.5; k.pw=60.; }
+  else if(m<13.5) k.c=lin(vec3(.24,.21,.31));
+  else if(m<14.5){ k.c=lin(vec3(.45,.75,1.)); k.gloss=.5; k.pw=60.; }
+  else if(m<15.5){ k.c=lin(vec3(.96,.34,.52)); k.gloss=.5; k.pw=60.; }
+  else if(m<16.5){ k.c=lin(vec3(.32,.03,.10)); k.gloss=.05; }
+  else if(m<17.5){ k.c=lin(vec3(1.,.34,.39)); k.gloss=.3; }
+  else if(m<18.5){ k.c=lin(vec3(.16,.12,.26)); k.gloss=.9; k.pw=120.; }
+  else if(m<19.5){ k.c=lin(vec3(.93,.16,.62)); k.gloss=.9; k.pw=90.; }
+  else if(m<21.5){ // eyes: 20 with an iris in the player's colour, 21 all dark
+    k.gloss=.95; k.pw=160.; vec2 g;
+    if(m<20.5){ g=vec2((q.x-side*(EYE.x+1.))*1.1,q.y-EYE.y-2.); float r=length(g);
+      k.c=lin(vec3(1.,.985,.97));
+      if(r<49.){ k.tint=true; k.c=GREY*mix(.35,1.5,smoothstep(-40.,40.,g.y))*(r>44.?.35:1.); }
+#ifdef SLIT
+      if(length(vec2(max(abs(g.x)-0.,0.)*2.7+abs(g.y)*.2,g.y*.92))<34.){ k.tint=false; k.c=vec3(.006); }
+#else
+      if(r<28.){ k.tint=false; k.c=vec3(.006); }
+#endif
+    } else { g=vec2(q.x-side*EYE.x,q.y-EYE.y); k.c=mix(lin(vec3(.05,.03,.10)),lin(vec3(.36,.24,.62)),smoothstep(8.,56.,g.y)*.6); }
+#ifdef STARRY
+    { float a=atan(g.x,-g.y),w=3.14159/5.,mm=mod(a+w,2.*w)-w; vec2 v=length(g)*vec2(cos(mm),abs(sin(mm))); vec2 A=vec2(37,0),B=17.*vec2(cos(w),sin(w)); vec2 e=normalize(vec2(B.y-A.y,A.x-B.x)); if(dot(v-A,e)<0.) k.c=lin(vec3(1.,.82,.25)); }
+#endif
+#ifndef STARRY
+    k.shine=smoothstep(1.,.86,length((g-vec2(-14,-24))/vec2(17,20)));
+#endif
+    k.shine=max(k.shine,.75*smoothstep(1.,.8,length((g-vec2(15,22))/vec2(8,9))));
+  }
+  else if(m<22.5) k.c=lin(vec3(1.,.92,.74));
+  else if(m<23.5){ k.c=lin(vec3(.93,.29,.17)); k.gloss=.3; }
+  else if(m<24.5){ k.c=lin(vec3(1.,.86,.30)); k.gloss=.5; k.pw=60.; k.shine=.12; }
+  else if(m<25.5){ k.c=lin(vec3(.42,.80,.42)); }
+  else if(m<SKIN+.5) k.c=GREY;
+  else k.c=GREY*.5;
+  return k; }
+vec3 lit(vec3 q,vec3 n,Look k){
+  vec3 v=vec3(0,0,1); float ao=occ(q,n), sh=shd(q+n*2.), dif=clamp(dot(n,KEY)*.72+.28,0.,1.); vec3 o,c=k.c;
+  if(k.metal){ float s=studio(reflect(-v,n)); o=mix(c*c*.4,c*1.2,smoothstep(.05,.45,s)); o=mix(o,mix(c,vec3(1),.65),smoothstep(.55,1.3,s)); o*=mix(.5,1.,ao)*mix(.75,1.,sh); }
+  else { o=c*(dif*mix(.2,1.,sh)*1.0+(.20*(.5-.5*n.y)+.23)*ao);
+    vec3 h=normalize(KEY+v); o+=k.gloss*pow(max(dot(n,h),0.),k.pw)*sh; if(k.gloss>.4) o+=.10*studio(reflect(-v,n))*ao;
+    float f=pow(1.-clamp(n.z,0.,1.),2.6); o+=mix(c,vec3(1),.25)*f*ao*(.5*smoothstep(-.4,.8,n.x)+.3*smoothstep(.2,-.9,n.x)); }
+  return clamp(mix(o,vec3(1),k.shine),0.,1.); }
+bool march(vec2 g,out vec3 q,out float m){ float t=0.; vec3 p=vec3(g.x-512.,g.y,470.); vec2 d;
+  for(int i=0;i<220;i++){ d=scene(vec3(p.xy,p.z-t)); if(d.x<.25){ q=vec3(p.xy,p.z-t); m=d.y; return true; } t+=max(d.x*.6,.25); if(t>860.) break; } return false; }
+vec3 gam(vec3 c){ return pow(c,vec3(1./2.2)); }
+void main(){
+  vec2 px=vec2(gl_FragCoord.x,uHeight-gl_FragCoord.y), g=px/uScale+uOrigin; outColour=vec4(0); outDetails=vec4(0);
+  vec3 q; float m; if(!march(g,q,m)) return; bool skin=m>=SKIN;
+  if(uPass==0){ // the creature itself
+    Look k=look(m,q); vec3 n=nrm(q);
+    if(skin){ vec3 c=lit(q,n,k); outColour=vec4(gam(c),1); vec4 e=bodyDecal(q); if(e.a>0.) outDetails=vec4(gam(min(lin(e.rgb)*c.g/GREY.g,1.)),e.a); }
+    else { vec3 c=gam(lit(q,n,k)); outColour=vec4(vec3(dot(c,vec3(.3333))),1); outDetails=vec4(c,1); }
+    return; }
+  if(!skin){ Look k=look(m,q); vec3 c=gam(lit(q,nrm(q),k)); outColour=vec4(vec3(dot(c,vec3(.3333))),1); if(!k.tint||k.shine>.1) outDetails=vec4(c,1); return; }
+  Look k=look(SKIN,q); float a=lit(q,nrm(q),k).g; vec4 e=decal(q);
+  vec3 q0; float m0; gOn=false; if(!march(g,q0,m0)||m0<SKIN) return; float b=lit(q0,nrm(q0),k).g;
+  if(e.a>0.){ outDetails=vec4(gam(min(lin(e.rgb)*b/GREY.g,1.)),e.a); return; }
+  float ga=gam(vec3(a)).g, gb=gam(vec3(b)).g;
+  if(ga<gb-.008) outDetails=vec4(0,0,0,clamp(1.-ga/gb,0.,1.)); else if(ga>gb+.008) outDetails=vec4(1,1,1,clamp((ga-gb)/(1.-gb),0.,1.)*.8);
+}`;
+
+// Parts ----------------------------------------------------------------------------------------
+const part = (body, setup = "") =>
+  `${setup}\nvec2 part(vec3 p){ vec3 s=vec3(abs(p.x),p.yz); ${body} }`;
+
+// Eyes are lenses lying on the head: this is where, and which way the head faces there.
+const EYE_FRAME = `vec3 onEye(vec3 p){ vec3 e=vec3(abs(p.x),p.yz)-vec3(116.,470.,242.6); return vec3(dot(e,vec3(0.9510,0.0000,-0.3092)),dot(e,vec3(0.0569,0.9829,0.1751)),dot(e,vec3(0.3039,-0.1841,0.9347))); }`;
+const EYEBALL = `${EYE_FRAME} float ball(vec3 p){ return ell(onEye(p),vec3(63,69,30)); }`;
+const BUTTON = `${EYE_FRAME} float button(vec3 p){ return ell(onEye(p),vec3(44,58,20)); }`;
+const JOY = `float joy(vec3 p){ vec2 w=vec2(abs(abs(p.x)-EYE.x),p.y-478.); float l=abs(length(w-vec2(0,20))-46.); if(w.y>4.) l=length(vec2(w.x-44.,w.y-4.)); return p.z>0.?length(vec2(l,headD(p)-1.))-9.:1e3; }`;
+const eyes = {
+  button: part("return vec2(button(p),21);", BUTTON),
+  big: part("return vec2(ball(p),20);", EYEBALL),
+  slit: part("return vec2(ball(p),20);", `#define SLIT\n${EYEBALL}`),
+  starry: part("return vec2(button(p),21);", `#define STARRY\n${BUTTON}`),
+  sleepy: part(
+    // Lids, in the creature's own skin, over the top half of the eye.
+    "float b=ball(p); vec3 e=vec3(s.x-EYE.x,p.y-EYE.y,0); float lid=smax(b-6.,e.y+6.-e.x*.10,5.); return pick(vec2(b,20),vec2(lid,SKIN));",
+    EYEBALL,
+  ),
+  joy: part("return vec2(joy(p),12);", JOY),
+  wink: part("return p.x>0.?vec2(joy(p),12):vec2(button(p),21);", `${JOY}\n${BUTTON}`),
+};
+
+const brow = (thick, long, curve, tilt) =>
+  part(
+    `vec2 b=vec2(s.x-122.,p.y-346.); b.y-=b.x*b.x*${curve}; b.y+=b.x*(${tilt}); float l=length(vec2(max(abs(b.x)-${long},0.),b.y))-${thick}; return p.z>0.?vec2(smax(abs(headD(p)-2.)-6.,l,5.),1):vec2(1e4,0);`,
+  );
+const brows = {
+  soft: brow("7.5", "26.", ".008", "0."),
+  bold: brow("13.", "34.", ".005", "0."),
+  brave: brow("10.", "34.", ".002", ".30"),
+  worried: brow("8.", "28.", ".006", "-.34"),
+  raised: part(
+    `vec2 b=vec2(s.x-122.,p.y-(p.x>0.?322.:356.)); b.y-=b.x*b.x*(p.x>0.?.009:.003); float l=length(vec2(max(abs(b.x)-28.,0.),b.y))-8.5; return p.z>0.?vec2(smax(abs(headD(p)-2.)-6.,l,5.),1):vec2(1e4,0);`,
+  ),
+};
+
+/**
+ * An open mouth: `shape` is its outline on the face (less than 0 inside), `teeth` the outline of
+ * its teeth, `tongue` where the tongue's middle is.
+ */
+const openMouth = (shape, { teeth, tongue } = {}) => `
+float shape(vec2 p){ ${shape} }
+vec2 cut(vec3 p,vec2 b){ if(p.z<0.) return b; float h=headD(p), m=shape(p.xy), c=max(m,-(h+64.)); return vec2(smax(b.x,-c,9.),(m<3.&&h<-5.)?16.:b.y); }
+vec2 part(vec3 p){ if(p.z<0.) return vec2(1e4,0); float h=headD(p), m=shape(p.xy); vec2 r=vec2(1e4,0);
+  ${tongue ? `r=pick(r,vec2(smax(ell(p-vec3(${tongue},190),vec3(62,44,50)),max(m+3.,h+20.),8.),17));` : ""}
+  ${teeth ? `r=pick(r,vec2(smax(abs(h+17.)-9.,max(m+1.,${teeth}),6.),11));` : ""}
+  return r; }`;
+const smileShape = (half, depth, curve = ".0021") =>
+  `float u=p.x/${half}, bot=596.+${depth}*sqrt(max(0.,1.-u*u))-20.*u*u, top=598.-p.x*p.x*${curve}; return max(max(top-p.y,(p.y-bot)*.75),abs(p.x)-${half});`;
+const TOP = "(598.-p.x*p.x*.0021)";
+/** A closed mouth: a groove along `line`, the distance to it on the face. */
+const shutMouth = (line, extra = "return vec2(1e4,0);") => `
+float line(vec2 p){ float ax=abs(p.x); ${line} }
+vec2 cut(vec3 p,vec2 b){ if(p.z<0.) return b; float h=headD(p), l=line(p.xy); return vec2(smax(b.x,-(length(vec2(l,h*.7))-7.),5.),(l<7.5&&h<1.&&h>-20.)?16.:b.y); }
+vec2 part(vec3 p){ ${extra} }`;
+const ARC =
+  "float R=92.; vec2 q=p-vec2(0,540); float a=atan(q.x,q.y); float w=.72; return abs(a)<w?abs(length(q)-R):length(vec2(ax,p.y)-vec2(sin(w)*R,540.+cos(w)*R));";
+const mouths = {
+  grin: openMouth(smileShape("112.", "104."), { teeth: `p.y-${TOP}-26.`, tongue: "0,694" }),
+  smile: shutMouth(ARC),
+  cheer: openMouth(smileShape("88.", "92."), { teeth: `p.y-${TOP}-22.`, tongue: "0,686" }),
+  gappy: openMouth(smileShape("98.", "84."), {
+    teeth: "max(abs(abs(p.x)-52.)-17.,p.y-628.)",
+    tongue: "0,686",
+  }),
+  fangs: openMouth(smileShape("104.", "80."), {
+    teeth: `(p.y-${TOP}-14.-40.*max(0.,1.-abs(abs(p.x)-62.)/19.))*.5`,
+    tongue: "0,684",
+  }),
+  cheese: openMouth(
+    "float y=p.y-(618.-p.x*p.x*.0024); return length(max(vec2(abs(p.x)-78.,abs(y)-10.),0.))-22.;",
+    { teeth: "-min(abs(p.x),abs(abs(p.x)-44.))+2.2" },
+  ),
+  smirk: openMouth(
+    "vec2 q=p-vec2(14,612); q=rot(-.12)*q; return max(length(q*vec2(1.,1.25)+vec2(0,14))-66.,-(q.y-(-4.-q.x*q.x*.0016)));",
+    { teeth: "p.y-(616.-p.x*.12)", tongue: "14,676" },
+  ),
+  wow: openMouth("vec2 q=p-vec2(0,616); return length(q*vec2(1.,.9))-36.;", { tongue: "0,664" }),
+  kitty: shutMouth(
+    "float c=abs(length(vec2(ax-26.,p.y-588.))-27.); return p.y>588.?c:length(vec2(abs(ax-26.)-27.,p.y-588.));",
+    "return vec2(ell(p-vec3(0,556,262),vec3(24,17,16)),15);",
+  ),
+  cheeky: shutMouth(
+    ARC,
+    "vec3 q=p-vec3(26,646,246); q.xy=rot(.14)*q.xy; float t=ell(q,vec3(30,40,17)); t=smax(t,-(length(vec2(q.x,q.z-20.))-5.),5.); t=smax(t,622.-p.y,4.); return vec2(t,17);",
+  ),
+  hmm: shutMouth("float x=clamp(p.x,-46.,46.); return length(p-vec2(x,606.-x*.16+5.*sin(x*.09)));"),
+};
+
+const decal = (body) =>
+  `vec4 decal(vec3 p){ vec3 s=vec3(abs(p.x),p.yz); if(p.z<0.) return vec4(0); ${body} }`;
+const STAR = `float star(vec2 v,float r,float turn){ float a=atan(v.x,-v.y)+turn,k=3.14159/5.,m=mod(a+k,2.*k)-k; vec2 w=length(v)*vec2(cos(m),abs(sin(m))); vec2 A=vec2(r,0),B=r*.48*vec2(cos(k),sin(k)); return dot(w-A,normalize(vec2(B.y-A.y,A.x-B.x))); }`;
+const cheeks = {
+  blush: decal(
+    "float b=exp(-pow(length((s.xy-vec2(206,566))/vec2(44,30)),2.)*1.1)*step(p.y,720.); return vec4(1.,.36,.55,b>.02?b*.75:0.);",
+  ),
+  freckles: decal(
+    "vec2 f=vec2(abs(s.x-198.),p.y-562.); float d=min(length(f-vec2(0,-10))-6.,min(length(f-vec2(25,6))-6.,length(f-vec2(5,18))-5.)); return vec4(.12,.03,.10,.5*smoothstep(1.,-1.,d));",
+  ),
+  stars: `${STAR}\n${decal("float d=star(s.xy-vec2(206,566),27.,.2); return vec4(1.,.80,.25,smoothstep(1.,-1.,d));")}`,
+};
+
+const patterns = {
+  belly: decal(
+    "float f=smoothstep(1.,.9,length((p.xy-vec2(0,628))/vec2(196,118))), b=smoothstep(1.,.92,length((p.xy-vec2(0,1010))/vec2(124,190))); return vec4(1.,.97,.93,.42*max(f*step(p.y,745.),b*step(745.,p.y)));",
+  ),
+  spots: decal(
+    `float d=1e3; ${[
+      [-168, 318, 34],
+      [-96, 262, 20],
+      [186, 330, 26],
+      [118, 270, 36],
+      [-244, 440, 20],
+      [252, 446, 24],
+      [-108, 900, 26],
+      [96, 960, 32],
+      [-60, 990, 22],
+    ]
+      .map(([x, y, r]) => `d=min(d,length(p.xy-vec2(${x},${y}))-${r}.);`)
+      .join(" ")} return vec4(.10,.02,.22,.26*smoothstep(1.,-1.,d));`,
+  ),
+  stripes: decal(
+    "float d=1e3; for(int i=0;i<3;i++){ float k=float(i)-1.; float x=k*62.; d=min(d,abs(p.x-x-k*(p.y-250.)*.12)-15.*smoothstep(322.-abs(k)*18.,230.,p.y)); if(p.y>330.) d=1e3; } vec2 c=vec2(s.x-286.,p.y); d=min(d,max(abs(abs(c.y-500.+c.x*.3)-26.)-9.*smoothstep(-64.,10.,c.x),-c.x-64.)); if(p.y>720.) d=max(abs(mod(p.y-(s.x*.25),64.)-32.)-11.*smoothstep(40.,130.,s.x),40.-s.x); return vec4(.10,.02,.22,.30*smoothstep(1.,-1.,d));",
+  ),
+  moon: decal(
+    "vec2 q=p.xy-vec2(0,300); float d=max(length(q)-34.,-(length(q-vec2(15,-8))-29.)); return vec4(1.,.86,.40,.95*smoothstep(1.,-1.,d));",
+  ),
+};
+
+/** Arms of glasses, back along the head. */
+const arms = (mat, x = "206.") =>
+  `r=pick(r,vec2(cap(s,vec3(${x},462,236),vec3(308,452,70),6.),${mat}));`;
+const FRAME = "vec3 q=vec3(s.x-EYE.x,p.y-EYE.y,p.z-284.+(s.x-60.)*.34);";
+const BRIDGE = (mat) =>
+  `vec3 bb=vec3(s.x,p.y-462.,p.z-300.); if(bb.y<4.) r=pick(r,vec2(length(vec2(length(bb.xy)-28.,bb.z))-7.,${mat}));`;
+const glasses = {
+  round: part(
+    `vec2 r; ${FRAME} r=vec2(torusZ(q,90.,8.)*.9,10); ${BRIDGE("10")} ${arms("10")} return r;`,
+  ),
+  square: part(
+    `vec2 r; ${FRAME} vec2 b=abs(q.xy)-vec2(58,44); float f=abs(length(max(b,0.))+min(max(b.x,b.y),0.)-32.); r=vec2(length(vec2(max(f-6.,0.),max(abs(q.z)-7.,0.)))-5.,12); ${BRIDGE("12")} ${arms("12")} return r;`,
+  ),
+  shades: part(
+    `vec2 r; ${FRAME} vec2 b=abs(q.xy+vec2(0,-2))-vec2(56,34); float f=length(max(b,0.))+min(max(b.x,b.y),0.)-38.; r=vec2(smax(f,abs(q.z)-10.,8.)*.9,18); ${BRIDGE("12")} ${arms("12")} return r;`,
+  ),
+  hearts: part(
+    `vec2 r; ${FRAME} vec2 v=vec2(abs(q.x),-(q.y-14.)); v=v/134.+vec2(0,.50); float f=(v.x+v.y>1.?length(v-vec2(.25,.75))-.35355:min(length(v-vec2(0,1)),length(v-.5*max(v.x+v.y,0.)))*sign(v.x-v.y))*134.; r=vec2(smax(abs(f-2.)-10.,abs(q.z)-9.,8.)*.85,15); ${BRIDGE("15")} ${arms("15")} return r;`,
+  ),
+  monocle: part(
+    `vec2 r; vec3 q=vec3(p.x-EYE.x,p.y-EYE.y,p.z-284.+(p.x-60.)*.34); r=vec2(torusZ(q,88.,9.)*.9,10); float y=clamp((p.y-540.)/200.,0.,1.); vec3 c=vec3(p.x-(190.+66.*sin(y*3.14159*.6)),p.y,p.z-mix(236.,120.,y)); if(p.y>535.&&p.y<742.){ float bead=length(vec3(c.x,mod(p.y,17.)-8.5,c.z))-7.; r=pick(r,vec2(bead*.7,10)); } return r;`,
+  ),
+};
+
+const CLASP =
+  "r=pick(r,vec2(ell(p-vec3(0,868,166),vec3(31,31,18)),10)); r=pick(r,vec2(ell(p-vec3(0,868,180),vec3(18,18,13)),19));";
+const DRAPE = `float drape(vec3 p){ float c=smin(ell(p-vec3(0,1040,-30),vec3(352,262,190)),ell(p-vec3(0,842,-20),vec3(214,56,170)),46.); return c+5.*sin(atan(p.x,p.z+30.)*17.)*smoothstep(860.,980.,p.y); }`;
+const CAPE = `float c=drape(p), gap=(26.+max(0.,p.y-862.)*.72)-s.x; c=smax(c,p.z>0.?gap*.8:-1e3,14.); vec2 r=vec2(c,1); if(p.z>0.) r=pick(r,vec2(length(vec2(max(c,-2.),gap*.8))-9.,10)); ${CLASP}`;
+const outfits = {
+  cape: part(`${CAPE} return r;`, DRAPE),
+  // A cape with a tall collar standing up behind the head.
+  collar: part(
+    `${CAPE} float y=clamp((860.-p.y)/250.,0.,1.); float rad=length((p.xz-vec2(0,-20))*vec2(1.,1.15)); float w=abs(rad-(196.+190.*y*y+20.*y))-9.; float a=atan(s.x,p.z+20.); float tip=628.+max(0.,a-1.75)*150.+max(0.,1.75-a)*210.; float k=smax(w*.62,max(tip-p.y,p.y-880.)*.8,8.); r=pick(r,vec2(k,rad<196.+190.*y*y+20.*y?2.:1.)); return r;`,
+    DRAPE,
+  ),
+  robe: part(
+    `float c=min(drape(p),torso(p)-16.); c=smax(c,812.-p.y,8.); vec2 r=vec2(c,1); if(p.z>0.){ float x=abs(p.x)-13.; float v=max(x,845.-p.y); r=pick(r,vec2(smax(abs(c)-5.,v,4.),10));
+    float d=star(vec2(s.x-116.,p.y-944.),30.,.3); d=min(d,star(vec2(s.x-204.,p.y-1000.),20.,.9)); d=min(d,star(vec2(s.x-72.,p.y-1006.),17.,.1)); r=pick(r,vec2(smax(abs(c)-5.,d,4.),10)); }
+    float t=length(vec2(length(p.xz*vec2(1.,1.12)-vec2(0,-12))-150.,(p.y-826.-p.z*.10)*.72))-25.; r=pick(r,vec2(t,2)); return r;`,
+    `${DRAPE}\n${STAR}`,
+  ),
+  scarf: part(
+    `float a=atan(p.x,p.z+12.); float R=length((p.xz+vec2(0,12))*vec2(1.,1.1)); float t=length(vec2(R-150.,(p.y-812.-p.z*.12)*.66))-40.; t-=3.*sin(p.y*.10+a*3.); float band=step(.5,fract(a*2.23+.2)); vec2 r=vec2(t*.85,band>.5?1.:11.);
+    vec3 q=p-vec3(92,930,168); q.xy=rot(-.10)*q.xy; q.z+=(q.y+60.)*-.02; float e=box(q,vec3(48,104,17),15.); float fr=q.y>84.?abs(mod(q.x+6.,12.)-6.)-4.:-1e3; e=max(e,fr); r=pick(r,vec2(e,step(.5,fract(q.y/70.))>.5?1.:11.)); return r;`,
+  ),
+  bowtie: part(
+    `vec3 q=p-vec3(0,812,164); float ax=abs(q.x); float w=ell(vec3(ax-72.,q.y,q.z),vec3(70,28.+ax*.34,28.)); w-=3.*sin(atan(q.y,ax+6.)*13.)*smoothstep(0.,40.,ax); vec2 r=vec2(w*.9,1); return pick(r,vec2(ell(q-vec3(0,0,10),vec3(26,30,26)),2));`,
+  ),
+};
+
+const hats = {
+  wizard: part(
+    `vec3 q=p-vec3(0,262,-14); q.yz=rot(-.16)*q.yz; q.xy=rot(.07)*q.xy;
+  float brim=smax(length(q.xz*vec2(1.,1.08))-(338.+10.*sin(atan(q.x,q.z)*3.)),abs(q.y+q.x*q.x*.00022-14.*sin(atan(q.z,q.x)*2.+.6))-13.,12.);
+  float h=clamp(-q.y/400.,0.,1.); vec3 c=q; c.x-=150.*h*h*h; c.x+=16.*sin(h*8.);
+  float r=mix(232.,16.,pow(h,.78)); float cone=(length(c.xz*vec2(1.,1.05))-r-7.*sin(h*26.)*smoothstep(.1,.5,h))*.72; cone=smax(cone,q.y-6.,10.); cone=smax(cone,-q.y-404.,20.);
+  vec2 res=vec2(smin(brim,cone,34.)-3.*noise(q*.02),1);
+  res=pick(res,vec2((length(vec2(max(abs(cone)-6.,0.),max(abs(q.y+46.)-24.,0.)))-7.)*.8,2));
+  vec2 b=q.xy-vec2(0,-46); if(q.z>0.){ res=pick(res,vec2(max(abs(max(abs(b.x)-34.,abs(b.y)-32.))-7.,abs(q.z-r*.98-10.)-14.)-2.,10));
+    float d=min(min(star(q.xy-vec2(-96,-138),30.,0.),star(q.xy-vec2(74,-176),24.,.35)),min(star(q.xy-vec2(-6,-246),20.,.7),star(q.xy-vec2(-150,-84),15.,1.))); res=pick(res,vec2(smax(abs(cone)-5.,d,4.),10)); }
+  return res;`,
+    STAR,
+  ),
+  crown: part(
+    `p.y-=70.+p.z*.12; float a=atan(p.x,p.z), rad=length(p.xz), fl=206.+(150.-p.y)*.2, n=2.5, k=mod(a*n/3.14159+.5,1.)-.5;
+  float topY=106.-100.*pow(1.-abs(k)*2.,1.1); vec2 r=vec2(smax(abs(rad-fl)-12.,max(p.y-188.,(topY-p.y)*.6),10.),10);
+  float at=floor(a*n/3.14159+.5)*3.14159/n; r=pick(r,vec2(length(p-vec3(sin(at)*(fl+2.),-8.,cos(at)*(fl+2.)))-25.,10));
+  r=pick(r,vec2(length(vec2(rad-fl-6.,p.y-184.))-15.,10));
+  vec3 j=p-vec3(sin(at)*(fl+10.),112.,cos(at)*(fl+10.)); return pick(r,vec2((abs(j.x)*.8+abs(j.y)*.62+abs(j.z))-22.,19));`,
+  ),
+  fila: part(
+    `float lean=smoothstep(250.,40.,p.y); vec3 q=p; q.x-=64.*lean*lean; q.y+=q.x*.10*lean; float w=mix(258.,206.,smoothstep(290.,60.,p.y));
+  float d=smax(length(q.xz*vec2(1.,1.06))-w,abs(q.y-168.)-128.,54.); d=smin(d,ell(p-vec3(168,124,30),vec3(112,64,112)),54.); d-=5.*sin(q.y*.05+q.x*.03)*smoothstep(240.,120.,p.y);
+  vec2 r=vec2(d,1); float y=p.y-262.+p.z*.03, a=atan(p.x,p.z); float zig=abs(mod(a*9.,2.)-1.)*26.-13.; r=pick(r,vec2(length(vec2(d,(y-zig)*.62))-4.5,10)); r=pick(r,vec2(length(vec2(d,y-28.))-5.,10)); return r;`,
+  ),
+  beanie: part(
+    `float a=atan(p.x,p.z); float sh=ell(p-vec3(0,430,-4),vec3(296,270,250)); sh=smin(sh,ell(p-vec3(0,190,-10),vec3(120,60,100)),70.); sh-=4.*abs(sin(a*15.))*smoothstep(60.,190.,p.y);
+  float dome=smax(sh,p.y-300.,10.); float y=p.y-296.+p.z*.03; float cuff=smax(abs(headD(p)-8.)-14.,abs(y)-38.,16.)-3.4*abs(sin(a*21.)); vec2 r=pick(vec2(dome*.85,1),vec2(cuff*.85,1));
+  vec3 q=p-vec3(0,104,-10); float pom=length(q)-52.-9.*noise(p*.11); return pick(r,vec2(pom*.8,11));`,
+  ),
+  party: part(
+    `vec3 q=p-vec3(0,250,0); q.xy=rot(-.12)*q.xy; float h=clamp(-q.y/270.,0.,1.); float c=(length(q.xz)-mix(126.,8.,h))*.85; c=smax(c,max(q.y-4.,-q.y-270.),6.); float st=step(.5,fract(q.y/92.+atan(q.x,q.z)*.318)); vec2 r=vec2(c,st>.5?1.:11.);
+  r=pick(r,vec2(length(q-vec3(0,-276,0))-34.-7.*noise(p*.13),24)); float ru=length(vec2(length(q.xz)-128.-6.*sin(atan(q.x,q.z)*22.),(q.y-2.)))-15.; return pick(r,vec2(ru*.7,24));`,
+  ),
+  headphones: part(
+    `vec2 q=(p.xy-vec2(0,452))/vec2(338,300); float ring=(length(q)-1.)*318.; vec2 r=vec2(smax(max(abs(ring)-15.,abs(p.z)-32.),p.y-440.,10.)-4.,1); vec3 c=s-vec3(322,508,10); c.xz=rot(.55)*c.xz;
+  r=pick(r,vec2(smax(length(c.yz)-88.,abs(c.x-2.)-34.,20.),12)); r=pick(r,vec2(length(vec2(length(c.yz)-66.,c.x-40.))-9.,10)); return pick(r,vec2(smax(length(c.yz)-48.,abs(c.x-40.)-8.,6.),1));`,
+  ),
+  bow: part(
+    `vec3 q=p-vec3(150,236,150); q.xy=rot(-.3)*q.xy; q.yz=rot(.3)*q.yz; float ax=abs(q.x); float w=ell(vec3(ax-74.,q.y,q.z),vec3(72,30.+ax*.36,34.)); w-=3.*sin(atan(q.y,ax+6.)*13.)*smoothstep(0.,40.,ax); vec2 r=vec2(w*.9,1); return pick(r,vec2(ell(q-vec3(0,0,14),vec3(27,32,28)),2));`,
+  ),
+  flowers: part(
+    `vec2 r=vec2(1e4,0); for(int i=0;i<7;i++){ float a=(float(i)-3.)*.42; vec3 c=vec3(sin(a)*232.,262.-cos(a)*16.+abs(a)*18.,cos(a)*176.); vec3 q=p-c; q.xz=rot(a)*q.xz; q.yz=rot(.45)*q.yz; float t=atan(q.x,q.y); float big=mod(float(i),2.)<.5?1.:.74; float pet=length(q.xy)-(36.+13.*cos(t*5.))*big; r=pick(r,vec2(smax(pet,abs(q.z-6.)-9.,9.)*.7,mod(float(i),2.)<.5?1.:11.)); r=pick(r,vec2(length(q-vec3(0,0,16))-14.*big,24)); vec3 l=q-vec3(44,16,-10); r=pick(r,vec2(ell(l,vec3(34,15,8)),25)); } return r;`,
+  ),
+};
+
+// What some kinds have on top goes away, or to the sides, under hats that cover the head.
+const TUCKS = ["dragon", "unicorn", "martian", "ember"];
+const COVERS = ["wizard", "fila", "beanie", "party"];
+
+// The files to make ------------------------------------------------------------------------------
+const program = (kind, glsl, tucked = false) =>
+  [
+    COMMON,
+    `const bool TUCKED=${tucked};`,
+    `#define KIND ${KINDS[kind]}`,
+    BODY,
+    glsl,
+    ...Object.entries(DEFAULTS)
+      .filter(([name]) => !glsl.includes(` ${name}(vec3`))
+      .map(([, code]) => code),
+    LIGHT,
+  ].join("\n");
+
+const FACE = { top: 290, bottom: 760, left: 180, right: 844 };
+/** What the player can colour has a grey `front`; the rest is all `details`. */
+const COLOURED = ["front", "details"];
+const PLAIN = ["details"];
+const all = (folder, set, area, filesOf) =>
+  Object.entries(set).map(([id, glsl]) => ({
+    out: `${folder}/${id}`,
+    glsl: program("whizzy", glsl),
+    pass: 1,
+    area,
+    files: filesOf(id),
+  }));
+
+/** `area` is the part of the grid to look at; the rest of the picture is empty. */
+export const CREATURE_PARTS = [
+  ...Object.keys(KINDS).map((kind) => ({
+    out: `kind/${kind}`,
+    glsl: program(kind, ""),
+    pass: 0,
+    files: COLOURED,
+  })),
+  ...TUCKS.map((kind) => ({
+    out: `kind/${kind}-tucked`,
+    glsl: program(kind, "", true),
+    pass: 0,
+    files: COLOURED,
+  })),
+  ...all("pattern", patterns, undefined, () => PLAIN),
+  ...all("cheeks", cheeks, FACE, () => PLAIN),
+  ...all("mouth", mouths, FACE, () => PLAIN),
+  ...all("eyes", eyes, FACE, (id) => (["big", "slit", "sleepy"].includes(id) ? COLOURED : PLAIN)),
+  ...all("brows", brows, FACE, () => COLOURED),
+  ...all("glasses", glasses, { top: 290, bottom: 860, left: 180, right: 844 }, () => PLAIN),
+  ...all("outfit", outfits, { top: 560, bottom: 1010, left: -88, right: 1112 }, () => COLOURED),
+  // Hats are made for each kind, with its ears or horns coming through.
+  ...Object.entries(hats).flatMap(([id, glsl]) =>
+    Object.keys(KINDS).map((kind) => ({
+      out: `hat/${id}/${kind}`,
+      glsl: program(kind, glsl, COVERS.includes(id)),
+      pass: 1,
+      area: { top: -190, bottom: 680, left: 40, right: 984 },
+      files: id === "crown" ? PLAIN : COLOURED,
+    })),
+  ),
+];
+
+/** Makes a part's files, each a canvas. An empty one is null. */
+export function shootPart({ glsl, pass, area, files }, { pixels = PIXELS, sharp = 2 } = {}) {
+  const size = pixels * sharp;
+  const gl = new OffscreenCanvas(1, 1).getContext("webgl2");
+  const compile = (type, source) => {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS))
+      throw new Error(gl.getShaderInfoLog(shader));
+    return shader;
+  };
+  const prog = gl.createProgram();
+  gl.attachShader(
+    prog,
+    compile(gl.VERTEX_SHADER, "#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0,1);}"),
+  );
+  const source = glsl.replace("out vec4 outColour;", "layout(location=0) out vec4 outColour;");
+  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, source));
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+  gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const at = gl.getAttribLocation(prog, "a");
+  gl.enableVertexAttribArray(at);
+  gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
+  const uniform = (name) => gl.getUniformLocation(prog, name);
+  gl.uniform2f(uniform("uOrigin"), WINDOW.x, WINDOW.y);
+  gl.uniform1f(uniform("uScale"), size / WINDOW.size);
+  gl.uniform1f(uniform("uHeight"), size);
+  gl.uniform1i(uniform("uPass"), pass);
+
+  gl.bindFramebuffer(gl.FRAMEBUFFER, gl.createFramebuffer());
+  const targets = [gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1];
+  for (const target of targets) {
+    const store = gl.createRenderbuffer();
+    gl.bindRenderbuffer(gl.RENDERBUFFER, store);
+    gl.renderbufferStorage(gl.RENDERBUFFER, gl.RGBA8, size, size);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, target, gl.RENDERBUFFER, store);
+  }
+  gl.drawBuffers(targets);
+  gl.viewport(0, 0, size, size);
+  gl.clearColor(0, 0, 0, 0);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.enable(gl.SCISSOR_TEST);
+  const px = (v, from) => Math.round(((v - from) / WINDOW.size) * size);
+  const box = area
+    ? {
+        left: Math.max(0, px(area.left, WINDOW.x)),
+        right: Math.min(size, px(area.right, WINDOW.x)),
+        top: Math.max(0, px(area.top, WINDOW.y)),
+        bottom: Math.min(size, px(area.bottom, WINDOW.y)),
+      }
+    : { left: 0, right: size, top: 0, bottom: size };
+  for (let y = box.top; y < box.bottom; y += 64) {
+    const h = Math.min(64, box.bottom - y);
+    gl.scissor(box.left, size - y - h, box.right - box.left, h);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.finish();
+  }
+  const made = {};
+  ["front", "details"].forEach((name, i) => {
+    if (!files.includes(name)) return;
+    const data = new Uint8ClampedArray(size * size * 4);
+    gl.readBuffer(targets[i]);
+    gl.readPixels(0, 0, size, size, gl.RGBA, gl.UNSIGNED_BYTE, data);
+    const full = new OffscreenCanvas(size, size);
+    full.getContext("2d").putImageData(new ImageData(data, size, size), 0, 0);
+    const canvas = new OffscreenCanvas(pixels, pixels);
+    const ctx = canvas.getContext("2d");
+    ctx.imageSmoothingQuality = "high";
+    // WebGL's rows run upwards.
+    ctx.translate(0, pixels);
+    ctx.scale(1, -1);
+    ctx.drawImage(full, 0, 0, pixels, pixels);
+    made[name] = canvas;
+  });
+  gl.getExtension("WEBGL_lose_context")?.loseContext();
+  return made;
+}

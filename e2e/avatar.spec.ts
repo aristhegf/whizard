@@ -16,12 +16,12 @@ function playerRow(page: Page, nickname: string) {
     .filter({ hasText: nickname });
 }
 
-/** Picks a skin tone and a background in the creator, and saves. */
+/** Picks a creature colour and a background in the creator, and saves. */
 async function makeAvatar(page: Page) {
   await expect(page.getByRole("heading", { name: "Build your Whizard" })).toBeVisible();
   await page
-    .getByRole("radiogroup", { name: "Skin tone" })
-    .getByRole("radio", { name: "Tone 2" })
+    .getByRole("radiogroup", { name: "Creature colour" })
+    .getByRole("radio", { name: "Teal" })
     .click();
   await page.getByRole("tab", { name: "Colour", exact: true }).click();
   await page
@@ -31,7 +31,7 @@ async function makeAvatar(page: Page) {
   // The preview draws the avatar with both.
   await expect(page.getByRole("img", { name: "Your avatar" })).toHaveAttribute(
     "data-avatar",
-    /^w1\.classic\.1\..*\.1\.front\.happy\./,
+    /^w2\.[a-z]+\.7\..*\.1$/,
   );
   await page.getByRole("button", { name: "Save my Whizard" }).click();
 }
@@ -45,11 +45,11 @@ test("a guest's own avatar goes into the room, and friends see it", async ({ bro
 
   // Making your own starts from the ready-made avatar that's picked.
   await expect(host.getByLabel("Choose a nickname")).toBeVisible();
-  await host.getByRole("radio", { name: "Avatar 9" }).click();
+  await host.getByRole("radio", { name: "Avatar 4", exact: true }).click();
   await host.getByRole("button", { name: "Make your own avatar" }).click();
   await expect(host.getByRole("img", { name: "Your avatar" })).toHaveAttribute(
     "data-avatar",
-    /\.cap\..*\.varsity\./,
+    /^w2\.cat\..*\.round\..*\.robe\./,
   );
   await makeAvatar(host);
 

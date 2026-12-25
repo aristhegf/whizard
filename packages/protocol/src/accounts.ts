@@ -49,11 +49,33 @@ export const AVATAR_IDS = [
 export type AvatarId = (typeof AVATAR_IDS)[number];
 
 /**
- * The parts of an avatar made in the avatar creator, in the order its code lists them. A code is
- * "w1" and then one short id per part, joined with dots: "w1.round.4.afro.0…". New parts are only
- * ever added to the end, so older codes stay valid and simply leave the new parts at their default.
- * The server only checks the shape; the web app knows the parts, and draws anything it doesn't
- * know as the default.
+ * The parts of a Whizard creature made in the avatar creator, in the order its code lists them. A
+ * code is "w2" and then one short id per part, joined with dots: "w2.cat.2.stripes.big…". New parts
+ * are only ever added to the end, so older codes stay valid and simply leave the new parts at their
+ * default. The server only checks the shape; the web app knows the parts, and draws anything it
+ * doesn't know as the default.
+ */
+export const CREATURE_FIELDS = [
+  "kind",
+  "colour",
+  "pattern",
+  "cheeks",
+  "eyes",
+  "eyeColour",
+  "brows",
+  "mouth",
+  "glasses",
+  "hat",
+  "hatColour",
+  "outfit",
+  "outfitColour",
+  "background",
+] as const;
+export type CreatureField = (typeof CREATURE_FIELDS)[number];
+
+/**
+ * The parts of a human avatar, from before the creatures. Its code starts with "w1". They can't be
+ * made any more, but people who made one keep it.
  */
 export const AVATAR_FIELDS = [
   "face",
@@ -89,10 +111,12 @@ const PART_ID_MAX_LENGTH = 16;
 const MAX_AVATAR_PARTS = 32;
 export const CUSTOM_AVATAR_MAX_LENGTH = 2 + MAX_AVATAR_PARTS * (PART_ID_MAX_LENGTH + 1);
 const CUSTOM_AVATAR_PATTERN = new RegExp(
-  `^w1(\\.[a-z0-9-]{1,${PART_ID_MAX_LENGTH}}){1,${MAX_AVATAR_PARTS}}$`,
+  `^w[12](\\.[a-z0-9-]{1,${PART_ID_MAX_LENGTH}}){1,${MAX_AVATAR_PARTS}}$`,
 );
 
-export type CustomAvatar = `w1.${string}`;
+export type HumanAvatar = `w1.${string}`;
+export type CreatureAvatar = `w2.${string}`;
+export type CustomAvatar = HumanAvatar | CreatureAvatar;
 /** One of the built-in pictures, or an avatar from the avatar creator. */
 export type Avatar = AvatarId | CustomAvatar;
 
@@ -102,6 +126,10 @@ export function isCustomAvatar(value: unknown): value is CustomAvatar {
     value.length <= CUSTOM_AVATAR_MAX_LENGTH &&
     CUSTOM_AVATAR_PATTERN.test(value)
   );
+}
+
+export function isCreatureAvatar(value: unknown): value is CreatureAvatar {
+  return isCustomAvatar(value) && value.startsWith("w2.");
 }
 
 export function isAvatarValue(value: unknown): value is Avatar {

@@ -2,9 +2,12 @@ import {
   AVATAR_FIELDS,
   isCustomAvatar,
   type AvatarField,
-  type CustomAvatar,
+  type HumanAvatar,
 } from "@whizard/protocol";
-import { FIELD_SOURCES, hasPose, NONE, PALETTES, PARTS, poseOf, POSES } from "./parts";
+import { FIELD_SOURCES, NONE, PALETTES, PARTS } from "./parts";
+
+// The codes of human avatars, from before the creatures (creature.ts). They're still drawn for
+// people who made one, but the creator doesn't make them any more.
 
 /** A made-up avatar: one option or colour id for each of its parts. */
 export type AvatarParts = Record<AvatarField, string>;
@@ -48,7 +51,7 @@ function known(field: AvatarField, id: string): boolean {
   return choicesOf(field).some((item) => item.id === id);
 }
 
-export function encodeAvatar(parts: AvatarParts): CustomAvatar {
+export function encodeAvatar(parts: AvatarParts): HumanAvatar {
   return `w1.${AVATAR_FIELDS.map((field) => parts[field]).join(".")}`;
 }
 
@@ -61,44 +64,5 @@ export function decodeAvatar(code: string): AvatarParts {
     const id = ids[i];
     if (id !== undefined && known(field, id)) parts[field] = id;
   });
-  return parts;
-}
-
-/** How often a random avatar gets each optional extra. */
-const EXTRA_CHANCE: Partial<Record<AvatarField, number>> = {
-  lashes: 0.75,
-  facialHair: 0.2,
-  glasses: 0.3,
-  earrings: 0.3,
-  headwear: 0.25,
-  jacket: 0.3,
-  headAccessory: 0.15,
-  faceAccessory: 0.15,
-  neckAccessory: 0.15,
-};
-
-export function randomParts(random: () => number = Math.random): AvatarParts {
-  const pick = <T>(list: readonly T[]) => list[Math.floor(random() * list.length)]!;
-  const parts = { ...DEFAULT_PARTS, pose: pick(POSES).id };
-  const pose = poseOf(parts.pose);
-  for (const field of AVATAR_FIELDS) {
-    const source = FIELD_SOURCES[field];
-    // The player doesn't pick an expression; the game pulls faces for its reactions.
-    if (field === "pose" || field === "expression") continue;
-    if (!("category" in source)) {
-      parts[field] = pick(choicesOf(field)).id;
-      continue;
-    }
-    // Only parts drawn for the pose.
-    const options = PARTS[source.category].filter((o) => hasPose(o, pose));
-    const chance = EXTRA_CHANCE[field];
-    const hasNone = options.some((o) => o.id === NONE);
-    if (chance !== undefined && hasNone) {
-      const extras = options.filter((o) => o.id !== NONE);
-      parts[field] = extras.length > 0 && random() < chance ? pick(extras).id : NONE;
-    } else {
-      parts[field] = pick(options).id;
-    }
-  }
   return parts;
 }

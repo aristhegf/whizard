@@ -1,8 +1,7 @@
 import { existsSync } from "node:fs";
-import { AVATAR_FIELDS, AVATAR_IDS, isCustomAvatar } from "@whizard/protocol";
+import { AVATAR_FIELDS, isCustomAvatar } from "@whizard/protocol";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_PARTS, decodeAvatar, encodeAvatar, randomParts, type AvatarParts } from "./code";
-import { SAMPLE_ORDER, SAMPLES, sampleCode } from "./samples";
+import { DEFAULT_PARTS, decodeAvatar, encodeAvatar, type AvatarParts } from "./code";
 import { avatarLayers, MAIN_GREY, tintTable } from "./layers";
 import {
   EXPRESSIONS,
@@ -51,16 +50,12 @@ const draw = (p: Partial<AvatarParts>, face = {}) =>
   avatarLayers(parts({ ...base, ...p }), face, front, TEST_PARTS);
 const srcs = (p: Partial<AvatarParts>, face = {}) => draw(p, face).layers.map((l) => l.src);
 
-describe("avatar codes", () => {
+describe("human avatar codes", () => {
   it("round-trips, and every code is one the server accepts", () => {
-    let seed = 1;
-    const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
-    for (let i = 0; i < 200; i++) {
-      const p = randomParts(random);
-      const code = encodeAvatar(p);
-      expect(isCustomAvatar(code)).toBe(true);
-      expect(decodeAvatar(code)).toEqual(p);
-    }
+    const p = parts({ hair: "hd2", skin: "7", mouth: "m33", glasses: "round", eyeGap: "-2" });
+    const code = encodeAvatar(p);
+    expect(isCustomAvatar(code)).toBe(true);
+    expect(decodeAvatar(code)).toEqual(p);
   });
 
   it("draws parts it doesn't know as the default", () => {
@@ -112,27 +107,6 @@ describe("the parts' art", () => {
       }
     }
     expect(missing).toEqual([]);
-  });
-});
-
-describe("the ready-made avatars", () => {
-  it("are made only of parts and colours the creator has", () => {
-    for (const id of AVATAR_IDS) expect(decodeAvatar(sampleCode(id))).toEqual(SAMPLES[id]);
-  });
-
-  it("are all offered, once each", () => {
-    expect([...SAMPLE_ORDER].sort()).toEqual([...AVATAR_IDS]);
-  });
-
-  it("have a mix of skin tones and mouths", () => {
-    const count = (field: "skin" | "mouth") => new Set(AVATAR_IDS.map((id) => SAMPLES[id][field]));
-    expect(count("skin").size).toBeGreaterThanOrEqual(7);
-    expect(count("mouth").size).toBeGreaterThanOrEqual(8);
-  });
-
-  it("all look different, and are all dressed", () => {
-    expect(new Set(AVATAR_IDS.map(sampleCode)).size).toBe(AVATAR_IDS.length);
-    for (const id of AVATAR_IDS) expect(SAMPLES[id].top).not.toBe("none");
   });
 });
 

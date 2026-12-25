@@ -37,6 +37,10 @@ export interface Layer {
   /** The file reaches this far above the grid. */
   above?: number;
   brows?: BrowPose;
+  /** Where the picture goes on the grid, if it isn't the grid itself. */
+  window?: { x: number; y: number; size: number };
+  /** The grey levels' colours, in place of the usual ones for the tint. */
+  table?: (colour: string) => Uint8ClampedArray;
 }
 
 export interface AvatarDrawing {
@@ -186,15 +190,15 @@ export function avatarLayers(
   return { layers, mirror: pose.mirrorOf !== undefined };
 }
 
-const hex = (colour: string): [number, number, number] => {
+export const hex = (colour: string): [number, number, number] => {
   const n = parseInt(colour.slice(1), 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 };
-const mix = (a: number[], b: number[], t: number) => a.map((v, i) => v + (b[i]! - v) * t);
+export const mix = (a: number[], b: number[], t: number) => a.map((v, i) => v + (b[i]! - v) * t);
 
 /** Where the main colour sits in a grey part: about 55% grey. */
 export const MAIN_GREY = 140;
-const HIGHLIGHT_GREY = 235;
+export const HIGHLIGHT_GREY = 235;
 
 /**
  * Colours a grey part: dark greys become the shadow colour, the main grey the chosen colour,

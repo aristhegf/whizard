@@ -1,8 +1,6 @@
 import { AVATAR_IDS, isCustomAvatar, type AvatarId } from "@whizard/protocol";
-import { decodeAvatar } from "../avatar/code";
-import { swatchOf } from "../avatar/parts";
-import { SAMPLES } from "../avatar/samples";
-import { useAvatarPicture } from "../avatar/render";
+import { sampleCode } from "../avatar/samples";
+import { avatarBackground, useAvatarPicture } from "../avatar/render";
 import type { CSSProperties } from "react";
 
 export const avatarUrl = (id: AvatarId) => `/art/avatars/${id}.webp`;
@@ -34,9 +32,7 @@ export function Avatar({
   const custom = isCustomAvatar(id) ? id : null;
   const picture = useAvatarPicture(custom, size);
   const avatar = isAvatar(id) ? id : fallbackAvatar(name);
-  const colour =
-    ring ??
-    swatchOf("background", (custom ? decodeAvatar(custom) : SAMPLES[avatar]).background).colour;
+  const colour = ring ?? avatarBackground(custom ?? sampleCode(avatar));
   return (
     <img
       className="avatar"

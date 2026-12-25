@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import { decodeAvatar, type AvatarParts } from "./code";
+import { isCreatureAvatar } from "@whizard/protocol";
+import { decodeAvatar } from "./code";
+import { creatureFrame, creatureLayers, creatureSwatch, decodeCreature } from "./creature";
 import { avatarLayers, tintTable, type BrowPose, type Face, type Layer } from "./layers";
 import { swatchOf } from "./parts";
 
@@ -27,8 +29,8 @@ export interface View {
 }
 export const FULL_VIEW: View = { x: 0, y: 0, size: GRID };
 
-/** How big the avatar is in its circle: a little smaller than the grid, as in the reference art. */
-export const FRAME = 0.85;
+/** How big a human avatar is in its circle: a little smaller than the grid, as in the reference art. */
+const FRAME = 0.85;
 
 const images = new Map<string, Promise<HTMLImageElement | null>>();
 
@@ -54,11 +56,17 @@ function loadPart(src: string): Promise<HTMLImageElement | null> {
 
 const tables = new Map<string, Uint8ClampedArray>();
 
-function tint(ctx: CanvasRenderingContext2D, px: number, colour: string) {
-  let table = tables.get(colour);
+function tint(
+  ctx: CanvasRenderingContext2D,
+  px: number,
+  colour: string,
+  tableOf: (colour: string) => Uint8ClampedArray = tintTable,
+) {
+  const key = `${tableOf.name}|${colour}`;
+  let table = tables.get(key);
   if (!table) {
-    table = tintTable(colour);
-    tables.set(colour, table);
+    table = tableOf(colour);
+    tables.set(key, table);
   }
   const image = ctx.getImageData(0, 0, px, px);
   const d = image.data;
@@ -88,6 +96,11 @@ const BROW_Y = 375;
 const BROW_X = { left: 382, right: 636 };
 
 function drawLayer(ctx: CanvasRenderingContext2D, img: HTMLImageElement, layer: Layer) {
+  if (layer.window) {
+    const { x, y, size } = layer.window;
+    ctx.drawImage(img, x, y, size, size);
+    return;
+  }
   const brows = BROWS[layer.brows ?? "relaxed"];
   const moved = layer.brows !== undefined && (brows.dy !== 0 || brows.tilt !== 0);
   const sided = layer.pair || moved || layer.half !== undefined;
@@ -166,14 +179,36 @@ function drawRim(ctx: CanvasRenderingContext2D, colour: string) {
   ctx.restore();
 }
 
+/** What to draw for an avatar's code: a creature, or a human from before them. */
+function drawingOf(code: string, face: Face) {
+  if (isCreatureAvatar(code)) {
+    const creature = decodeCreature(code);
+    return {
+      layers: creatureLayers(creature),
+      mirror: false,
+      frame: creatureFrame(creature),
+      background: creatureSwatch("background", creature.background).colour,
+    };
+  }
+  const parts = decodeAvatar(code);
+  // The whole avatar sits a little smaller in its circle, from the bottom, leaving room above the
+  // head for tall hair.
+  const size = GRID / FRAME;
+  return {
+    ...avatarLayers(parts, face),
+    frame: { x: (GRID - size) / 2, y: GRID - size, size },
+    background: swatchOf("background", parts.background).colour,
+  };
+}
+
 /** The picture, and whether every part of it loaded. */
 async function draw(
-  parts: AvatarParts,
+  code: string,
   px: number,
   face: Face,
   view: View,
 ): Promise<{ url: string; whole: boolean }> {
-  const { layers, mirror } = avatarLayers(parts, face);
+  const { layers, mirror, frame, background: colour } = drawingOf(code, face);
   const loaded = await Promise.all(layers.map((l) => loadPart(l.src)));
   const whole = loaded.every((img) => img !== null);
   const full = view === FULL_VIEW;
@@ -189,17 +224,14 @@ async function draw(
   const scale = px / area.size;
   const toView = (c: CanvasRenderingContext2D) =>
     c.setTransform(scale, 0, 0, scale, -area.x * scale, -area.y * scale);
-  // The whole avatar sits a little smaller in its circle, from the bottom, leaving room above
-  // the head for tall hair. Close-ups show the parts as they are on the grid.
+  // The whole avatar is framed to fit its circle. Close-ups show the parts as they are on the grid.
   const toParts = (c: CanvasRenderingContext2D) => {
     toView(c);
     if (!full) return;
-    c.translate(GRID / 2, GRID);
-    c.scale(FRAME, FRAME);
-    c.translate(-GRID / 2, -GRID);
+    c.scale(GRID / frame.size, GRID / frame.size);
+    c.translate(-frame.x, -frame.y);
   };
 
-  const colour = swatchOf("background", parts.background).colour;
   toView(ctx);
   drawDisc(ctx, colour, full);
 
@@ -210,7 +242,7 @@ async function draw(
     sctx.clearRect(0, 0, px, px);
     toParts(sctx);
     drawLayer(sctx, img, layer);
-    if (layer.tint) tint(sctx, px, layer.tint);
+    if (layer.tint) tint(sctx, px, layer.tint, layer.table);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(scratch, 0, 0);
   });
@@ -239,6 +271,9 @@ async function draw(
 const MAX_KEPT = 400;
 const pictures = new Map<string, Promise<string>>();
 
+/** The colour behind an avatar. */
+export const avatarBackground = (code: string): string => drawingOf(code, {}).background;
+
 /** A picture of the avatar, `px` pixels square, as an image URL. */
 export function avatarPicture(
   code: string,
@@ -249,7 +284,7 @@ export function avatarPicture(
   const key = [code, px, face.eyes, face.mouth, face.brows, view.x, view.y, view.size].join("|");
   let picture = pictures.get(key);
   if (!picture) {
-    picture = draw(decodeAvatar(code), px, face, view).then(({ url, whole }) => {
+    picture = draw(code, px, face, view).then(({ url, whole }) => {
       // A picture with a part missing isn't kept, so the next one tries for the whole avatar.
       if (!whole && pictures.get(key) === picture) pictures.delete(key);
       return url;
