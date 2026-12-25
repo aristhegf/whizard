@@ -6,6 +6,7 @@ import {
   MAX_PLAYERS,
   ROOM_IDLE_TTL_MS,
   addChatMessage,
+  combineScores,
   configureRoom,
   createRoomState,
   isExpired,
@@ -500,6 +501,60 @@ describe("toSnapshot", () => {
       "Tolu",
       "Ada",
     ]);
+  });
+});
+
+describe("one person on several rows of the standings", () => {
+  const result = (...playerIds: string[]) => ({
+    category: null,
+    difficulty: null,
+    mode: null,
+    rounds: 5,
+    players: playerIds.map((playerId, i) => ({
+      playerId,
+      placing: i + 1,
+      score: 9 - i,
+      correct: null,
+    })),
+  });
+  /** Ada (p1) hosts; Tolu played as p2, then p3 under another name, and is in the room as p4. */
+  function room() {
+    const { state } = roomWith("Ada", "Tolu", "Tolu B", "Tolu C");
+    const connected = new Set(["p1", "p4"]);
+    let next = recordNightScores(state, result("p2", "p1"));
+    next = recordNightScores(next, result("p3", "p1"));
+    next = recordNightScores(next, result("p2", "p1"));
+    next = recordNightScores(next, result("p1", "p4"));
+    return { state: next, connected };
+  }
+
+  it("adds the rows up under the player they are now, and keeps counting there", () => {
+    const { state, connected } = room();
+    const done = combineScores(state, "p1", ["p2", "p3", "p4"], connected);
+    if (!done.ok) throw new Error(done.error);
+    // Only the player who's here is left in the room.
+    const players = done.state.players.filter((p) => connected.has(p.id));
+    const now = { ...done.state, players };
+    expect(toSnapshot(now, connected).nightScores).toEqual([
+      { playerId: "p4", nickname: "Tolu C", wins: 3, games: 4, beaten: 3 },
+      { playerId: "p1", nickname: "Ada", wins: 1, games: 4, beaten: 1 },
+    ]);
+    // Under any of their players.
+    let later = recordNightScores(now, result("p4", "p1"));
+    later = recordNightScores(later, result("p3", "p1"));
+    expect(toSnapshot(later, connected).nightScores[0]).toMatchObject({ wins: 5, games: 6 });
+    expect(toSnapshot(later, connected).nightScores).toHaveLength(2);
+  });
+
+  it("is the host's to do, and never joins two people who are both here", () => {
+    const { state, connected } = room();
+    const no = { ok: false, error: "bad_settings" };
+    expect(combineScores(state, "p4", ["p2", "p3"], connected)).toMatchObject({
+      error: "not_host",
+    });
+    expect(combineScores(state, "p1", ["p1", "p4"], connected)).toEqual(no);
+    expect(combineScores(state, "p1", ["p2"], connected)).toEqual(no);
+    expect(combineScores(state, "p1", ["p2", "ghost"], connected)).toEqual(no);
   });
 });
 

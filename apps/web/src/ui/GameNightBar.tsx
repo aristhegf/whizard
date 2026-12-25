@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { CATALOG } from "../catalog";
 import type { RoomClient, RoomSnapshot } from "../roomClient";
+import { BottomSheet } from "./BottomSheet";
 import { Icon, type IconName } from "./Icon";
 
 const PRESETS: { id: string; label: string; icon: IconName; games: string[] }[] = [
@@ -40,6 +42,7 @@ export function GameNightPanel({
 }) {
   const queue = room.playlist;
   const scores = room.nightScores;
+  const [combining, setCombining] = useState(false);
   if (!isHost && queue.length === 0 && scores.length === 0) return null;
 
   return (
@@ -74,6 +77,14 @@ export function GameNightPanel({
             </li>
           ))}
         </ol>
+      )}
+      {isHost && scores.length > 1 && (
+        <button type="button" className="btn-link night-combine" onClick={() => setCombining(true)}>
+          Someone listed twice?
+        </button>
+      )}
+      {combining && (
+        <CombineSheet room={room} client={client} onClose={() => setCombining(false)} />
       )}
 
       {queue.length > 0 ? (
@@ -118,6 +129,97 @@ export function GameNightPanel({
         )
       )}
     </section>
+  );
+}
+
+/**
+ * The host picks the rows of tonight's standings that are one person, who joined more than once
+ * (on another phone, or under another name), to add them up into one.
+ */
+function CombineSheet({
+  room,
+  client,
+  onClose,
+}: {
+  room: RoomSnapshot;
+  client: RoomClient;
+  onClose: () => void;
+}) {
+  const [picked, setPicked] = useState<string[]>([]);
+  // Rows can go while the sheet is open.
+  const rows = room.nightScores.filter((s) => picked.includes(s.playerId));
+  const here = new Set(room.players.filter((p) => p.connected).map((p) => p.id));
+  const hereNow = rows.find((s) => here.has(s.playerId))?.playerId;
+  const wins = rows.reduce((n, s) => n + s.wins, 0);
+
+  return (
+    <BottomSheet
+      labelledBy="combine-title"
+      className="lobby-sheet"
+      onClose={onClose}
+      header={(close) => (
+        <div className="game-sheet-head">
+          <h2 id="combine-title" className="game-sheet-title">
+            Same person?
+          </h2>
+          <button type="button" className="game-sheet-close" aria-label="Close" onClick={close}>
+            <Icon name="close" size={20} stroke={2.4} />
+          </button>
+        </div>
+      )}
+    >
+      {(close) => (
+        <div className="lobby-sheet-body combine-body">
+          <p className="muted">
+            Pick every row that’s one person. Their wins are added up. This can’t be undone.
+          </p>
+          <ul className="combine-rows" aria-label="Tonight’s standings">
+            {room.nightScores.map((s) => (
+              <li key={s.playerId}>
+                <label className="combine-row">
+                  <input
+                    type="checkbox"
+                    checked={picked.includes(s.playerId)}
+                    // Two people who are both here can't be one.
+                    disabled={!!hereNow && hereNow !== s.playerId && here.has(s.playerId)}
+                    onChange={() =>
+                      setPicked((ids) =>
+                        ids.includes(s.playerId)
+                          ? ids.filter((id) => id !== s.playerId)
+                          : [...ids, s.playerId],
+                      )
+                    }
+                  />
+                  <span className="combine-who">
+                    <strong>{s.nickname}</strong>
+                    <span className="muted">
+                      {here.has(s.playerId) ? "Here now, " : ""}
+                      {s.games} {s.games === 1 ? "game" : "games"}
+                    </span>
+                  </span>
+                  <span className="night-wins">
+                    {s.wins} {s.wins === 1 ? "win" : "wins"}
+                  </span>
+                </label>
+              </li>
+            ))}
+          </ul>
+          <button
+            type="button"
+            className="btn btn-primary btn-block"
+            disabled={rows.length < 2}
+            onClick={() => {
+              client.combineScores(rows.map((s) => s.playerId));
+              close();
+            }}
+          >
+            {rows.length < 2
+              ? "Pick two or more"
+              : `Combine into one with ${wins} ${wins === 1 ? "win" : "wins"}`}
+          </button>
+        </div>
+      )}
+    </BottomSheet>
   );
 }
 

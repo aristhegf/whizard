@@ -5,6 +5,7 @@ import {
   addChatMessage,
   applyGameAction,
   chooseGame,
+  combineScores,
   configureGame,
   configureRoom,
   createRoomState,
@@ -342,6 +343,14 @@ export class Room extends DurableObject<Env> {
           return result.ok || result.error === "not_host"
             ? result
             : { ...result, message: "They’re not in the room right now." };
+        });
+        return;
+      case "combineScores":
+        await this.handleGame(ws, (state, playerId) => {
+          const result = combineScores(state, playerId, message.playerIds, this.connectedIds());
+          return result.ok || result.error === "not_host"
+            ? result
+            : { ...result, message: "Those can’t be one person: more than one is here now." };
         });
         return;
       case "endRoom":

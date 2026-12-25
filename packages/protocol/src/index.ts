@@ -125,6 +125,11 @@ export const clientMessageSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("leave") }),
   /** Host only: make another player in the room the host. */
   z.object({ type: z.literal("transferHost"), playerId: z.string().max(64) }),
+  /** Host only: these rows of tonight's standings are one person, who joined more than once. */
+  z.object({
+    type: z.literal("combineScores"),
+    playerIds: z.array(z.string().max(64)).min(2).max(50),
+  }),
   /** Host only: end the room for everybody, closing it for everyone in it. */
   z.object({ type: z.literal("endRoom") }),
   /** Change your own nickname or avatar between games. */

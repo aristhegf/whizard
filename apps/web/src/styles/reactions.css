@@ -271,6 +271,79 @@
   color: rgb(255 255 255 / 70%);
 }
 
+.night-combine {
+  align-self: flex-start;
+  min-height: 32px;
+  font-size: 0.8rem;
+  color: rgb(255 255 255 / 72%);
+}
+
+.combine-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.combine-body p {
+  margin: 0;
+}
+
+.combine-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.combine-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 14px;
+  border: 1.5px solid var(--line, rgb(255 255 255 / 16%));
+  border-radius: 14px;
+  background: rgb(255 255 255 / 6%);
+  cursor: pointer;
+}
+
+.combine-row:has(:checked) {
+  border-color: var(--gold, #ffd43f);
+  background: rgb(255 212 63 / 12%);
+}
+
+.combine-row:has(:disabled) {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.combine-row input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--gold, #ffd43f);
+}
+
+.combine-who {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.combine-who strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.combine-who .muted {
+  font-size: 0.8rem;
+}
+
 .night-upnext {
   font-size: 0.78rem;
   color: rgb(255 255 255 / 66%);

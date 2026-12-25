@@ -318,6 +318,8 @@ Without the token, a returning player is still the same player, with their place
 - **Known by their browser or account.** The browser's guest ID, or the account they're signed in to, finds their place (`placeOf`), whether they're offline or their old connection hasn't dropped yet. Someone using one account on two devices under two names keeps two places. Players who left or timed out are remembered (`former`) and come back under the same player ID; someone an admin removed isn't.
 - **On a browser the room doesn't know,** the nickname alone proves nothing, so it never hands over the place. If that player is offline, or hasn't been heard from for 20 seconds, the join screen offers **That's me, let me back in** (`join` with `claim`). The host sees "Tolu wants back in. Is it them?" on whatever screen they're on and answers with `answerClaim`; while the host is away, anyone in the room can.
 
+Someone who came back as a new player anyway (another phone, another name) has a row for each in tonight's standings. The names alone don't say they're one person, so the host does: **Someone listed twice?** in the lobby adds the rows they pick into one (`combineScores`), and later wins under any of those players go to it (`sameAs`).
+
 **Opening the site** (`/` or `/games`) takes a player straight back into the room they're in (`ReturnToRoom`): the last one in this browser, or for someone signed in, the one their account is in on any device (`GET /api/me/room`, from `account_rooms`). It offers the bar instead when the room is open in another tab or device, when they're alone in it with no game running, or when they moved to another page themselves. Leaving the room, or hiding the bar, ends it.
 
 ## Fair timing and scoring
