@@ -228,6 +228,21 @@ describe("impostor rounds", () => {
     }
   });
 
+  it("never has the impostor give the first clue, and evens out their other places", () => {
+    const places = [0, 0, 0, 0];
+    for (let seed = 0; seed < 300; seed++) {
+      for (const round of playAll(setup(PLAYERS, { rounds: 3 }, seed)).rounds) {
+        places[round.order.indexOf(round.impostorId)]!++;
+      }
+    }
+    expect(places[0]).toBe(0);
+    // 900 rounds over three places: about 300 each.
+    for (const count of places.slice(1)) {
+      expect(count).toBeGreaterThan(240);
+      expect(count).toBeLessThan(360);
+    }
+  });
+
   it("uses each round's own word, in order", () => {
     const done = playAll(setup());
     expect(done.rounds.map((r) => r.word)).toEqual(SECRET_WORDS);
@@ -834,6 +849,36 @@ describe("impostor leaving and joining", () => {
     expect(roundOf(left).clues.at(-1)).toEqual({ playerId: leaver, text: null, status: "skipped" });
     expect(turnOf(left)).toBe(first === impostor ? third : second);
     expect(left.phaseEndsAt).toBe(at + SETTINGS.clueSeconds * 1000);
+  });
+
+  it("still doesn't open with the impostor when the first clue-givers leave", () => {
+    const ids = [...PLAYERS, "efe", "femi"];
+    for (let seed = 0; seed < 60; seed++) {
+      const start = setup(ids, {}, seed);
+      // On the role card, before anyone sees the order.
+      const [first, second] = crewOf(start);
+      let s = impostorGame.onPlayerLeft(start, first!, T0 + 1000);
+      s = toClues(impostorGame.onPlayerLeft(s, second!, T0 + 2000));
+      expect(turnOf(s)).not.toBe(impostorOf(s));
+      // And on their own turn, with no clue given yet.
+      const clues = toClues(start);
+      const gone = turnOf(clues);
+      const after = impostorGame.onPlayerLeft(clues, gone, clues.phaseEndsAt - 1000);
+      expect(turnOf(after)).not.toBe(impostorOf(after));
+      expect(roundOf(after).order[0]).toBe(gone);
+      expect([...roundOf(after).order].sort()).toEqual([...ids].sort());
+      // Everyone left still gets exactly one turn.
+      const voting = giveClues(after);
+      expect(roundOf(voting).clues.map((c) => c.playerId)).toEqual(roundOf(voting).order);
+    }
+  });
+
+  it("keeps the order when someone leaves after a clue has been given", () => {
+    const clues = toClues(setup([...PLAYERS, "efe"]));
+    const one = act(clues, turnOf(clues), { type: "clue", text: "fruit" });
+    const leaver = crewOf(one).find((id) => id !== roundOf(one).order[0])!;
+    const after = impostorGame.onPlayerLeft(one, leaver, one.phaseEndsAt - 1000);
+    expect(roundOf(after).order).toEqual(roundOf(one).order);
   });
 
   it("skips a later turn of someone who has gone, and leaves them out of the vote", () => {

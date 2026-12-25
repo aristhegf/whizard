@@ -107,7 +107,7 @@ A prompt comes up — Most likely to… forget their own birthday — and everyo
 
 Everyone gets the same secret word except one player, the impostor, who only knows its category and has to blend in. Each player’s card can be hidden from anyone looking over their shoulder (the Hide button, or the word in the top line).
 
-- **How it plays:** each round, everyone takes a timed turn to give a one-word clue, in an order picked at random. Then everyone votes for who they think the impostor is. The most votes accuses; a tie lets the impostor escape. A caught impostor gets a last chance: pick the word from eight choices. The reveal shows the impostor, the word, every vote and the guess
+- **How it plays:** each round, everyone takes a timed turn to give a one-word clue, in an order picked at random, except that the impostor never goes first. Then everyone votes for who they think the impostor is. The most votes accuses; a tie lets the impostor escape. A caught impostor gets a last chance: pick the word from eight choices. The reveal shows the impostor, the word, every vote and the guess
 - **Clues:** typed (one word, up to 24 characters, shown to everyone as it arrives and checked against the blocked words; the crew can’t say the word) or out loud, for a group in the same room: the screen shows whose turn it is, with a Done button
 - **Players:** 4 to 12. The impostor changes every round, shared out evenly and never the same player twice in a row when anyone else can take it
 - **Points:** 1,000 to each crew member who voted for the impostor; 1,500 to an impostor the vote missed; 750 to a caught impostor who picks the word
