@@ -60,10 +60,11 @@
   padding-inline: 32px;
 }
 
-/* The bar: Leave (and, for the host, End Room), then the connection, Invite, settings and
-   sound, all as plain icons. */
+/* The bar: Leave, the connection in the middle, then Invite, the host's options and settings,
+   all as plain icons. */
 .room-bar {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: 12px;
   min-height: 56px;
@@ -76,11 +77,19 @@
   padding: 0 10px;
 }
 
+.room-exits,
 .room-actions {
   display: flex;
   align-items: center;
   gap: 2px;
-  margin-left: auto;
+}
+
+.room-actions {
+  justify-content: flex-end;
+}
+
+.host-btn {
+  color: var(--gold);
 }
 
 .room-actions .bar-btn span {
@@ -243,29 +252,6 @@
   width: calc(var(--face) + 28px);
 }
 
-/* Only the host sees it, beside the number of players. */
-.change-host {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-right: auto;
-  padding: 4px 10px;
-  border: 1px solid rgb(160 120 255 / 45%);
-  border-radius: 999px;
-  background: none;
-  color: var(--gold);
-  font: inherit;
-  cursor: pointer;
-}
-
-/* A thumb-sized target round a small button. */
-.change-host::after {
-  position: absolute;
-  inset: -10px 0;
-  content: "";
-}
-
 .host-choices {
   display: grid;
   gap: 8px;
@@ -292,9 +278,49 @@
 }
 
 @media (hover: hover) {
-  .change-host:hover,
-  .host-choice:hover {
+  .host-choice:hover:not(:disabled) {
     background: rgb(160 120 255 / 24%);
+  }
+}
+
+/* What the host can do with the room, each with a line on what it does. */
+.sheet-option {
+  color: var(--text);
+}
+
+.sheet-option > svg:first-child {
+  color: var(--gold);
+}
+
+.sheet-option > svg:last-child {
+  color: var(--muted);
+}
+
+.sheet-option-text {
+  display: grid;
+  gap: 2px;
+}
+
+.sheet-option-text .muted {
+  font-size: var(--t-small);
+}
+
+.sheet-option:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.sheet-option.danger {
+  background: rgb(229 53 76 / 15%);
+}
+
+.sheet-option.danger :is(strong, svg:first-child) {
+  color: var(--bad-text);
+}
+
+@media (hover: hover) {
+  .sheet-option.danger:hover:not(:disabled) {
+    background: rgb(229 53 76 / 26%);
   }
 }
 
@@ -1435,7 +1461,7 @@
   margin-inline: auto;
   padding-inline: 14px;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto auto auto;
   gap: clamp(6px, calc(1 * var(--lvh)), 12px);
   /* Room under Slide to play: along the very bottom, a sideways swipe belongs to the phone. */
   padding-bottom: calc(10px + env(safe-area-inset-bottom));
@@ -1496,33 +1522,16 @@
   grid-area: code;
   justify-self: center;
   width: min(100%, 360px);
-  margin-top: 4px;
+  /* Clear of the line above, which its label would otherwise cover. */
+  margin-top: 14px;
   padding-block: 10px;
 }
 
-/* The spare height goes above the sheet buttons, which sit down by Start and the thumb. The
-   players' 3D blocks (LobbyFloor) share that spare row, behind the buttons, landing just above
-   them. Both are placed in it by hand so they can share it. */
-.lobby.compact .lobby-sheets {
-  grid-row: 5;
-  grid-column: 1;
-  align-self: end;
-  position: relative;
-  z-index: 1;
-}
-
-.lobby.compact .lobby-dock {
-  grid-row: 6;
-  grid-column: 1;
-}
-
+/* The spare height goes between the players and the game, which sits down by Slide to Play and
+   the thumb. The players' 3D blocks tumble in it. */
 .lobby.compact .lobby-floor {
   position: relative;
-  grid-row: 5;
-  grid-column: 1;
-  align-self: stretch;
   min-height: 0;
-  margin-bottom: 58px;
   pointer-events: none;
   opacity: 0;
   transition: opacity 400ms ease;
@@ -1541,15 +1550,22 @@
   height: 100%;
 }
 
+.lobby-game-card {
+  display: grid;
+  gap: 10px;
+  padding: 10px;
+  border-radius: var(--radius);
+  border: 1.5px solid var(--line-strong);
+  background: rgb(20 14 44 / 82%);
+}
+
 .lobby-game-chip {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 12px;
-  border-radius: var(--radius);
-  border: 1.5px solid var(--line-strong);
-  background: rgb(20 14 44 / 82%);
+  gap: 12px;
+  padding-right: 4px;
+  border-radius: var(--radius-sm);
 }
 
 .chip-open {
@@ -1580,8 +1596,8 @@
 }
 
 .lobby-game-chip .summary-art {
-  width: 40px;
-  height: 40px;
+  width: 52px;
+  height: 52px;
   border-radius: var(--radius-sm);
 }
 
@@ -1606,9 +1622,10 @@
   --face: clamp(46px, calc(6.8 * var(--lvh)), 58px);
 }
 
-.lobby-sheets {
+.lobby-buttons {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
   gap: 10px;
 }
 
@@ -1617,7 +1634,7 @@
   font-size: var(--t-small);
 }
 
-.lobby-sheets .btn {
+.lobby-buttons .btn {
   gap: 6px;
   min-width: 0;
   padding-inline: 12px;

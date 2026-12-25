@@ -26,7 +26,7 @@ export function LiveReactions({
 }: {
   client: RoomClient;
   playerId: string | null;
-  /** Shows everyone's reactions without a button to send one, for a television. */
+  /** Shows everyone's reactions without a button to send one: a television, or the lobby. */
   watching?: boolean;
 }) {
   const [open, setOpen] = useState(false);

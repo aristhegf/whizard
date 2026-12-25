@@ -30,6 +30,16 @@ async function agree(page: Page, yes: string) {
   await page.getByRole("alertdialog").getByRole("button", { name: yes }).click();
 }
 
+/** The host's Leave asks what they mean by it: leaving, handing over first, or ending the room. */
+async function leaveOptions(page: Page, choice: string) {
+  await page.getByRole("button", { name: "Leave", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Leave or End Room?" })
+    .getByRole("button", { name: choice })
+    .first()
+    .click();
+}
+
 function playerRow(page: Page, nickname: string) {
   return players(page).filter({ hasText: nickname });
 }
@@ -255,8 +265,7 @@ test("the host role passes on when the host leaves", async ({ browser }) => {
   await joinAs(guest, "Tolu");
   await expect(players(guest)).toHaveCount(2);
 
-  await host.getByRole("button", { name: "Leave" }).click();
-  await agree(host, "Leave");
+  await leaveOptions(host, "Leave");
   await expect(host).toHaveURL(/\/$/);
 
   await expect(players(guest)).toHaveCount(1);
@@ -274,13 +283,17 @@ test("the host hands the role over, for good", async ({ browser }) => {
   const host = await newPlayer(browser);
   const roomUrl = await createRoom(host, "Ada");
   await expect(playerRow(host, "Ada")).toContainText("Host");
-  await expect(host.getByRole("button", { name: "Change Host" })).toHaveCount(0);
+  // Nobody to hand it to yet.
+  await host.getByRole("button", { name: "Host Options" }).click();
+  await expect(host.getByRole("button", { name: "Change Host" })).toBeDisabled();
+  await closeSheet(host);
   const guest = await newPlayer(browser);
   await guest.goto(roomUrl);
   await joinAs(guest, "Tolu");
   await expect(players(host)).toHaveCount(2);
-  await expect(guest.getByRole("button", { name: "Change Host" })).toHaveCount(0);
+  await expect(guest.getByRole("button", { name: "Host Options" })).toHaveCount(0);
 
+  await host.getByRole("button", { name: "Host Options" }).click();
   await host.getByRole("button", { name: "Change Host" }).click();
   await host.getByRole("button", { name: "Tolu" }).click();
   await agree(host, "Make host");
@@ -293,8 +306,7 @@ test("the host hands the role over, for good", async ({ browser }) => {
   await expect(playerRow(host, "Tolu")).toContainText("Host");
 
   // Tolu hands it back on the way out.
-  await guest.getByRole("button", { name: "Leave" }).click();
-  await agree(guest, "Pick new host");
+  await leaveOptions(guest, "Pick new host");
   await guest.getByRole("button", { name: "Ada" }).click();
   await agree(guest, "Make host and leave");
   await expect(guest).toHaveURL(/\/$/);
@@ -382,10 +394,16 @@ test("the host ends the room for everybody in one go", async ({ browser }) => {
   await guest.goto(roomUrl);
   await joinAs(guest, "Tolu");
   await expect(players(guest)).toHaveCount(2);
-  // Only the host is offered it.
+  // Only the host is offered it: Leave asks a guest about leaving alone.
+  await guest.getByRole("button", { name: "Leave" }).click();
+  await expect(guest.getByRole("alertdialog")).toContainText("Leave the room?");
   await expect(guest.getByRole("button", { name: "End Room" })).toHaveCount(0);
+  await agree(guest, "Cancel");
 
-  await host.getByRole("button", { name: "End Room" }).click();
+  // Reactions are for the game, not the room.
+  await expect(host.getByRole("button", { name: "Open reactions" })).toHaveCount(0);
+
+  await leaveOptions(host, "End Room");
   await agree(host, "End Room");
 
   await expect(host.getByText("You ended this room for everyone.")).toBeVisible();
@@ -497,7 +515,7 @@ test("quitting a solo game goes back to the room, and leaving closes it", async 
   await expect(page.getByRole("button", { name: /play solo/i })).toBeVisible();
 
   // The last one out closes the room.
-  await page.getByRole("button", { name: "Leave" }).click();
+  await leaveOptions(page, "Leave");
   await expect(page).toHaveURL(/\/$/);
   await page.goto(roomUrl);
   await expect(page.getByRole("alert")).toHaveText(/doesn’t exist or has expired/);
@@ -536,8 +554,7 @@ test("friends hear who quits, leaves and comes back, and who the host is", async
   await host.getByRole("button", { name: "Quit" }).click();
   await agree(host, "Quit");
   await expect(host.locator(".room-code")).toBeVisible();
-  await host.getByRole("button", { name: "Leave" }).click();
-  await agree(host, "Leave");
+  await leaveOptions(host, "Leave");
   await expect(guest.getByText("You’re the host now")).toBeVisible();
 });
 

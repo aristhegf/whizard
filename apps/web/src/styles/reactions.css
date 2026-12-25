@@ -271,13 +271,6 @@
   color: rgb(255 255 255 / 70%);
 }
 
-.night-combine {
-  align-self: flex-start;
-  min-height: 32px;
-  font-size: 0.8rem;
-  color: rgb(255 255 255 / 72%);
-}
-
 .combine-body {
   display: flex;
   flex-direction: column;
