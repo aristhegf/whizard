@@ -32,9 +32,15 @@ export interface Layer {
   shift?: number;
   /** Move it down this far on the grid (up if less than 0). */
   dy?: number;
+  /** Draw only what's below this line on the grid: hair under a hat. */
+  below?: number;
   /** The file reaches this far above the grid. */
   above?: number;
   brows?: BrowPose;
+  /** Where the picture goes on the grid, if it isn't the grid itself. */
+  window?: { x: number; y: number; size: number };
+  /** The grey levels' colours, in place of the usual ones for the tint. */
+  table?: (colour: string) => Uint8ClampedArray;
 }
 
 export interface AvatarDrawing {
@@ -44,6 +50,9 @@ export interface AvatarDrawing {
 }
 
 const BASE = "/art/avatar-parts";
+
+/** Hair under a hat shows from here down, which is behind the lower edge of every hat. */
+const HAT_LINE = 285;
 
 /** Pixels on the grid each step of the eye gap moves each eye. */
 export const EYE_GAP_STEP = 6;
@@ -96,10 +105,19 @@ export function avatarLayers(
     : {};
   const covers = headwear.id === "none" ? "none" : (headwear.covers ?? "none");
 
+  // Headphones, bows and the like come off for a hat.
+  const accessory = optionOf("headAccessory", parts.headAccessory);
+  const worn = accessory.noHat && covers !== "none" ? null : accessory.id;
+
   add("top", parts.top, "back", { tint: topColour });
   add("jacket", parts.jacket, "back", { tint: jacketColour });
   if (covers === "none") add("hair", parts.hair, "back", { tint: hairColour });
-  if (covers === "top") add("hair", parts.hair, "hat-back", { tint: hairColour });
+  // Under a hat, hair with no art of its own for that shows what comes out below the hat.
+  const hair = optionOf("hair", parts.hair);
+  const pressed = covers === "top" && !hair.files.includes("hat-front") ? hair.underHat : undefined;
+  const below = { below: HAT_LINE };
+  if (pressed) add("hair", pressed, "back", { tint: hairColour, ...below });
+  else if (covers === "top") add("hair", parts.hair, "hat-back", { tint: hairColour });
   add("headwear", parts.headwear, "back", headwearTint);
 
   // The head comes with its neck and shoulders, so the clothes go over it.
@@ -107,6 +125,15 @@ export function avatarLayers(
   add("face", parts.face, "cheeks");
   // The hair's soft shadow on the skin, under the face's own details.
   if (covers === "none") add("hair", parts.hair, "shadow");
+  if (pressed) add("hair", pressed, "shadow", below);
+  // What the clothes and extras cast on the skin.
+  add("top", parts.top, "shadow");
+  add("jacket", parts.jacket, "shadow");
+  add("neckAccessory", parts.neckAccessory, "shadow");
+  add("faceAccessory", parts.faceAccessory, "shadow");
+  add("glasses", parts.glasses, "shadow");
+  add("headwear", parts.headwear, "shadow");
+  if (worn) add("headAccessory", worn, "shadow");
   add("top", parts.top, "front", { tint: topColour });
   add("top", parts.top, "details");
   add("jacket", parts.jacket, "front", { tint: jacketColour });
@@ -115,8 +142,9 @@ export function avatarLayers(
 
   add("faceAccessory", parts.faceAccessory, "accessory");
   if (covers !== "all") add("earrings", parts.earrings, "earrings");
-  add("mouth", look.mouth ?? parts.mouth, "mouth");
+  // The mouth goes over a beard, so an open smile isn't covered.
   add("facialHair", parts.facialHair, "facial-hair", { tint: hairColour });
+  add("mouth", look.mouth ?? parts.mouth, "mouth");
 
   const eyes = optionOf("eyes", parts.eyes);
   // Eyes without a closed version stay open for a wink.
@@ -143,11 +171,15 @@ export function avatarLayers(
     // A hair cuff or tie, in its own colours.
     add("hair", parts.hair, "details");
   }
-  if (covers === "top") add("hair", parts.hair, "hat-front", { tint: hairColour });
+  if (pressed) {
+    add("hair", pressed, "front", { tint: hairColour, ...below });
+    add("hair", pressed, "details", below);
+  } else if (covers === "top") {
+    add("hair", parts.hair, "hat-front", { tint: hairColour });
+  }
   add("headwear", parts.headwear, "front", headwearTint);
   add("headwear", parts.headwear, "details");
-  const accessory = optionOf("headAccessory", parts.headAccessory);
-  if (!(accessory.noHat && covers !== "none")) add("headAccessory", accessory.id, "accessory");
+  if (worn) add("headAccessory", worn, "accessory");
   // The space between the eyes moves the eyes, lashes and brows together.
   const shift = (Number(parts.eyeGap) || 0) * EYE_GAP_STEP;
   if (shift !== 0) {
@@ -158,11 +190,11 @@ export function avatarLayers(
   return { layers, mirror: pose.mirrorOf !== undefined };
 }
 
-const hex = (colour: string): [number, number, number] => {
+export const hex = (colour: string): [number, number, number] => {
   const n = parseInt(colour.slice(1), 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 };
-const mix = (a: number[], b: number[], t: number) => a.map((v, i) => v + (b[i]! - v) * t);
+export const mix = (a: number[], b: number[], t: number) => a.map((v, i) => v + (b[i]! - v) * t);
 
 /** Where the main colour sits in a grey part: about 55% grey. */
 export const MAIN_GREY = 140;

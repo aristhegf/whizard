@@ -1,25 +1,30 @@
-import { AVATAR_IDS, isCustomAvatar } from "@whizard/protocol";
+import { isCreatureAvatar, isCustomAvatar } from "@whizard/protocol";
 import { useEffect } from "react";
 import { useAccount } from "../account";
 import { CREATOR_OPEN } from "../avatar/parts";
+import { SAMPLE_ORDER } from "../avatar/samples";
 import { navigate } from "../router";
 import { loadMyAvatar, saveMyAvatar } from "../storage";
-import { Avatar, avatarUrl } from "./Avatar";
+import { Avatar, avatarUrl, isAvatar } from "./Avatar";
 import { Icon } from "./Icon";
 
-/** Opens the avatar creator, coming back here after Save or Cancel. */
-export function openAvatarCreator(): void {
-  navigate(`/avatar?back=${encodeURIComponent(location.pathname)}`);
+/**
+ * Opens the avatar creator, coming back here after Save or Cancel. `from` is the avatar picked
+ * here: a ready-made one is where someone making their first starts from.
+ */
+export function openAvatarCreator(from?: string | null): void {
+  const start = isAvatar(from) ? `&from=${from}` : "";
+  navigate(`/avatar?back=${encodeURIComponent(location.pathname)}${start}`);
 }
 
 /**
- * The built-in avatars, plus the player's own from the avatar creator (if they've made one) and a
+ * The ready-made avatars, plus the player's own from the avatar creator (if they've made one) and a
  * tile to make or edit it.
  */
 export function AvatarPicker({
   value,
   onPick,
-  onMake = openAvatarCreator,
+  onMake = () => openAvatarCreator(value),
   labelledBy,
   size,
   disabled = false,
@@ -39,18 +44,20 @@ export function AvatarPicker({
   const canMake = CREATOR_OPEN || (account.status === "ready" && account.user?.admin === true);
   const saved = loadMyAvatar();
   const mine = isCustomAvatar(value) ? value : isCustomAvatar(saved) ? saved : null;
+  // A human avatar from before the creatures can be kept, but not changed.
+  const makeLabel = isCreatureAvatar(mine) ? "Edit your avatar" : "Make your own avatar";
   return (
     <div className="avatar-picker" role="radiogroup" aria-labelledby={labelledBy}>
       {canMake && (
         <button
           type="button"
           className="avatar-make"
-          aria-label={mine ? "Edit your avatar" : "Make your own avatar"}
-          title={mine ? "Edit your avatar" : "Make your own avatar"}
+          aria-label={makeLabel}
+          title={makeLabel}
           disabled={disabled}
           onClick={onMake}
         >
-          <Icon name={mine ? "pencil" : "plus"} size={Math.round(size * 0.45)} />
+          <Icon name={isCreatureAvatar(mine) ? "pencil" : "plus"} size={Math.round(size * 0.45)} />
         </button>
       )}
       {mine && (
@@ -65,13 +72,13 @@ export function AvatarPicker({
           <Avatar id={mine} name="" size={size} />
         </button>
       )}
-      {AVATAR_IDS.map((id, i) => (
+      {SAMPLE_ORDER.map((id) => (
         <button
           key={id}
           type="button"
           role="radio"
           aria-checked={value === id}
-          aria-label={`Avatar ${i + 1}`}
+          aria-label={`Avatar ${Number(id.slice(1))}`}
           disabled={disabled}
           onClick={() => onPick(id)}
         >

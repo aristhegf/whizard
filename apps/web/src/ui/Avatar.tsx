@@ -1,7 +1,6 @@
 import { AVATAR_IDS, isCustomAvatar, type AvatarId } from "@whizard/protocol";
-import { decodeAvatar } from "../avatar/code";
-import { swatchOf } from "../avatar/parts";
-import { useAvatarPicture } from "../avatar/render";
+import { sampleCode } from "../avatar/samples";
+import { avatarBackground, useAvatarPicture } from "../avatar/render";
 import type { CSSProperties } from "react";
 
 export const avatarUrl = (id: AvatarId) => `/art/avatars/${id}.webp`;
@@ -14,10 +13,9 @@ export function isAvatar(value: string | null | undefined): value is AvatarId {
 export function fallbackAvatar(seed: string): AvatarId {
   let hash = 0;
   for (const char of seed) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-  return AVATAR_IDS[hash % AVATAR_IDS.length]!;
+  // Only ever these, so nobody's changes when more are added.
+  return AVATAR_IDS[hash % 12]!;
 }
-
-const RINGS = ["#ffb14a", "#4aa8ff", "#ff5fa2", "#35d39a", "#b57bff"];
 
 export function Avatar({
   id,
@@ -34,11 +32,7 @@ export function Avatar({
   const custom = isCustomAvatar(id) ? id : null;
   const picture = useAvatarPicture(custom, size);
   const avatar = isAvatar(id) ? id : fallbackAvatar(name);
-  const colour =
-    ring ??
-    (custom
-      ? swatchOf("background", decodeAvatar(custom).background).colour
-      : RINGS[AVATAR_IDS.indexOf(avatar) % RINGS.length]);
+  const colour = ring ?? avatarBackground(custom ?? sampleCode(avatar));
   return (
     <img
       className="avatar"
