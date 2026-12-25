@@ -1,6 +1,13 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { topicFavouriteId } from "@whizard/protocol";
-import { CATALOG, GAME_GROUPS, isPlayable, type CatalogGame, type GameGroup } from "../catalog";
+import {
+  CATALOG,
+  GAME_GROUPS,
+  fewestPlayers,
+  isPlayable,
+  type CatalogGame,
+  type GameGroup,
+} from "../catalog";
 import { useAccount } from "../account";
 import { useFavourites } from "../favourites";
 import { linkTo, navigate, useSearchParam } from "../router";
@@ -277,6 +284,7 @@ function GameCard({
       onFocus={() => onSpotlight?.(game.id)}
     >
       {game.cover ? <CardCover cover={game.cover} /> : <CardLandscape art={game.art} />}
+      <PlayersBadge fewest={fewestPlayers(game)} />
       <span className="wx-tile-name" aria-hidden="true">
         {opening ? "Opening…" : isPlayable(game) ? game.name : `${game.name} · Soon`}
       </span>
@@ -285,6 +293,9 @@ function GameCard({
     </li>
   );
 }
+
+/** Every topic is a quiz, so they all take as many people as the quiz does. */
+const QUIZ_FEWEST = fewestPlayers(CATALOG.find((game) => game.id === "quiz")!);
 
 /**
  * One of the quiz's topics as a game of its own, in the Quiz section: its picture in its own
@@ -317,6 +328,7 @@ function TopicCard({
       onFocus={() => onSpotlight?.("quiz")}
     >
       {cover ? <CardCover cover={cover} /> : <CardLandscape art={artSrc(topic)} />}
+      <PlayersBadge fewest={QUIZ_FEWEST} />
       <span className="wx-tile-name" aria-hidden="true">
         {opening ? "Opening…" : topic.name}
       </span>
@@ -336,6 +348,16 @@ function TopicCard({
       />
       <FavouriteButton id={topicFavouriteId(topic.id)} name={topic.name} />
     </li>
+  );
+}
+
+/** In a tile's top-left corner, how many people the game takes: "2+" is two or more. */
+function PlayersBadge({ fewest }: { fewest: number }) {
+  return (
+    <span className="wx-players" role="img" aria-label={`${fewest} or more players`}>
+      <Icon name="users" size={14} stroke={2.4} />
+      {fewest}+
+    </span>
   );
 }
 
