@@ -1475,8 +1475,102 @@ button.choice:disabled {
   width: min(62vw, 260px);
   height: auto;
   aspect-ratio: 1;
+  object-fit: cover;
   border-radius: 22px;
   box-shadow: 0 16px 40px rgb(80 30 200 / 45%);
+}
+
+/* The small picture to copy; pressing it opens the full one. */
+.photo-peek {
+  position: relative;
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  cursor: zoom-in;
+}
+
+.photo-peek img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+
+.photo-peek-hint {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: rgb(8 4 30 / 78%);
+  color: #fff;
+}
+
+/* As big as the screen allows, in the puzzle's own shape. */
+.full-photo {
+  width: min(
+    100vw - 2 * var(--gutter),
+    (100dvh - 2 * var(--gutter)) * var(--aspect),
+    900px * max(1, var(--aspect))
+  );
+  max-width: none;
+  max-height: none;
+  aspect-ratio: var(--aspect);
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: none;
+  box-shadow: 0 24px 70px rgb(3 2 20 / 70%);
+  overflow: hidden;
+  cursor: zoom-out;
+}
+
+.full-photo[open] {
+  animation: full-photo-in 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.full-photo::backdrop {
+  background: rgb(8 4 30 / 82%);
+}
+
+.full-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.full-photo-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(8 4 30 / 78%);
+  color: #fff;
+  cursor: pointer;
+}
+
+@keyframes full-photo-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+[data-reduce-motion] .full-photo[open] {
+  animation: none;
 }
 
 /* Each piece is drawn small enough that its knobs stay inside its own square, so loose pieces
@@ -1608,7 +1702,7 @@ button.choice:disabled {
   margin: 0;
 }
 
-.jigsaw-peek img {
+.jigsaw-peek .photo-peek {
   width: 56px;
   aspect-ratio: 1;
   border-radius: 10px;
@@ -1648,7 +1742,7 @@ button.choice:disabled {
   text-align: center;
 }
 
-.jigsaw-reference img {
+.jigsaw-reference .photo-peek {
   width: 100%;
   aspect-ratio: 1;
   border-radius: 12px;
@@ -1905,7 +1999,7 @@ button.choice:disabled {
   }
 }
 
-.insane-peek {
+.insane-tray .insane-peek {
   position: sticky;
   left: 0;
   z-index: 1;
@@ -1941,7 +2035,8 @@ button.choice:disabled {
   .jigsaw-piece,
   .jigsaw-shape,
   .jigsaw-edge,
-  .jigsaw-piece.placed .jigsaw-shape {
+  .jigsaw-piece.placed .jigsaw-shape,
+  .full-photo[open] {
     transition: none;
     animation: none;
   }

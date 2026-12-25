@@ -48,6 +48,7 @@ Race to put the picture back together: every piece starts in a tray, and a piece
 - **Modes:** Classic (no clock on screen, an hour's hidden limit; first finished wins), Speed (against the countdown, 7:00 to 17:00 by level; most pieces placed wins), Elimination (a new picture each round; the fewest pieces go out, until two meet in the final)
 - **Levels:** Easy (16 pieces), Medium (25), Hard (36) and Insane (about a hundred, cut in the picture's own shape); Auto climbs a level a round in Elimination
 - **Pictures:** ours by theme, or the host's own photo; **Next Jigsaw** starts another straight after, and Surprise me takes one the room hasn't had lately
+- **See the full picture:** tapping the small picture by the pieces opens it as big as the screen allows; the game carries on behind it
 
 ### 🔗 Connections
 

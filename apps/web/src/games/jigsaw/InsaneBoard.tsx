@@ -12,6 +12,7 @@ import {
 } from "react";
 import { Icon } from "../../ui/Icon";
 import { areNeighbors, colOf, gidOf, homeOf, rowOf, type Groups } from "./clusters";
+import { PhotoPeek } from "./PhotoPeek";
 import { KNOB_REACH, PIECE_SIZE, pieceShapes } from "./pieceShape";
 
 /**
@@ -659,7 +660,7 @@ export function InsaneBoard({
           onPointerUp={() => (trayPress.current = null)}
           onPointerCancel={() => (trayPress.current = null)}
         >
-          <img className="insane-peek" src={src} alt="The picture" />
+          <PhotoPeek className="insane-peek" src={src} aspect={cols / rows} />
           {inTray.map((piece) => (
             <div
               key={piece}
