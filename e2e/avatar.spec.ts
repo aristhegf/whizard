@@ -31,7 +31,7 @@ async function makeAvatar(page: Page) {
   // The preview draws the avatar with both.
   await expect(page.getByRole("img", { name: "Your avatar" })).toHaveAttribute(
     "data-avatar",
-    /^w2\.[a-z]+\.7\..*\.1$/,
+    /^w2\.[a-z]+\.7\..*\.1\.wide$/,
   );
   await page.getByRole("button", { name: "Save my Whizard" }).click();
 }

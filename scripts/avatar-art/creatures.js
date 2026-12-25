@@ -11,6 +11,19 @@ import { COMMON } from "./studio.js";
 export const WINDOW = { x: -88, y: -190, size: 1200 };
 export const PIXELS = 768;
 
+/**
+ * Head shapes, and what sits where on each: half its width (`HW`), the eyes, how far what's on top
+ * (`TOPY`) and at the sides (`SIDE`) moves, and how far hats move.
+ */
+const SHAPES = {
+  wide: `const float HW=334., TOPY=-6., SIDE=20., HATY=2.; const vec3 EYE=vec3(124.,446.,0.);
+float headD(vec3 p){ return puff(p-vec3(0,470,0),vec3(334,246,244),2.35); }`,
+  round: `const float HW=284., TOPY=12., SIDE=-30., HATY=6.; const vec3 EYE=vec3(108.,452.,0.);
+float headD(vec3 p){ return puff(p-vec3(0,476,0),vec3(284,260,246),2.1); }`,
+  square: `const float HW=272., TOPY=-34., SIDE=-42., HATY=-42.; const vec3 EYE=vec3(112.,446.,0.);
+float headD(vec3 p){ return smin(box(p-vec3(0,468,0),vec3(272,246,190),92.),puff(p-vec3(0,468,40),vec3(236,214,182),2.6),40.); }`,
+};
+
 const KINDS = {
   whizzy: 0,
   bear: 1,
@@ -27,17 +40,23 @@ const KINDS = {
 // The creature ---------------------------------------------------------------------------------
 const BODY = /* glsl */ `
 const float SKIN=50.;
-const vec3 EYE=vec3(116.,470.,0.);
-float headD(vec3 p){ return smin(ell(p-vec3(0,455,0),vec3(292,250,240)),ell(p-vec3(0,548,8),vec3(312,198,246)),90.); }
+// A cushion: an ellipsoid with fuller corners the higher n is.
+float puff(vec3 p,vec3 r,float n){ vec3 a=abs(p)/r; float f=pow(pow(a.x,n)+pow(a.y,n)+pow(a.z,n),1./n); if(f<.05) return -min(r.x,min(r.y,r.z));
+  vec3 g=pow(a/f,vec3(n-1.))/r; return (f-1.)/length(g); }
+HEAD_SHAPE
 float torso(vec3 p){ vec3 s=vec3(abs(p.x),p.yz);
-  return smin(ell(p-vec3(0,965,-10),vec3(196,258,150)),cap(s,vec3(140,915,-30),vec3(215,1060,-10),50.),40.); }
+  return smin(ell(p-vec3(0,892,-10),vec3(168,244,140)),cap2(s,vec3(124,806,-14),vec3(222,1010,16),50.,60.),22.); }
+// Where the eyes are on the head, and which way it faces there; set at the start of main().
+vec3 gEye,gX,gY,gN;
+void findEyes(){ float z=400.; for(int i=0;i<60;i++) z-=headD(vec3(EYE.xy,z))*.8; gEye=vec3(EYE.xy,z); vec2 e=vec2(1,0);
+  gN=normalize(vec3(headD(gEye+e.xyy)-headD(gEye-e.xyy),headD(gEye+e.yxy)-headD(gEye-e.yxy),headD(gEye+e.yyx)-headD(gEye-e.yyx))); gX=normalize(cross(vec3(0,1,0),gN)); gY=cross(gN,gX); }
 vec3 catEar(vec3 s){ vec3 q=s-vec3(196,240,-10); q.xy=rot(.42)*q.xy; return q; }
 vec3 bunnyEar(vec3 s){ vec3 q=s-vec3(118,130,-20); q.xy=rot(-.16)*q.xy; return q; }
 vec3 elfEar(vec3 s){ vec3 q=s-vec3(300,455,-20); q.xy=rot(.42)*q.xy; return q; }
 vec3 uniEar(vec3 s){ vec3 q=s-vec3(176,226,-10); q.xy=rot(.38)*q.xy; return q; }
 float leaf(vec3 q,vec3 r){ return max(ell(q-vec3(r.x*.35,0,0),r),ell(q+vec3(r.x*.35,0,0),r)); }
 vec2 creature(vec3 p){
-  vec3 s=vec3(abs(p.x),p.yz); float d=smin(headD(p),torso(p),30.); vec2 own=vec2(1e4,0);
+  float d=smin(headD(p),torso(p),12.); p.y-=TOPY; vec3 s=vec3(abs(p.x),p.yz); if(KIND==8) s.x-=SIDE; if(KIND==4) s.x-=SIDE*smoothstep(240.,330.,p.y); vec2 own=vec2(1e4,0);
   if(KIND==1) { d=smin(d,ell(s-vec3(252,268,-20),vec3(78,78,44)),30.); }
   if(KIND==2){ vec3 q=catEar(s); d=smin(d,smax(ell(q,vec3(84,150,46)),q.y-60.,20.),24.); }
   if(KIND==3) d=smin(d,ell(bunnyEar(s),vec3(62,196,40)),26.);
@@ -55,13 +74,13 @@ vec2 creature(vec3 p){
   if(KIND==9&&!TUCKED){ float t=cap2(p,vec3(-8,256,0),vec3(-66,136,10),50.,13.); t=smin(t,cap2(p,vec3(8,256,0),vec3(-4,150,0),50.,30.),24.); t=smin(t,cap2(p,vec3(-4,150,0),vec3(46,56,0),30.,9.),26.); t=smin(t,cap2(p,vec3(22,256,0),vec3(112,166,0),44.,12.),20.); d=smin(d,t,26.); }
   return pick(vec2(d,SKIN),own); }
 // Inner ears.
-vec4 bodyDecal(vec3 p){ vec3 s=vec3(abs(p.x),p.yz); float e=0.;
+vec4 bodyDecal(vec3 p){ float h=headD(p); p.y-=TOPY; vec3 s=vec3(abs(p.x),p.yz); if(KIND==8) s.x-=SIDE; float e=0.;
   if(KIND==1) e=smoothstep(1.,.86,length((s.xy-vec2(256,264))/48.));
   if(KIND==2) e=smoothstep(1.,.86,length((catEar(s).xy-vec2(-4,6))/vec2(48,104)));
   if(KIND==3) e=smoothstep(1.,.86,length((bunnyEar(s).xy-vec2(0,10))/vec2(32,146)));
   if(KIND==6) e=smoothstep(1.,.86,length((uniEar(s).xy-vec2(0,10))/vec2(28,74)));
   if(KIND==8){ vec2 q=elfEar(s).xy; e=smoothstep(1.,.8,length((q-vec2(42,-7))/vec2(62,24))); }
-  return vec4(1.,.55,.66,e*.85*step(0.,p.z)*smoothstep(4.,20.,headD(p))); }
+  return vec4(1.,.55,.66,e*.85*step(0.,p.z)*smoothstep(4.,20.,h)); }
 `;
 
 // What a part can change: nothing, unless it says otherwise.
@@ -90,18 +109,18 @@ Look look(float m,vec3 q){
   if(m<1.5) k.tint=true;
   else if(m<2.5){ k.tint=true; k.c=GREY*.42; }
   else if(m<3.5){ k.tint=true; k.c=GREY*1.7; }
-  else if(m<10.5){ k.c=lin(vec3(1.,.70,.17)); k.metal=true; }
+  else if(m<10.5){ k.c=lin(vec3(1.,.70,.10)); k.metal=true; }
   else if(m<11.5){ k.c=lin(vec3(1.,.985,.96)); k.gloss=.3; k.pw=60.; }
   else if(m<12.5){ k.c=lin(vec3(.13,.11,.18)); k.gloss=.5; k.pw=60.; }
   else if(m<13.5) k.c=lin(vec3(.24,.21,.31));
   else if(m<14.5){ k.c=lin(vec3(.45,.75,1.)); k.gloss=.5; k.pw=60.; }
   else if(m<15.5){ k.c=lin(vec3(.96,.34,.52)); k.gloss=.5; k.pw=60.; }
-  else if(m<16.5){ k.c=lin(vec3(.32,.03,.10)); k.gloss=.05; }
-  else if(m<17.5){ k.c=lin(vec3(1.,.34,.39)); k.gloss=.3; }
+  else if(m<16.5){ k.c=lin(vec3(.17,.01,.07)); k.gloss=.03; }
+  else if(m<17.5){ k.c=lin(vec3(1.,.27,.25)); k.gloss=.35; }
   else if(m<18.5){ k.c=lin(vec3(.16,.12,.26)); k.gloss=.9; k.pw=120.; }
   else if(m<19.5){ k.c=lin(vec3(.93,.16,.62)); k.gloss=.9; k.pw=90.; }
   else if(m<21.5){ // eyes: 20 with an iris in the player's colour, 21 all dark
-    k.gloss=.95; k.pw=160.; vec2 g;
+    k.gloss=.36; k.pw=160.; vec2 g;
     if(m<20.5){ g=vec2((q.x-side*(EYE.x+1.))*1.1,q.y-EYE.y-2.); float r=length(g);
       k.c=lin(vec3(1.,.985,.97));
       if(r<49.){ k.tint=true; k.c=GREY*mix(.35,1.5,smoothstep(-40.,40.,g.y))*(r>44.?.35:1.); }
@@ -110,25 +129,34 @@ Look look(float m,vec3 q){
 #else
       if(r<28.){ k.tint=false; k.c=vec3(.006); }
 #endif
-    } else { g=vec2(q.x-side*EYE.x,q.y-EYE.y); k.c=mix(lin(vec3(.05,.03,.10)),lin(vec3(.36,.24,.62)),smoothstep(8.,56.,g.y)*.6); }
+    } else { g=vec2(q.x-side*EYE.x,q.y-EYE.y); k.c=mix(lin(vec3(.07,.02,.09)),lin(vec3(.26,.10,.34)),smoothstep(14.,56.,g.y)*.7); }
 #ifdef STARRY
     { float a=atan(g.x,-g.y),w=3.14159/5.,mm=mod(a+w,2.*w)-w; vec2 v=length(g)*vec2(cos(mm),abs(sin(mm))); vec2 A=vec2(37,0),B=17.*vec2(cos(w),sin(w)); vec2 e=normalize(vec2(B.y-A.y,A.x-B.x)); if(dot(v-A,e)<0.) k.c=lin(vec3(1.,.82,.25)); }
 #endif
 #ifndef STARRY
-    k.shine=smoothstep(1.,.86,length((g-vec2(-14,-24))/vec2(17,20)));
+    k.shine=smoothstep(1.,.86,length((g-vec2(-13,-23))/vec2(14,17)));
 #endif
-    k.shine=max(k.shine,.75*smoothstep(1.,.8,length((g-vec2(15,22))/vec2(8,9))));
+    k.shine=max(k.shine,.55*smoothstep(1.,.7,length((g-vec2(13,25))/vec2(7,6))));
   }
   else if(m<22.5) k.c=lin(vec3(1.,.92,.74));
   else if(m<23.5){ k.c=lin(vec3(.93,.29,.17)); k.gloss=.3; }
   else if(m<24.5){ k.c=lin(vec3(1.,.86,.30)); k.gloss=.5; k.pw=60.; k.shine=.12; }
-  else if(m<25.5){ k.c=lin(vec3(.42,.80,.42)); }
-  else if(m<SKIN+.5) k.c=GREY;
-  else k.c=GREY*.5;
+  else if(m<25.5) k.c=lin(vec3(.42,.80,.42));
+  else if(m<27.5&&m>26.5){ k.c=lin(vec3(1.,.55,.08)); k.gloss=.4; k.pw=50.; }
+  else if(m<26.5){ k.c=lin(vec3(1.,.90,1.)); k.gloss=.2; }
+  else { k.tint=true; if(m>SKIN+.5) k.c=GREY*.62; }
   return k; }
 vec3 lit(vec3 q,vec3 n,Look k){
   vec3 v=vec3(0,0,1); float ao=occ(q,n), sh=shd(q+n*2.), dif=clamp(dot(n,KEY)*.72+.28,0.,1.); vec3 o,c=k.c;
-  if(k.metal){ float s=studio(reflect(-v,n)); o=mix(c*c*.4,c*1.2,smoothstep(.05,.45,s)); o=mix(o,mix(c,vec3(1),.65),smoothstep(.55,1.3,s)); o*=mix(.5,1.,ao)*mix(.75,1.,sh); }
+  float nz=clamp(n.z,0.,1.), side=dot(n,KEY); vec3 H=normalize(KEY+v); float nh=max(dot(n,H),0.);
+  if(k.tint){ // Soft glossy vinyl. The grey is a place on the colour's ramp: deep, plain, light.
+    float g=.30+.34*smoothstep(-.55,1.,side)*mix(.35,1.,sh)-.055*clamp((q.y-470.)/250.,-1.3,1.3)-.03*q.x/300.;
+    g*=mix(.55,1.,ao); g+=.15*pow(nh,6.)*mix(.4,1.,sh)+.10*pow(nh,70.)*sh;
+    float rim=pow(1.-nz,2.3); g+=rim*mix(.35,1.,ao)*mix(.40,.66,smoothstep(-.3,.8,n.x+.35*n.y));
+    g*=pow(c.g/GREY.g,1./2.2); g+=k.gloss>.3?k.gloss*.5*pow(nh,k.pw)*sh:0.; o=vec3(pow(clamp(g,.02,.94),2.2)); }
+  else if(k.metal){ // Toy gold: amber in the shade, lemon in the light, no mirror.
+    float g=smoothstep(-.6,1.,side)*mix(.4,1.,sh)*mix(.6,1.,ao); vec3 deep=lin(vec3(.93,.38,.02)), hi=lin(vec3(1.,.90,.32));
+    o=mix(deep,c,smoothstep(.12,.55,g)); o=mix(o,hi,smoothstep(.55,1.,g)*.85); o+=.5*pow(nh,46.)*sh+lin(vec3(1.,.55,.35))*pow(1.-nz,3.)*.45*ao; }
   else { o=c*(dif*mix(.2,1.,sh)*1.0+(.20*(.5-.5*n.y)+.23)*ao);
     vec3 h=normalize(KEY+v); o+=k.gloss*pow(max(dot(n,h),0.),k.pw)*sh; if(k.gloss>.4) o+=.10*studio(reflect(-v,n))*ao;
     float f=pow(1.-clamp(n.z,0.,1.),2.6); o+=mix(c,vec3(1),.25)*f*ao*(.5*smoothstep(-.4,.8,n.x)+.3*smoothstep(.2,-.9,n.x)); }
@@ -137,9 +165,9 @@ bool march(vec2 g,out vec3 q,out float m){ float t=0.; vec3 p=vec3(g.x-512.,g.y,
   for(int i=0;i<220;i++){ d=scene(vec3(p.xy,p.z-t)); if(d.x<.25){ q=vec3(p.xy,p.z-t); m=d.y; return true; } t+=max(d.x*.6,.25); if(t>860.) break; } return false; }
 vec3 gam(vec3 c){ return pow(c,vec3(1./2.2)); }
 void main(){
-  vec2 px=vec2(gl_FragCoord.x,uHeight-gl_FragCoord.y), g=px/uScale+uOrigin; outColour=vec4(0); outDetails=vec4(0);
+  vec2 px=vec2(gl_FragCoord.x,uHeight-gl_FragCoord.y), g=px/uScale+uOrigin; outColour=vec4(0); outDetails=vec4(0); findEyes();
   vec3 q; float m; if(!march(g,q,m)) return; bool skin=m>=SKIN;
-  if(uPass==0){ // the creature itself
+  if(uPass==0){  // the creature itself
     Look k=look(m,q); vec3 n=nrm(q);
     if(skin){ vec3 c=lit(q,n,k); outColour=vec4(gam(c),1); vec4 e=bodyDecal(q); if(e.a>0.) outDetails=vec4(gam(min(lin(e.rgb)*c.g/GREY.g,1.)),e.a); }
     else { vec3 c=gam(lit(q,n,k)); outColour=vec4(vec3(dot(c,vec3(.3333))),1); outDetails=vec4(c,1); }
@@ -149,18 +177,18 @@ void main(){
   vec3 q0; float m0; gOn=false; if(!march(g,q0,m0)||m0<SKIN) return; float b=lit(q0,nrm(q0),k).g;
   if(e.a>0.){ outDetails=vec4(gam(min(lin(e.rgb)*b/GREY.g,1.)),e.a); return; }
   float ga=gam(vec3(a)).g, gb=gam(vec3(b)).g;
-  if(ga<gb-.008) outDetails=vec4(0,0,0,clamp(1.-ga/gb,0.,1.)); else if(ga>gb+.008) outDetails=vec4(1,1,1,clamp((ga-gb)/(1.-gb),0.,1.)*.8);
+  if(ga<gb-.008) outDetails=vec4(0,0,0,clamp(1.-ga/gb,0.,1.)*CAST); else if(ga>gb+.008) outDetails=vec4(1,1,1,clamp((ga-gb)/(1.-gb),0.,1.)*.8);
 }`;
 
 // Parts ----------------------------------------------------------------------------------------
 const part = (body, setup = "") =>
   `${setup}\nvec2 part(vec3 p){ vec3 s=vec3(abs(p.x),p.yz); ${body} }`;
 
-// Eyes are lenses lying on the head: this is where, and which way the head faces there.
-const EYE_FRAME = `vec3 onEye(vec3 p){ vec3 e=vec3(abs(p.x),p.yz)-vec3(116.,470.,242.6); return vec3(dot(e,vec3(0.9510,0.0000,-0.3092)),dot(e,vec3(0.0569,0.9829,0.1751)),dot(e,vec3(0.3039,-0.1841,0.9347))); }`;
-const EYEBALL = `${EYE_FRAME} float ball(vec3 p){ return ell(onEye(p),vec3(63,69,30)); }`;
-const BUTTON = `${EYE_FRAME} float button(vec3 p){ return ell(onEye(p),vec3(44,58,20)); }`;
-const JOY = `float joy(vec3 p){ vec2 w=vec2(abs(abs(p.x)-EYE.x),p.y-478.); float l=abs(length(w-vec2(0,20))-46.); if(w.y>4.) l=length(vec2(w.x-44.,w.y-4.)); return p.z>0.?length(vec2(l,headD(p)-1.))-9.:1e3; }`;
+// Eyes are lenses lying on the head.
+const EYE_FRAME = `vec3 onEye(vec3 p){ vec3 e=vec3(abs(p.x),p.yz)-gEye; return vec3(dot(e,gX),dot(e,gY),dot(e,gN)); }`;
+const EYEBALL = `${EYE_FRAME} float ball(vec3 p){ return ell(onEye(p),vec3(61,67,28)); }`;
+const BUTTON = `${EYE_FRAME} float button(vec3 p){ return ell(onEye(p),vec3(43,56,17)); }`;
+const JOY = `float joy(vec3 p){ vec2 w=vec2(abs(abs(p.x)-EYE.x),p.y-EYE.y-8.); float l=abs(length(w-vec2(0,20))-46.); if(w.y>4.) l=length(vec2(w.x-44.,w.y-4.)); return p.z>0.?length(vec2(l,headD(p)-1.))-9.:1e3; }`;
 const eyes = {
   button: part("return vec2(button(p),21);", BUTTON),
   big: part("return vec2(ball(p),20);", EYEBALL),
@@ -177,15 +205,15 @@ const eyes = {
 
 const brow = (thick, long, curve, tilt) =>
   part(
-    `vec2 b=vec2(s.x-122.,p.y-346.); b.y-=b.x*b.x*${curve}; b.y+=b.x*(${tilt}); float l=length(vec2(max(abs(b.x)-${long},0.),b.y))-${thick}; return p.z>0.?vec2(smax(abs(headD(p)-2.)-6.,l,5.),1):vec2(1e4,0);`,
+    `vec2 b=vec2(s.x-EYE.x-6.,p.y-EYE.y+116.); b.y-=b.x*b.x*${curve}; b.y+=b.x*(${tilt}); float l=length(vec2(max(abs(b.x)-${long},0.),b.y))-${thick}; return p.z>0.?vec2(smax(abs(headD(p)-2.)-6.,l,5.),2):vec2(1e4,0);`,
   );
 const brows = {
-  soft: brow("7.5", "26.", ".008", "0."),
+  soft: brow("6.5", "25.", ".011", ".10"),
   bold: brow("13.", "34.", ".005", "0."),
   brave: brow("10.", "34.", ".002", ".30"),
   worried: brow("8.", "28.", ".006", "-.34"),
   raised: part(
-    `vec2 b=vec2(s.x-122.,p.y-(p.x>0.?322.:356.)); b.y-=b.x*b.x*(p.x>0.?.009:.003); float l=length(vec2(max(abs(b.x)-28.,0.),b.y))-8.5; return p.z>0.?vec2(smax(abs(headD(p)-2.)-6.,l,5.),1):vec2(1e4,0);`,
+    `vec2 b=vec2(s.x-EYE.x-6.,p.y-EYE.y+(p.x>0.?134.:104.)); b.y-=b.x*b.x*(p.x>0.?.009:.003); float l=length(vec2(max(abs(b.x)-28.,0.),b.y))-8.5; return p.z>0.?vec2(smax(abs(headD(p)-2.)-6.,l,5.),2):vec2(1e4,0);`,
   ),
 };
 
@@ -195,9 +223,9 @@ const brows = {
  */
 const openMouth = (shape, { teeth, tongue } = {}) => `
 float shape(vec2 p){ ${shape} }
-vec2 cut(vec3 p,vec2 b){ if(p.z<0.) return b; float h=headD(p), m=shape(p.xy), c=max(m,-(h+64.)); return vec2(smax(b.x,-c,9.),(m<3.&&h<-5.)?16.:b.y); }
-vec2 part(vec3 p){ if(p.z<0.) return vec2(1e4,0); float h=headD(p), m=shape(p.xy); vec2 r=vec2(1e4,0);
-  ${tongue ? `r=pick(r,vec2(smax(ell(p-vec3(${tongue},190),vec3(62,44,50)),max(m+3.,h+20.),8.),17));` : ""}
+vec2 cut(vec3 p,vec2 b){ if(p.z<0.) return b; float h=headD(p), m=shape(p.xy+vec2(0,MY)), c=max(m,-(h+64.)); return vec2(smax(b.x,-c,9.),(m<3.&&h<-4.)?16.:b.y); }
+vec2 part(vec3 p){ if(p.z<0.) return vec2(1e4,0); float h=headD(p); p.y+=MY; float m=shape(p.xy); vec2 r=vec2(1e4,0);
+  ${tongue ? `r=pick(r,vec2(smax(ell(vec3(p.xy-vec2(${tongue}),h+56.),vec3(66,46,50)),max(m+3.,h+20.),8.),17));` : ""}
   ${teeth ? `r=pick(r,vec2(smax(abs(h+17.)-9.,max(m+1.,${teeth}),6.),11));` : ""}
   return r; }`;
 const smileShape = (half, depth, curve = ".0021") =>
@@ -206,14 +234,19 @@ const TOP = "(598.-p.x*p.x*.0021)";
 /** A closed mouth: a groove along `line`, the distance to it on the face. */
 const shutMouth = (line, extra = "return vec2(1e4,0);") => `
 float line(vec2 p){ float ax=abs(p.x); ${line} }
-vec2 cut(vec3 p,vec2 b){ if(p.z<0.) return b; float h=headD(p), l=line(p.xy); return vec2(smax(b.x,-(length(vec2(l,h*.7))-7.),5.),(l<7.5&&h<1.&&h>-20.)?16.:b.y); }
-vec2 part(vec3 p){ ${extra} }`;
+vec2 cut(vec3 p,vec2 b){ if(p.z<0.) return b; float h=headD(p), l=line(p.xy+vec2(0,MY)); return vec2(smax(b.x,-(length(vec2(l,h*.7))-7.),5.),(l<7.5&&h<1.&&h>-20.)?16.:b.y); }
+vec2 part(vec3 p){ if(p.z<0.) return vec2(1e4,0); float h=headD(p); p.y+=MY; ${extra} }`;
 const ARC =
   "float R=92.; vec2 q=p-vec2(0,540); float a=atan(q.x,q.y); float w=.72; return abs(a)<w?abs(length(q)-R):length(vec2(ax,p.y)-vec2(sin(w)*R,540.+cos(w)*R));";
+/** Mouths are drawn round a line at 598; this puts it where the face has it. */
+const MOUTHS_UP = 46;
 const mouths = {
-  grin: openMouth(smileShape("112.", "104."), { teeth: `p.y-${TOP}-26.`, tongue: "0,694" }),
+  grin: openMouth(smileShape("122.", "112.", ".0019"), {
+    teeth: "length(vec2(p.x*.42,min(p.y-590.,0.)+max(p.y-590.,0.)*.95))-30.",
+    tongue: "0,700",
+  }),
   smile: shutMouth(ARC),
-  cheer: openMouth(smileShape("88.", "92."), { teeth: `p.y-${TOP}-22.`, tongue: "0,686" }),
+  cheer: openMouth(smileShape("98.", "102."), { tongue: "0,690" }),
   gappy: openMouth(smileShape("98.", "84."), {
     teeth: "max(abs(abs(p.x)-52.)-17.,p.y-628.)",
     tongue: "0,686",
@@ -233,11 +266,11 @@ const mouths = {
   wow: openMouth("vec2 q=p-vec2(0,616); return length(q*vec2(1.,.9))-36.;", { tongue: "0,664" }),
   kitty: shutMouth(
     "float c=abs(length(vec2(ax-26.,p.y-588.))-27.); return p.y>588.?c:length(vec2(abs(ax-26.)-27.,p.y-588.));",
-    "return vec2(ell(p-vec3(0,556,262),vec3(24,17,16)),15);",
+    "return vec2(ell(vec3(p.x,p.y-556.,h-8.),vec3(24,17,16)),15);",
   ),
   cheeky: shutMouth(
     ARC,
-    "vec3 q=p-vec3(26,646,246); q.xy=rot(.14)*q.xy; float t=ell(q,vec3(30,40,17)); t=smax(t,-(length(vec2(q.x,q.z-20.))-5.),5.); t=smax(t,622.-p.y,4.); return vec2(t,17);",
+    "vec3 q=vec3(p.x-26.,p.y-646.,h-2.); q.xy=rot(.14)*q.xy; float t=ell(q,vec3(30,40,17)); t=smax(t,-(length(vec2(q.x,q.z-20.))-5.),5.); t=smax(t,622.-p.y,4.); return vec2(t,17);",
   ),
   hmm: shutMouth("float x=clamp(p.x,-46.,46.); return length(p-vec2(x,606.-x*.16+5.*sin(x*.09)));"),
 };
@@ -247,17 +280,17 @@ const decal = (body) =>
 const STAR = `float star(vec2 v,float r,float turn){ float a=atan(v.x,-v.y)+turn,k=3.14159/5.,m=mod(a+k,2.*k)-k; vec2 w=length(v)*vec2(cos(m),abs(sin(m))); vec2 A=vec2(r,0),B=r*.48*vec2(cos(k),sin(k)); return dot(w-A,normalize(vec2(B.y-A.y,A.x-B.x))); }`;
 const cheeks = {
   blush: decal(
-    "float b=exp(-pow(length((s.xy-vec2(206,566))/vec2(44,30)),2.)*1.1)*step(p.y,720.); return vec4(1.,.36,.55,b>.02?b*.75:0.);",
+    "float b=smoothstep(1.,.62,length((s.xy-vec2(HW*.67,526))/vec2(41,33))); return vec4(1.,.30,.62,b*.82);",
   ),
   freckles: decal(
-    "vec2 f=vec2(abs(s.x-198.),p.y-562.); float d=min(length(f-vec2(0,-10))-6.,min(length(f-vec2(25,6))-6.,length(f-vec2(5,18))-5.)); return vec4(.12,.03,.10,.5*smoothstep(1.,-1.,d));",
+    "vec2 f=vec2(abs(s.x-HW*.66),p.y-522.); float d=min(length(f-vec2(0,-10))-6.,min(length(f-vec2(25,6))-6.,length(f-vec2(5,18))-5.)); return vec4(.12,.03,.10,.5*smoothstep(1.,-1.,d));",
   ),
-  stars: `${STAR}\n${decal("float d=star(s.xy-vec2(206,566),27.,.2); return vec4(1.,.80,.25,smoothstep(1.,-1.,d));")}`,
+  stars: `${STAR}\n${decal("float d=star(s.xy-vec2(HW*.67,524),27.,.2); return vec4(1.,.80,.25,smoothstep(1.,-1.,d));")}`,
 };
 
 const patterns = {
   belly: decal(
-    "float f=smoothstep(1.,.9,length((p.xy-vec2(0,628))/vec2(196,118))), b=smoothstep(1.,.92,length((p.xy-vec2(0,1010))/vec2(124,190))); return vec4(1.,.97,.93,.42*max(f*step(p.y,745.),b*step(745.,p.y)));",
+    "float f=smoothstep(1.,.62,length((p.xy-vec2(0,590))/vec2(200,112))), b=smoothstep(1.,.92,length((p.xy-vec2(0,915))/vec2(112,150))); return vec4(1.,.97,.93,.40*max(f*step(p.y,712.),b*step(712.,p.y)));",
   ),
   spots: decal(
     `float d=1e3; ${[
@@ -275,22 +308,23 @@ const patterns = {
       .join(" ")} return vec4(.10,.02,.22,.26*smoothstep(1.,-1.,d));`,
   ),
   stripes: decal(
-    "float d=1e3; for(int i=0;i<3;i++){ float k=float(i)-1.; float x=k*62.; d=min(d,abs(p.x-x-k*(p.y-250.)*.12)-15.*smoothstep(322.-abs(k)*18.,230.,p.y)); if(p.y>330.) d=1e3; } vec2 c=vec2(s.x-286.,p.y); d=min(d,max(abs(abs(c.y-500.+c.x*.3)-26.)-9.*smoothstep(-64.,10.,c.x),-c.x-64.)); if(p.y>720.) d=max(abs(mod(p.y-(s.x*.25),64.)-32.)-11.*smoothstep(40.,130.,s.x),40.-s.x); return vec4(.10,.02,.22,.30*smoothstep(1.,-1.,d));",
+    "float d=1e3; for(int i=0;i<3;i++){ float k=float(i)-1.; float x=k*62.; d=min(d,abs(p.x-x-k*(p.y-250.)*.12)-15.*smoothstep(322.-abs(k)*18.,230.,p.y)); if(p.y>330.) d=1e3; } vec2 c=vec2(s.x-HW+14.,p.y+24.); d=min(d,max(abs(abs(c.y-500.+c.x*.3)-26.)-9.*smoothstep(-64.,10.,c.x),-c.x-64.)); if(p.y>720.) d=max(abs(mod(p.y-(s.x*.25),64.)-32.)-11.*smoothstep(40.,130.,s.x),40.-s.x); return vec4(.10,.02,.22,.30*smoothstep(1.,-1.,d));",
   ),
   moon: decal(
-    "vec2 q=p.xy-vec2(0,300); float d=max(length(q)-34.,-(length(q-vec2(15,-8))-29.)); return vec4(1.,.86,.40,.95*smoothstep(1.,-1.,d));",
+    "vec2 q=p.xy-vec2(0,296); float d=max(length(q)-34.,-(length(q-vec2(15,-8))-29.)); return vec4(1.,.86,.40,.95*smoothstep(1.,-1.,d));",
   ),
 };
 
 /** Arms of glasses, back along the head. */
-const arms = (mat, x = "206.") =>
-  `r=pick(r,vec2(cap(s,vec3(${x},462,236),vec3(308,452,70),6.),${mat}));`;
-const FRAME = "vec3 q=vec3(s.x-EYE.x,p.y-EYE.y,p.z-284.+(s.x-60.)*.34);";
+const arms = (mat) =>
+  `r=pick(r,vec2(cap(s,vec3(EYE.x+88.,EYE.y-8.,LENS-(EYE.x+28.)*SLOPE),vec3(HW+4.,EYE.y-18.,50),6.),${mat}));`;
+const FRONT = "float SLOPE=gN.x/gN.z, LENS=gEye.z+EYE.x*0.+(EYE.x-60.)*SLOPE+24.;";
+const FRAME = `${FRONT} vec3 q=vec3(s.x-EYE.x,p.y-EYE.y,p.z-LENS+(s.x-60.)*SLOPE);`;
 const BRIDGE = (mat) =>
-  `vec3 bb=vec3(s.x,p.y-462.,p.z-300.); if(bb.y<4.) r=pick(r,vec2(length(vec2(length(bb.xy)-28.,bb.z))-7.,${mat}));`;
+  `float bw=max(EYE.x-86.,20.); vec3 bb=vec3(s.x,p.y-EYE.y+8.,p.z-LENS-14.); if(bb.y<4.) r=pick(r,vec2(length(vec2(length(bb.xy)-bw,bb.z))-7.,${mat}));`;
 const glasses = {
   round: part(
-    `vec2 r; ${FRAME} r=vec2(torusZ(q,90.,8.)*.9,10); ${BRIDGE("10")} ${arms("10")} return r;`,
+    `vec2 r; ${FRAME} r=vec2(torusZ(q,86.,8.)*.9,10); ${BRIDGE("10")} ${arms("10")} return r;`,
   ),
   square: part(
     `vec2 r; ${FRAME} vec2 b=abs(q.xy)-vec2(58,44); float f=abs(length(max(b,0.))+min(max(b.x,b.y),0.)-32.); r=vec2(length(vec2(max(f-6.,0.),max(abs(q.z)-7.,0.)))-5.,12); ${BRIDGE("12")} ${arms("12")} return r;`,
@@ -302,13 +336,13 @@ const glasses = {
     `vec2 r; ${FRAME} vec2 v=vec2(abs(q.x),-(q.y-14.)); v=v/134.+vec2(0,.50); float f=(v.x+v.y>1.?length(v-vec2(.25,.75))-.35355:min(length(v-vec2(0,1)),length(v-.5*max(v.x+v.y,0.)))*sign(v.x-v.y))*134.; r=vec2(smax(abs(f-2.)-10.,abs(q.z)-9.,8.)*.85,15); ${BRIDGE("15")} ${arms("15")} return r;`,
   ),
   monocle: part(
-    `vec2 r; vec3 q=vec3(p.x-EYE.x,p.y-EYE.y,p.z-284.+(p.x-60.)*.34); r=vec2(torusZ(q,88.,9.)*.9,10); float y=clamp((p.y-540.)/200.,0.,1.); vec3 c=vec3(p.x-(190.+66.*sin(y*3.14159*.6)),p.y,p.z-mix(236.,120.,y)); if(p.y>535.&&p.y<742.){ float bead=length(vec3(c.x,mod(p.y,17.)-8.5,c.z))-7.; r=pick(r,vec2(bead*.7,10)); } return r;`,
+    `vec2 r; ${FRONT} vec3 q=vec3(p.x-EYE.x,p.y-EYE.y,p.z-LENS+(p.x-60.)*SLOPE); r=vec2(torusZ(q,84.,9.)*.9,10); float y=clamp((p.y-EYE.y-66.)/190.,0.,1.); vec3 c=vec3(p.x-(EYE.x+66.+60.*sin(y*3.14159*.6)),p.y,headD(p)-8.); if(p.z>0.&&p.y>EYE.y+62.&&p.y<EYE.y+246.){ float bead=length(vec3(c.x,mod(p.y,17.)-8.5,c.z))-7.; r=pick(r,vec2(bead*.7,10)); } return r;`,
   ),
 };
 
 const CLASP =
   "r=pick(r,vec2(ell(p-vec3(0,868,166),vec3(31,31,18)),10)); r=pick(r,vec2(ell(p-vec3(0,868,180),vec3(18,18,13)),19));";
-const DRAPE = `float drape(vec3 p){ float c=smin(ell(p-vec3(0,1040,-30),vec3(352,262,190)),ell(p-vec3(0,842,-20),vec3(214,56,170)),46.); return c+5.*sin(atan(p.x,p.z+30.)*17.)*smoothstep(860.,980.,p.y); }`;
+const DRAPE = `float drape(vec3 p){ float c=smin(ell(p-vec3(0,1040,-30),vec3(324,262,190)),ell(p-vec3(0,842,-20),vec3(204,56,170)),46.); return c+5.*sin(atan(p.x,p.z+30.)*17.)*smoothstep(860.,980.,p.y); }`;
 const CAPE = `float c=drape(p), gap=(26.+max(0.,p.y-862.)*.72)-s.x; c=smax(c,p.z>0.?gap*.8:-1e3,14.); vec2 r=vec2(c,1); if(p.z>0.) r=pick(r,vec2(length(vec2(max(c,-2.),gap*.8))-9.,10)); ${CLASP}`;
 const outfits = {
   cape: part(`${CAPE} return r;`, DRAPE),
@@ -318,7 +352,7 @@ const outfits = {
     DRAPE,
   ),
   robe: part(
-    `float c=min(drape(p),torso(p)-16.); c=smax(c,812.-p.y,8.); vec2 r=vec2(c,1); if(p.z>0.){ float x=abs(p.x)-13.; float v=max(x,845.-p.y); r=pick(r,vec2(smax(abs(c)-5.,v,4.),10));
+    `float c=min(drape(p),torso(p+vec3(0,UP,0))-12.); c=smax(c,796.-p.y,8.); vec2 r=vec2(c,1); if(p.z>0.){ float x=abs(p.x)-13.; float v=max(x,845.-p.y); r=pick(r,vec2(smax(abs(c)-5.,v,4.),10));
     float d=star(vec2(s.x-116.,p.y-944.),30.,.3); d=min(d,star(vec2(s.x-204.,p.y-1000.),20.,.9)); d=min(d,star(vec2(s.x-72.,p.y-1006.),17.,.1)); r=pick(r,vec2(smax(abs(c)-5.,d,4.),10)); }
     float t=length(vec2(length(p.xz*vec2(1.,1.12)-vec2(0,-12))-150.,(p.y-826.-p.z*.10)*.72))-25.; r=pick(r,vec2(t,2)); return r;`,
     `${DRAPE}\n${STAR}`,
@@ -327,8 +361,12 @@ const outfits = {
     `float a=atan(p.x,p.z+12.); float R=length((p.xz+vec2(0,12))*vec2(1.,1.1)); float t=length(vec2(R-150.,(p.y-812.-p.z*.12)*.66))-40.; t-=3.*sin(p.y*.10+a*3.); float band=step(.5,fract(a*2.23+.2)); vec2 r=vec2(t*.85,band>.5?1.:11.);
     vec3 q=p-vec3(92,930,168); q.xy=rot(-.10)*q.xy; q.z+=(q.y+60.)*-.02; float e=box(q,vec3(48,104,17),15.); float fr=q.y>84.?abs(mod(q.x+6.,12.)-6.)-4.:-1e3; e=max(e,fr); r=pick(r,vec2(e,step(.5,fract(q.y/70.))>.5?1.:11.)); return r;`,
   ),
+  // The mascot's own shirt.
+  tee: part(
+    `float t=torso(p+vec3(0,UP,0))-9.; vec2 r=vec2(t,1); if(p.z>0.){ vec2 q=vec2(s.x,p.y-952.); float w=min(length(q-vec2(74.,-50.)-(vec2(-28.,100.))*clamp(dot(q-vec2(74.,-50.),vec2(-28.,100.))/10784.,0.,1.)),length(q-vec2(46.,50.)-(vec2(-46.,-78.))*clamp(dot(q-vec2(46.,50.),vec2(-46.,-78.))/8200.,0.,1.)))-15.; r=pick(r,vec2(smax(abs(t)-13.,w,9.),26)); } return r;`,
+  ),
   bowtie: part(
-    `vec3 q=p-vec3(0,812,164); float ax=abs(q.x); float w=ell(vec3(ax-72.,q.y,q.z),vec3(70,28.+ax*.34,28.)); w-=3.*sin(atan(q.y,ax+6.)*13.)*smoothstep(0.,40.,ax); vec2 r=vec2(w*.9,1); return pick(r,vec2(ell(q-vec3(0,0,10),vec3(26,30,26)),2));`,
+    `vec3 q=p-vec3(0,806,146); float ax=abs(q.x); float w=ell(vec3(ax-72.,q.y,q.z),vec3(70,28.+ax*.34,28.)); w-=3.*sin(atan(q.y,ax+6.)*13.)*smoothstep(0.,40.,ax); vec2 r=vec2(w*.9,1); return pick(r,vec2(ell(q-vec3(0,0,10),vec3(26,30,26)),2));`,
   ),
 };
 
@@ -343,14 +381,15 @@ const hats = {
   vec2 b=q.xy-vec2(0,-46); if(q.z>0.){ res=pick(res,vec2(max(abs(max(abs(b.x)-34.,abs(b.y)-32.))-7.,abs(q.z-r*.98-10.)-14.)-2.,10));
     float d=min(min(star(q.xy-vec2(-96,-138),30.,0.),star(q.xy-vec2(74,-176),24.,.35)),min(star(q.xy-vec2(-6,-246),20.,.7),star(q.xy-vec2(-150,-84),15.,1.))); res=pick(res,vec2(smax(abs(cone)-5.,d,4.),10)); }
   return res;`,
-    STAR,
+    // The head stops at the brim, so it can't come up through it.
+    `${STAR}\nvec2 cut(vec3 p,vec2 b){ if(headD(p)>10.) return b; vec3 q=p-vec3(0,262.+HATY,-14); q.yz=rot(-.16)*q.yz; q.xy=rot(.07)*q.xy; return vec2(max(b.x,-q.y),b.y); }`,
   ),
   crown: part(
-    `p.y-=70.+p.z*.12; float a=atan(p.x,p.z), rad=length(p.xz), fl=206.+(150.-p.y)*.2, n=2.5, k=mod(a*n/3.14159+.5,1.)-.5;
-  float topY=106.-100.*pow(1.-abs(k)*2.,1.1); vec2 r=vec2(smax(abs(rad-fl)-12.,max(p.y-188.,(topY-p.y)*.6),10.),10);
-  float at=floor(a*n/3.14159+.5)*3.14159/n; r=pick(r,vec2(length(p-vec3(sin(at)*(fl+2.),-8.,cos(at)*(fl+2.)))-25.,10));
-  r=pick(r,vec2(length(vec2(rad-fl-6.,p.y-184.))-15.,10));
-  vec3 j=p-vec3(sin(at)*(fl+10.),112.,cos(at)*(fl+10.)); return pick(r,vec2((abs(j.x)*.8+abs(j.y)*.62+abs(j.z))-22.,19));`,
+    `p.xy=rot(.09)*(p.xy-vec2(0,200))+vec2(0,200); p.y-=62.+p.z*.05; float a=atan(p.x,p.z), rad=length(p.xz), fl=208.+(150.-p.y)*.22, n=2.5, k=mod(a*n/3.14159+.5,1.)-.5;
+  float topY=112.-116.*pow(1.-abs(k)*2.,1.25); vec2 r=vec2(smax(abs(rad-fl)-16.,max(p.y-192.,(topY-p.y)*.55),20.),10);
+  float at=floor(a*n/3.14159+.5)*3.14159/n; r=pick(r,vec2(length(p-vec3(sin(at)*(fl+2.),-12.,cos(at)*(fl+2.)))-27.,10));
+  r=pick(r,vec2(smax(abs(rad-fl-4.)-20.,abs(p.y-172.)-26.,16.),10));
+  vec3 j=p-vec3(sin(at)*(fl+12.),88.,cos(at)*(fl+12.)); return pick(r,vec2(((abs(j.x)*.8+abs(j.y)*.62+abs(j.z))-26.)*.7,19));`,
   ),
   fila: part(
     `float lean=smoothstep(250.,40.,p.y); vec3 q=p; q.x-=64.*lean*lean; q.y+=q.x*.10*lean; float w=mix(258.,206.,smoothstep(290.,60.,p.y));
@@ -358,17 +397,18 @@ const hats = {
   vec2 r=vec2(d,1); float y=p.y-262.+p.z*.03, a=atan(p.x,p.z); float zig=abs(mod(a*9.,2.)-1.)*26.-13.; r=pick(r,vec2(length(vec2(d,(y-zig)*.62))-4.5,10)); r=pick(r,vec2(length(vec2(d,y-28.))-5.,10)); return r;`,
   ),
   beanie: part(
-    `float a=atan(p.x,p.z); float sh=ell(p-vec3(0,430,-4),vec3(296,270,250)); sh=smin(sh,ell(p-vec3(0,190,-10),vec3(120,60,100)),70.); sh-=4.*abs(sin(a*15.))*smoothstep(60.,190.,p.y);
+    `float a=atan(p.x,p.z); float sh=headD(p)-13.; sh=smin(sh,ell(p-vec3(0,214,-10),vec3(120,60,100)),70.); sh-=4.*abs(sin(a*15.))*smoothstep(60.,190.,p.y);
   float dome=smax(sh,p.y-300.,10.); float y=p.y-296.+p.z*.03; float cuff=smax(abs(headD(p)-8.)-14.,abs(y)-38.,16.)-3.4*abs(sin(a*21.)); vec2 r=pick(vec2(dome*.85,1),vec2(cuff*.85,1));
-  vec3 q=p-vec3(0,104,-10); float pom=length(q)-52.-9.*noise(p*.11); return pick(r,vec2(pom*.8,11));`,
+  vec3 q=p-vec3(0,132,-10); float pom=length(q)-52.-9.*noise(p*.11); return pick(r,vec2(pom*.8,11));`,
   ),
   party: part(
     `vec3 q=p-vec3(0,250,0); q.xy=rot(-.12)*q.xy; float h=clamp(-q.y/270.,0.,1.); float c=(length(q.xz)-mix(126.,8.,h))*.85; c=smax(c,max(q.y-4.,-q.y-270.),6.); float st=step(.5,fract(q.y/92.+atan(q.x,q.z)*.318)); vec2 r=vec2(c,st>.5?1.:11.);
   r=pick(r,vec2(length(q-vec3(0,-276,0))-34.-7.*noise(p*.13),24)); float ru=length(vec2(length(q.xz)-128.-6.*sin(atan(q.x,q.z)*22.),(q.y-2.)))-15.; return pick(r,vec2(ru*.7,24));`,
   ),
   headphones: part(
-    `vec2 q=(p.xy-vec2(0,452))/vec2(338,300); float ring=(length(q)-1.)*318.; vec2 r=vec2(smax(max(abs(ring)-15.,abs(p.z)-32.),p.y-440.,10.)-4.,1); vec3 c=s-vec3(322,508,10); c.xz=rot(.55)*c.xz;
-  r=pick(r,vec2(smax(length(c.yz)-88.,abs(c.x-2.)-34.,20.),12)); r=pick(r,vec2(length(vec2(length(c.yz)-66.,c.x-40.))-9.,10)); return pick(r,vec2(smax(length(c.yz)-48.,abs(c.x-40.)-8.,6.),1));`,
+    `float hz=headD(vec3(p.x,min(p.y,440.),0.)); vec2 r=vec2(smax(smax(abs(hz-27.)-26.,abs(p.z)-46.,18.),p.y-440.,10.),1); r=pick(r,vec2(smax(smax(abs(hz-6.)-9.,abs(p.z)-38.,8.),p.y-430.,10.),13));
+  vec3 c=s-vec3(HW-4.,470,14); c.xz=rot(.62)*c.xz; r=pick(r,vec2(smax(length(c.yz)-98.,abs(c.x-6.)-38.,26.),12));
+  r=pick(r,vec2(smax(length(c.yz)-80.,abs(c.x-40.)-18.,14.),27)); return pick(r,vec2(smax(length(c.yz)-46.,abs(c.x-52.)-16.,12.),1));`,
   ),
   bow: part(
     `vec3 q=p-vec3(150,236,150); q.xy=rot(-.3)*q.xy; q.yz=rot(.3)*q.yz; float ax=abs(q.x); float w=ell(vec3(ax-74.,q.y,q.z),vec3(72,30.+ax*.36,34.)); w-=3.*sin(atan(q.y,ax+6.)*13.)*smoothstep(0.,40.,ax); vec2 r=vec2(w*.9,1); return pick(r,vec2(ell(q-vec3(0,0,14),vec3(27,32,28)),2));`,
@@ -382,65 +422,81 @@ const hats = {
 const TUCKS = ["dragon", "unicorn", "martian", "ember"];
 const COVERS = ["wizard", "fila", "beanie", "party"];
 
+/** Moves a part's solid down the picture. */
+const moved = (glsl, by) => glsl.replace("vec2 part(vec3 p){", `vec2 part(vec3 p){ p.y-=${by};`);
+/** Outfits are drawn round a neck at 812, and moved up to meet the head. */
+const OUTFITS_UP = 72;
+
 // The files to make ------------------------------------------------------------------------------
-const program = (kind, glsl, tucked = false) =>
+/** `cast` is how strong its shadows are. */
+const program = (shape, kind, glsl, tucked = false, cast = "1.") =>
   [
     COMMON,
-    `const bool TUCKED=${tucked};`,
+    `const bool TUCKED=${tucked}; const float CAST=${cast}; const float MY=${MOUTHS_UP}., UP=-${OUTFITS_UP}.;`,
     `#define KIND ${KINDS[kind]}`,
-    BODY,
+    BODY.replace("HEAD_SHAPE", SHAPES[shape]),
     glsl,
     ...Object.entries(DEFAULTS)
-      .filter(([name]) => !glsl.includes(` ${name}(vec3`))
+      .filter(([name]) => !glsl.includes(` ${name}(vec3 p`))
       .map(([, code]) => code),
     LIGHT,
   ].join("\n");
 
-const FACE = { top: 290, bottom: 760, left: 180, right: 844 };
+const FACE = { top: 250, bottom: 740, left: 170, right: 854 };
+const SPECS = { top: 290, bottom: 760, left: 160, right: 864 };
+const CLOTHES = { top: 540, bottom: 1010, left: 100, right: 924 };
 /** What the player can colour has a grey `front`; the rest is all `details`. */
 const COLOURED = ["front", "details"];
 const PLAIN = ["details"];
-const all = (folder, set, area, filesOf) =>
-  Object.entries(set).map(([id, glsl]) => ({
-    out: `${folder}/${id}`,
-    glsl: program("whizzy", glsl),
-    pass: 1,
-    area,
-    files: filesOf(id),
-  }));
 
 /** `area` is the part of the grid to look at; the rest of the picture is empty. */
-export const CREATURE_PARTS = [
-  ...Object.keys(KINDS).map((kind) => ({
-    out: `kind/${kind}`,
-    glsl: program(kind, ""),
-    pass: 0,
-    files: COLOURED,
-  })),
-  ...TUCKS.map((kind) => ({
-    out: `kind/${kind}-tucked`,
-    glsl: program(kind, "", true),
-    pass: 0,
-    files: COLOURED,
-  })),
-  ...all("pattern", patterns, undefined, () => PLAIN),
-  ...all("cheeks", cheeks, FACE, () => PLAIN),
-  ...all("mouth", mouths, FACE, () => PLAIN),
-  ...all("eyes", eyes, FACE, (id) => (["big", "slit", "sleepy"].includes(id) ? COLOURED : PLAIN)),
-  ...all("brows", brows, FACE, () => COLOURED),
-  ...all("glasses", glasses, { top: 290, bottom: 860, left: 180, right: 844 }, () => PLAIN),
-  ...all("outfit", outfits, { top: 560, bottom: 1010, left: -88, right: 1112 }, () => COLOURED),
-  // Hats are made for each kind, with its ears or horns coming through.
-  ...Object.entries(hats).flatMap(([id, glsl]) =>
-    Object.keys(KINDS).map((kind) => ({
-      out: `hat/${id}/${kind}`,
-      glsl: program(kind, glsl, COVERS.includes(id)),
+export const CREATURE_PARTS = Object.keys(SHAPES).flatMap((shape) => {
+  const all = (folder, set, area, filesOf) =>
+    Object.entries(set).map(([id, glsl]) => ({
+      out: `${shape}/${folder}/${id}`,
+      // Glasses are drawn over the eyes, so their shadow is too.
+      glsl: program(shape, "whizzy", glsl, false, folder === "glasses" ? ".4" : "1."),
       pass: 1,
-      area: { top: -190, bottom: 680, left: 40, right: 984 },
-      files: id === "crown" ? PLAIN : COLOURED,
-    })),
-  ),
-];
+      area,
+      files: filesOf(id),
+    }));
+  const kind = (id, tucked) => ({
+    out: `${shape}/kind/${id}${tucked ? "-tucked" : ""}`,
+    glsl: program(shape, id, "", tucked),
+    pass: 0,
+    files: COLOURED,
+  });
+  const clothes = Object.fromEntries(
+    Object.entries(outfits).map(([id, glsl]) => [id, moved(glsl, "UP")]),
+  );
+  return [
+    ...Object.keys(KINDS).map((id) => kind(id, false)),
+    ...TUCKS.map((id) => kind(id, true)),
+    ...all("pattern", patterns, undefined, () => PLAIN),
+    ...all("cheeks", cheeks, FACE, () => PLAIN),
+    ...all("mouth", mouths, FACE, () => PLAIN),
+    ...all("eyes", eyes, FACE, (id) => (["big", "slit", "sleepy"].includes(id) ? COLOURED : PLAIN)),
+    ...all("brows", brows, FACE, () => COLOURED),
+    ...all("glasses", glasses, SPECS, () => PLAIN),
+    ...all("outfit", clothes, CLOTHES, () => COLOURED),
+    // Hats are made for each kind, with its ears or horns coming through.
+    ...Object.entries(hats).flatMap(([id, glsl]) =>
+      Object.keys(KINDS).map((kind) => ({
+        out: `${shape}/hat/${id}/${kind}`,
+        // The beanie and headphones follow the head by themselves.
+        glsl: program(
+          shape,
+          kind,
+          ["beanie", "headphones"].includes(id) ? glsl : moved(glsl, "HATY"),
+          COVERS.includes(id),
+        ),
+        pass: 1,
+        area: { top: -190, bottom: 680, left: 40, right: 984 },
+        files: id === "crown" ? PLAIN : COLOURED,
+      })),
+    ),
+  ];
+});
 
 /** Makes a part's files, each a canvas. An empty one is null. */
 export function shootPart({ glsl, pass, area, files }, { pixels = PIXELS, sharp = 2 } = {}) {

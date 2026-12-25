@@ -4,12 +4,12 @@ import {
   type CreatureAvatar,
   type CreatureField,
 } from "@whizard/protocol";
-import { hex, HIGHLIGHT_GREY, MAIN_GREY, mix, type Layer } from "./layers";
+import { hex, MAIN_GREY, mix, type Layer } from "./layers";
 import { NONE, PALETTES as SHARED, type Swatch } from "./parts";
 
 // The Whizard creatures: what the avatar creator can put together, and how it's drawn. Every part
-// is modelled on the same head by scripts/avatar-art/creatures.js, so any mix fits. The art is
-// /art/creature-parts/<part>/<option id>/: `front` is grey, in the colour the player picks, and
+// is modelled on each head shape by scripts/avatar-art/creatures.js, so any mix fits. The art is
+// /art/creature-parts/<head shape>/<part>/<option id>/: `front` is grey, in the colour the player picks, and
 // `details` has its own colours and the shadows it casts. A new option needs a line here and its
 // shape there.
 
@@ -26,10 +26,21 @@ export interface CreatureOption {
   covers?: boolean;
   /** Kinds with something on top to tuck away, and how high they reach without it. */
   tuckedTop?: number;
+  /** Head shapes: how much higher than on the round one everything on top sits. */
+  lift?: number;
 }
 
 export type CreatureCategory =
-  "kind" | "pattern" | "cheeks" | "eyes" | "brows" | "mouth" | "glasses" | "hat" | "outfit";
+  | "shape"
+  | "kind"
+  | "pattern"
+  | "cheeks"
+  | "eyes"
+  | "brows"
+  | "mouth"
+  | "glasses"
+  | "hat"
+  | "outfit";
 export type CreaturePalette = "skin" | "eyes" | "clothes" | "background";
 
 const none: CreatureOption = { id: NONE, name: "None", files: [] };
@@ -44,6 +55,11 @@ const coloured = (id: string, name: string, extra: Partial<CreatureOption> = {})
   both(id, name, { coloured: true, ...extra });
 
 export const CREATURE_PARTS: Record<CreatureCategory, readonly CreatureOption[]> = {
+  shape: [
+    { id: "wide", name: "Wide", files: [], lift: 6 },
+    { id: "round", name: "Round", files: [], lift: 0 },
+    { id: "square", name: "Square", files: [], lift: 42 },
+  ],
   kind: [
     both("whizzy", "Whizzy", { top: 205 }),
     both("bear", "Bear", { top: 190 }),
@@ -120,6 +136,7 @@ export const CREATURE_PARTS: Record<CreatureCategory, readonly CreatureOption[]>
   ],
   outfit: [
     none,
+    coloured("tee", "Whizard tee"),
     coloured("cape", "Cape"),
     coloured("collar", "High collar"),
     coloured("robe", "Star robe"),
@@ -132,23 +149,30 @@ export const CREATURE_PARTS: Record<CreatureCategory, readonly CreatureOption[]>
 const swatches = (list: [string, string][]): Swatch[] =>
   list.map(([name, colour], i) => ({ id: String(i), name, colour }));
 
+/**
+ * The creatures' colours, each with the richer one it turns in the shade and the brighter one in
+ * the light, as on the Whizard characters: purple goes from violet to pink, orange from red to
+ * yellow.
+ */
+const SKINS: readonly { name: string; shade: string; colour: string; light: string }[] = [
+  { name: "Whizard purple", shade: "#3a0a9e", colour: "#8b3df5", light: "#f08cff" },
+  { name: "Blue", shade: "#0a3ccf", colour: "#2f8dff", light: "#7fd8ff" },
+  { name: "Orange", shade: "#f04a00", colour: "#ff9a1f", light: "#ffdc4a" },
+  { name: "Pink", shade: "#d81f86", colour: "#ff6fb5", light: "#ffc0e6" },
+  { name: "Green", shade: "#077a4a", colour: "#35c04f", light: "#a6f25a" },
+  { name: "Yellow", shade: "#f07c00", colour: "#ffc21f", light: "#fff07a" },
+  { name: "Red", shade: "#a80f35", colour: "#f5394a", light: "#ff9a7a" },
+  { name: "Teal", shade: "#05708f", colour: "#1fc2c0", light: "#8ff7dc" },
+  { name: "Lime", shade: "#2f8f1a", colour: "#8fdc32", light: "#e4ff7a" },
+  { name: "Indigo", shade: "#1a0f66", colour: "#4030c8", light: "#9a86ff" },
+  { name: "Lilac", shade: "#7a4fe0", colour: "#b98cff", light: "#f2d4ff" },
+  { name: "Cocoa", shade: "#5a2412", colour: "#a85a30", light: "#f0a868" },
+  { name: "Cloud", shade: "#b9a6f0", colour: "#f3ecff", light: "#ffffff" },
+  { name: "Midnight", shade: "#120a38", colour: "#3a2478", light: "#8f62e8" },
+];
+
 export const CREATURE_PALETTES: Record<CreaturePalette, readonly Swatch[]> = {
-  skin: swatches([
-    ["Whizard purple", "#8b46f0"],
-    ["Blue", "#3f9bff"],
-    ["Orange", "#ff9a3c"],
-    ["Pink", "#ff86b8"],
-    ["Green", "#3ccf7e"],
-    ["Yellow", "#ffd447"],
-    ["Red", "#ff5a3c"],
-    ["Teal", "#35c4c0"],
-    ["Lime", "#9be04a"],
-    ["Indigo", "#4a4fd8"],
-    ["Lilac", "#c9a6ff"],
-    ["Cocoa", "#a8683f"],
-    ["Cloud", "#f4f0ff"],
-    ["Midnight", "#4b4266"],
-  ]),
+  skin: SKINS.map(({ name, colour }, i) => ({ id: String(i), name, colour })),
   eyes: swatches([
     ["Brown", "#8a4b20"],
     ["Blue", "#4aa8ff"],
@@ -180,6 +204,7 @@ export const CREATURE_SOURCES: Record<
   outfit: { category: "outfit" },
   outfitColour: { palette: "clothes" },
   background: { palette: "background" },
+  shape: { category: "shape" },
 };
 
 /** A creature: one option or colour id for each of its parts. */
@@ -197,9 +222,10 @@ export const DEFAULT_CREATURE: Creature = {
   glasses: NONE,
   hat: NONE,
   hatColour: "0",
-  outfit: "cape",
+  outfit: "tee",
   outfitColour: "0",
   background: "0",
+  shape: "wide",
 };
 
 export function creatureOption(category: CreatureCategory, id: string): CreatureOption {
@@ -260,18 +286,19 @@ const BASE = "/art/creature-parts";
 /** The part of the grid the art covers (WINDOW in scripts/avatar-art/creatures.js). */
 const WINDOW = { x: -88, y: -190, size: 1200 };
 
-/** `colour`, much darker, for eyebrows. */
+/** `colour`, darker, for eyebrows. */
 const dark = (colour: string) =>
-  `#${mix(hex(colour), [0, 0, 0], 0.78)
+  `#${mix(hex(colour), [0, 0, 0], 0.25)
     .map((v) => Math.round(v).toString(16).padStart(2, "0"))
     .join("")}`;
 
 /** The files that make up a creature, back to front. */
 export function creatureLayers(creature: Creature): Layer[] {
   const layers: Layer[] = [];
+  const shape = creatureOption("shape", creature.shape).id;
   const add = (folder: string, option: CreatureOption, tint: string) => {
     for (const file of option.files) {
-      const layer: Layer = { src: `${BASE}/${folder}/${file}.webp`, window: WINDOW };
+      const layer: Layer = { src: `${BASE}/${shape}/${folder}/${file}.webp`, window: WINDOW };
       layers.push(file === "front" ? { ...layer, tint, table: creatureTable } : layer);
     }
   };
@@ -291,7 +318,7 @@ export function creatureLayers(creature: Creature): Layer[] {
   part("outfit", clothes(creature.outfitColour));
   part("mouth", skin);
   part("eyes", creatureSwatch("eyes", creature.eyeColour).colour);
-  part("brows", dark(skin));
+  part("brows", dark(SKINS.find((s) => s.colour === skin)!.shade));
   // Hats are made for each kind, with its ears coming through.
   add(`hat/${hat.id}/${kind.id}`, hat, clothes(creature.hatColour));
   part("glasses", skin);
@@ -303,29 +330,35 @@ export function creatureFrame(creature: Creature): { x: number; y: number; size:
   const kind = creatureOption("kind", creature.kind);
   const hat = creatureOption("hat", creature.hat);
   const head = hat.covers ? (kind.tuckedTop ?? kind.top!) : kind.top!;
-  const top = Math.min(head, hat.top ?? head);
+  const top = Math.min(head, hat.top ?? head) - creatureOption("shape", creature.shape).lift!;
   const bottom = 1000;
-  const size = Math.min(1190, Math.max(950, (bottom - top) / 0.93));
+  const size = Math.min(1260, Math.max(1010, (bottom - top) / 0.93));
   return { x: 512 - size / 2, y: bottom - size, size };
 }
 
 /**
- * Colours a grey part like `tintTable`, but with shadows that keep their colour instead of going
- * towards black, for skin and cloth that look lit from inside.
+ * Colours a grey part along a ramp, from shade through the colour itself to light. Unlike
+ * `tintTable`, neither end goes grey: a creature's colour has its own, and a cloth's are a deeper
+ * and a brighter version of it.
  */
 export function creatureTable(colour: string): Uint8ClampedArray {
   const main = hex(colour);
-  const shadow = main.map((v) => (v / 255) ** 1.7 * 255 * 0.34 + v * 0.06);
-  const highlight = mix(main, [255, 255, 255], 0.55);
+  const skin = SKINS.find((s) => s.colour === colour);
+  const shade = skin ? hex(skin.shade) : main.map((v) => (v / 255) ** 1.7 * 255 * 0.34 + v * 0.06);
+  const light = skin ? hex(skin.light) : mix(main, [255, 255, 255], 0.36);
   const table = new Uint8ClampedArray(256 * 3);
   for (let grey = 0; grey < 256; grey++) {
     const rgb =
-      grey <= MAIN_GREY
-        ? mix(shadow, main, grey / MAIN_GREY)
-        : grey <= HIGHLIGHT_GREY
-          ? mix(main, highlight, (grey - MAIN_GREY) / (HIGHLIGHT_GREY - MAIN_GREY))
-          : mix(highlight, [255, 255, 255], (grey - HIGHLIGHT_GREY) / (255 - HIGHLIGHT_GREY));
+      grey <= SHADE_GREY
+        ? mix([0, 0, 0], shade, 0.55 + (0.45 * grey) / SHADE_GREY)
+        : grey <= MAIN_GREY
+          ? mix(shade, main, (grey - SHADE_GREY) / (MAIN_GREY - SHADE_GREY))
+          : grey <= LIGHT_GREY
+            ? mix(main, light, (grey - MAIN_GREY) / (LIGHT_GREY - MAIN_GREY))
+            : mix(light, [255, 255, 255], ((grey - LIGHT_GREY) / (255 - LIGHT_GREY)) * 0.7);
     table.set(rgb.map(Math.round), grey * 3);
   }
   return table;
 }
+const SHADE_GREY = 70;
+const LIGHT_GREY = 225;

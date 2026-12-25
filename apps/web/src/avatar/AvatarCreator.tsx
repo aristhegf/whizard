@@ -28,7 +28,7 @@ import { SAMPLES } from "./samples";
 
 // Close-ups, so small creature like eyes are easy to compare.
 const EYES: View = { x: 282, y: 240, size: 460 };
-const MOUTH: View = { x: 332, y: 440, size: 360 };
+const MOUTH: View = { x: 332, y: 395, size: 360 };
 const FACE: View = { x: 172, y: 170, size: 680 };
 const BODY: View = { x: 132, y: 270, size: 760 };
 
@@ -62,6 +62,7 @@ const TABS: Tab[] = [
     label: "Creature",
     rows: [
       { kind: "colours", field: "colour", palette: "skin", label: "Creature colour" },
+      { kind: "options", field: "shape", label: "Head shape" },
       { kind: "options", field: "kind", label: "Creature" },
     ],
   },

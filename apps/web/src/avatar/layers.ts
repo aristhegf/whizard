@@ -198,7 +198,7 @@ export const mix = (a: number[], b: number[], t: number) => a.map((v, i) => v + 
 
 /** Where the main colour sits in a grey part: about 55% grey. */
 export const MAIN_GREY = 140;
-export const HIGHLIGHT_GREY = 235;
+const HIGHLIGHT_GREY = 235;
 
 /**
  * Colours a grey part: dark greys become the shadow colour, the main grey the chosen colour,

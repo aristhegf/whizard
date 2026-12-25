@@ -70,6 +70,7 @@ export const CREATURE_FIELDS = [
   "outfit",
   "outfitColour",
   "background",
+  "shape",
 ] as const;
 export type CreatureField = (typeof CREATURE_FIELDS)[number];
 

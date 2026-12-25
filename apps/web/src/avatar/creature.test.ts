@@ -48,24 +48,31 @@ describe("creature codes", () => {
 });
 
 describe("creature art", () => {
-  it("is there for every option, and every hat on every kind", () => {
+  it("is there for every option on every head shape, and every hat on every kind", () => {
     const missing = new Set<string>();
     const check = (change: Partial<Creature>) => {
       for (const src of srcs(change))
         if (!existsSync(new URL(`../../public${src}`, import.meta.url))) missing.add(src);
     };
-    for (const [category, options] of Object.entries(CREATURE_PARTS))
-      for (const { id } of options) check({ [category]: id });
-    for (const kind of CREATURE_PARTS.kind)
-      for (const hat of CREATURE_PARTS.hat) check({ kind: kind.id, hat: hat.id });
+    for (const { id: shape } of CREATURE_PARTS.shape) {
+      for (const [category, options] of Object.entries(CREATURE_PARTS))
+        for (const { id } of options) check({ shape, [category]: id });
+      for (const kind of CREATURE_PARTS.kind)
+        for (const hat of CREATURE_PARTS.hat) check({ shape, kind: kind.id, hat: hat.id });
+    }
     expect([...missing]).toEqual([]);
   });
 });
 
 describe("drawing a creature", () => {
+  it("draws every part made for the head's shape", () => {
+    for (const src of srcs({ shape: "square", hat: "crown", glasses: "round" }))
+      expect(src).toMatch(/^\/art\/creature-parts\/square\//);
+  });
+
   it("stacks the parts back to front", () => {
     const list = srcs({ hat: "wizard", glasses: "round", pattern: "spots" });
-    const folders = [...new Set(list.map((s) => s.split("/")[3]))];
+    const folders = [...new Set(list.map((s) => s.split("/")[4]))];
     expect(folders).toEqual([
       ...["kind", "pattern", "cheeks", "outfit", "mouth", "eyes", "brows", "hat", "glasses"],
     ]);
@@ -73,13 +80,13 @@ describe("drawing a creature", () => {
 
   it("draws the hat made for its kind, and tucks a horn away only under hats that cover", () => {
     const wizard = srcs({ kind: "unicorn", hat: "wizard" });
-    expect(wizard).toContain("/art/creature-parts/hat/wizard/unicorn/front.webp");
-    expect(wizard).toContain("/art/creature-parts/kind/unicorn-tucked/front.webp");
+    expect(wizard).toContain("/art/creature-parts/wide/hat/wizard/unicorn/front.webp");
+    expect(wizard).toContain("/art/creature-parts/wide/kind/unicorn-tucked/front.webp");
     expect(srcs({ kind: "unicorn", hat: "crown" })).toContain(
-      "/art/creature-parts/kind/unicorn/front.webp",
+      "/art/creature-parts/wide/kind/unicorn/front.webp",
     );
     expect(srcs({ kind: "cat", hat: "wizard" })).toContain(
-      "/art/creature-parts/kind/cat/front.webp",
+      "/art/creature-parts/wide/kind/cat/front.webp",
     );
   });
 
@@ -87,8 +94,8 @@ describe("drawing a creature", () => {
     const layers = creatureLayers(creature({ colour: "4", outfitColour: "1" }));
     const tint = (part: string) => layers.find((l) => l.src.includes(part))?.tint;
     expect(tint("kind/whizzy/front")).toBe(CREATURE_PALETTES.skin[4]!.colour);
-    expect(tint("outfit/cape/front")).toBe(CREATURE_PALETTES.clothes[1]!.colour);
-    expect(tint("outfit/cape/details")).toBeUndefined();
+    expect(tint("outfit/tee/front")).toBe(CREATURE_PALETTES.clothes[1]!.colour);
+    expect(tint("outfit/tee/details")).toBeUndefined();
     const main = creatureTable("#3d8bff").slice(MAIN_GREY * 3, MAIN_GREY * 3 + 3);
     expect([...main]).toEqual([0x3d, 0x8b, 0xff]);
   });
@@ -117,6 +124,7 @@ describe("the ready-made avatars", () => {
     const count = (field: keyof Creature) =>
       new Set(AVATAR_IDS.map((id) => SAMPLES[id][field])).size;
     expect(count("kind")).toBe(CREATURE_PARTS.kind.length);
+    expect(count("shape")).toBe(CREATURE_PARTS.shape.length);
     expect(count("colour")).toBeGreaterThanOrEqual(10);
     expect(count("mouth")).toBeGreaterThanOrEqual(8);
   });
