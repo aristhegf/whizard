@@ -18,6 +18,7 @@ export interface CatalogGame {
   id: string;
   name: string;
   description: string;
+  /** How few and how many can play, as the game's own rules have it: "2-20 players". */
   players: string;
   /** The game's one category: a game is in exactly one, never two. */
   groups: [GameGroup];
@@ -37,13 +38,16 @@ export interface CatalogGame {
   starts?: GameId;
 }
 
-/** Whether people can play it yet. */
 /** A cover's smaller copy, for small cards and phones: `/art/covers/x.webp` → `x-640.webp`. */
 export const coverSmall = (cover: string) => cover.replace(/\.webp$/, "-640.webp");
 
 /** Both of a cover's sizes, for an `<img srcSet>`. */
 export const coverSrcSet = (cover: string) => `${coverSmall(cover)} 640w, ${cover} 1280w`;
 
+/** The fewest people a game can be played with, from its `players`. */
+export const fewestPlayers = (game: Pick<CatalogGame, "players">) => parseInt(game.players, 10);
+
+/** Whether people can play it yet. */
 export const isPlayable = (game: CatalogGame) => game.href !== null || !!game.starts;
 
 export const CATALOG: CatalogGame[] = [

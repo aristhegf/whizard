@@ -496,6 +496,38 @@
   }
 }
 
+/* How many people the game takes, in the top-left corner, level with the heart. Presses go through
+   it to the tile. */
+.wx-players {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 15;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 10px 0 8px;
+  border-radius: 999px;
+  background: rgb(10 4 30 / 72%);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  pointer-events: none;
+}
+
+@media (hover: none) {
+  .wx-players {
+    top: 5px;
+    left: 5px;
+    height: 26px;
+    padding: 0 8px 0 7px;
+    font-size: 0.8125rem;
+  }
+}
+
 /* The heart in the top-right corner: its own button, above the tile's play button. Always shown
    so players can favourite any game without hunting for it on hover. */
 .wx-fav {
