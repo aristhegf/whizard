@@ -290,24 +290,38 @@ const inRound = (state: ImpostorState, round: ImpostorRound) =>
  * whoever has been the impostor least, picked at random from the seed. Over a game that gives
  * everyone a turn before anyone has a second.
  */
-function pickImpostor(state: ImpostorState, order: string[], rng: Rng): string {
+function pickImpostor(state: ImpostorState, ids: string[], rng: Rng): string {
   const last = state.rounds.at(-1)?.impostorId ?? null;
-  const eligible = order.length > 1 ? order.filter((id) => id !== last) : order;
+  const eligible = ids.length > 1 ? ids.filter((id) => id !== last) : ids;
   const times = (id: string) => state.rounds.filter((r) => r.impostorId === id).length;
   const fewest = Math.min(...eligible.map(times));
   const candidates = eligible.filter((id) => times(id) === fewest);
   return candidates[Math.floor(rng() * candidates.length)]!;
 }
 
+/**
+ * The clue order for these players: a random one, but never opening with the impostor, who needs
+ * to hear a clue before giving theirs. Every other place is equally likely to be theirs, so the
+ * order says nothing more about who they are. `openers` are the players who can go first; the
+ * impostor is ignored among them, and with nobody else there the order is simply random.
+ */
+function clueOrder(ids: string[], openers: string[], impostorId: string, rng: Rng): string[] {
+  const crew = openers.filter((id) => id !== impostorId);
+  const opener = crew[Math.floor(rng() * crew.length)];
+  const rest = shuffled(
+    ids.filter((id) => id !== opener),
+    rng,
+  );
+  return opener === undefined ? rest : [opener, ...rest];
+}
+
 function beginRound(state: ImpostorState, index: number, at: number): ImpostorState {
   const rng = roundRng(state.seed, index);
   const word = state.words[index]!;
-  // Players in their joining order, so the shuffle depends only on the seed and who's in.
-  const order = shuffled(
-    state.players.filter((p) => !p.left && p.inFrom <= index).map((p) => p.id),
-    rng,
-  );
-  const impostorId = pickImpostor(state, order, rng);
+  // Players in their joining order, so the draws depend only on the seed and who's in.
+  const ids = state.players.filter((p) => !p.left && p.inFrom <= index).map((p) => p.id);
+  const impostorId = pickImpostor(state, ids, rng);
+  const order = clueOrder(ids, ids, impostorId, rng);
   const decoys = shuffled(
     word.decoys.filter((d) => foldClue(d) !== foldClue(word.word)),
     rng,
@@ -344,6 +358,10 @@ const withRound = (state: ImpostorState, round: ImpostorRound): ImpostorState =>
 /**
  * Moves the clues on to the next player still here, from `turn`, recording the ones who left
  * as skipped. Once everyone has had a turn, the vote opens.
+ *
+ * If whoever was to open has gone, the turns still to come are drawn again, so the impostor
+ * doesn't end up opening. That happens whoever was next: only doing it when the impostor was
+ * would give them away.
  */
 function advanceTurn(state: ImpostorState, round: ImpostorRound, at: number): ImpostorState {
   let turn = round.turn;
@@ -352,7 +370,15 @@ function advanceTurn(state: ImpostorState, round: ImpostorRound, at: number): Im
     clues.push({ playerId: round.order[turn]!, text: null, status: "skipped" });
     turn++;
   }
-  const next = withRound(state, { ...round, turn, clues });
+  let order = round.order;
+  if (turn > 0 && turn < order.length && clues.every((c) => c.status === "skipped")) {
+    const coming = order.slice(turn);
+    const here = coming.filter((id) => isActive(state, id));
+    // Its own draws: no round's index reaches the number of words.
+    const rng = roundRng(state.seed, round.index + turn * state.words.length);
+    order = [...order.slice(0, turn), ...clueOrder(coming, here, round.impostorId, rng)];
+  }
+  const next = withRound(state, { ...round, order, turn, clues });
   if (turn >= round.order.length) {
     return { ...next, phase: "vote", phaseEndsAt: at + next.settings.voteSeconds * 1000 };
   }
