@@ -1,5 +1,5 @@
 import type { PatternsStage, PatternsView } from "@whizard/game-core";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { AddFromGame } from "../../FriendsScreen";
 import { CATALOG } from "../../catalog";
 import { formatPoints } from "../../matchInfo";
@@ -22,6 +22,8 @@ import {
   Staged,
   timerMs,
   type Face,
+  PickVerdict,
+  useVerdictSound,
 } from "../play";
 import { patternsLevelName } from "./PatternsSettingsRows";
 
@@ -99,7 +101,11 @@ function PlayRound(props: Props & { stage: Stage<"play"> }) {
   const { view, client, stage } = props;
   const now = useServerNow(client.serverNow);
   const remaining = Math.max(0, stage.deadline - now);
-  const locked = view.myPick !== null || remaining === 0;
+  // The tile you press lights up at once; the server says a moment later whether it's right.
+  const [pressed, setPressed] = useState<number | null>(null);
+  const mine = view.myPick?.index ?? pressed;
+  const locked = mine !== null || remaining === 0;
+  useVerdictSound(`patterns:${stage.round}`, view.myPick?.correct ?? null);
 
   useEffect(() => play("go"), []);
 
@@ -131,16 +137,18 @@ function PlayRound(props: Props & { stage: Stage<"play"> }) {
 
         <div className="pat-choices">
           {stage.choices.map((choice, idx) => {
-            const picked = view.myPick?.index === idx;
+            const picked = mine === idx;
+            const judged = picked && view.myPick ? (view.myPick.correct ? " right" : " wrong") : "";
             return (
               <button
                 key={choice}
                 type="button"
-                className={`play-tile pat-choice${picked ? " picked" : ""}`}
+                className={`play-tile pat-choice${picked ? ` picked${judged}` : ""}`}
                 disabled={locked && !picked}
                 aria-pressed={picked}
                 onClick={() => {
                   if (locked) return;
+                  setPressed(idx);
                   play("place");
                   client.act({ type: "pick", index: idx });
                 }}
@@ -151,11 +159,11 @@ function PlayRound(props: Props & { stage: Stage<"play"> }) {
           })}
         </div>
 
-        {view.standings.length > 1 && (
-          <p className="pat-status dim small">
-            {stage.answered.length} of {stage.total} answered
-          </p>
-        )}
+        <p className="pat-status dim small" role="status">
+          {view.myPick && <PickVerdict correct={view.myPick.correct} points={view.myPick.points} />}
+          {view.myPick && view.standings.length > 1 && " · "}
+          {view.standings.length > 1 && `${stage.answered.length} of ${stage.total} answered`}
+        </p>
       </Staged>
     </PlayScreen>
   );
@@ -165,10 +173,7 @@ function RevealRound(props: Props & { stage: Stage<"reveal"> }) {
   const { view, stage } = props;
   const answer = stage.choices[stage.answerIndex]!;
 
-  useEffect(() => {
-    if (view.myPick?.correct) play("correct");
-    else play("wrong");
-  }, [view.myPick?.correct]);
+  useVerdictSound(`patterns:${stage.round}`, view.myPick?.correct ?? false);
 
   return (
     <PlayScreen

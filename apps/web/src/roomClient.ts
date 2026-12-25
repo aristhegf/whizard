@@ -26,6 +26,45 @@ const PING_INTERVAL_MS = 5000;
 const STARTUP_PINGS_MS = [150, 400, 800];
 const CLOCK_SAMPLES = 8;
 const MAX_RECONNECT_DELAY_MS = 10_000;
+/**
+ * A phone that slept or changed network can hold a socket that still says it's open but carries
+ * nothing. Once this long passes with no word back, it's replaced.
+ */
+const SILENCE_MS = 4000;
+/** The same, on coming back to the page, when a dead socket is most likely. */
+const WAKE_SILENCE_MS = 2000;
+/** How long a new connection gets to open before another is tried. */
+const CONNECT_TIMEOUT_MS = 8000;
+/** A lobby button pressed this long before the connection came back isn't sent any more. */
+const COMMAND_TTL_MS = 20_000;
+/** How long a press waits for the server before the page says it's still sending. */
+const SLOW_SEND_MS = 600;
+
+interface Outgoing {
+  message: ClientMessage & { id: string };
+  /** For a game move, the moment of the game it was made in: it means nothing in the next. */
+  moment: string | null;
+  at: number;
+}
+
+/** Names the round, question or turn a game is on, whichever of those the game has. */
+export function momentOf(view: unknown): string {
+  type Fields = Record<string, unknown>;
+  const game = (view ?? {}) as Fields;
+  const stage = (game.stage ?? {}) as Fields;
+  const round = game.round as Fields | null | undefined;
+  return JSON.stringify([
+    game.game,
+    game.startsAt,
+    round?.index,
+    stage.kind,
+    stage.round,
+    stage.index,
+    stage.turn,
+    stage.turnIndex,
+    stage.startsAt,
+  ]);
+}
 
 export type RoomSnapshot = Extract<ServerMessage, { type: "room" }>["room"];
 export type RoomReaction = Extract<ServerMessage, { type: "reaction" }>;
@@ -43,6 +82,8 @@ export interface RoomClientState {
   screen: ScreenView | null;
   /** A problem with the last host action, e.g. not enough questions for the settings. */
   notice: string | null;
+  /** Something the player pressed is taking a while to reach the room. */
+  sending: boolean;
   /** Set when the room can’t be used any more; the UI shows it instead of the room. */
   fatal: string | null;
 }
@@ -72,7 +113,18 @@ export class RoomClient {
   private socket: WebSocket | null = null;
   private pingTimer: ReturnType<typeof setInterval> | undefined;
   private reconnectTimer: ReturnType<typeof setTimeout> | undefined;
+  private connectTimer: ReturnType<typeof setTimeout> | undefined;
+  private silenceTimer: ReturnType<typeof setTimeout> | undefined;
+  private slowTimer: ReturnType<typeof setTimeout> | undefined;
   private attempts = 0;
+  /** What the player did that the server hasn't confirmed, oldest first. */
+  private outbox: Outgoing[] = [];
+  private readonly idPrefix = Math.random().toString(36).slice(2, 10);
+  private lastId = 0;
+  /** This connection has joined the room, so it takes what the player does. */
+  private joined = false;
+  /** The game's state has arrived on this connection, so held moves can be checked against it. */
+  private caughtUp = false;
   private stopped = true;
   private pendingNickname: string | null = null;
   private readonly rejectionListeners = new Set<(message: string) => void>();
@@ -95,6 +147,7 @@ export class RoomClient {
       game: null,
       screen: null,
       notice: null,
+      sending: false,
       fatal: null,
     };
   }
@@ -124,15 +177,21 @@ export class RoomClient {
   start(): void {
     if (!this.stopped) return;
     this.stopped = false;
+    document.addEventListener("visibilitychange", this.wake);
+    window.addEventListener("pageshow", this.wake);
+    window.addEventListener("online", this.wake);
     this.connect();
   }
 
   stop(): void {
     this.stopped = true;
-    clearInterval(this.pingTimer);
+    document.removeEventListener("visibilitychange", this.wake);
+    window.removeEventListener("pageshow", this.wake);
+    window.removeEventListener("online", this.wake);
     clearTimeout(this.reconnectTimer);
-    this.socket?.close(1000);
-    this.socket = null;
+    clearTimeout(this.slowTimer);
+    this.outbox = [];
+    this.dropSocket();
   }
 
   join(nickname: string, avatar?: string): void {
@@ -146,7 +205,7 @@ export class RoomClient {
   updateProfile(nickname: string, avatar: string): void {
     saveAvatar(avatar);
     this.update({ notice: null });
-    this.send({ type: "profile", nickname, avatar });
+    this.deliver({ type: "profile", nickname, avatar });
   }
 
   /** The server’s clock, estimated from ping round trips. Game deadlines use server time. */
@@ -155,41 +214,41 @@ export class RoomClient {
   /** Host only: who can join, late join, and whether the room is listed publicly. */
   configureRoom(settings: { maxPlayers?: number; lateJoin?: boolean; isPublic?: boolean }): void {
     this.update({ notice: null });
-    this.send({ type: "roomSettings", settings });
+    this.deliver({ type: "roomSettings", settings });
   }
 
   /** Host only: which game the room plays next. */
   chooseGame(game: string): void {
     this.update({ notice: null });
-    this.send({ type: "chooseGame", game });
+    this.deliver({ type: "chooseGame", game });
   }
 
   configure(settings: unknown): void {
     this.update({ notice: null });
-    this.send({ type: "configure", settings });
+    this.deliver({ type: "configure", settings });
   }
 
   startGame(): void {
     this.update({ notice: null });
-    this.send({ type: "start" });
+    this.deliver({ type: "start" });
   }
 
   act(action: unknown): void {
-    this.send({ type: "action", action });
+    this.deliver({ type: "action", action });
   }
 
   backToLobby(): void {
-    this.send({ type: "backToLobby" });
+    this.deliver({ type: "backToLobby" });
   }
 
   /** Quits the running game but stays in the room, for the next one. */
   quitGame(): void {
-    this.send({ type: "quitGame" });
+    this.deliver({ type: "quitGame" });
   }
 
   /** Goes back into the running game after quitting it, with the score kept. */
   rejoinGame(): void {
-    this.send({ type: "rejoinGame" });
+    this.deliver({ type: "rejoinGame" });
   }
 
   /** Sends a live emoji reaction to everyone in the room. */
@@ -201,28 +260,28 @@ export class RoomClient {
   sendChat(text: string): void {
     const trimmed = text.trim();
     if (!trimmed) return;
-    this.send({ type: "chat", text: trimmed });
+    this.deliver({ type: "chat", text: trimmed });
   }
 
   /** Host only: set the Game Night playlist queue. */
   setPlaylist(games: string[]): void {
-    this.send({ type: "setPlaylist", games });
+    this.deliver({ type: "setPlaylist", games });
   }
 
   /** Host only: advance to the next game in the playlist. */
   nextPlaylistGame(): void {
-    this.send({ type: "nextPlaylistGame" });
+    this.deliver({ type: "nextPlaylistGame" });
   }
 
   /** Host only: make another player the host. */
   transferHost(playerId: string): void {
     this.update({ notice: null });
-    this.send({ type: "transferHost", playerId });
+    this.deliver({ type: "transferHost", playerId });
   }
 
   /** Host only: end the room for everybody. */
   endRoom(): void {
-    this.send({ type: "endRoom" });
+    this.deliver({ type: "endRoom" });
   }
 
   leave(): void {
@@ -239,11 +298,15 @@ export class RoomClient {
   }
 
   private connect(): void {
+    clearTimeout(this.reconnectTimer);
+    this.reconnectTimer = undefined;
     const socket = new WebSocket(roomSocketUrl(this.code));
     this.socket = socket;
+    this.connectTimer = setTimeout(() => this.replaceSocket(), CONNECT_TIMEOUT_MS);
 
     socket.addEventListener("open", () => {
       if (this.socket !== socket) return;
+      clearTimeout(this.connectTimer);
       this.attempts = 0;
       this.update({ connection: "open" });
       this.ping();
@@ -254,6 +317,8 @@ export class RoomClient {
 
     socket.addEventListener("message", (event) => {
       if (this.socket !== socket) return;
+      clearTimeout(this.silenceTimer);
+      this.silenceTimer = undefined;
       const message = parseServerMessage(event.data);
       if (message) this.handle(message);
       else console.warn("Ignored a message from the server that couldn’t be read");
@@ -261,13 +326,15 @@ export class RoomClient {
 
     socket.addEventListener("close", (event) => {
       if (this.socket !== socket) return;
-      clearInterval(this.pingTimer);
+      this.dropSocket();
       if (this.stopped) return;
 
       if (FINAL_CLOSE_CODES.has(event.code)) {
         if (event.code !== CloseCode.Replaced && !this.screen) clearSession(this.code);
+        this.stop();
         this.update({
           connection: "closed",
+          sending: false,
           fatal: this.state.fatal ?? this.finalMessage(event.code),
         });
         return;
@@ -277,6 +344,89 @@ export class RoomClient {
       const delay = Math.min(MAX_RECONNECT_DELAY_MS, 500 * 2 ** this.attempts++);
       this.reconnectTimer = setTimeout(() => this.connect(), delay);
     });
+  }
+
+  /** Lets go of the current socket, whatever state it's in. Its events are ignored from here. */
+  private dropSocket(): void {
+    clearInterval(this.pingTimer);
+    clearTimeout(this.connectTimer);
+    clearTimeout(this.silenceTimer);
+    this.silenceTimer = undefined;
+    this.joined = false;
+    this.caughtUp = false;
+    const socket = this.socket;
+    this.socket = null;
+    socket?.close(1000);
+  }
+
+  /** The socket has gone quiet or never opened: start again on a new one at once. */
+  private replaceSocket(): void {
+    if (this.stopped) return;
+    this.dropSocket();
+    this.update({ connection: "reconnecting" });
+    this.connect();
+  }
+
+  /** Expects to hear something back by `ms` from now, and gives up on the socket if not. */
+  private expectReply(ms = SILENCE_MS): void {
+    this.silenceTimer ??= setTimeout(() => this.replaceSocket(), ms);
+  }
+
+  /** Back on the page, or back online: check the connection now rather than in its own time. */
+  private readonly wake = (): void => {
+    if (this.stopped || document.hidden) return;
+    if (this.reconnectTimer !== undefined) {
+      this.connect();
+    } else if (this.socket?.readyState === WebSocket.OPEN) {
+      clearTimeout(this.silenceTimer);
+      this.silenceTimer = undefined;
+      this.expectReply(WAKE_SILENCE_MS);
+      this.ping();
+    }
+  };
+
+  /**
+   * Sends something the player did, and keeps it until the server says it has it. With the
+   * connection down it goes as soon as it's back, so a press is never quietly lost.
+   */
+  private deliver(message: ClientMessage): void {
+    if (this.stopped) return;
+    const item: Outgoing = {
+      message: { ...message, id: `${this.idPrefix}${++this.lastId}` },
+      moment: message.type === "action" ? momentOf(this.state.game) : null,
+      at: Date.now(),
+    };
+    this.outbox.push(item);
+    this.watchOutbox();
+    if (item.moment === null ? this.joined : this.caughtUp) {
+      if (this.send(item.message)) this.expectReply();
+    } else if (this.reconnectTimer !== undefined) {
+      this.connect();
+    }
+  }
+
+  /** Sends again what the last connection may have lost, once this one has caught up. */
+  private resend(actions: boolean): void {
+    const now = Date.now();
+    const moment = momentOf(this.state.game);
+    this.outbox = this.outbox.filter((item) => {
+      if ((item.moment !== null) !== actions) return true;
+      return actions ? item.moment === moment : now - item.at < COMMAND_TTL_MS;
+    });
+    for (const item of this.outbox) {
+      if ((item.moment !== null) === actions) this.send(item.message);
+    }
+    this.watchOutbox();
+  }
+
+  /** Says "sending" while the oldest unconfirmed press has waited long enough to wonder about. */
+  private watchOutbox(): void {
+    clearTimeout(this.slowTimer);
+    const oldest = this.outbox[0];
+    const wait = oldest ? oldest.at + SLOW_SEND_MS - Date.now() : Infinity;
+    const sending = wait <= 0;
+    if (sending !== this.state.sending) this.update({ sending });
+    if (oldest && !sending) this.slowTimer = setTimeout(() => this.watchOutbox(), wait);
   }
 
   private handle(message: ServerMessage): void {
@@ -290,6 +440,13 @@ export class RoomClient {
         this.pendingNickname = null;
         if (this.clockSamples.length === 0) this.clockOffset = message.serverTime - Date.now();
         this.update({ playerId: message.playerId, room: message.room, joining: false });
+        this.joined = true;
+        this.resend(false);
+        // No game follows in the lobby: moves from the one that was on are over with.
+        if (message.room.phase === "lobby") {
+          this.outbox = this.outbox.filter((item) => item.moment === null);
+          this.watchOutbox();
+        }
         return;
       }
       case "room": {
@@ -310,6 +467,14 @@ export class RoomClient {
       }
       case "game":
         this.update({ game: message.view });
+        if (!this.caughtUp) {
+          this.caughtUp = true;
+          this.resend(true);
+        }
+        return;
+      case "ack":
+        this.outbox = this.outbox.filter((item) => item.message.id !== message.id);
+        this.watchOutbox();
         return;
       case "screen":
         if (this.clockSamples.length === 0) this.clockOffset = message.serverTime - Date.now();
@@ -385,11 +550,13 @@ export class RoomClient {
   }
 
   private ping(): void {
-    this.send({ type: "ping", t: performance.now() });
+    if (this.send({ type: "ping", t: performance.now() })) this.expectReply();
   }
 
-  private send(message: ClientMessage): void {
-    if (this.socket?.readyState === WebSocket.OPEN) this.socket.send(encode(message));
+  private send(message: ClientMessage): boolean {
+    if (this.socket?.readyState !== WebSocket.OPEN) return false;
+    this.socket.send(encode(message));
+    return true;
   }
 
   private update(patch: Partial<RoomClientState>): void {

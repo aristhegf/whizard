@@ -16,6 +16,7 @@ import {
   joinRoom,
   leaveRoom,
   markDisconnected,
+  markHandled,
   markRecorded,
   MAX_PLAYERS,
   normalizeNickname,
@@ -42,6 +43,7 @@ import {
   transferHost,
   unrecordedResult,
   updatePlayer,
+  wasHandled,
   type AccountIdentity,
   type ConnectedIds,
   type ContentRequest,
@@ -283,7 +285,13 @@ export class Room extends DurableObject<Env> {
       sendError(ws, ErrorCode.BadMessage, "Message was not understood.");
       return;
     }
+    await this.receive(ws, message);
+    if (message.id !== undefined && ws.readyState === OPEN) {
+      send(ws, { type: "ack", id: message.id });
+    }
+  }
 
+  private async receive(ws: WebSocket, message: ClientMessage): Promise<void> {
     switch (message.type) {
       case "ping":
         send(ws, { type: "pong", t: message.t, serverTime: Date.now() });
@@ -298,7 +306,7 @@ export class Room extends DurableObject<Env> {
         await this.handleLeave(ws);
         return;
       case "transferHost":
-        await this.handleGame(ws, (state, playerId) => {
+        await this.handleGame(ws, message.id, (state, playerId) => {
           const result = transferHost(state, playerId, message.playerId, this.connectedIds());
           return result.ok || result.error === "not_host"
             ? result
@@ -312,7 +320,7 @@ export class Room extends DurableObject<Env> {
         await this.handleProfile(ws, message);
         return;
       case "roomSettings":
-        await this.handleGame(ws, (state, playerId) => {
+        await this.handleGame(ws, message.id, (state, playerId) => {
           const result = configureRoom(state, playerId, withoutUndefined(message.settings));
           return result.ok ? result : { ok: false, error: result.error };
         });
@@ -324,7 +332,7 @@ export class Room extends DurableObject<Env> {
           sendError(ws, ErrorCode.BadSettings, GAME_OFF_MESSAGE);
           return;
         }
-        await this.handleGame(ws, (state, playerId) => {
+        await this.handleGame(ws, message.id, (state, playerId) => {
           const result = chooseGame(state, playerId, game);
           if (!result.ok || result.state === state) return result;
           // Admins' defaults and topics that are off apply here too, as for a new room.
@@ -345,7 +353,7 @@ export class Room extends DurableObject<Env> {
         ]);
         const topic = topicOf(message.settings);
         const off = topic !== null && site.topicsOff.includes(topic);
-        await this.handleGame(ws, (state, playerId) =>
+        await this.handleGame(ws, message.id, (state, playerId) =>
           problems.length > 0
             ? { ok: false, error: "bad_settings", message: TOPIC_UNAVAILABLE_MESSAGE }
             : off
@@ -359,7 +367,7 @@ export class Room extends DurableObject<Env> {
         if ((await this.load())?.game.id === "word-chain") {
           setWordChainDictionary(await loadEnglishWords());
         }
-        await this.handleStart(ws);
+        await this.handleStart(ws, message.id);
         return;
       case "action":
         if (await this.refusedText(ws, message.action)) return;
@@ -367,34 +375,40 @@ export class Room extends DurableObject<Env> {
         if ((await this.load())?.session?.gameId === "word-chain") {
           setWordChainDictionary(await loadEnglishWords());
         }
-        await this.handleGame(ws, (state, playerId, now) =>
+        await this.handleGame(ws, message.id, (state, playerId, now) =>
           applyGameAction(state, playerId, message.action, now),
         );
         return;
       case "backToLobby":
-        await this.handleGame(ws, (state, playerId) => returnToLobby(state, playerId));
+        await this.handleGame(ws, message.id, (state, playerId) => returnToLobby(state, playerId));
         return;
       case "quitGame":
-        await this.handleGame(ws, (state, playerId, now) => quitGame(state, playerId, now));
+        await this.handleGame(ws, message.id, (state, playerId, now) =>
+          quitGame(state, playerId, now),
+        );
         return;
       case "rejoinGame":
-        await this.handleGame(ws, (state, playerId, now) => rejoinGame(state, playerId, now));
+        await this.handleGame(ws, message.id, (state, playerId, now) =>
+          rejoinGame(state, playerId, now),
+        );
         return;
       case "react":
         await this.handleReact(ws, message.emoji);
         return;
       case "chat":
-        await this.handleChat(ws, message.text);
+        await this.handleChat(ws, message.text, message.id);
         return;
       case "setPlaylist": {
         const site = await siteSettings(this.env);
         const valid = message.games.filter((g) => isGameId(g) && !site.gamesOff.includes(g));
-        await this.handleGame(ws, (state, playerId) => setPlaylist(state, playerId, valid));
+        await this.handleGame(ws, message.id, (state, playerId) =>
+          setPlaylist(state, playerId, valid),
+        );
         return;
       }
       case "nextPlaylistGame": {
         const [site, rows] = await Promise.all([siteSettings(this.env), getTopics(this.env)]);
-        await this.handleGame(ws, (state, playerId) => {
+        await this.handleGame(ws, message.id, (state, playerId) => {
           if (state.hostId !== playerId) return { ok: false, error: "not_host" };
           const queue = state.playlist ?? [];
           const nextId = queue[0];
@@ -451,7 +465,7 @@ export class Room extends DurableObject<Env> {
     }
   }
 
-  private async handleChat(ws: WebSocket, text: string): Promise<void> {
+  private async handleChat(ws: WebSocket, text: string, id?: string): Promise<void> {
     const playerId = attachmentOf(ws)?.playerId;
     if (!playerId) {
       sendError(ws, ErrorCode.NotJoined, "You haven’t joined this room.");
@@ -468,12 +482,12 @@ export class Room extends DurableObject<Env> {
       return;
     }
     const state = await this.current(now);
-    if (!state) return;
+    if (!state || wasHandled(state, playerId, id)) return;
     const added = addChatMessage(state, playerId, trimmed, randomToken(6), now);
     if (!added.ok) return;
 
     this.lastChat.set(playerId, now);
-    await this.save(added.state);
+    await this.save(markHandled(added.state, playerId, id));
     const raw = encode({ type: "chat", message: added.message });
     for (const socket of this.ctx.getWebSockets()) {
       if (attachmentOf(socket)?.playerId) {
@@ -519,9 +533,8 @@ export class Room extends DurableObject<Env> {
       ws.close(CloseCode.OutdatedClient, "Outdated client");
       return;
     }
-    const now = Date.now();
-    const state = await this.current(now);
-    if (!state) {
+    const before = await this.current(Date.now());
+    if (!before) {
       this.rejectMissingRoom(ws);
       return;
     }
@@ -532,11 +545,20 @@ export class Room extends DurableObject<Env> {
     // A new player's nickname is checked against the blocked words; a returning one keeps theirs.
     const returning =
       message.sessionToken !== undefined &&
-      state.players.some((p) => p.sessionToken === message.sessionToken);
+      before.players.some((p) => p.sessionToken === message.sessionToken);
     if (!returning && (await refusedName(this.env, message.nickname))) {
       sendError(ws, ErrorCode.NicknameInvalid, NAME_BLOCKED_MESSAGE);
       return;
     }
+    // Read again: others may have played while the name was being checked, and saving the room
+    // as it was before would undo their answers.
+    const now = Date.now();
+    const state = await this.current(now);
+    if (!state) {
+      this.rejectMissingRoom(ws);
+      return;
+    }
+    if (attachmentOf(ws)?.playerId) return;
 
     const avatar = isAvatarValue(message.avatar) ? message.avatar : undefined;
     const result = joinRoom(
@@ -607,13 +629,7 @@ export class Room extends DurableObject<Env> {
 
   private async handleProfile(ws: WebSocket, message: Extract<ClientMessage, { type: "profile" }>) {
     const playerId = attachmentOf(ws)?.playerId;
-    const now = Date.now();
-    const state = await this.current(now);
-    if (!playerId || !state) {
-      sendError(ws, ErrorCode.NotJoined, "You haven’t joined this room.");
-      return;
-    }
-    const before = state.players.find((p) => p.id === playerId);
+    const before = (await this.current(Date.now()))?.players.find((p) => p.id === playerId);
     // A new name is checked against the blocked words, as it is when joining.
     if (
       before &&
@@ -621,6 +637,13 @@ export class Room extends DurableObject<Env> {
       (await refusedName(this.env, message.nickname))
     ) {
       sendError(ws, ErrorCode.NicknameInvalid, NAME_BLOCKED_MESSAGE);
+      return;
+    }
+    // Read after the check, so nothing others did in the meantime is undone.
+    const now = Date.now();
+    const state = await this.current(now);
+    if (!playerId || !state) {
+      sendError(ws, ErrorCode.NotJoined, "You haven’t joined this room.");
       return;
     }
     const avatar = isAvatarValue(message.avatar) ? message.avatar : undefined;
@@ -701,7 +724,7 @@ export class Room extends DurableObject<Env> {
    * Starts a game with questions the players haven't seen, as far as the bank allows: the
    * room's own history comes with its state, and each player's comes from the database.
    */
-  private async handleStart(ws: WebSocket) {
+  private async handleStart(ws: WebSocket, id?: string) {
     const before = await this.current(Date.now());
     // Admins can turn a game or a topic off after a room picked it.
     const site = await siteSettings(this.env);
@@ -784,7 +807,7 @@ export class Room extends DurableObject<Env> {
         : [[], new Map()];
 
     let drawn: string[] = [];
-    const started = await this.handleGame(ws, (state, playerId, now) =>
+    const started = await this.handleGame(ws, id, (state, playerId, now) =>
       startGame(state, playerId, this.connectedIds(), now, randomSeed(), (req, seed, room) => {
         // The host's own photo is served by this room, so the room fills it in.
         if (req.kind === "jigsaw-picture" && req.picture === "photo" && req.photo) {
@@ -842,9 +865,13 @@ export class Room extends DurableObject<Env> {
     return true;
   }
 
-  /** Applies a game change from a player. Returns whether it was accepted. */
+  /**
+   * Applies a game change from a player. Returns whether it was accepted; one already done, sent
+   * again after a dropped connection, is not.
+   */
   private async handleGame(
     ws: WebSocket,
+    id: string | undefined,
     apply: (state: RoomState, playerId: string, now: number) => GameResult,
   ): Promise<boolean> {
     const playerId = attachmentOf(ws)?.playerId;
@@ -854,12 +881,13 @@ export class Room extends DurableObject<Env> {
       sendError(ws, ErrorCode.NotJoined, "You haven’t joined this room.");
       return false;
     }
+    if (wasHandled(state, playerId, id)) return false;
     const result = apply(state, playerId, now);
     if (!result.ok) {
       sendError(ws, result.error, result.message ?? GAME_ERROR_MESSAGES[result.error]);
       return false;
     }
-    await this.commit(result.state);
+    await this.commit(markHandled(result.state, playerId, id));
     return true;
   }
 

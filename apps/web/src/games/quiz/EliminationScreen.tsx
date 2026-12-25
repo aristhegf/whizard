@@ -19,7 +19,15 @@ import {
   Watching,
   type EliminationContext,
 } from "../elimination/parts";
-import { PlayFaces, PlayTimer, Staged, timerMs, CountdownNumber } from "../play";
+import {
+  PlayFaces,
+  PlayTimer,
+  Staged,
+  timerMs,
+  CountdownNumber,
+  PickVerdict,
+  useVerdictSound,
+} from "../play";
 import { Choices, RevealedChoices } from "./QuizScreen";
 import { parseQuizSettings } from "./QuizSettingsPanel";
 import { ReportQuestion } from "./ReportQuestion";
@@ -103,6 +111,8 @@ function Question({ context, stage }: { context: Context; stage: Stage<"question
     return () => clearTimeout(timer);
   }, [visible, stage.startsAt, client]);
 
+  useVerdictSound(`quiz:${stage.index}`, stage.playing ? stage.myCorrect : null);
+
   if (!visible) {
     const topic = context.categoryId ? topicStyle(context.categoryId) : null;
     return (
@@ -128,6 +138,7 @@ function Question({ context, stage }: { context: Context; stage: Stage<"question
     );
   }
 
+  const judged = picked === stage.myChoice ? stage.myCorrect : null;
   const pick = (choice: number) => {
     if (picked !== null || !stage.playing) return;
     setPicked(choice);
@@ -147,12 +158,19 @@ function Question({ context, stage }: { context: Context; stage: Stage<"question
       <Choices
         choices={stage.choices}
         picked={picked}
+        pickedCorrect={judged}
         disabled={picked !== null || !stage.playing}
         onPick={pick}
       />
       {stage.playing && picked !== null && (
         <p className="quiz-note" role="status">
-          Locked in. Waiting for the others… {stage.answeredCount} of {stage.aliveCount} answered
+          {judged === null ? (
+            "Locked in"
+          ) : (
+            <PickVerdict correct={judged}>
+              {stage.answeredCount} of {stage.aliveCount} answered
+            </PickVerdict>
+          )}
         </p>
       )}
     </QuizKnockout>
@@ -187,9 +205,7 @@ function QuizKnockout({
 }
 
 function Reveal({ context, stage }: { context: Context; stage: Stage<"reveal"> }) {
-  useEffect(() => {
-    if (stage.playing) play(stage.correct ? "correct" : "wrong");
-  }, [stage.playing, stage.correct]);
+  useVerdictSound(`quiz:${stage.index}`, stage.playing ? stage.correct : null);
   const verdict = !stage.playing
     ? `The answer: ${stage.choices[stage.correctChoice]}`
     : stage.myChoice === null

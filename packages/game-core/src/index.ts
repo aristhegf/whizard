@@ -24,6 +24,8 @@ export {
   leaveRoom,
   updatePlayer,
   markDisconnected,
+  markHandled,
+  wasHandled,
   nextDeadline,
   recordNightScores,
   removePlayer,

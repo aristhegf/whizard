@@ -33,6 +33,8 @@ import {
   rowsFrom,
   Staged,
   timerMs,
+  PickVerdict,
+  useVerdictSound,
 } from "../play";
 
 interface Props {
@@ -294,6 +296,10 @@ function Pick(props: Props & { stage: PickStage }) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  const judged = view.myPick?.pick != null ? view.myPick : null;
+  const outcome = judged && (judged.correct ? "right" : "wrong");
+  useVerdictSound(`higher-lower:${stage.round}`, judged?.correct ?? null);
+
   useEffect(() => {
     if (first && !open) play("tick");
   }, [first, open, countdown]);
@@ -316,14 +322,18 @@ function Pick(props: Props & { stage: PickStage }) {
     );
   }
 
-  const status =
-    picked !== null
-      ? view.solo
-        ? "Locked in…"
-        : `Locked in · ${stage.picked} of ${stage.of} picked`
-      : remaining === 0
-        ? "Time’s up"
-        : "";
+  const count = view.solo ? null : `${stage.picked} of ${stage.of} picked`;
+  const status = judged ? (
+    <PickVerdict correct={judged.correct} points={judged.points}>
+      {count}
+    </PickVerdict>
+  ) : picked !== null ? (
+    "Locked in…"
+  ) : remaining === 0 ? (
+    "Time’s up"
+  ) : (
+    ""
+  );
 
   return (
     <HigherLowerPlay
@@ -355,6 +365,7 @@ function Pick(props: Props & { stage: PickStage }) {
           dir="higher"
           sub={stage.metric.higher}
           picked={picked}
+          outcome={picked === "higher" ? outcome : null}
           disabled={locked}
           onPick={pick}
         />
@@ -362,6 +373,7 @@ function Pick(props: Props & { stage: PickStage }) {
           dir="lower"
           sub={stage.metric.lower}
           picked={picked}
+          outcome={picked === "lower" ? outcome : null}
           disabled={locked}
           onPick={pick}
         />
@@ -386,7 +398,7 @@ function PickButton({
   picked: HigherLowerPick | null;
   disabled: boolean;
   onPick?: (dir: HigherLowerPick) => void;
-  /** After the reveal: the right answer, or your wrong pick. */
+  /** The right answer, or your wrong pick. */
   outcome?: "right" | "wrong" | null;
 }) {
   const label = dir === "higher" ? "Higher" : "Lower";
@@ -469,11 +481,7 @@ function Reveal(props: Props & { stage: RevealStage }) {
   const out = mine?.out ?? false;
   const nobodyOut = view.oneLife && !view.solo && stage.picks.every((p) => !p.correct);
 
-  useEffect(() => {
-    if (!landed) return;
-    play(mine?.correct ? "correct" : "wrong");
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- judged once, when the number lands
-  }, [landed]);
+  useVerdictSound(`higher-lower:${stage.round}`, landed ? (mine?.correct ?? false) : null);
 
   const outcome = (dir: HigherLowerPick) =>
     !landed ? null : dir === stage.answer ? "right" : dir === myPick ? "wrong" : null;

@@ -155,3 +155,8 @@
     animation: none;
   }
 }
+
+/* Placed, and on its way to the server. */
+.logic-cell.placing {
+  color: rgb(255 255 255 / 60%);
+}

@@ -181,6 +181,11 @@ export interface HowWellView {
   stage: HowWellStage;
   /** This player's own pick in the current round, once they have made one. */
   myAnswer: HowWellPick | null;
+  /**
+   * Whether this player's guess was right, as soon as both they and the subject have answered.
+   * Null until then, and for the subject.
+   */
+  myCorrect: boolean | null;
   me: HowWellStanding | null;
   standings: HowWellStanding[];
   playerCount: number;
@@ -421,13 +426,16 @@ function stageFor(state: HowWellState, playerId: string): HowWellStage {
 function viewFor(state: HowWellState, playerId: string): HowWellView {
   const standings = standingsOf(state);
   const round = state.history.at(-1);
+  const mine = state.finishedAt === null ? (round?.picks[playerId] ?? null) : null;
+  const truth = round?.picks[round.subjectId];
   return {
     game: "how-well",
     rounds: roundCount(state),
     pack: state.settings.pack,
     answerMs: state.settings.answerSeconds * 1000,
     stage: stageFor(state, playerId),
-    myAnswer: state.finishedAt === null ? (round?.picks[playerId] ?? null) : null,
+    myAnswer: mine,
+    myCorrect: mine && truth && playerId !== round?.subjectId ? mine.choice === truth.choice : null,
     me: standings.find((s) => s.playerId === playerId) ?? null,
     standings,
     playerCount: state.players.length,

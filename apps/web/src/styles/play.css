@@ -1203,3 +1203,35 @@ button.play-tile:active:not(:disabled) {
     display: none;
   }
 }
+
+/* How your own pick did, in the line under the answers while others are still choosing. */
+.pick-verdict {
+  font-size: 1.15em;
+  font-weight: 800;
+}
+
+.pick-verdict.good {
+  color: var(--ok);
+}
+
+.pick-verdict.bad {
+  color: var(--bad-text);
+}
+
+/* A press the room hasn't confirmed yet, on a slow or dropped connection. */
+.sending-note {
+  position: fixed;
+  left: 50%;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 46;
+  margin: 0;
+  padding: 8px 16px;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 999px;
+  background: rgb(22 10 50 / 94%);
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 700;
+  pointer-events: none;
+  transform: translateX(-50%);
+}

@@ -561,6 +561,18 @@ describe("leaving and joining", () => {
 });
 
 describe("viewFor", () => {
+  it("tells a guesser whether they were right as soon as the subject has answered too", () => {
+    let s = open(setup(["ada", "bo", "cy"]));
+    s = act(s, "bo", 2);
+    expect(viewOf(s, "bo").myCorrect).toBeNull();
+    s = act(s, "ada", 2);
+    expect(s.phase).toBe("answer");
+    expect(viewOf(s, "bo").myCorrect).toBe(true);
+    // Nothing for the subject, or for whoever is still guessing.
+    expect(viewOf(s, "ada").myCorrect).toBeNull();
+    expect(viewOf(s, "cy").myCorrect).toBeNull();
+  });
+
   it("never shows the subject's answer or anyone's guess before the reveal", () => {
     let s = setup(["ada", "bo", "cy"]);
     s = open(s);

@@ -31,6 +31,8 @@ import {
   timerMs,
   type VerdictTone,
   CountdownNumber,
+  PickVerdict,
+  useVerdictSound,
 } from "../play";
 
 interface Props {
@@ -180,6 +182,8 @@ function Question(props: Props & { stage: QuestionStage }) {
     wasOpen.current = open;
   }, [open]);
 
+  useVerdictSound(`how-well:${stage.round}`, view.myCorrect);
+
   const label = roundLabel(stage.round, view.rounds);
 
   if (!open) {
@@ -217,9 +221,13 @@ function Question(props: Props & { stage: QuestionStage }) {
 
   const note = watching
     ? "You’re in from the next round."
-    : picked === null && remaining === 0
-      ? "Time’s up"
-      : "";
+    : picked === null
+      ? remaining === 0
+        ? "Time’s up"
+        : ""
+      : mine
+        ? ""
+        : `Waiting for ${stage.subject.nickname}’s answer`;
 
   return (
     <PlayScreen
@@ -237,9 +245,15 @@ function Question(props: Props & { stage: QuestionStage }) {
       />
       <Staged wide aside={<LiveBoard {...props} />}>
         <Asked props={props} stage={stage} ring="var(--accent)" />
-        <Choices choices={stage.choices} picked={picked} disabled={locked} onPick={answer} />
+        <Choices
+          choices={stage.choices}
+          picked={picked}
+          pickedCorrect={view.myCorrect}
+          disabled={locked}
+          onPick={answer}
+        />
         <p className="play-note" role="status">
-          {note}
+          {view.myCorrect !== null ? <PickVerdict correct={view.myCorrect} /> : note}
         </p>
       </Staged>
       <Answered props={props} stage={stage} />
@@ -322,11 +336,7 @@ function Reveal(props: Props & { stage: RevealStage }) {
     );
   });
 
-  useEffect(() => {
-    if (stage.role === "spectator") return;
-    play(points > 0 ? "correct" : "wrong");
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- the verdict is judged once, on entry
-  }, []);
+  useVerdictSound(`how-well:${stage.round}`, stage.role === "spectator" ? null : points > 0);
 
   return (
     <PlayScreen

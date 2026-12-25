@@ -25,6 +25,8 @@ import {
   Staged,
   timerMs,
   CountdownNumber,
+  PickVerdict,
+  useVerdictSound,
 } from "../play";
 
 interface Props {
@@ -215,6 +217,8 @@ function Question(props: Props & { stage: QuestionStage }) {
   const remaining = Math.max(0, stage.deadline - now);
   const locked = picked !== null || myAnswer !== null || remaining === 0;
 
+  useVerdictSound(`memory:${stage.round}`, myAnswer?.correct ?? null);
+
   const answer = (choice: number) => {
     if (locked) return;
     setPicked(choice);
@@ -239,9 +243,21 @@ function Question(props: Props & { stage: QuestionStage }) {
       }
     >
       <h2 className="prompt">{stage.question}</h2>
-      <Choices choices={stage.choices} picked={picked} disabled={locked} onPick={answer} />
+      <Choices
+        choices={stage.choices}
+        picked={picked}
+        pickedCorrect={myAnswer?.correct}
+        disabled={locked}
+        onPick={answer}
+      />
       <p className="play-note" role="status">
-        {picked === null && remaining === 0 ? "Time’s up" : ""}
+        {myAnswer && myAnswer.choice !== null ? (
+          <PickVerdict correct={myAnswer.correct} points={myAnswer.points} />
+        ) : picked === null && remaining === 0 ? (
+          "Time’s up"
+        ) : (
+          ""
+        )}
       </p>
     </MemoryPlay>
   );
@@ -294,11 +310,7 @@ function RoundResult(props: Props & { stage: ResultStage }) {
         })
       : undefined;
 
-  useEffect(() => {
-    if (mine?.correct) play("correct");
-    else play("wrong");
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- the verdict is judged once, on entry
-  }, []);
+  useVerdictSound(`memory:${stage.round}`, mine?.correct ?? false);
 
   return (
     <MemoryPlay props={props} round={stage.round} wide>
