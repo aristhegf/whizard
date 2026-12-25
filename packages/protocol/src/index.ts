@@ -114,6 +114,8 @@ export const clientMessageSchema = z.discriminatedUnion("type", [
   /** Show this room on a shared screen, such as a television: view only, never a player. */
   z.object({ type: z.literal("watch"), protocolVersion: z.number().int() }),
   z.object({ type: z.literal("leave") }),
+  /** Host only: make another player in the room the host. */
+  z.object({ type: z.literal("transferHost"), playerId: z.string().max(64) }),
   /** Host only: end the room for everybody, closing it for everyone in it. */
   z.object({ type: z.literal("endRoom") }),
   /** Change your own nickname or avatar between games. */

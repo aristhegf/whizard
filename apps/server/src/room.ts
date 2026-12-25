@@ -27,6 +27,7 @@ import {
   randomSeed,
   randomToken,
   recordNightScores,
+  removePlayer,
   returnToLobby,
   screenViewOf,
   roomSettings,
@@ -38,6 +39,7 @@ import {
   startGame,
   tickGame,
   toSnapshot,
+  transferHost,
   unrecordedResult,
   updatePlayer,
   type AccountIdentity,
@@ -294,6 +296,14 @@ export class Room extends DurableObject<Env> {
         return;
       case "leave":
         await this.handleLeave(ws);
+        return;
+      case "transferHost":
+        await this.handleGame(ws, (state, playerId) => {
+          const result = transferHost(state, playerId, message.playerId, this.connectedIds());
+          return result.ok || result.error === "not_host"
+            ? result
+            : { ...result, message: "They’re not in the room right now." };
+        });
         return;
       case "endRoom":
         await this.handleEndRoom(ws);
@@ -939,7 +949,7 @@ export class Room extends DurableObject<Env> {
       ws.serializeAttachment(null);
       ws.close(CloseCode.Removed, "Removed from the room");
     }
-    await this.commit(leaveRoom(state, player.id, this.connectedIds(), now));
+    await this.commit(removePlayer(state, player.id, this.connectedIds(), now));
     return true;
   }
 

@@ -166,6 +166,46 @@ test("the host role passes on when the host leaves", async ({ browser }) => {
   await expect(players(guest)).toHaveCount(1);
   await expect(playerRow(guest, "Tolu")).toContainText("Host");
   await expect(guest.getByRole("button", { name: /play solo/i })).toBeVisible();
+
+  // It was only on loan: the host gets it back by coming back.
+  await host.goto(roomUrl);
+  await expect(playerRow(host, "Ada")).toContainText("Host");
+  await expect(playerRow(guest, "Tolu")).not.toContainText("Host");
+  await expect(guest.getByText("Waiting for the host")).toBeVisible();
+});
+
+test("the host hands the role over, for good", async ({ browser }) => {
+  const host = await newPlayer(browser);
+  const roomUrl = await createRoom(host, "Ada");
+  await expect(playerRow(host, "Ada")).toContainText("Host");
+  await expect(host.getByRole("button", { name: "Change Host" })).toHaveCount(0);
+  const guest = await newPlayer(browser);
+  await guest.goto(roomUrl);
+  await joinAs(guest, "Tolu");
+  await expect(players(host)).toHaveCount(2);
+  await expect(guest.getByRole("button", { name: "Change Host" })).toHaveCount(0);
+
+  await host.getByRole("button", { name: "Change Host" }).click();
+  await host.getByRole("button", { name: "Tolu" }).click();
+  await agree(host, "Make host");
+  await expect(guest.getByText("You’re the host now")).toBeVisible();
+  await expect(playerRow(host, "Tolu")).toContainText("Host");
+
+  // Reloading doesn't take it back.
+  await host.reload();
+  await expect(playerRow(host, "Ada")).toContainText("You");
+  await expect(playerRow(host, "Tolu")).toContainText("Host");
+
+  // Tolu hands it back on the way out.
+  await guest.getByRole("button", { name: "Leave" }).click();
+  await agree(guest, "Pick new host");
+  await guest.getByRole("button", { name: "Ada" }).click();
+  await agree(guest, "Make host and leave");
+  await expect(guest).toHaveURL(/\/$/);
+  await expect(playerRow(host, "Ada")).toContainText("Host");
+  await guest.goto(roomUrl);
+  await expect(playerRow(guest, "Tolu")).toContainText("You");
+  await expect(playerRow(guest, "Ada")).toContainText("Host");
 });
 
 test("the host ends the game and everyone comes back to the room", async ({ browser }) => {
