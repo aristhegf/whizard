@@ -312,7 +312,7 @@ export class RoomClient {
   /** Host only: these rows of tonight's standings are one person. */
   combineScores(playerIds: string[]): void {
     this.update({ notice: null });
-    this.send({ type: "combineScores", playerIds });
+    this.deliver({ type: "combineScores", playerIds });
   }
 
   /** Host only: end the room for everybody. */

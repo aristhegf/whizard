@@ -354,7 +354,7 @@ export class Room extends DurableObject<Env> {
         });
         return;
       case "combineScores":
-        await this.handleGame(ws, (state, playerId) => {
+        await this.handleGame(ws, message.msgId, (state, playerId) => {
           const result = combineScores(state, playerId, message.playerIds, this.connectedIds());
           return result.ok || result.error === "not_host"
             ? result
