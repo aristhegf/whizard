@@ -60,7 +60,7 @@
   padding-inline: 32px;
 }
 
-/* The bar: Leave, the connection in the middle, then Invite, the host's options and settings,
+/* The bar: Leave and the host's options, the connection in the middle, then Invite and settings,
    all as plain icons. */
 .room-bar {
   display: grid;
@@ -92,7 +92,7 @@
   color: var(--gold);
 }
 
-.room-actions .bar-btn span {
+.room-bar .bar-btn span {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -185,15 +185,6 @@
   text-shadow:
     0 4px 0 var(--gold-shade),
     0 12px 30px rgb(0 0 0 / 45%);
-}
-
-.lobby-sub {
-  margin: 0;
-  font-weight: 700;
-  font-size: clamp(0.95rem, min(calc(1.3 * var(--lvw)), calc(2.3 * var(--lvh))), 1.3rem);
-  text-shadow:
-    0 2px 12px rgb(7 6 29 / 98%),
-    0 0 24px rgb(7 6 29 / 90%);
 }
 
 /* The code in the plain box the join card uses, frosted slightly so it pops over the mascot. */
@@ -1430,7 +1421,7 @@
   padding-block: 4px 8px;
 }
 
-/* The title, subtitle and code sit centered in front of the animated mascot. */
+/* The title and code sit centered in front of the animated mascot. */
 .lobby.wide .lobby-hero {
   text-align: center;
 }
@@ -1472,12 +1463,11 @@
   padding-top: 4px;
 }
 
-/* Centered title, subtitle and room code with the animated mascot softly behind them. */
+/* Centered title and room code with the animated mascot softly behind them. */
 .lobby.compact .lobby-hero {
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
     "title"
-    "sub"
     "code";
   justify-items: center;
   text-align: center;
@@ -1513,17 +1503,12 @@
   transform-origin: center center;
 }
 
-.lobby.compact .lobby-sub {
-  grid-area: sub;
-  font-size: clamp(0.78rem, calc(3.2 * var(--lvw)), 0.94rem);
-}
-
 .lobby.compact .lobby-code {
   grid-area: code;
   justify-self: center;
   width: min(100%, 360px);
-  /* Clear of the line above, which its label would otherwise cover. */
-  margin-top: 14px;
+  /* Clear of the title, which its label would otherwise cover. */
+  margin-top: 18px;
   padding-block: 10px;
 }
 
@@ -1699,7 +1684,7 @@
 .sheet-done {
   position: sticky;
   bottom: 4px;
-  margin-top: 14px;
+  margin-top: 18px;
   box-shadow: 0 -10px 18px 6px rgb(14 11 44 / 92%);
 }
 

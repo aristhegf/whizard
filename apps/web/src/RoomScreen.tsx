@@ -1474,7 +1474,6 @@ function Lobby({
       <h2 className="lobby-title">
         <span>Your</span> <span className="gold">Game Room</span>
       </h2>
-      <p className="lobby-sub">Share this code with your friends to join!</p>
       <div className="code-box lobby-code">
         <span className="code-label">Room Code</span>
         <strong className="room-code" translate="no">
@@ -1699,6 +1698,14 @@ function Lobby({
             <Icon name="logout" size={20} />
           </button>
         </Tooltip>
+        {isHost && (
+          <Tooltip content="Host Options" side="bottom">
+            <button className="bar-btn host-btn" onClick={() => setSheet("hosting")}>
+              <Icon name="crown" size={20} />
+              <span>Host Options</span>
+            </button>
+          </Tooltip>
+        )}
         {isHost && room.phase === "playing" && (
           <Tooltip content="End the game and bring everyone back" side="bottom">
             <button className="bar-btn end-game-btn" aria-label="End Game" onClick={onEndGame}>
@@ -1715,14 +1722,6 @@ function Lobby({
             <span>Invite Friends</span>
           </button>
         </Tooltip>
-        {isHost && (
-          <Tooltip content="Host Options" side="bottom">
-            <button className="bar-btn host-btn" onClick={() => setSheet("hosting")}>
-              <Icon name="crown" size={20} />
-              <span>Host Options</span>
-            </button>
-          </Tooltip>
-        )}
         <SettingsButton />
       </div>
     </header>
