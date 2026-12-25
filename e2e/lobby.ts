@@ -10,7 +10,7 @@ export async function openSettings(page: Page) {
   }
 }
 
-/** On phones the game's card, with Change topic and Change Game, opens from the game line. */
+/** On phones the game's card, with Change topic, opens from the game's picture. */
 export async function openGameCard(page: Page) {
   await page.locator(".lobby").waitFor();
   const line = page.getByRole("button", { name: "About the game" });

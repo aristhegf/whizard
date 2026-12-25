@@ -60,10 +60,11 @@
   padding-inline: 32px;
 }
 
-/* The bar: Leave (and, for the host, End Room), then the connection, Invite, settings and
-   sound, all as plain icons. */
+/* The bar: Leave and the host's options, the connection in the middle, then Invite and settings,
+   all as plain icons. */
 .room-bar {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: 12px;
   min-height: 56px;
@@ -76,14 +77,22 @@
   padding: 0 10px;
 }
 
+.room-exits,
 .room-actions {
   display: flex;
   align-items: center;
   gap: 2px;
-  margin-left: auto;
 }
 
-.room-actions .bar-btn span {
+.room-actions {
+  justify-content: flex-end;
+}
+
+.host-btn {
+  color: var(--gold);
+}
+
+.room-bar .bar-btn span {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -178,15 +187,6 @@
     0 12px 30px rgb(0 0 0 / 45%);
 }
 
-.lobby-sub {
-  margin: 0;
-  font-weight: 700;
-  font-size: clamp(0.95rem, min(calc(1.3 * var(--lvw)), calc(2.3 * var(--lvh))), 1.3rem);
-  text-shadow:
-    0 2px 12px rgb(7 6 29 / 98%),
-    0 0 24px rgb(7 6 29 / 90%);
-}
-
 /* The code in the plain box the join card uses, frosted slightly so it pops over the mascot. */
 .lobby-code {
   width: min(100%, 420px);
@@ -243,29 +243,6 @@
   width: calc(var(--face) + 28px);
 }
 
-/* Only the host sees it, beside the number of players. */
-.change-host {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-right: auto;
-  padding: 4px 10px;
-  border: 1px solid rgb(160 120 255 / 45%);
-  border-radius: 999px;
-  background: none;
-  color: var(--gold);
-  font: inherit;
-  cursor: pointer;
-}
-
-/* A thumb-sized target round a small button. */
-.change-host::after {
-  position: absolute;
-  inset: -10px 0;
-  content: "";
-}
-
 .host-choices {
   display: grid;
   gap: 8px;
@@ -292,9 +269,49 @@
 }
 
 @media (hover: hover) {
-  .change-host:hover,
-  .host-choice:hover {
+  .host-choice:hover:not(:disabled) {
     background: rgb(160 120 255 / 24%);
+  }
+}
+
+/* What the host can do with the room, each with a line on what it does. */
+.sheet-option {
+  color: var(--text);
+}
+
+.sheet-option > svg:first-child {
+  color: var(--gold);
+}
+
+.sheet-option > svg:last-child {
+  color: var(--muted);
+}
+
+.sheet-option-text {
+  display: grid;
+  gap: 2px;
+}
+
+.sheet-option-text .muted {
+  font-size: var(--t-small);
+}
+
+.sheet-option:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.sheet-option.danger {
+  background: rgb(229 53 76 / 15%);
+}
+
+.sheet-option.danger :is(strong, svg:first-child) {
+  color: var(--bad-text);
+}
+
+@media (hover: hover) {
+  .sheet-option.danger:hover:not(:disabled) {
+    background: rgb(229 53 76 / 26%);
   }
 }
 
@@ -1404,7 +1421,7 @@
   padding-block: 4px 8px;
 }
 
-/* The title, subtitle and code sit centered in front of the animated mascot. */
+/* The title and code sit centered in front of the animated mascot. */
 .lobby.wide .lobby-hero {
   text-align: center;
 }
@@ -1435,10 +1452,9 @@
   margin-inline: auto;
   padding-inline: 14px;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
   gap: clamp(6px, calc(1 * var(--lvh)), 12px);
-  /* Room under Slide to play: along the very bottom, a sideways swipe belongs to the phone. */
-  padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  padding-bottom: 0;
 }
 
 .lobby.compact .room-bar {
@@ -1446,12 +1462,11 @@
   padding-top: 4px;
 }
 
-/* Centered title, subtitle and room code with the animated mascot softly behind them. */
+/* Centered title and room code with the animated mascot softly behind them. */
 .lobby.compact .lobby-hero {
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
     "title"
-    "sub"
     "code";
   justify-items: center;
   text-align: center;
@@ -1487,42 +1502,20 @@
   transform-origin: center center;
 }
 
-.lobby.compact .lobby-sub {
-  grid-area: sub;
-  font-size: clamp(0.78rem, calc(3.2 * var(--lvw)), 0.94rem);
-}
-
 .lobby.compact .lobby-code {
   grid-area: code;
   justify-self: center;
   width: min(100%, 360px);
-  margin-top: 4px;
+  /* Clear of the title, which its label would otherwise cover. */
+  margin-top: 18px;
   padding-block: 10px;
 }
 
-/* The spare height goes above the sheet buttons, which sit down by Start and the thumb. The
-   players' 3D blocks (LobbyFloor) share that spare row, behind the buttons, landing just above
-   them. Both are placed in it by hand so they can share it. */
-.lobby.compact .lobby-sheets {
-  grid-row: 5;
-  grid-column: 1;
-  align-self: end;
-  position: relative;
-  z-index: 1;
-}
-
-.lobby.compact .lobby-dock {
-  grid-row: 6;
-  grid-column: 1;
-}
-
+/* The spare height goes between the players and the game, which sits down by Slide to Play and
+   the thumb. The players' 3D blocks tumble in it. */
 .lobby.compact .lobby-floor {
   position: relative;
-  grid-row: 5;
-  grid-column: 1;
-  align-self: stretch;
   min-height: 0;
-  margin-bottom: 58px;
   pointer-events: none;
   opacity: 0;
   transition: opacity 400ms ease;
@@ -1541,97 +1534,245 @@
   height: 100%;
 }
 
-.lobby-game-chip {
+/* The game and Slide to Play, on a solid purple tray that rises from the foot of the screen, edge
+   to edge. The game's picture leans on it like a box on a shelf, sticking up over its edge with
+   the chat's bubble. Solid colour and thick bottom edges here, not outlines: they're the look of
+   the title and the game art. */
+.lobby-tray {
+  --tray: #5a2be0;
+  --tray-tile: #4319b8;
+  --tray-shade: #2a0a63;
+  /* How far the box and the bubbles stick up over the tray. */
+  --over: 50px;
   position: relative;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 12px;
-  border-radius: var(--radius);
-  border: 1.5px solid var(--line-strong);
-  background: rgb(20 14 44 / 82%);
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  gap: 18px 24px;
+  margin-inline: -14px;
+  padding: 0 16px calc(18px + env(safe-area-inset-bottom));
 }
 
-.chip-open {
-  display: grid;
-  place-items: center;
-  flex: none;
+.lobby-tray::before {
+  content: "";
+  position: absolute;
+  inset: var(--over) 0 0;
+  z-index: -1;
+  border-radius: 34px 34px 0 0;
+  background: var(--tray);
+}
+
+.tray-box {
+  aspect-ratio: 1;
+  margin: 4px 0 0 6px;
   padding: 0;
-  border: 0;
-  background: none;
-  color: var(--muted);
+  overflow: hidden;
+  border: 4px solid #fff;
+  border-radius: 20px;
+  background: linear-gradient(160deg, var(--wash-a), var(--wash-b));
+  box-shadow: 0 7px 0 var(--tray-shade);
+  transform: rotate(-5deg);
   cursor: pointer;
 }
 
-.chip-open::after {
-  content: "";
+.tray-box img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 14px;
+  object-fit: contain;
+}
+
+.tray-box.picture img {
+  padding: 0;
+  object-fit: cover;
+  /* The covers' character is left of the middle. */
+  object-position: 34% 50%;
+}
+
+.tray-bubbles {
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
+  top: 0;
+  right: 18px;
+  display: flex;
+  gap: 12px;
 }
 
-.chip-open:focus-visible {
-  outline: none;
-}
-
-.lobby-game-chip:has(.chip-open:focus-visible) {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
-}
-
-.lobby-game-chip .summary-art {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-sm);
-}
-
-.chip-text {
+.tray-bubble {
+  position: relative;
   display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 5px 0 var(--tray-shade);
+  color: var(--tray-tile);
+  cursor: pointer;
+}
+
+.tray-bubble.chat {
+  border-radius: 50% 50% 50% 16px;
+}
+
+.tray-bubble .chat-count {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+}
+
+.tray-name {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 6px;
+  min-width: 0;
+  padding-top: calc(var(--over) + 18px);
+}
+
+.tray-title {
+  display: -webkit-box;
+  max-width: 100%;
+  margin: 0;
+  /* Room for the lean and the shade, which the clipping would cut. */
+  padding: 6px 8px 6px 2px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 3.1rem;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  text-shadow: 0 4px 0 var(--tray-shade);
+  transform: rotate(-3deg) skewX(-7deg);
+  transform-origin: 0 100%;
+}
+
+.tray-title.mid {
+  font-size: 2.1rem;
+}
+
+.tray-title.long {
+  font-size: 1.75rem;
+}
+
+.tray-name .change-game {
+  min-height: 44px;
+  margin-block: -4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--gold);
+  font-family: var(--body);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.tray-settings {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 8px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.tray-tiles {
+  display: flex;
   flex: 1;
-  gap: 2px;
+  gap: 8px;
   min-width: 0;
 }
 
-.chip-text .summary-title {
-  font-size: 1.05rem;
-}
-
-.chip-text .summary {
+.tray-tile {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 10px;
   overflow: hidden;
+  border-radius: 14px;
+  background: var(--tray-tile);
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 54px;
+  text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.tray-tile.more {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  color: var(--gold);
+}
+
+@media (hover: hover) {
+  .tray-settings:hover .tray-tile {
+    background: #3a13a6;
+  }
+}
+
+.lobby-tray :is(.tray-box, .tray-bubble, .tray-settings, .change-game):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.lobby-tray .lobby-dock {
+  grid-column: 1 / -1;
+  justify-items: stretch;
+}
+
+.lobby-tray .lobby-dock .muted {
+  padding-block: 14px;
+  color: var(--soft);
+  font-weight: 600;
+}
+
+/* On the tray the slider is a slab of gold, with a dark handle that leaves purple behind it. */
+.lobby-tray .slide-play {
+  --h: 68px;
+  --violet: linear-gradient(90deg, var(--tray-shade), #3a13a6);
+  width: auto;
+  border: 0;
+  background: var(--gold-face);
+  box-shadow: 0 5px 0 var(--gold-shade);
+}
+
+.lobby-tray .slide-play-thumb {
+  background: var(--tray-shade);
+  box-shadow: none;
+  color: var(--gold);
+}
+
+.lobby-tray .slide-play-label {
+  color: var(--on-gold);
+  font-size: 1.25rem;
+}
+
+.lobby-tray .slide-play-hint {
+  color: inherit;
 }
 
 .lobby.compact .lobby-players {
   --face: clamp(46px, calc(6.8 * var(--lvh)), 58px);
 }
 
-.lobby-sheets {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: 10px;
-}
-
 /* Text set small by the site's shared styles, brought up to the lobby's floor. */
 .lobby-scale :is(.net, .t-acc-group) {
   font-size: var(--t-small);
-}
-
-.lobby-sheets .btn {
-  gap: 6px;
-  min-width: 0;
-  padding-inline: 12px;
-  min-height: 42px;
-  font-family: var(--body);
-  font-weight: 700;
-}
-
-/* Clear of the screen's left edge, where a swipe to the right means "back" to the phone. */
-.lobby.compact .slide-play {
-  --h: clamp(54px, calc(7.4 * var(--lvh)), 62px);
-  justify-self: stretch;
-  width: auto;
-  margin-inline: 8px;
 }
 
 .lobby.compact .room-bar .bar-btn {
@@ -1682,7 +1823,7 @@
 .sheet-done {
   position: sticky;
   bottom: 4px;
-  margin-top: 14px;
+  margin-top: 18px;
   box-shadow: 0 -10px 18px 6px rgb(14 11 44 / 92%);
 }
 

@@ -42,7 +42,6 @@ export function GameNightPanel({
 }) {
   const queue = room.playlist;
   const scores = room.nightScores;
-  const [combining, setCombining] = useState(false);
   if (!isHost && queue.length === 0 && scores.length === 0) return null;
 
   return (
@@ -77,14 +76,6 @@ export function GameNightPanel({
             </li>
           ))}
         </ol>
-      )}
-      {isHost && scores.length > 1 && (
-        <button type="button" className="btn-link night-combine" onClick={() => setCombining(true)}>
-          Someone listed twice?
-        </button>
-      )}
-      {combining && (
-        <CombineSheet room={room} client={client} onClose={() => setCombining(false)} />
       )}
 
       {queue.length > 0 ? (
@@ -136,7 +127,7 @@ export function GameNightPanel({
  * The host picks the rows of tonight's standings that are one person, who joined more than once
  * (on another phone, or under another name), to add them up into one.
  */
-function CombineSheet({
+export function CombineSheet({
   room,
   client,
   onClose,
