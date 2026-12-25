@@ -214,6 +214,12 @@ export class RoomClient {
     this.send({ type: "nextPlaylistGame" });
   }
 
+  /** Host only: make another player the host. */
+  transferHost(playerId: string): void {
+    this.update({ notice: null });
+    this.send({ type: "transferHost", playerId });
+  }
+
   /** Host only: end the room for everybody. */
   endRoom(): void {
     this.send({ type: "endRoom" });

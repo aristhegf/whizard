@@ -147,4 +147,17 @@ test("friends search the same grid and see the final times", async ({ browser })
     await expect(rankings.getByRole("listitem")).toHaveCount(2);
     await expect(rankings.getByRole("listitem").first()).toContainText(/\d/);
   }
+
+  // Home on the results asks first, so a host after the next game doesn't walk out of the room.
+  await guest.getByRole("button", { name: "Home" }).click();
+  await expect(guest.getByRole("alertdialog")).toContainText("Leave the room?");
+  await expect(guest.getByRole("button", { name: "Pick next game" })).toHaveCount(0);
+  await guest.getByRole("button", { name: "Cancel" }).click();
+  await host.getByRole("button", { name: "Home" }).click();
+  await expect(host.getByRole("alertdialog")).toContainText("Tolu will host until you come back.");
+  await host.getByRole("button", { name: "Pick next game" }).click();
+  for (const page of [host, guest]) {
+    await expect(page.getByRole("list", { name: "Players" }).getByText("Host")).toBeVisible();
+  }
+  await expect(host.getByRole("button", { name: /start game/i })).toBeVisible();
 });

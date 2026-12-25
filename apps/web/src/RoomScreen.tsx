@@ -342,7 +342,17 @@ export function RoomScreen({ code }: { code: string }) {
   // you're in the next game. Once it's over, the results' Home button leaves the room.
   const quit = () => {
     if (room?.phase !== "playing") {
-      leave("/");
+      // The results' Home button. With others still here it asks first: a host after the next
+      // game wants the room, not to walk out of it and hand it over.
+      if (!room?.players.some((p) => p.connected && p.id !== state.playerId)) return leave("/");
+      const hosting = room.hostId === state.playerId;
+      ask({
+        title: "Leave the room?",
+        text: hosting ? standInNote(room) : "You can come back with the room code.",
+        yes: "Leave",
+        ...(hosting ? { alt: { label: "Pick next game", run: () => client.backToLobby() } } : {}),
+        run: () => leave("/"),
+      });
       return;
     }
     // Always a choice, kept to one line: quitting alone, and for the host with others
@@ -942,9 +952,11 @@ function Lobby({
   // Phones and tablets keep the room on one screen; these open in a sheet from the bottom.
   // Choosing a game happens in one too, on every screen: the games, then (for the quiz) its
   // topics, then the settings.
-  const [sheet, setSheet] = useState<"game" | "settings" | "chat" | "games" | "topics" | null>(
-    null,
-  );
+  const [sheet, setSheet] = useState<
+    "game" | "settings" | "chat" | "games" | "topics" | "host" | null
+  >(null);
+  // Choosing a new host on the way out of the room, rather than staying in it.
+  const [handingOver, setHandingOver] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [chatText, setChatText] = useState("");
   const [chatReadCount, setChatReadCount] = useState(room.chat.length);
@@ -1306,9 +1318,23 @@ function Lobby({
   const slots = Math.min(room.settings.maxPlayers, Math.max(LOBBY_SLOTS, room.players.length));
   const players = (
     <section className="lobby-players" aria-label="Players in the room">
-      <span className="lobby-count">
-        {connected.length}/{room.settings.maxPlayers} players
-      </span>
+      <div className="lobby-count">
+        {isHost && connected.length > 1 && (
+          <button
+            className="change-host"
+            onClick={() => {
+              setHandingOver(false);
+              setSheet("host");
+            }}
+          >
+            <Icon name="crown" size={15} />
+            Change Host
+          </button>
+        )}
+        <span>
+          {connected.length}/{room.settings.maxPlayers} players
+        </span>
+      </div>
       <ul className="player-list" aria-label="Players">
         {room.players.map((player) => {
           const mine = player.id === playerId;
@@ -1560,7 +1586,8 @@ function Lobby({
   };
 
   // The sheets that are steps in choosing a game, which computers get too.
-  const flowSheet = sheet === "games" || sheet === "topics" || (sheet === "settings" && guided);
+  const flowSheet =
+    sheet === "games" || sheet === "topics" || sheet === "host" || (sheet === "settings" && guided);
   const back =
     sheet === "topics"
       ? () => setSheet("games")
@@ -1573,9 +1600,38 @@ function Lobby({
     if (connected.length <= 1) return onLeave("/");
     ask({
       title: "Leave the room?",
-      text: isHost ? "Someone else will be the host." : "You can come back with the room code.",
+      text: isHost ? standInNote(room) : "You can come back with the room code.",
       yes: "Leave",
+      ...(isHost
+        ? {
+            alt: {
+              label: "Pick new host",
+              run: () => {
+                setHandingOver(true);
+                setSheet("host");
+              },
+            },
+          }
+        : {}),
       run: () => onLeave("/"),
+    });
+  };
+
+  // Handing the role over is for good, unlike leaving, so it asks first.
+  const makeHost = (player: { id: string; nickname: string }) => {
+    // The question would open underneath the sheet, so the sheet goes first.
+    setSheet(null);
+    ask({
+      title: `Make ${player.nickname} the host?`,
+      text: handingOver
+        ? "You’ll leave the room, and they’ll stay the host even if you come back."
+        : "They’ll choose the games and settings. Only they can make you the host again.",
+      yes: handingOver ? "Make host and leave" : "Make host",
+      tone: "gold",
+      run: () => {
+        client.transferHost(player.id);
+        if (handingOver) onLeave("/");
+      },
     });
   };
 
@@ -1708,7 +1764,7 @@ function Lobby({
         </div>
       )}
 
-      {sheet && (!wide || flowSheet) && (
+      {sheet && (!wide || flowSheet) && (sheet !== "host" || isHost) && (
         <BottomSheet
           labelledBy="lobby-sheet-title"
           className="lobby-sheet"
@@ -1739,6 +1795,20 @@ function Lobby({
                 gameCard("in-sheet")
               ) : sheet === "chat" ? (
                 chat
+              ) : sheet === "host" ? (
+                <ul className="host-choices" aria-label="Choose the new host">
+                  {connected
+                    .filter((p) => p.id !== playerId)
+                    .map((p) => (
+                      <li key={p.id}>
+                        <button className="host-choice" onClick={() => makeHost(p)}>
+                          <Avatar id={p.avatar} name={p.nickname} size={44} />
+                          <span className="player-name">{p.nickname}</span>
+                          <Icon name="chevronRight" size={20} />
+                        </button>
+                      </li>
+                    ))}
+                </ul>
               ) : sheet === "games" ? (
                 <GameCarousel value={gameId} onPick={pickGame} />
               ) : sheet === "topics" ? (
@@ -1938,7 +2008,14 @@ function wash(game: CatalogGame | undefined): CSSProperties {
 }
 
 /** What each of the lobby's sheets is called. */
+/** What happens to the role when the host walks out: the longest here stands in for them. */
+function standInNote(room: RoomSnapshot): string {
+  const next = room.players.find((p) => p.connected && p.id !== room.hostId);
+  return `${next?.nickname ?? "Someone else"} will host until you come back.`;
+}
+
 const SHEET_TITLES = {
+  host: "Choose the New Host",
   game: "About the Game",
   settings: "Game Settings",
   chat: "Room Chat",

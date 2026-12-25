@@ -85,10 +85,24 @@ export interface NightScore {
   beaten?: number;
 }
 
+/** Whose room it is, in enough detail to know them again if they leave and come back. */
+export interface RoomOwner {
+  playerId: string;
+  userId: string | null;
+  guestId: string | null;
+}
+
 export interface RoomState {
   code: string;
   createdAt: number;
+  /** Who is hosting right now: the owner, or whoever is standing in while they're away. */
   hostId: string | null;
+  /**
+   * Who the host role belongs to: whoever opened the room, until they hand it over. If they
+   * leave or drop off, someone stands in and they get it back on their return. Missing from
+   * rooms saved before it was kept, where it's taken to be the host.
+   */
+  owner?: RoomOwner | null;
   /** In join order. */
   players: Player[];
   lastActivityAt: number;
@@ -210,7 +224,7 @@ export function joinRoom(
       avatar: request.avatar ?? existing.avatar ?? null,
     };
     const players = state.players.map((p) => (p.id === player.id ? player : p));
-    const next = { ...state, players, lastActivityAt: now };
+    const next = recogniseOwner({ ...state, players, lastActivityAt: now }, player, connected);
     return {
       ok: true,
       rejoined: true,
@@ -247,7 +261,11 @@ export function joinRoom(
     guestId: request.guestId ?? null,
     avatar: request.avatar ?? null,
   };
-  let next: RoomState = { ...state, players: [...state.players, player], lastActivityAt: now };
+  let next: RoomState = recogniseOwner(
+    { ...state, players: [...state.players, player], lastActivityAt: now },
+    player,
+    connected,
+  );
   if (returning) next = gamePlayerReturned(next, player.id, now);
   else if (roomSettings(state).lateJoin) next = gamePlayerJoined(next, player, now);
   return {
@@ -265,8 +283,39 @@ export function leaveRoom(
   now: number,
 ): RoomState {
   const players = state.players.filter((p) => p.id !== playerId);
-  const next = gamePlayerLeft({ ...state, players, lastActivityAt: now }, playerId, now);
+  const next = gamePlayerLeft({ ...withOwner(state), players, lastActivityAt: now }, playerId, now);
   return settle(next, without(connected, playerId), now);
+}
+
+/** A player is sent away by an admin. Unlike leaving, they don't get the host role back. */
+export function removePlayer(
+  state: RoomState,
+  playerId: string,
+  connected: ConnectedIds,
+  now: number,
+): RoomState {
+  const left = leaveRoom(state, playerId, connected, now);
+  return left.owner?.playerId === playerId ? withOwner({ ...left, owner: null }) : left;
+}
+
+/**
+ * The host hands the role to someone else in the room. From the owner it's for good: they don't
+ * get it back by leaving and returning. Someone standing in only passes on the standing in.
+ */
+export function transferHost(
+  state: RoomState,
+  playerId: string,
+  toId: string,
+  connected: ConnectedIds,
+): { ok: true; state: RoomState } | { ok: false; error: "not_host" | "bad_settings" } {
+  if (state.hostId !== playerId) return { ok: false, error: "not_host" };
+  const to = state.players.find((p) => p.id === toId);
+  if (!to || !connected.has(toId)) return { ok: false, error: "bad_settings" };
+  const { owner } = withOwner(state);
+  return {
+    ok: true,
+    state: { ...state, hostId: toId, owner: owner?.playerId === playerId ? ownerFrom(to) : owner },
+  };
 }
 
 export type ProfileError = "nickname_invalid" | "nickname_taken" | "game_in_progress";
@@ -318,21 +367,60 @@ export function markDisconnected(
   return settle({ ...state, players, lastActivityAt: now }, without(connected, playerId), now);
 }
 
+function ownerFrom(player: Player): RoomOwner {
+  return {
+    playerId: player.id,
+    userId: player.account?.userId ?? null,
+    guestId: player.guestId,
+  };
+}
+
+/** A room with no owner yet belongs to its host. */
+function withOwner(state: RoomState): RoomState & { owner: RoomOwner | null } {
+  if (state.owner) return { ...state, owner: state.owner };
+  const host = state.players.find((p) => p.id === state.hostId);
+  return { ...state, owner: host ? ownerFrom(host) : null };
+}
+
+/**
+ * Notes when the player joining is the room's owner. Someone who left the room, or whose phone
+ * died and who comes in on another, is a new player, so they're known by account or browser.
+ */
+function recogniseOwner(state: RoomState, player: Player, connected: ConnectedIds): RoomState {
+  const { owner } = withOwner(state);
+  if (!owner) return state;
+  const away = !connected.has(owner.playerId);
+  const same =
+    (owner.userId !== null && owner.userId === player.account?.userId) ||
+    (owner.guestId !== null && owner.guestId === player.guestId);
+  return owner.playerId === player.id || (away && same)
+    ? { ...state, owner: ownerFrom(player) }
+    : { ...state, owner };
+}
+
 /** Applies anything that is due: removing long-gone players and handing over the host role. */
-export function settle(state: RoomState, connected: ConnectedIds, now: number): RoomState {
+export function settle(before: RoomState, connected: ConnectedIds, now: number): RoomState {
+  const state = withOwner(before);
   const gone = state.players.filter(
     (p) => !connected.has(p.id) && now - p.lastSeenAt >= DISCONNECTED_PLAYER_TTL_MS,
   );
-  let pruned = state;
+  let pruned: RoomState = state;
   if (gone.length > 0) {
     pruned = { ...state, players: state.players.filter((p) => !gone.includes(p)) };
     // The game stops waiting for them. If they come back, they pick it up where they were.
     for (const p of gone) pruned = gamePlayerLeft(pruned, p.id, now);
   }
-  return resolveHost(pruned, connected, now);
+  // The first host of a new room owns it.
+  return withOwner(resolveHost(pruned, connected, now));
 }
 
 function resolveHost(state: RoomState, connected: ConnectedIds, now: number): RoomState {
+  // Whoever stood in while the owner was away gives the role back as soon as they return.
+  const ownerId = state.owner?.playerId;
+  if (ownerId && connected.has(ownerId) && state.players.some((p) => p.id === ownerId)) {
+    return state.hostId === ownerId ? state : { ...state, hostId: ownerId };
+  }
+
   const host = state.players.find((p) => p.id === state.hostId);
   if (host && (connected.has(host.id) || now - host.lastSeenAt < HOST_GRACE_MS)) return state;
 

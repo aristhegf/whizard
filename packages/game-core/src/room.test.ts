@@ -14,11 +14,14 @@ import {
   markDisconnected,
   nextDeadline,
   recordNightScores,
+  removePlayer,
   setPlaylist,
   settle,
   toSnapshot,
+  transferHost,
   updatePlayer,
   type ConnectedIds,
+  type JoinRequest,
   type RoomState,
 } from "./room";
 
@@ -162,6 +165,140 @@ describe("host handover after a disconnect", () => {
     next = markDisconnected(next, "p1", connected, T0 + 1000);
     connected.delete("p1");
     expect(settle(next, connected, T0 + 1000 + HOST_GRACE_MS * 2).hostId).toBe("p1");
+  });
+});
+
+describe("the host coming back", () => {
+  /** A room whose players are each known by their browser, as real ones are. */
+  function guests(...nicknames: string[]) {
+    const newIds = ids();
+    const connected = new Set<string>();
+    let state = createRoomState("ABCDEF", T0);
+    const enter = (nickname: string, more: Partial<JoinRequest> = {}) => {
+      const request = { nickname, guestId: `browser-${nickname}`, ...more };
+      const result = joinRoom(state, request, connected, T0, newIds);
+      if (!result.ok) throw new Error(result.error);
+      state = result.state;
+      connected.add(result.player.id);
+      return result.player.id;
+    };
+    const exit = (id: string) => {
+      state = leaveRoom(state, id, connected, T0);
+      connected.delete(id);
+    };
+    nicknames.forEach((n) => enter(n));
+    return {
+      enter,
+      exit,
+      connected,
+      get state() {
+        return state;
+      },
+      set state(next: RoomState) {
+        state = next;
+      },
+    };
+  }
+
+  it("gives the role back after they leave the room and rejoin", () => {
+    const room = guests("Ada", "Tolu", "Sarah");
+    room.exit("p1");
+    expect(room.state.hostId).toBe("p2");
+    const back = room.enter("Ada");
+    expect(back).not.toBe("p1");
+    expect(room.state.hostId).toBe(back);
+    // And again, as the new player they now are.
+    room.exit(back);
+    expect(room.state.hostId).toBe("p2");
+    expect(room.enter("Ada")).toBe(room.state.hostId);
+  });
+
+  it("knows them by their account on another device", () => {
+    const account = { userId: "u1", username: "ada" };
+    const room = guests();
+    room.enter("Ada", { account });
+    room.enter("Tolu");
+    room.exit("p1");
+    const back = room.enter("Ada", { account, guestId: "another-browser" });
+    expect(room.state.hostId).toBe(back);
+
+    // Also when the first device only went quiet, and its player is still in the room.
+    room.state = markDisconnected(room.state, back, room.connected, T0);
+    room.connected.delete(back);
+    const other = room.enter("Ada 2", { account, guestId: "a-third-browser" });
+    expect(room.state.hostId).toBe(other);
+  });
+
+  it("gives the role back after a long disconnect, even once they've been dropped", () => {
+    for (const away of [HOST_GRACE_MS, DISCONNECTED_PLAYER_TTL_MS]) {
+      const room = guests("Ada", "Tolu");
+      room.state = markDisconnected(room.state, "p1", room.connected, T0);
+      room.connected.delete("p1");
+      room.state = settle(room.state, room.connected, T0 + away);
+      expect(room.state.hostId).toBe("p2");
+      const back = room.enter("Ada", { sessionToken: "token1" });
+      expect(room.state.hostId).toBe(back);
+    }
+  });
+
+  it("doesn't give it to anyone else who joins or comes back", () => {
+    const room = guests("Ada", "Tolu", "Sarah");
+    room.exit("p1");
+    room.enter("Kemi");
+    room.exit("p3");
+    room.enter("Sarah");
+    expect(room.state.hostId).toBe("p2");
+  });
+
+  it("takes the host of a room saved without an owner to be its owner", () => {
+    const room = guests("Ada", "Tolu");
+    room.state = { ...room.state };
+    delete room.state.owner;
+    room.exit("p1");
+    expect(room.enter("Ada")).toBe(room.state.hostId);
+  });
+
+  it("keeps a handed-over role with the new host when the old one rejoins", () => {
+    const room = guests("Ada", "Tolu", "Sarah");
+    const moved = transferHost(room.state, "p1", "p3", room.connected);
+    if (!moved.ok) throw new Error(moved.error);
+    room.state = moved.state;
+    expect(room.state.hostId).toBe("p3");
+    room.exit("p1");
+    room.enter("Ada");
+    expect(room.state.hostId).toBe("p3");
+    // The new host is the one who gets it back now.
+    room.exit("p3");
+    expect(room.state.hostId).toBe("p2");
+    expect(room.enter("Sarah")).toBe(room.state.hostId);
+  });
+
+  it("lets a stand-in pass it on without taking it from the owner", () => {
+    const room = guests("Ada", "Tolu", "Sarah");
+    room.exit("p1");
+    const moved = transferHost(room.state, "p2", "p3", room.connected);
+    if (!moved.ok) throw new Error(moved.error);
+    room.state = moved.state;
+    expect(room.state.hostId).toBe("p3");
+    expect(room.enter("Ada")).toBe(room.state.hostId);
+  });
+
+  it("only lets the host hand it over, to someone who is here", () => {
+    const { state, connected } = guests("Ada", "Tolu", "Sarah");
+    connected.delete("p3");
+    const notHost = { ok: false, error: "not_host" };
+    const notHere = { ok: false, error: "bad_settings" };
+    expect(transferHost(state, "p2", "p2", connected)).toEqual(notHost);
+    expect(transferHost(state, "p1", "p3", connected)).toEqual(notHere);
+    expect(transferHost(state, "p1", "ghost", connected)).toEqual(notHere);
+  });
+
+  it("doesn't give it back to someone an admin removed", () => {
+    const room = guests("Ada", "Tolu");
+    room.state = removePlayer(room.state, "p1", room.connected, T0);
+    room.connected.delete("p1");
+    room.enter("Ada");
+    expect(room.state.hostId).toBe("p2");
   });
 });
 
