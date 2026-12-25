@@ -447,7 +447,7 @@
 
 .eyes-categories button {
   display: grid;
-  grid-template-columns: 26px minmax(0, 1fr) auto;
+  grid-template-columns: 26px minmax(0, 1fr);
   align-items: center;
   gap: 12px;
   width: 100%;
@@ -467,11 +467,6 @@
   background: rgb(255 212 63 / 12%);
 }
 
-.eyes-categories button:disabled {
-  opacity: 0.55;
-  cursor: default;
-}
-
 .eyes-category-tick {
   display: grid;
   place-items: center;
@@ -485,11 +480,6 @@
   border-color: var(--gold);
   background: var(--gold);
   color: #2a1600;
-}
-
-.eyes-category-count {
-  color: var(--muted);
-  font-size: 0.85rem;
 }
 
 .eyes-categories-done {

@@ -218,23 +218,16 @@ async function allCategories(env: Env): Promise<WhoseEyesCategory[]> {
   ];
 }
 
-/** `GET /api/whose-eyes/categories`: what a host can pick, each with how many faces it has. */
+/** `GET /api/whose-eyes/categories`: what a host can pick, which is each with someone in it. */
 export async function getWhoseEyesCategories({ env }: RequestContext): Promise<Response> {
   const [categories, { results }] = await Promise.all([
     allCategories(env),
-    env.DB.prepare("SELECT topic, COUNT(*) AS n FROM whose_eyes_people GROUP BY topic").all<{
-      topic: string;
-      n: number;
-    }>(),
+    env.DB.prepare("SELECT DISTINCT topic FROM whose_eyes_people").all<{ topic: string }>(),
   ]);
-  const added = new Map(results.map((r) => [r.topic, r.n]));
+  const filled = new Set([...WHOSE_EYES_PEOPLE, ...results].map((p) => p.topic));
   return Response.json(
     {
-      categories: categories.map(({ id, name }) => ({
-        id,
-        name,
-        people: WHOSE_EYES_PEOPLE.filter((p) => p.topic === id).length + (added.get(id) ?? 0),
-      })),
+      categories: categories.filter((c) => filled.has(c.id)).map(({ id, name }) => ({ id, name })),
     },
     { headers: NO_STORE },
   );

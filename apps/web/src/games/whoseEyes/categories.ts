@@ -6,7 +6,7 @@ import { fetchWhoseEyesCategories, type WhoseEyesCategoryInfo } from "../../api"
 const FRESH_MS = 30_000;
 
 // The ones that ship with the game, until the live list is in.
-let list: WhoseEyesCategoryInfo[] = WHOSE_EYES_TOPICS.map((t) => ({ ...t, people: null }));
+let list: WhoseEyesCategoryInfo[] = [...WHOSE_EYES_TOPICS];
 let askedAt = 0;
 const listeners = new Set<() => void>();
 

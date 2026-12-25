@@ -369,11 +369,10 @@ export interface WhoseEyesCategory {
   custom: boolean;
 }
 
-/** A category as a host picks it: `people` is how many faces it has, once known. */
+/** A category as a host picks it. */
 export interface WhoseEyesCategoryInfo {
   id: string;
   name: string;
-  people: number | null;
 }
 
 export async function fetchWhoseEyesCategories(): Promise<WhoseEyesCategoryInfo[]> {

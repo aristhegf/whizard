@@ -113,7 +113,7 @@ describe("whose eyes uploads", () => {
     const offered = async () =>
       (
         (await (await call(env, "/api/whose-eyes/categories")).json()) as {
-          categories: { id: string; name: string; people: number }[];
+          categories: { id: string; name: string }[];
         }
       ).categories;
 
@@ -123,16 +123,13 @@ describe("whose eyes uploads", () => {
     expect((await make("gospel stars")).status).toBe(409);
     expect((await make("Nollywood")).status).toBe(409);
     expect((await make("  ")).status).toBe(400);
-    expect((await offered()).at(-1)).toEqual({
-      id: "gospel-stars",
-      name: "Gospel Stars",
-      people: 0,
-    });
+    // Hosts aren't offered it until someone is in it, and are never told how many are.
+    expect((await offered()).map((c) => c.id)).not.toContain("gospel-stars");
 
     const added = await personIn<{ id: string }>(
       await post(env, headers, person({ topic: "gospel-stars" })),
     );
-    expect((await offered()).at(-1)!.people).toBe(1);
+    expect((await offered()).at(-1)).toEqual({ id: "gospel-stars", name: "Gospel Stars" });
     expect(await uploadedPeople(env, ["gospel-stars"])).toHaveLength(1);
     // Auto takes everyone.
     expect(await uploadedPeople(env, [])).toHaveLength(1);

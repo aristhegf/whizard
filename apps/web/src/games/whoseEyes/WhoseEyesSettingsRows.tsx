@@ -29,7 +29,7 @@ export const whoseEyesSummary = ({
   answerSeconds,
   reveal,
 }: WhoseEyesSettings) =>
-  `${categoriesLabel(categories)}, ${whoseEyesModeName(mode)}, ${rounds} rounds, ${answerSeconds}s each${reveal === "end" ? ", faces at the end" : ""}`;
+  `${categoriesLabel(categories)}, ${whoseEyesModeName(mode)}, ${rounds} rounds, ${answerSeconds}s each${reveal === "end" ? ", answers at the end" : ""}`;
 
 /**
  * Whose Eyes?' rows in the lobby's Room Settings list: the game mode, which is Auto (a mixture of
@@ -95,7 +95,7 @@ export function WhoseEyesSettingsRows({
       <ModeRow
         modes={WHOSE_EYES_REVEALS}
         value={settings.reveal}
-        label="Faces"
+        label="Show answers"
         id="eyes-reveal"
         editable={editable}
         onChange={(reveal) => onChange({ ...settings, reveal })}

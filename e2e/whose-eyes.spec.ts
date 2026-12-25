@@ -137,6 +137,7 @@ test("the game mode is Auto or the categories picked in the pop-up", async ({ pa
   await page.getByRole("button", { name: "Categories", exact: true }).click();
   const popUp = page.getByRole("dialog", { name: "Pick Categories" });
   await expect(popUp.getByRole("button", { name: "Pick at least one" })).toBeDisabled();
+  await expect(popUp).not.toContainText(/\d/);
   await popUp.getByRole("checkbox", { name: "Football" }).click();
   await popUp.getByRole("button", { name: "Close" }).click();
   await expect(popUp).toHaveCount(0);
@@ -149,16 +150,16 @@ test("the game mode is Auto or the categories picked in the pop-up", async ({ pa
   await expect(page.locator(".eyes-picked")).toHaveCount(0);
 });
 
-test("faces at the end: rounds run straight on, then every face is shown with the results", async ({
+test("answers at the end: rounds run straight on, then every face is shown with the results", async ({
   page,
 }) => {
   await openWhoseEyes(page, "Ada");
   await openSettings(page);
   await pickCategories(page, "Nollywood");
   await chooseSetting(page, "Rounds", "5");
-  await chooseSetting(page, "Faces", "end");
+  await chooseSetting(page, "Show answers", "end");
   await closeSheet(page);
-  await expect(page.locator(".summary")).toContainText("faces at the end");
+  await expect(page.locator(".summary")).toContainText("answers at the end");
   await page.getByRole("button", { name: /play solo/i }).press("Enter");
 
   const named: string[] = [];

@@ -43,12 +43,13 @@ export const WHOSE_EYES_REVEALS = [
   {
     id: "each",
     name: "After each round",
-    description: "A pause after every round to show the whole photo and who it was.",
+    description: "Every round ends by showing the full photo and who it was.",
   },
   {
     id: "end",
     name: "At the end",
-    description: "Rounds run straight on, and every face is shown together at the end.",
+    description:
+      "No one sees who it was until the game is over, then every photo and name is shown.",
   },
 ] as const;
 

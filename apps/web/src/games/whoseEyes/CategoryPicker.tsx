@@ -43,20 +43,12 @@ export function CategoryPicker({
                   type="button"
                   role="checkbox"
                   aria-checked={kept.includes(c.id)}
-                  disabled={c.people === 0}
                   onClick={() => toggle(c.id)}
                 >
                   <span className="eyes-category-tick" aria-hidden="true">
                     {kept.includes(c.id) && <Icon name="check" size={16} stroke={3} />}
                   </span>
                   <strong>{c.name}</strong>
-                  {c.people !== null && (
-                    <span className="eyes-category-count">
-                      {c.people === 0
-                        ? "No faces yet"
-                        : `${c.people} ${c.people === 1 ? "face" : "faces"}`}
-                    </span>
-                  )}
                 </button>
               </li>
             ))}
