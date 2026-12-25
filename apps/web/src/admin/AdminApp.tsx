@@ -19,6 +19,7 @@ import { Questions } from "./Questions";
 import { Reports } from "./Reports";
 import { Rooms } from "./Rooms";
 import { Settings } from "./Settings";
+import { Staff } from "./Staff";
 import { Topics } from "./Topics";
 import { WhoseEyes } from "./WhoseEyes";
 import { Users } from "./Users";
@@ -42,6 +43,7 @@ const SUBTITLES: Record<string, string> = {
   games: "Which games and topics are on, and what new rooms start with.",
   topics: "The catalogue of subjects: names, colours, pictures and questions.",
   "whose-eyes": "The famous people in Whose Eyes?, and adding more from a photo.",
+  staff: "Who can add Whose Eyes? photos, and how many they’ve added.",
   payments: "Pro members, and payments recorded by hand.",
 };
 
@@ -53,6 +55,7 @@ const SECTIONS: Section[] = [
   { id: "questions", label: "Questions", icon: "help" },
   { id: "rooms", label: "Rooms", icon: "door" },
   { id: "users", label: "Users", icon: "users" },
+  { id: "staff", label: "Staff", icon: "userPlus" },
   { id: "analytics", label: "Analytics", icon: "repeat" },
   { id: "reports", label: "Reports", icon: "flag" },
   { id: "content", label: "Content", icon: "layers" },
@@ -61,7 +64,10 @@ const SECTIONS: Section[] = [
   { id: "settings", label: "Settings", icon: "settings" },
 ];
 
-/** `/admin`: only accounts marked as admin get in; the server checks every request too. */
+/** All that staff see. The server refuses them everything else, whatever this list says. */
+const STAFF_SECTIONS = SECTIONS.filter((s) => s.id === "whose-eyes" || s.id === "analytics");
+
+/** `/admin`: only admins and staff get in; the server checks every request too. */
 export function AdminApp({ section, item }: { section: string; item: string | null }) {
   const account = useAccount();
   if (account.status === "loading") {
@@ -69,7 +75,9 @@ export function AdminApp({ section, item }: { section: string; item: string | nu
   }
   if (!account.user)
     return <Notice message="Sign in with an admin account to open the dashboard." />;
-  if (!account.user.admin) return <Notice message="This page is for Whizard admins." />;
+  if (!account.user.admin && !account.user.staff) {
+    return <Notice message="This page is for Whizard admins." />;
+  }
   return <AdminShell section={section} item={item} user={account.user} />;
 }
 
@@ -84,14 +92,15 @@ function AdminShell({
 }) {
   const [range, setRange] = useState<StatsRange>(30);
   const [openReports, setOpenReports] = useState(0);
-  const current = SECTIONS.find((s) => s.id === section) ?? SECTIONS[0]!;
+  const sections = user.admin ? SECTIONS : STAFF_SECTIONS;
+  const current = sections.find((s) => s.id === section) ?? sections[0]!;
 
   return (
     <div className="admin">
       <aside className="admin-side">
         <Brand />
         <nav className="admin-nav" aria-label="Admin">
-          {SECTIONS.map((s) => (
+          {sections.map((s) => (
             <a
               key={s.id}
               className="admin-nav-link"
@@ -137,22 +146,24 @@ function AdminShell({
                 <Icon name="chevronDown" size={18} />
               </label>
             )}
-            <a
-              className="icon-btn admin-bell"
-              aria-label={
-                openReports > 0
-                  ? `${openReports} reported questions to check`
-                  : "Reported questions"
-              }
-              {...linkTo("/admin/reports")}
-            >
-              <Icon name="bell" size={24} />
-              {openReports > 0 && <span className="admin-bell-dot" aria-hidden="true" />}
-            </a>
+            {user.admin && (
+              <a
+                className="icon-btn admin-bell"
+                aria-label={
+                  openReports > 0
+                    ? `${openReports} reported questions to check`
+                    : "Reported questions"
+                }
+                {...linkTo("/admin/reports")}
+              >
+                <Icon name="bell" size={24} />
+                {openReports > 0 && <span className="admin-bell-dot" aria-hidden="true" />}
+              </a>
+            )}
             <a className="admin-me" {...linkTo("/account")}>
               <Avatar id={user.avatar} name={user.username} size={44} />
               <span className="admin-me-text">
-                <strong>Admin</strong>
+                <strong>{user.admin ? "Admin" : "Staff"}</strong>
                 <span className="admin-online">
                   <span className="live-dot" aria-hidden="true" />
                   Online
@@ -186,7 +197,9 @@ function AdminShell({
         ) : current.id === "topics" ? (
           <Topics />
         ) : current.id === "whose-eyes" ? (
-          <WhoseEyes />
+          <WhoseEyes canChange={user.admin} />
+        ) : current.id === "staff" ? (
+          <Staff />
         ) : (
           <Payments />
         )}

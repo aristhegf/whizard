@@ -29,6 +29,7 @@ interface Row {
   avatar: string | null;
   created_at: number;
   is_admin: number;
+  is_staff: number;
   suspended_at: number | null;
   is_pro: number;
   pro_until: number | null;
@@ -53,7 +54,7 @@ export async function getAdminUsers(context: RequestContext): Promise<Response> 
   const [list, totals] = await db.batch<Record<string, unknown>>([
     db
       .prepare(
-        `SELECT u.id, u.username, u.display_name, u.avatar, u.created_at, u.is_admin,
+        `SELECT u.id, u.username, u.display_name, u.avatar, u.created_at, u.is_admin, u.is_staff,
                 u.suspended_at,
                 (pm.user_id IS NOT NULL AND (pm.until IS NULL OR pm.until > ?4)) AS is_pro,
                 pm.until AS pro_until,
@@ -89,6 +90,7 @@ export async function getAdminUsers(context: RequestContext): Promise<Response> 
     avatar: asAvatar(r.avatar),
     createdAt: r.created_at,
     admin: r.is_admin === 1,
+    staff: r.is_staff === 1,
     suspended: r.suspended_at !== null,
     isPro: r.is_pro === 1,
     proUntil: r.pro_until ?? null,

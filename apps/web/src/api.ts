@@ -7,6 +7,7 @@ import type {
   AdminPayments,
   PaymentMethod,
   AdminSettings,
+  AdminStaff,
   NameAction,
   SiteSettings,
   AdminOverview,
@@ -256,6 +257,14 @@ export const endPro = (userId: string) =>
   adminPost(`pro/${encodeURIComponent(userId)}`, undefined, "DELETE");
 export const updateSettings = (update: Partial<SiteSettings>) =>
   adminPost("settings", update, "PATCH");
+/** The staff and the photos they added, counted by this device's days. */
+export const fetchAdminStaff = () =>
+  adminGet<AdminStaff>(
+    `staff?tz=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}`,
+  );
+export const addStaff = (username: string) => adminPost("staff", { username });
+export const removeStaff = (id: string) =>
+  adminPost(`staff/${encodeURIComponent(id)}`, undefined, "DELETE");
 export const grantAdmin = (username: string) => adminPost("admins", { username });
 export const revokeAdmin = (id: string) =>
   adminPost(`admins/${encodeURIComponent(id)}`, undefined, "DELETE");

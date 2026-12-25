@@ -229,6 +229,7 @@ export async function signUpVerify(context: RequestContext): Promise<Response> {
     show_explanations: 1,
     pause_after_answer: 0,
     is_admin: 0,
+    is_staff: 0,
     suspended_at: null,
     pings: 1,
     quiet_start: null,

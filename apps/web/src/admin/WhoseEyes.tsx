@@ -99,8 +99,11 @@ function loadImage(file: File): Promise<Picked> {
   });
 }
 
-/** `/admin/whose-eyes`: the famous people in Whose Eyes?, and adding more with a photo. */
-export function WhoseEyes() {
+/**
+ * `/admin/whose-eyes`: the famous people in Whose Eyes?, and adding more with a photo. Staff can
+ * only add (`canChange` is false): no taking anyone or any photo out, and no changing names.
+ */
+export function WhoseEyes({ canChange }: { canChange: boolean }) {
   const [topics, setTopics] = useState<{ id: string; name: string }[]>([]);
   const [people, setPeople] = useState<AdminWhoseEyesPerson[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -231,7 +234,12 @@ export function WhoseEyes() {
           subtitle="Pick a clear photo of their face: the box finds the eyes, and the 4:5 frame is the photo shown after. Drag either if it's off."
         />
         {forPerson && (
-          <PersonPhotos person={forPerson} onBack={() => addingTo(null)} onChange={reload} />
+          <PersonPhotos
+            person={forPerson}
+            canChange={canChange}
+            onBack={() => addingTo(null)}
+            onChange={reload}
+          />
         )}
         <form className="question-form" onSubmit={(e) => void submit(e)}>
           {!forPerson && (
@@ -307,7 +315,7 @@ export function WhoseEyes() {
           id="eyes-list-title"
           icon="eye"
           title="Whose Eyes? People"
-          subtitle={`${formatNumber(inTopic.length)} in this topic. The starter set ships with the site and can’t be removed here.`}
+          subtitle={`${formatNumber(inTopic.length)} in this topic. ${canChange ? "The starter set ships with the site and can’t be removed here." : "Press a name to add another photo of them."}`}
         />
         <div className="chips eyes-admin-tabs" role="group" aria-label="Show topic">
           {topics.map((t) => (
@@ -333,6 +341,7 @@ export function WhoseEyes() {
               key={p.id}
               person={p}
               chosen={p.id === forId}
+              canChange={canChange}
               onChoose={() => addingTo(p.id)}
               onGone={() => {
                 if (p.id === forId) addingTo(null);
@@ -563,10 +572,12 @@ function Cropper({
  */
 function PersonPhotos({
   person,
+  canChange,
   onBack,
   onChange,
 }: {
   person: AdminWhoseEyesPerson;
+  canChange: boolean;
   onBack: () => void;
   onChange: () => Promise<void> | void;
 }) {
@@ -589,7 +600,7 @@ function PersonPhotos({
         <Icon name="arrowLeft" size={18} />
         New person
       </button>
-      <OtherNames key={person.id} person={person} onSaved={onChange} />
+      {canChange && <OtherNames key={person.id} person={person} onSaved={onChange} />}
       <p className="muted small">
         {count === 1 ? "1 photo" : `${count} photos`}. Each game shows one of them, picked at
         random.
@@ -602,7 +613,7 @@ function PersonPhotos({
         {person.photos.map((photo, i) => (
           <li key={photo.id}>
             <img src={photo.eyes} alt="" width={160} height={48} loading="lazy" />
-            {confirming === photo.id ? (
+            {!canChange ? null : confirming === photo.id ? (
               <span className="eyes-admin-actions">
                 <button
                   type="button"
@@ -718,12 +729,14 @@ function OtherNames({
 function PersonLine({
   person,
   chosen,
+  canChange,
   onChoose,
   onGone,
 }: {
   person: AdminWhoseEyesPerson;
   /** The form is adding photos to them. */
   chosen: boolean;
+  canChange: boolean;
   /** Adds photos to them. */
   onChoose: () => void;
   onGone: () => void;
@@ -773,7 +786,7 @@ function PersonLine({
       </span>
       {person.starter ? (
         <span className="status-pill">Starter</span>
-      ) : confirming ? (
+      ) : !canChange ? null : confirming ? (
         <span className="eyes-admin-actions">
           <button className="btn btn-danger" disabled={busy} onClick={() => void remove()}>
             Remove

@@ -247,10 +247,14 @@ function UserRow({ user, onChanged }: { user: AdminUser; onChanged: () => void }
       <div className="user-status-badges">
         <span
           className={`status-pill ${
-            user.admin ? "status-admin" : user.suspended ? "status-out" : "status-kept"
+            user.suspended
+              ? "status-out"
+              : user.admin || user.staff
+                ? "status-admin"
+                : "status-kept"
           }`}
         >
-          {user.admin ? "Admin" : user.suspended ? "Suspended" : "Active"}
+          {user.suspended ? "Suspended" : user.admin ? "Admin" : user.staff ? "Staff" : "Active"}
         </span>
         <span
           className={`status-pill ${user.isPro ? "status-pro" : "status-free"}`}

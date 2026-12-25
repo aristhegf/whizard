@@ -8,7 +8,7 @@ import {
   type WhoseEyesTopic,
 } from "@whizard/game-core";
 import { z } from "zod";
-import { logAdmin, requireAdmin } from "./admin";
+import { logAdmin, requireAdmin, requireStaff } from "./admin";
 import type { Env } from "./env";
 import { HttpError, requireSameOrigin, type RequestContext } from "./http";
 
@@ -196,7 +196,7 @@ export interface AdminWhoseEyesPerson extends WhoseEyesPerson {
 
 /** `GET /api/admin/whose-eyes`: every person in every topic, starter set and uploads. */
 export async function listWhoseEyes(context: RequestContext): Promise<Response> {
-  await requireAdmin(context);
+  await requireStaff(context);
   const { results } = await context.env.DB.prepare(
     `SELECT ${COLUMNS} FROM whose_eyes_people ORDER BY created_at`,
   ).all<PersonRow>();
@@ -314,7 +314,7 @@ async function insertPhoto(
 /** `POST /api/admin/whose-eyes`: adds a person with their two cropped pictures. */
 export async function addWhoseEyes(context: RequestContext): Promise<Response> {
   requireSameOrigin(context);
-  const { user } = await requireAdmin(context);
+  const { user } = await requireStaff(context);
   let body: unknown;
   try {
     body = await context.request.json();
@@ -340,12 +340,13 @@ export async function addWhoseEyes(context: RequestContext): Promise<Response> {
     [photo, photoType],
   ];
 
-  // Someone already in: the photo goes to them, and any new names of theirs with it.
+  // Someone already in: the photo goes to them, and from an admin any new names with it.
   const same = samePerson(input.name, others);
   if (same) {
     const added = await insertPhoto(env, user.id, same, ...pictures);
     let person: WhoseEyesPerson = same;
-    if (same.id.startsWith("whose-eyes-up-")) {
+    // Staff only add: the names someone already has are an admin's to change.
+    if (user.is_admin === 1 && same.id.startsWith("whose-eyes-up-")) {
       const rest = others.filter((o) => o.id !== same.id);
       const fresh = answers.filter((a) => !matchesAnswer(a, same.answers) && !nameClash([a], rest));
       if (fresh.length > 0)
@@ -505,7 +506,7 @@ async function personById(env: Env, id: string): Promise<WhoseEyesPerson | null>
 /** `POST /api/admin/whose-eyes/:personId/photos`: another photo of someone already in. */
 export async function addWhoseEyesPhoto(context: RequestContext): Promise<Response> {
   requireSameOrigin(context);
-  const { user } = await requireAdmin(context);
+  const { user } = await requireStaff(context);
   const { env } = context;
   const person = await personById(env, decodeURIComponent(context.params[0] ?? ""));
   if (!person) throw new HttpError(404, "not_found", "That person isn’t in Whose Eyes?.");

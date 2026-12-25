@@ -33,6 +33,13 @@ const ACTIONS: Record<string, string> = {
   "pro:payment": "recorded a payment from",
   "pro:give": "gave Pro to",
   "pro:end": "ended Pro for",
+  "staff:grant": "put on the staff:",
+  "staff:revoke": "took off the staff:",
+  "whose-eyes:add": "added someone to Whose Eyes?",
+  "whose-eyes:photo-add": "added a photo to Whose Eyes?",
+  "whose-eyes:names": "changed someone’s names in Whose Eyes?",
+  "whose-eyes:photo-delete": "removed a photo from Whose Eyes?",
+  "whose-eyes:delete": "removed someone from Whose Eyes?",
   "admin:grant": "made an admin:",
   "admin:revoke": "took admin away from",
 };
@@ -49,7 +56,10 @@ function listTarget(target: string): string {
 
 function describe(entry: AdminLogEntry): string {
   const what = ACTIONS[entry.action] ?? entry.action;
-  if (entry.action === "setting:quiz_defaults") return what;
+  // A Whose Eyes? target is only an id, which says nothing to anyone.
+  if (entry.action === "setting:quiz_defaults" || entry.action.startsWith("whose-eyes:")) {
+    return what;
+  }
   if (entry.target.startsWith("[")) return `${what} ${listTarget(entry.target)}`;
   const target = entry.targetName
     ? `@${entry.targetName}`

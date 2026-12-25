@@ -119,6 +119,7 @@ import { getPhoto, uploadPhoto } from "./photos";
 import { getSite, siteSettings } from "./settings";
 import { closeRoom, getAdminRooms } from "./adminRooms";
 import { getAdminSettings, grantAdmin, revokeAdmin, updateSettings } from "./adminSettings";
+import { addStaff, getAdminStaff, removeStaff } from "./adminStaff";
 import { getAdminUsers, manageUser } from "./adminUsers";
 import { reportQuestion } from "./reports";
 import { categoriesPayload, getTopics, isKnown, topicArt } from "./topics";
@@ -398,6 +399,9 @@ const ROUTES: [Method, RegExp, Handler][] = [
   ["POST", /^\/api\/admin\/pro$/, giveProFree],
   ["DELETE", /^\/api\/admin\/pro\/([^/]+)$/, endPro],
   ["PATCH", /^\/api\/admin\/settings$/, updateSettings],
+  ["GET", /^\/api\/admin\/staff$/, getAdminStaff],
+  ["POST", /^\/api\/admin\/staff$/, addStaff],
+  ["DELETE", /^\/api\/admin\/staff\/([^/]+)$/, removeStaff],
   ["POST", /^\/api\/admin\/admins$/, grantAdmin],
   ["DELETE", /^\/api\/admin\/admins\/([^/]+)$/, revokeAdmin],
 

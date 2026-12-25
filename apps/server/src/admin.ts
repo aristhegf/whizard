@@ -32,6 +32,18 @@ export async function requireAdmin(context: RequestContext): Promise<SignedIn> {
   return session;
 }
 
+/**
+ * Admins, and staff too: for the few things staff can do, which are adding Whose Eyes? photos
+ * and reading the analytics. Anything that asks for `requireAdmin` instead turns staff away.
+ */
+export async function requireStaff(context: RequestContext): Promise<SignedIn> {
+  const session = await requireUser(context);
+  if (session.user.is_admin !== 1 && session.user.is_staff !== 1) {
+    throw new HttpError(403, "not_staff", "Whizard staff only.");
+  }
+  return session;
+}
+
 /** An admin's action, for the record. */
 export function logAdmin(db: D1Database, userId: string, action: string, target: string) {
   return db
