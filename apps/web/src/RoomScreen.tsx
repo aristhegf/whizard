@@ -198,8 +198,8 @@ import { canGenerateArt, preloadGeneratingArt } from "./ui/GeneratingArt";
 import { LobbyFloor, LobbyMascot } from "./ui/toys/LobbyToys";
 import { useToast } from "./ui/toast";
 import { GameNoticeContext, GameNotices } from "./ui/gameNotice";
-import { GameNightPanel, NextPlaylistBanner } from "./ui/GameNightBar";
-import { Icon } from "./ui/Icon";
+import { CombineSheet, GameNightPanel, NextPlaylistBanner } from "./ui/GameNightBar";
+import { Icon, type IconName } from "./ui/Icon";
 import { LiveReactions } from "./ui/LiveReactions";
 import { SeatClaims } from "./ui/SeatClaims";
 import { RoomGlow } from "./ui/RoomGlow";
@@ -463,7 +463,8 @@ export function RoomScreen({ code }: { code: string }) {
           </p>
         )}
         {joined && room && <SeatClaims room={room} client={client} playerId={state.playerId!} />}
-        {joined && <LiveReactions client={client} playerId={state.playerId} />}
+        {/* The button is for the game; in the room there's the chat. */}
+        {joined && <LiveReactions client={client} playerId={state.playerId} watching={!inGame} />}
       </div>
     </GameNoticeContext.Provider>
   );
@@ -985,8 +986,19 @@ function Lobby({
   // Choosing a game happens in one too, on every screen: the games, then (for the quiz) its
   // topics, then the settings.
   const [sheet, setSheet] = useState<
-    "game" | "settings" | "chat" | "games" | "topics" | "host" | null
+    | "game"
+    | "settings"
+    | "chat"
+    | "scores"
+    | "games"
+    | "topics"
+    | "leave"
+    | "hosting"
+    | "host"
+    | null
   >(null);
+  // Adding up the rows of someone listed twice in tonight's standings.
+  const [combining, setCombining] = useState(false);
   // Choosing a new host on the way out of the room, rather than staying in it.
   const [handingOver, setHandingOver] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
@@ -1082,10 +1094,17 @@ function Lobby({
     </Tooltip>
   );
 
-  const gameArt = (
-    <span className={fullPicture ? "summary-art picture" : "summary-art"}>
-      <img src={art} alt="" />
-    </span>
+  const changeGame = canEdit && (
+    <button
+      className="btn change-game"
+      onClick={() => {
+        setGuided(false);
+        setSheet("games");
+      }}
+    >
+      <Icon name="repeat" size={18} />
+      Change Game
+    </button>
   );
 
   const gameCard = (className: string) => (
@@ -1122,7 +1141,7 @@ function Lobby({
           <span className="summary">{summary}</span>
         </p>
       )}
-      {(canEdit || (className === "in-sheet" && canChangeTopic)) && (
+      {(className === "in-sheet" ? canChangeTopic : canEdit) && (
         <div className="game-actions">
           {className === "in-sheet" && canChangeTopic && (
             <button className="btn change-game" onClick={editTopic}>
@@ -1130,18 +1149,7 @@ function Lobby({
               {jigsaw ? "Change Picture" : "Change Topic"}
             </button>
           )}
-          {canEdit && (
-            <button
-              className="btn change-game"
-              onClick={() => {
-                setGuided(false);
-                setSheet("games");
-              }}
-            >
-              <Icon name="repeat" size={18} />
-              Change Game
-            </button>
-          )}
+          {className !== "in-sheet" && changeGame}
         </div>
       )}
     </div>
@@ -1351,18 +1359,6 @@ function Lobby({
   const players = (
     <section className="lobby-players" aria-label="Players in the room">
       <div className="lobby-count">
-        {isHost && connected.length > 1 && (
-          <button
-            className="change-host"
-            onClick={() => {
-              setHandingOver(false);
-              setSheet("host");
-            }}
-          >
-            <Icon name="crown" size={15} />
-            Change Host
-          </button>
-        )}
         <span>
           {connected.length}/{room.settings.maxPlayers} players
         </span>
@@ -1437,7 +1433,7 @@ function Lobby({
         </p>
       ) : isHost ? (
         <SlideToPlay
-          label="Slide to Play"
+          label={alone ? "Slide to Play Solo" : "Slide to Play"}
           name={alone ? "Slide to Play Solo" : "Slide to Play: start game for everyone"}
           doneLabel="Starting…"
           onDone={() => client.startGame()}
@@ -1472,7 +1468,6 @@ function Lobby({
       <h2 className="lobby-title">
         <span>Your</span> <span className="gold">Game Room</span>
       </h2>
-      <p className="lobby-sub">Share this code with your friends to join!</p>
       <div className="code-box lobby-code">
         <span className="code-label">Room Code</span>
         <strong className="room-code" translate="no">
@@ -1619,32 +1614,31 @@ function Lobby({
 
   // The sheets that are steps in choosing a game, which computers get too.
   const flowSheet =
-    sheet === "games" || sheet === "topics" || sheet === "host" || (sheet === "settings" && guided);
+    sheet === "games" ||
+    sheet === "topics" ||
+    sheet === "leave" ||
+    sheet === "hosting" ||
+    sheet === "host" ||
+    (sheet === "settings" && guided);
+  const hostSheet = sheet === "leave" || sheet === "hosting" || sheet === "host";
   const back =
     sheet === "topics"
       ? () => setSheet("games")
       : sheet === "settings" && guided
         ? () => setSheet(gameId === "quiz" ? "topics" : "games")
-        : null;
+        : sheet === "host"
+          ? () => setSheet(handingOver ? "leave" : "hosting")
+          : null;
 
-  // With others here, a stray tap on Leave shouldn't take you out, or hand the room over.
+  // The host is asked whether to leave or end the room. For anyone else, a stray tap on Leave
+  // shouldn't take them out while others are here.
   const leaveRoom = () => {
+    if (isHost) return setSheet("leave");
     if (connected.length <= 1) return onLeave("/");
     ask({
       title: "Leave the room?",
-      text: isHost ? standInNote(room) : "You can come back with the room code.",
+      text: "You can come back with the room code.",
       yes: "Leave",
-      ...(isHost
-        ? {
-            alt: {
-              label: "Pick new host",
-              run: () => {
-                setHandingOver(true);
-                setSheet("host");
-              },
-            },
-          }
-        : {}),
       run: () => onLeave("/"),
     });
   };
@@ -1668,37 +1662,54 @@ function Lobby({
   };
 
   // Ending the room takes everyone home at once, so it asks first: it can't be undone.
-  const endRoom = () =>
+  const endRoom = () => {
+    // The question would open underneath the sheet, so the sheet goes first.
+    setSheet(null);
+    if (room.players.length === 1) return client.endRoom();
     ask({
       title: "End the room for everyone?",
       text: "Everyone will be sent home and the room will close. This can’t be undone.",
       yes: "End Room",
       run: () => client.endRoom(),
     });
+  };
+
+  const endRoomOption = (
+    <SheetOption
+      icon="door"
+      title="End Room"
+      note="Closes the room for everyone"
+      danger
+      onClick={endRoom}
+    />
+  );
 
   const bar = (
     <header className="room-bar">
-      <Tooltip content="Leave the room" side="bottom">
-        <button className="bar-btn leave-btn" aria-label="Leave" onClick={leaveRoom}>
-          <Icon name="logout" size={20} />
-        </button>
-      </Tooltip>
-      {isHost && room.phase === "playing" && (
-        <Tooltip content="End the game and bring everyone back" side="bottom">
-          <button className="bar-btn end-game-btn" aria-label="End Game" onClick={onEndGame}>
-            <Icon name="flag" size={20} />
+      <div className="room-exits">
+        <Tooltip content="Leave the room" side="bottom">
+          <button className="bar-btn leave-btn" aria-label="Leave" onClick={leaveRoom}>
+            <Icon name="logout" size={20} />
           </button>
         </Tooltip>
-      )}
-      {isHost && (
-        <Tooltip content="End the room for everyone" side="bottom">
-          <button className="bar-btn end-room-btn" aria-label="End Room" onClick={endRoom}>
-            <Icon name="door" size={20} />
-          </button>
-        </Tooltip>
-      )}
+        {isHost && (
+          <Tooltip content="Host Options" side="bottom">
+            <button className="bar-btn host-btn" onClick={() => setSheet("hosting")}>
+              <Icon name="crown" size={20} />
+              <span>Host Options</span>
+            </button>
+          </Tooltip>
+        )}
+        {isHost && room.phase === "playing" && (
+          <Tooltip content="End the game and bring everyone back" side="bottom">
+            <button className="bar-btn end-game-btn" aria-label="End Game" onClick={onEndGame}>
+              <Icon name="flag" size={20} />
+            </button>
+          </Tooltip>
+        )}
+      </div>
+      <Latency state={state} />
       <div className="room-actions">
-        <Latency state={state} />
         <Tooltip content="Invite Friends" side="bottom">
           <button className="bar-btn" onClick={() => setInviting(true)}>
             <Icon name="invite" size={20} />
@@ -1747,56 +1758,77 @@ function Lobby({
         <div className="lobby compact">
           {bar}
           {hero}
-          <div className="panel game-summary lobby-game-chip">
-            {gameArt}
-            <span className="chip-text">
-              <h2 className="summary-title">{title}</h2>
-              <span className="summary dim small">
-                {jigsaw ? `${pictureName(jigsaw.picture)}, ${summary}` : summary}
-              </span>
-            </span>
-            {/* Stretched over the whole line, so tapping anywhere on it opens the game. */}
+          {players}
+          <LobbyFloor roomCode={room.code} players={toyPlayers} />
+          <section className="lobby-tray game-summary" aria-label="The game">
             <button
-              className="chip-open"
+              className={fullPicture ? "tray-box picture" : "tray-box"}
+              style={wash(game)}
               aria-label="About the Game"
               onClick={() => setSheet("game")}
             >
-              <Icon name="chevronRight" size={20} />
+              <img src={art} alt="" />
             </button>
-          </div>
-          {players}
-          <LobbyFloor roomCode={room.code} players={toyPlayers} />
-          <div className="lobby-sheets">
+            <div className="tray-bubbles">
+              {(room.playlist.length > 0 || room.nightScores.length > 0) && (
+                <button
+                  className="tray-bubble"
+                  aria-label="Scores"
+                  onClick={() => setSheet("scores")}
+                >
+                  <Icon name="trophy" size={28} />
+                </button>
+              )}
+              <button
+                className="tray-bubble chat"
+                aria-label={unreadChat > 0 ? `Chat, ${unreadChat} new` : "Chat"}
+                onClick={() => {
+                  setChatReadCount(room.chat.length);
+                  setSheet("chat");
+                }}
+              >
+                <Icon name="chat" size={30} />
+                {unreadChat > 0 && <span className="chat-count">{unreadChat}</span>}
+              </button>
+            </div>
+            <div className="tray-name">
+              <h2
+                className={`tray-title${title.length > 13 ? " long" : title.length > 8 ? " mid" : ""}`}
+              >
+                {title}
+              </h2>
+              {/* Every setting in words; the tiles show only the main ones. */}
+              <span id="tray-setup" className="summary sr-only">
+                {jigsaw ? `${pictureName(jigsaw.picture)}, ${summary}` : summary}
+              </span>
+              {changeGame}
+            </div>
             <button
-              className="btn"
+              className="tray-settings"
+              aria-label="Game Settings"
+              aria-describedby="tray-setup"
               onClick={() => {
                 setGuided(false);
                 setSheet("settings");
               }}
             >
-              <Icon name="settings" size={20} />
-              Game Settings
+              <span className="tray-tiles">
+                {mainSettings(summary, title).map((part) => (
+                  <span key={part} className="tray-tile">
+                    {part}
+                  </span>
+                ))}
+              </span>
+              <span className="tray-tile more">
+                <Icon name="settings" size={24} />
+              </span>
             </button>
-            <button
-              className="btn"
-              onClick={() => {
-                setChatReadCount(room.chat.length);
-                setSheet("chat");
-              }}
-            >
-              <Icon name="chat" size={20} />
-              Chat
-              {unreadChat > 0 && <span className="chat-count">{unreadChat}</span>}
-            </button>
-          </div>
-          {(room.playlist.length > 0 || room.nightScores.length > 0) && (
-            <GameNightPanel room={room} client={client} isHost={isHost} />
-          )}
-          {dock}
+            {dock}
+          </section>
         </div>
       )}
 
-      {sheet && (!wide || flowSheet) && (sheet !== "host" || isHost) && (
+      {sheet && (!wide || flowSheet) && (!hostSheet || isHost) && (
         <BottomSheet
           labelledBy="lobby-sheet-title"
           className="lobby-sheet"
@@ -1827,6 +1859,63 @@ function Lobby({
                 gameCard("in-sheet")
               ) : sheet === "chat" ? (
                 chat
+              ) : sheet === "scores" ? (
+                <GameNightPanel room={room} client={client} isHost={isHost} />
+              ) : sheet === "leave" ? (
+                <div className="host-choices">
+                  <SheetOption
+                    icon="logout"
+                    title="Leave"
+                    note={
+                      room.players.length === 1
+                        ? "You’re the only one here, so the room will close"
+                        : alone
+                          ? "You can come back with the room code"
+                          : standInNote(room).slice(0, -1)
+                    }
+                    onClick={() => onLeave("/")}
+                  />
+                  {!alone && (
+                    <SheetOption
+                      icon="crown"
+                      title="Pick new host"
+                      note="Hand the room over, then leave"
+                      onClick={() => {
+                        setHandingOver(true);
+                        setSheet("host");
+                      }}
+                    />
+                  )}
+                  {endRoomOption}
+                </div>
+              ) : sheet === "hosting" ? (
+                <div className="host-choices">
+                  <SheetOption
+                    icon="crown"
+                    title="Change Host"
+                    note={alone ? "Once a friend has joined" : "Choose who runs the room"}
+                    disabled={alone}
+                    onClick={() => {
+                      setHandingOver(false);
+                      setSheet("host");
+                    }}
+                  />
+                  <SheetOption
+                    icon="users"
+                    title="Someone listed twice?"
+                    note={
+                      room.nightScores.length > 1
+                        ? "Combine their scores into one"
+                        : "Once two players have scores tonight"
+                    }
+                    disabled={room.nightScores.length < 2}
+                    onClick={() => {
+                      setSheet(null);
+                      setCombining(true);
+                    }}
+                  />
+                  {endRoomOption}
+                </div>
               ) : sheet === "host" ? (
                 <ul className="host-choices" aria-label="Choose the new host">
                   {connected
@@ -1869,6 +1958,9 @@ function Lobby({
         </BottomSheet>
       )}
 
+      {combining && isHost && (
+        <CombineSheet room={room} client={client} onClose={() => setCombining(false)} />
+      )}
       {editingMe && me && (
         <ProfileDialog
           nickname={me.nickname}
@@ -1886,6 +1978,53 @@ function Lobby({
         />
       )}
     </div>
+  );
+}
+
+/**
+ * The first few of a game's settings, for the big tiles on a phone: as many as fit on one line,
+ * without what its name already says. The rest are in the settings themselves.
+ */
+function mainSettings(summary: string | null, title: string): string[] {
+  const parts = (summary ?? "").split(", ").filter((part) => part && !title.includes(part));
+  const shown: string[] = [];
+  for (const part of parts) {
+    const length = shown.join("").length + part.length;
+    if (shown.length === 3 || (shown.length > 0 && length > 30)) break;
+    if (!shown.includes(part)) shown.push(part);
+  }
+  return shown;
+}
+
+/** One of the things to do in a sheet of them: its name, and what it does in a line. */
+function SheetOption({
+  icon,
+  title,
+  note,
+  danger = false,
+  disabled = false,
+  onClick,
+}: {
+  icon: IconName;
+  title: string;
+  note: string;
+  danger?: boolean;
+  disabled?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      className={`host-choice sheet-option${danger ? " danger" : ""}`}
+      disabled={disabled}
+      onClick={onClick}
+    >
+      <Icon name={icon} size={22} />
+      <span className="sheet-option-text">
+        <strong>{title}</strong>
+        <span className="muted">{note}</span>
+      </span>
+      <Icon name="chevronRight" size={20} />
+    </button>
   );
 }
 
@@ -2048,6 +2187,9 @@ function standInNote(room: RoomSnapshot): string {
 
 const SHEET_TITLES = {
   host: "Choose the New Host",
+  hosting: "Host Options",
+  leave: "Leave or End Room?",
+  scores: "Tonight",
   game: "About the Game",
   settings: "Game Settings",
   chat: "Room Chat",

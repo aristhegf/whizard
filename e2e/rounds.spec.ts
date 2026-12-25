@@ -187,7 +187,6 @@ test("the host can switch the room to another game", async ({ browser }) => {
   await expect(guest.getByRole("button", { name: "Change Game" })).toHaveCount(0);
   await closeSheet(guest);
 
-  await openGameCard(host);
   await host.getByRole("button", { name: "Change Game" }).click();
   await host
     .getByRole("dialog", { name: "Choose a game" })
@@ -219,6 +218,7 @@ test("the host can switch the room to another game", async ({ browser }) => {
     await expectSetting(page, /^Level/, "auto");
     await closeSheet(page);
   }
+  await expect(guest.locator(".tray-tiles")).toContainText("Speed");
   await expect(guest.getByText("Speed, Auto, 10 rounds, 30s each")).toBeVisible();
 });
 
