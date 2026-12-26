@@ -17,15 +17,13 @@
   padding-top: 0;
 }
 
-/* Each section of these pages sits on its own panel. */
+/* Each section of these pages sits on its own solid tile. */
 .account-page .screen > section.stack,
 .account-page .screen > form.stack,
 .account-page .screen > .stack:not(header) {
   padding: 22px;
   border-radius: var(--radius-lg);
-  background: var(--panel);
-  border: 1.5px solid var(--line);
-  box-shadow: var(--shadow);
+  background: var(--night);
 }
 
 .account-page .screen > header {
@@ -118,6 +116,75 @@
   border-bottom: 1.5px solid var(--line);
 }
 
+/* The friends page: a tray to add someone, then a flat tile for each person and group. */
+.settings-page .page-main,
+.account-page .page-main:has(> .friends) {
+  max-width: 720px;
+}
+
+.account-page .page-main:has(.signin-tray) {
+  max-width: 560px;
+}
+
+.account-page .friends {
+  gap: 28px;
+}
+
+.friends .page-title {
+  margin-bottom: -10px;
+}
+
+.friends-part {
+  display: grid;
+  gap: 10px;
+}
+
+.friends-part + .friends-part .section-title,
+.friends-part .section-title,
+.form-title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.friends .people {
+  gap: 3px;
+}
+
+.friends .people li {
+  min-height: 68px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--night);
+}
+
+.friends .tray .btn {
+  width: 100%;
+}
+
+.friends .tray .inline-form .btn {
+  width: auto;
+}
+
+.friends .tray .t-error-msg {
+  color: #ffd1d8;
+}
+
+.signin-tray .tray-wide {
+  display: grid;
+  gap: 12px;
+}
+
+.signin-tray .muted {
+  color: #e4daff;
+}
+
+.signin-tray a {
+  color: #fff;
+}
+
 .people li:last-child {
   border-bottom: none;
 }
@@ -163,8 +230,7 @@
 .group-form {
   padding: 18px;
   border-radius: var(--radius);
-  border: 1.5px solid var(--line-strong);
-  background: rgb(22 21 64 / 70%);
+  background: var(--night);
 }
 
 fieldset {

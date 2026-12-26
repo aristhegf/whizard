@@ -6,7 +6,6 @@
   max-width: 1200px;
 }
 
-.settings-page .page-main,
 .player-page .page-main {
   max-width: 640px;
 }
@@ -14,7 +13,7 @@
 .profile-heading {
   margin: 0 0 8px;
   font-family: var(--display);
-  font-size: 1.25rem;
+  font-size: 1.35rem;
   font-weight: 800;
 }
 
@@ -37,15 +36,28 @@
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  padding: 52px 4px 0;
+  padding: 28px 12px 12px;
+  border-radius: 28px;
+  background: var(--tray);
+  box-shadow: 0 7px 0 var(--tray-shade);
   text-align: center;
+}
+
+.profile-card .profile-handle,
+.profile-card dt,
+.profile-card small {
+  color: #e4daff;
+}
+
+.profile-card :is(.soft-pill, .round-btn) {
+  background: var(--tray-tile);
 }
 
 /* Sign out, then Settings, at the top right. */
 .profile-tools {
   position: absolute;
-  top: 0;
-  right: -8px;
+  top: 8px;
+  right: 8px;
   display: flex;
   gap: 2px;
 }
@@ -58,7 +70,7 @@
 .player-avatar .avatar {
   width: 104px;
   height: 104px;
-  box-shadow: 0 0 0 4px var(--accent);
+  box-shadow: 0 0 0 4px #fff;
 }
 
 .profile-name {
@@ -111,13 +123,32 @@
   }
 }
 
-/* The numbers: two by two. */
+/* The numbers, two by two; on your own profile they're in one line along the tray's foot. */
 .stat-tiles {
-  order: 2;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 3px;
   margin: 22px 0 0;
+}
+
+.profile-card .stat-tiles {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-self: stretch;
+  margin-top: 16px;
+  text-align: left;
+}
+
+.profile-card .stat-tiles > div {
+  padding: 12px 10px;
+  background: var(--tray-tile);
+}
+
+.profile-card .stat-tiles dd {
+  font-size: 1.4rem;
+}
+
+.profile-card .stat-tiles[aria-busy="true"] {
+  min-height: 86px;
 }
 
 .stat-tiles[aria-busy="true"] {
@@ -395,9 +426,11 @@
   .profile-card {
     flex: 1;
     justify-content: center;
-    padding: 28px 20px 22px;
-    border-radius: 18px;
-    background: var(--night);
+    padding: 28px 16px 16px;
+  }
+
+  .profile-card .stat-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .profile-tools {
@@ -419,12 +452,8 @@
     margin-top: 12px;
   }
 
-  .stat-tiles {
-    margin: 0;
-  }
-
-  .stat-tiles dd {
-    font-size: 1.875rem;
+  .profile-side {
+    gap: 14px;
   }
 
   .profile-friends {
@@ -773,17 +802,15 @@
   display: flex;
   flex-direction: column;
   gap: 3px;
-  margin-top: 22px;
+  margin-top: 28px;
   scroll-margin-top: 16px;
 }
 
 .prefs h2 {
   margin: 0 0 8px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--dim);
+  font-family: var(--display);
+  font-size: 1.35rem;
+  font-weight: 800;
 }
 
 .pref {

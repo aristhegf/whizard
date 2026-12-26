@@ -4,7 +4,6 @@ import { signOutHere } from "../pings";
 import { linkTo, navigate } from "../router";
 import { Avatar } from "./Avatar";
 import { Icon, type IconName } from "./Icon";
-import { SettingsDialog } from "./SettingsDialog";
 import { useToastAction } from "./toast";
 
 /**
@@ -24,7 +23,6 @@ export function AccountMenu({
   const user = account.status === "ready" ? account.user : null;
   const signingOut = useToastAction();
   const [open, setOpen] = useState(false);
-  const [settingsOpen, setSettingsOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
 
   // A tap anywhere else, or Escape, closes the menu.
@@ -142,19 +140,9 @@ export function AccountMenu({
           ) : (
             link("/account", "user", "Sign in")
           )}
-          <button
-            className="account-menu-item"
-            onClick={() => {
-              setOpen(false);
-              setSettingsOpen(true);
-            }}
-          >
-            <Icon name="settings" size={20} />
-            Settings
-          </button>
+          {link("/settings", "settings", "Settings")}
         </div>
       )}
-      {settingsOpen && <SettingsDialog onClose={() => setSettingsOpen(false)} />}
     </div>
   );
 }

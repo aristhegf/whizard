@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { createRoom, fetchPublicRooms, type PublicRoomListing } from "../api";
 import { CATALOG, GAME_GROUPS, type GameGroup } from "../catalog";
 import { linkTo, navigate, roomPath } from "../router";
 import { createFailed, TopLayout } from "../ui/Chrome";
 import { Icon } from "../ui/Icon";
+import { Loading } from "../ui/Loading";
+import { ErrorLine } from "../ui/Study";
 import { useToast } from "../ui/toast";
 
 const REFRESH_MS = 8_000;
@@ -15,18 +17,6 @@ export function PublicRoomsPage() {
   const [error, setError] = useState<string | null>(null);
   const [group, setGroup] = useState<GameGroup | "all">("all");
   const [creating, setCreating] = useState(false);
-
-  const load = useCallback(async () => {
-    try {
-      const next = await fetchPublicRooms();
-      setRooms(next);
-      setError(null);
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Could not load open rooms.");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -72,79 +62,52 @@ export function PublicRoomsPage() {
   return (
     <TopLayout active="rooms" className="rooms-page">
       <div className="rooms-shell">
-        <header className="rooms-head">
-          <div>
-            <h1 className="display rooms-title">Open Rooms</h1>
-            <p className="rooms-sub">
-              Jump straight into a live game with players on Whizard — or open a public room of your
-              own.
-            </p>
+        <h1 className="page-title">Open rooms</h1>
+        <section className="tray" aria-labelledby="host-title">
+          <div className="tray-words">
+            <h2 id="host-title">Play with anyone</h2>
+            <p>Join a room below, or open your own for others to jump into.</p>
           </div>
-          <div className="rooms-head-actions">
+          <img className="tray-art" src="/art/mascot/run.webp" alt="" width={120} height={120} />
+          <div className="tray-actions">
             <button
               type="button"
-              className="btn"
-              onClick={() => void load()}
-              aria-label="Refresh open rooms"
-            >
-              <Icon name="clock" size={18} />
-              Refresh
-            </button>
-            <button
-              type="button"
-              className="btn btn-gold"
+              className="s-btn gold big"
               disabled={creating}
               onClick={startPublic}
             >
-              <Icon name="plusCircle" size={18} />
-              {creating ? "Opening…" : "Create Public Room"}
+              <Icon name="plus" size={18} stroke={2.4} />
+              {creating ? "Opening…" : "Open a public room"}
             </button>
           </div>
-        </header>
+        </section>
 
-        <div className="rooms-filters" role="tablist" aria-label="Filter by category">
-          {GAME_GROUPS.map((g) => (
-            <button
-              key={g.id}
-              type="button"
-              role="tab"
-              aria-selected={group === g.id}
-              className={`rooms-chip${group === g.id ? " active" : ""}`}
-              onClick={() => setGroup(g.id)}
-            >
-              {g.icon && <Icon name={g.icon} size={15} />}
-              {g.name}
-            </button>
-          ))}
-        </div>
+        {rooms.length > 0 && (
+          <div className="s-chips slide" role="group" aria-label="Kind of game">
+            {GAME_GROUPS.map((g) => (
+              <button
+                key={g.id}
+                type="button"
+                className="s-chip"
+                aria-pressed={group === g.id}
+                onClick={() => setGroup(g.id)}
+              >
+                {g.name}
+              </button>
+            ))}
+          </div>
+        )}
 
         {loading ? (
-          <div className="panel rooms-empty">
-            <p className="muted">Looking for open rooms…</p>
-          </div>
+          <Loading />
         ) : error ? (
-          <div className="panel rooms-empty">
-            <p className="error" role="alert">
-              {error}
-            </p>
-          </div>
+          <ErrorLine error={error} />
         ) : visible.length === 0 ? (
-          <div className="panel rooms-empty">
-            <Icon name="users" size={34} />
-            <h2>No public rooms open right now</h2>
-            <p className="muted">
-              Start a public room and let other players on Whizard jump in with you.
-            </p>
-            <button
-              type="button"
-              className="btn btn-gold"
-              disabled={creating}
-              onClick={startPublic}
-            >
-              <Icon name="plusCircle" size={18} />
-              {creating ? "Opening…" : "Create Public Room"}
-            </button>
-          </div>
+          <p className="s-empty">
+            {rooms.length === 0
+              ? "No open rooms right now. New ones show up here by themselves."
+              : "No open rooms with that kind of game."}
+          </p>
         ) : (
           <ul className="rooms-grid" aria-label="Public rooms">
             {visible.map((r) => {
@@ -155,7 +118,7 @@ export function PublicRoomsPage() {
                   <div className="room-listing-art">
                     <img src={art} alt="" />
                     <span className={`room-phase-pill ${r.phase}`}>
-                      {r.phase === "lobby" ? "In Lobby" : "Live"}
+                      {r.phase === "lobby" ? "Waiting" : "Live"}
                     </span>
                   </div>
                   <div className="room-listing-body">
@@ -171,8 +134,8 @@ export function PublicRoomsPage() {
                         {r.online}/{r.maxPlayers} players
                       </span>
                     </p>
-                    <a className="btn btn-primary btn-block" {...linkTo(roomPath(r.code))}>
-                      Join Room
+                    <a className="s-btn accent block" {...linkTo(roomPath(r.code))}>
+                      Join room
                     </a>
                   </div>
                 </li>

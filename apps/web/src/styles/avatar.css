@@ -31,7 +31,6 @@
   border-radius: 32px;
   overflow: hidden;
   isolation: isolate;
-  border: 1.5px solid rgb(190 160 255 / 22%);
   background:
     radial-gradient(
       60% 45% at 50% 34%,
@@ -164,7 +163,6 @@
   padding: 18px 18px 22px;
   border-radius: 28px;
   background: linear-gradient(180deg, rgb(26 20 76 / 88%), rgb(14 11 44 / 92%));
-  border: 1.5px solid var(--line);
   box-shadow: var(--shadow);
 }
 

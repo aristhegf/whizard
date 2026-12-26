@@ -10,6 +10,8 @@
 }
 
 .study {
+  /* So a line that slides (the exam chips) can't widen the page. */
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -290,6 +292,21 @@
   gap: 6px;
 }
 
+/* On a phone, one line that slides. */
+@media (max-width: 799px) {
+  .s-chips.slide {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    scrollbar-width: none;
+  }
+
+  .s-chips.slide .s-chip {
+    flex: none;
+  }
+}
+
 .s-chip {
   position: relative;
   min-width: 44px;
@@ -331,6 +348,38 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.s-cover {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--cover);
+  color: #fff;
+  font-family: var(--display);
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.s-missed {
+  flex: none;
+  margin-left: auto;
+  color: var(--gold);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.s-go {
+  flex: none;
+  margin-left: auto;
+  color: var(--muted);
+}
+
+.s-missed + .s-go {
+  margin-left: 0;
 }
 
 /* One bank, group or assignment: name, a line under it, a number on the right. */
@@ -1454,64 +1503,6 @@ button.s-row {
   font-weight: 800;
 }
 
-/* What to do next: the room screen's solid purple tray, with the quiz's picture leaning on it. */
-.dash-next {
-  --tray: #5a2be0;
-  --tray-tile: #4319b8;
-  --tray-shade: #2a0a63;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 14px 12px;
-  padding: 20px;
-  border-radius: 28px;
-  background: var(--tray);
-  box-shadow: 0 7px 0 var(--tray-shade);
-}
-
-.dash-next-text {
-  min-width: 0;
-}
-
-.dash-next h2 {
-  display: -webkit-box;
-  margin: 0;
-  overflow: hidden;
-  font-family: var(--display);
-  font-size: clamp(1.5rem, 6vw, 2rem);
-  font-weight: 800;
-  line-height: 1.1;
-  overflow-wrap: anywhere;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-
-.dash-next p {
-  margin: 6px 0 0;
-  color: #e4daff;
-}
-
-.dash-next-actions {
-  display: flex;
-  grid-column: 1 / -1;
-  gap: 8px;
-}
-
-.dash-next-actions > * {
-  flex: 1;
-  padding-inline: 12px;
-}
-
-.dash-next .s-btn:not(.gold) {
-  background: var(--tray-tile);
-}
-
-.dash-next-art {
-  width: clamp(84px, 24vw, 120px);
-  height: auto;
-  transform: rotate(6deg);
-}
-
 /* The topics slide sideways, off the edge of a phone's screen, so it's plain there are more. */
 .dash-topics {
   display: flex;
@@ -1558,12 +1549,6 @@ button.s-row {
 .dash-topic-art.is-cover img {
   padding: 0;
   object-fit: cover;
-}
-
-.dash-go {
-  flex: none;
-  margin-left: auto;
-  color: var(--muted);
 }
 
 /* Making a bank: two across on a computer, one on a phone; locked on the free plan. */

@@ -116,7 +116,7 @@ test("changes the username, then not again for a week", async ({ browser }) => {
   await expect(field).toBeDisabled();
   await expect(page.getByText(/You can change it again on/)).toBeVisible();
 
-  await page.getByRole("link", { name: "Back" }).click();
+  await page.goto("/account");
   await expect(page.locator(".profile-handle")).toContainText(`@${fresh}`);
   await expect(page.getByRole("heading", { name: "Ada 🧙‍♀️", level: 1 })).toBeVisible();
 
@@ -155,14 +155,11 @@ test("saves settings and uses the account name in rooms", async ({ page }) => {
   await page.goto("/account");
   await expect(page.getByRole("heading", { name: "Ada L", level: 1 })).toBeVisible();
 
-  // Quiz settings live in the Settings dialog, saved to the account.
-  const openSettings = async () => {
-    await (await openMenu(page)).getByRole("button", { name: "Settings", exact: true }).click();
-    return page.getByRole("dialog", { name: "Settings", exact: true });
-  };
-  let settings = await openSettings();
-  const explanations = settings.getByRole("group", { name: "Explanations" });
-  const pause = settings.getByRole("group", { name: "After answer" });
+  // The menu's Settings is the full page, which saves the quiz settings to the account.
+  await (await openMenu(page)).getByRole("link", { name: "Settings", exact: true }).click();
+  await expect(page).toHaveURL(/\/settings$/);
+  const explanations = page.getByRole("group", { name: "Quiz explanations" });
+  const pause = page.getByRole("group", { name: "After you answer" });
   const pressed = (group: typeof pause, name: string) =>
     expect(group.getByRole("button", { name })).toHaveAttribute("aria-pressed", "true");
   await pressed(explanations, "After each question");
@@ -173,10 +170,8 @@ test("saves settings and uses the account name in rooms", async ({ page }) => {
   await pressed(pause, "Pause 3 seconds");
 
   await page.reload();
-  settings = await openSettings();
   await pressed(explanations, "At the end");
   await pressed(pause, "Pause 3 seconds");
-  await settings.getByRole("button", { name: "Done" }).click();
 
   // Solo now pauses after each answer, and keeps the explanations for the end.
   await page.goto("/");
@@ -237,7 +232,7 @@ test("friends add each other, play together and see their record", async ({ brow
 
   await ada.reload();
   const friendRow = ada.locator(".people li").filter({ hasText: `@${toluName}` });
-  await expect(friendRow).toContainText("No games together yet");
+  await expect(friendRow).toContainText("No games yet");
 
   // One game together.
   await openRoom(ada);
@@ -379,13 +374,13 @@ test("the profile signs out and opens settings from the top, and settings can't 
   expect(out && settings && out.x < settings.x && Math.abs(out.y - settings.y) < 4).toBe(true);
 
   await gear.click();
-  await expect(page).toHaveURL(/\/account\/settings$/);
+  await expect(page).toHaveURL(/\/settings$/);
   await expect(page.getByRole("heading", { name: "Settings", level: 1 })).toBeVisible();
   await expect(page.getByRole("switch", { name: "Sound" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Delete account" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Sign out" })).toHaveCount(0);
 
-  await page.getByRole("link", { name: "Back" }).click();
+  await page.goBack();
   await expect(page).toHaveURL(/\/account$/);
   await page.getByRole("link", { name: "Edit profile" }).click();
   await expect(page.getByLabel("Display name")).toHaveValue("Ada");

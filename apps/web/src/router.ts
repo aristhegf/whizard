@@ -7,7 +7,7 @@ export type Route =
   | { name: "jigsaw" }
   | { name: "room"; code: string }
   | { name: "account" }
-  /** The account's settings, opened from the profile. */
+  /** The full settings page, for guests too. (A room's gear opens a short dialog instead.) */
   | { name: "settings" }
   /** The avatar creator. Its `?back=` is where Save and Cancel go. */
   | { name: "avatar" }
@@ -53,7 +53,8 @@ export function useRoute(): Route {
   if (/^\/games\/quiz\/?$/.test(path)) return { name: "topics" };
   if (/^\/games\/jigsaw\/?$/.test(path)) return { name: "jigsaw" };
   if (/^\/account\/?$/.test(path)) return { name: "account" };
-  if (/^\/account\/settings\/?$/.test(path)) return { name: "settings" };
+  // `/account/settings` is where it was before; old links and the server still use it.
+  if (/^\/(?:account\/)?settings\/?$/.test(path)) return { name: "settings" };
   if (/^\/avatar\/?$/.test(path)) return { name: "avatar" };
   if (/^\/friends\/?$/.test(path)) return { name: "friends" };
   if (/^\/banks\/?$/.test(path)) return { name: "banks" };

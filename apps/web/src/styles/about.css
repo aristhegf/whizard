@@ -131,7 +131,6 @@
   gap: 8px;
   align-content: start;
   padding: 18px;
-  border: 1.5px solid var(--line);
   border-radius: 18px;
   background: rgb(22 14 64 / 55%);
 }
@@ -197,7 +196,6 @@
   gap: 12px;
   min-width: 0;
   padding: 12px;
-  border: 1.5px solid var(--line);
   border-radius: 16px;
   background: rgb(22 14 64 / 55%);
 }
@@ -261,7 +259,6 @@
   align-items: center;
   gap: 10px;
   padding: 10px 16px;
-  border: 1.5px solid var(--line);
   border-radius: 16px;
   font-weight: 700;
   font-size: 0.9rem;

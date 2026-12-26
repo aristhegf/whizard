@@ -1,0 +1,124 @@
+/* The site's pages (everything outside a room) share the room screen's look: one solid purple
+   tray for the page's main thing, flat night tiles for the rest, and no outlines. */
+
+/* The tray: words on the left, a picture leaning on the right, then what to press under both. */
+.tray {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px 12px;
+  padding: 20px;
+  border-radius: 28px;
+  background: var(--tray);
+  box-shadow: 0 7px 0 var(--tray-shade);
+  color: #fff;
+}
+
+.tray-words {
+  min-width: 0;
+}
+
+.tray-words:only-child,
+.tray-words:not(:has(+ .tray-art)) {
+  grid-column: 1 / -1;
+}
+
+.tray-words :is(h1, h2) {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--display);
+  font-size: clamp(1.5rem, 6vw, 2rem);
+  font-weight: 800;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.tray-words p {
+  margin: 6px 0 0;
+  color: #e4daff;
+}
+
+.tray-art {
+  width: clamp(84px, 24vw, 120px);
+  height: auto;
+  transform: rotate(6deg);
+}
+
+/* A picture wider than it's tall. */
+.tray-art.is-wide {
+  width: clamp(116px, 34vw, 180px);
+}
+
+.tray-wide,
+.tray-actions {
+  grid-column: 1 / -1;
+}
+
+.tray-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.tray-actions > * {
+  flex: 1;
+  padding-inline: 12px;
+}
+
+.tray .s-btn:not(.gold),
+.site-page .tray .btn:not(.btn-gold) {
+  background: var(--tray-tile);
+}
+
+.tray input {
+  border-color: transparent;
+  background: #fff;
+  color: #1b1340;
+}
+
+.tray input::placeholder {
+  color: #6f6896;
+}
+
+@media (min-width: 768px) {
+  .tray {
+    padding: 24px 28px;
+  }
+
+  .tray-actions {
+    max-width: 440px;
+  }
+}
+
+/* No outlines: panels, plain buttons, chips and fields are solid. */
+.site-page .panel {
+  border-color: transparent;
+  background-color: var(--night);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.site-page .btn:not(.btn-primary, .btn-gold) {
+  border-color: transparent;
+  background: var(--night-tile);
+}
+
+.site-page .chip,
+.site-page .pill {
+  border-color: transparent;
+  background: var(--night-tile);
+}
+
+.site-page .chip[aria-pressed="true"] {
+  background: var(--accent);
+  box-shadow: none;
+}
+
+@media (hover: hover) {
+  .site-page .btn:not(.btn-primary, .btn-gold):hover:not(:disabled) {
+    background: var(--night-lift);
+  }
+}

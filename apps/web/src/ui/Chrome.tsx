@@ -35,6 +35,8 @@ export type Section =
   | "daily"
   | "rooms"
   | "privacy"
+  | "settings"
+  | "banks"
   | null;
 
 export function Backdrop() {
@@ -215,7 +217,7 @@ export function TopLayout({
       {phone && <BottomBar active={section} />}
       <div
         ref={ref}
-        className={`page${screen ? " app-screen" : ""}${reveal ? ` reveal${ready ? " is-ready" : ""}` : ""} ${className ?? ""}`}
+        className={`page site-page${screen ? " app-screen" : ""}${reveal ? ` reveal${ready ? " is-ready" : ""}` : ""} ${className ?? ""}`}
       >
         <TopNav />
         {column ? <div className="page-main">{children}</div> : children}

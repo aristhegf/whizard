@@ -54,31 +54,20 @@ import {
 } from "./ui/SettingControls";
 import { useToast, useToastAction } from "./ui/toast";
 
-/** The account's settings, reached from the gear on the profile. */
+/**
+ * `/settings`: every setting, from the menu or the gear on the profile. A guest gets the ones
+ * this device remembers, and the way to sign in for the rest.
+ */
 export function SettingsScreen() {
   const account = useAccount();
   return (
-    <TopLayout active="profile" className="account-page settings-page" column>
-      {account.status === "loading" ? (
-        <Loading />
-      ) : account.user ? (
-        <Settings user={account.user} />
-      ) : (
-        <div className="screen">
-          <h1 className="page-title">Settings</h1>
-          <a
-            className="btn btn-primary btn-block"
-            {...linkTo(`/account?next=${encodeURIComponent("/account/settings")}`)}
-          >
-            Sign in or create an account
-          </a>
-        </div>
-      )}
+    <TopLayout active="settings" className="account-page settings-page" column>
+      {account.status === "loading" ? <Loading /> : <Settings user={account.user} />}
     </TopLayout>
   );
 }
 
-function Settings({ user }: { user: AccountUser }) {
+function Settings({ user }: { user: AccountUser | null }) {
   // "Edit profile" links to a section; the page arrives after the link has looked for it.
   useEffect(() => {
     const id = location.hash.slice(1);
@@ -87,24 +76,34 @@ function Settings({ user }: { user: AccountUser }) {
 
   return (
     <div className="prefs-page">
-      <header className="sub-head">
-        <a className="icon-btn" aria-label="Back" title="Back" {...linkTo("/account")}>
-          <Icon name="chevronLeft" size={26} stroke={2.2} />
-        </a>
-        <h1>Settings</h1>
-      </header>
-      <ProfileSettings user={user} />
+      <h1 className="page-title">Settings</h1>
+      {user && <ProfileSettings user={user} />}
       <PlayingSettings user={user} />
-      <PingSettings user={user} />
+      {user && <PingSettings user={user} />}
+      {!user && (
+        <Group id="sign-in" title="Your account">
+          <a className="pref pref-link" {...linkTo("/account?next=/settings")}>
+            <span className="pref-name">
+              Sign in or create an account
+              <small>For your profile, pings and quiz settings</small>
+            </span>
+            <Icon name="chevronRight" size={20} stroke={2.2} />
+          </a>
+        </Group>
+      )}
       <Group id="privacy" title="Privacy">
         <PrivacySettings />
       </Group>
-      <Group id="sign-in" title="Sign-in">
-        <SignInMethods />
-      </Group>
-      <Group id="data" title="Your data">
-        <Data />
-      </Group>
+      {user && (
+        <>
+          <Group id="sign-in" title="Sign-in">
+            <SignInMethods />
+          </Group>
+          <Group id="data" title="Your data">
+            <Data />
+          </Group>
+        </>
+      )}
     </div>
   );
 }
@@ -332,8 +331,8 @@ function AvatarSetting({ user }: { user: AccountUser }) {
 
 // Playing ---------------------------------------------------------------------------------------
 
-/** The same settings as the Settings dialog, which guests and games use. */
-function PlayingSettings({ user }: { user: AccountUser }) {
+/** The same settings as a room's Settings dialog. The quiz ones are saved to the account. */
+function PlayingSettings({ user }: { user: AccountUser | null }) {
   const muted = useMuted();
   const music = useMusicEnabled();
   const reduceMotion = usePrefersStill();
@@ -369,34 +368,38 @@ function PlayingSettings({ user }: { user: AccountUser }) {
           <Switch checked={reduceMotion} onChange={setReduceMotion} labelledBy="pref-motion" />
         }
       />
-      <Row
-        name="Quiz explanations"
-        nameId="pref-explanations"
-        stacked
-        control={
-          <Segmented
-            labelledBy="pref-explanations"
-            options={EXPLANATION_CHOICES}
-            value={user.showExplanations}
-            disabled={busy}
-            onPick={(value) => save({ showExplanations: value })}
+      {user && (
+        <>
+          <Row
+            name="Quiz explanations"
+            nameId="pref-explanations"
+            stacked
+            control={
+              <Segmented
+                labelledBy="pref-explanations"
+                options={EXPLANATION_CHOICES}
+                value={user.showExplanations}
+                disabled={busy}
+                onPick={(value) => save({ showExplanations: value })}
+              />
+            }
           />
-        }
-      />
-      <Row
-        name="After you answer"
-        nameId="pref-pause"
-        stacked
-        control={
-          <Segmented
-            labelledBy="pref-pause"
-            options={AFTER_ANSWER_CHOICES}
-            value={user.pauseAfterAnswer}
-            disabled={busy}
-            onPick={(value) => save({ pauseAfterAnswer: value })}
+          <Row
+            name="After you answer"
+            nameId="pref-pause"
+            stacked
+            control={
+              <Segmented
+                labelledBy="pref-pause"
+                options={AFTER_ANSWER_CHOICES}
+                value={user.pauseAfterAnswer}
+                disabled={busy}
+                onPick={(value) => save({ pauseAfterAnswer: value })}
+              />
+            }
           />
-        }
-      />
+        </>
+      )}
       <Row
         name="Whose Eyes? answers"
         nameId="pref-eyes-answers"

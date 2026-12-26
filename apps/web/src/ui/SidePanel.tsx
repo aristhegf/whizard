@@ -1,11 +1,10 @@
-import { useEffect, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
 import { useAccount } from "../account";
 import { GAME_GROUPS } from "../catalog";
 import { linkTo, useSearchParam } from "../router";
 import { AccountMenu } from "./AccountMenu";
 import { useMediaQuery } from "./common";
 import { Icon, type IconName } from "./Icon";
-import { SettingsDialog } from "./SettingsDialog";
 
 /**
  * The side panel, after CrazyGames' sidebar: a narrow strip of icons down the left, under the top
@@ -112,6 +111,8 @@ export type PanelSection =
   | "pricing"
   | "about"
   | "privacy"
+  | "settings"
+  | "banks"
   | "profile"
   | "friends"
   | "dashboard"
@@ -134,7 +135,6 @@ export function SidePanel({
   const account = useAccount();
   const user = account.status === "ready" ? account.user : null;
   const kind = useSearchParam("kind");
-  const [settingsOpen, setSettingsOpen] = useState(false);
 
   // The phone's menu closes on Escape, and when the screen grows past a phone's.
   useEffect(() => {
@@ -176,18 +176,7 @@ export function SidePanel({
       {link(`/games?kind=${g.id}`, g.icon ?? "grid", g.name, onGames && kind === g.id, g.id)}
     </span>
   ));
-  const settings = (
-    <button
-      className="rail-item"
-      onClick={() => {
-        setDrawer(false);
-        setSettingsOpen(true);
-      }}
-    >
-      <Icon name="settings" size={20} />
-      <span className="rail-label">Settings</span>
-    </button>
-  );
+  const settings = link("/settings", "settings", "Settings", active === "settings");
   const create = (
     <button
       className="rail-item rail-create"
@@ -224,7 +213,7 @@ export function SidePanel({
       {user && (
         <>
           {link("/friends", "users", "Friends", active === "friends")}
-          {link("/banks", "layers", "Question banks")}
+          {link("/banks", "layers", "Question banks", active === "banks")}
         </>
       )}
       {settings}
@@ -254,7 +243,7 @@ export function SidePanel({
         <>
           {link("/account", "user", "My profile", active === "profile")}
           {link("/friends", "users", "Friends", active === "friends")}
-          {link("/banks", "layers", "Question banks")}
+          {link("/banks", "layers", "Question banks", active === "banks")}
         </>
       ) : (
         link("/account", "user", "Sign in", active === "profile")
@@ -279,7 +268,6 @@ export function SidePanel({
       >
         {nav}
       </aside>
-      {settingsOpen && <SettingsDialog onClose={() => setSettingsOpen(false)} />}
     </>
   );
 }

@@ -103,7 +103,7 @@ export function HeadingHint({
   return (
     <Tooltip
       content={children}
-      side="right"
+      side="bottom"
       open={open}
       onOpenChange={setOpen}
       className="heading-hint-tip"

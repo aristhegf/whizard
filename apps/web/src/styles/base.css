@@ -62,6 +62,10 @@
   --night-lift: #3b347f;
   --accent: #8b3dff;
   --accent-soft: #b58cff;
+  /* The solid purple tray: a page's main thing, as on the room screen. */
+  --tray: #5a2be0;
+  --tray-tile: #4319b8;
+  --tray-shade: #2a0a63;
   --radius-sm: 12px;
   --radius: 18px;
   --radius-lg: 24px;

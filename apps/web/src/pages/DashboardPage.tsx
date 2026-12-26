@@ -12,10 +12,8 @@ import { errorText, useLoaded } from "../ui/common";
 import { Icon, type IconName } from "../ui/Icon";
 import { Loading } from "../ui/Loading";
 import { ProDialog } from "../ui/ProGate";
-import { dotted, ErrorLine, plural, roomCount } from "../ui/Study";
+import { BankRow, bankPath, dotted, ErrorLine, plural, roomCount } from "../ui/Study";
 import { useToast } from "../ui/toast";
-
-const bankPath = (id: string) => `/banks/${encodeURIComponent(id)}`;
 
 /** Your banks the dashboard lists before "All banks". */
 const BANKS_SHOWN = 4;
@@ -96,7 +94,7 @@ function Study({ isPro }: { isPro: boolean }) {
             <span className="s-row-name">Community question banks</span>
             <span className="s-row-sub">Practise what others have shared</span>
           </span>
-          <Icon name="chevronRight" size={20} stroke={2.2} className="dash-go" />
+          <Icon name="chevronRight" size={20} stroke={2.2} className="s-go" />
         </a>
       </section>
     </div>
@@ -144,8 +142,8 @@ function NextUp({ bank }: { bank: PlayerBank | null }) {
 
   const missed = bank ? getBankMistakes(bank.id).length : 0;
   return (
-    <section className="dash-next" aria-labelledby="next-title">
-      <div className="dash-next-text">
+    <section className="tray" aria-labelledby="next-title">
+      <div className="tray-words">
         <h2 id="next-title">{bank ? bank.name : "Start with a quiz"}</h2>
         <p>
           {!bank
@@ -155,8 +153,8 @@ function NextUp({ bank }: { bank: PlayerBank | null }) {
               : dotted(bank.exam, bank.subject, plural(bank.questionCount, "question"))}
         </p>
       </div>
-      <img className="dash-next-art" src="/art/games/quiz.webp" alt="" width={120} height={120} />
-      <div className="dash-next-actions">
+      <img className="tray-art" src="/art/games/quiz.webp" alt="" width={120} height={120} />
+      <div className="tray-actions">
         {bank ? (
           <>
             <button
@@ -179,27 +177,6 @@ function NextUp({ bank }: { bank: PlayerBank | null }) {
         )}
       </div>
     </section>
-  );
-}
-
-function BankRow({ bank }: { bank: PlayerBank }) {
-  const missed = getBankMistakes(bank.id).length;
-  const sub = dotted(
-    plural(bank.questionCount, "question"),
-    bank.exam,
-    bank.subject,
-    missed > 0 && `${missed} to review`,
-  );
-  return (
-    <li>
-      <a className="s-row" {...linkTo(bankPath(bank.id))}>
-        <span className="s-row-main">
-          <span className="s-row-name">{bank.name}</span>
-          <span className="s-row-sub">{sub}</span>
-        </span>
-        <Icon name="chevronRight" size={20} stroke={2.2} className="dash-go" />
-      </a>
-    </li>
   );
 }
 
