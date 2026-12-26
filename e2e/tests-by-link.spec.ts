@@ -18,6 +18,8 @@ test("a test by link: someone without an account takes it, and the organiser get
   page,
   browser,
 }) => {
+  // Three people's browsers and several page loads: about 16 s here, and slower on CI.
+  test.setTimeout(90_000);
   await withPasskeys(page);
   await signUpPro(page, uniqueUsername());
   const link = await makeTest(page, "Midterm", "Score and right answers");
