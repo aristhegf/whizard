@@ -20,7 +20,6 @@ import {
   type HowWellPack,
   type HowWellQuestion,
   type WhoseEyesPerson,
-  type WhoseEyesTopic,
   type MindReaderSecret,
   type MindReaderSecretTopic,
   type MindReaderTopic,
@@ -764,19 +763,26 @@ export function drawHigherLower(
 }
 
 /**
- * Whose Eyes?' famous people, one a round from the topic, never the same one twice in a game,
- * the least seen first as with questions.
+ * Whose Eyes?' famous people, one a round from the categories (none: a mixture of them all),
+ * the least seen first as with questions. Never the same one twice in a game, not even someone
+ * who is in two of the categories.
  */
 export function drawWhoseEyes(
-  topic: WhoseEyesTopic,
+  categories: readonly string[],
   count: number,
   seed: number,
   options: DrawOptions = {},
   people: readonly WhoseEyesPerson[] = WHOSE_EYES_PEOPLE,
 ): WhoseEyesPerson[] {
   const rng = seededRng(seed);
-  const pool = people.filter((p) => p.topic === topic);
-  return shuffled(leastUsed(pool, rng, options).slice(0, count), rng);
+  const pool =
+    categories.length === 0 ? people : people.filter((p) => categories.includes(p.topic));
+  const names = new Set<string>();
+  const different = leastUsed(pool, rng, options).filter((p) => {
+    const name = p.name.toLowerCase();
+    return !names.has(name) && names.add(name);
+  });
+  return shuffled(different.slice(0, count), rng);
 }
 
 /**
@@ -937,7 +943,7 @@ export function drawContent(
     case "higher-lower-rounds":
       return drawHigherLower(request.category, request.count, seed, options);
     case "whose-eyes-people":
-      return drawWhoseEyes(request.topic, request.count, seed, options);
+      return drawWhoseEyes(request.categories, request.count, seed, options);
     case "emoji-puzzles":
       return drawEmojiPuzzles(request.category, request.levels, seed, options);
     case "mind-reader-secrets":

@@ -4,6 +4,7 @@ import type { GameModule, Rejection } from "../types";
 import { matchesAnswer } from "../answers";
 import {
   DEFAULT_WHOSE_EYES_SETTINGS,
+  whoseEyesCategories,
   whoseEyesSettingsSchema,
   type WhoseEyesContentRequest,
   type WhoseEyesCredit,
@@ -17,7 +18,8 @@ import {
  * Whose Eyes?: everyone sees the same strip of a famous person's eyes, cut from a photo, and
  * races to type who it is. Classic scores everyone who names them, more the faster they typed
  * it; Speed gives the round to the first right answer, as on the talk show, and ends it there.
- * Then the reveal: the whole photo, the name, and who got it.
+ * Then the reveal: the whole photo, the name, and who got it, for a few seconds or until everyone
+ * has skipped it.
  *
  * Before the reveal no one is sent the name or the whole photo, only the eyes, and only who has
  * got it, never what anyone typed.
@@ -25,10 +27,8 @@ import {
 
 /** "Get ready" before each pair of eyes, the same moment for everyone. */
 export const WHOSE_EYES_INTRO_MS = 3000;
-/** How long the whole photo and the name stay up. */
+/** How long the whole photo and the name stay up, unless everyone skips on sooner. */
 export const WHOSE_EYES_REVEAL_MS = 6000;
-/** With the faces kept for the end: how long the round's result shows before the next one. */
-export const WHOSE_EYES_RESULT_MS = 1500;
 /** A right answer: the whole window scores the floor, an instant one the top. */
 export const WHOSE_EYES_POINTS_MIN = 500;
 export const WHOSE_EYES_POINTS_MAX = 1000;
@@ -36,12 +36,16 @@ export const WHOSE_EYES_POINTS_MAX = 1000;
 export const WHOSE_EYES_MAX_TRIES = 3;
 export const WHOSE_EYES_GUESS_MAX_LENGTH = 60;
 
-export const whoseEyesActionSchema = z.object({
-  type: z.literal("guess"),
-  text: z.string().trim().min(1).max(WHOSE_EYES_GUESS_MAX_LENGTH),
-  /** Milliseconds from the eyes appearing to the guess, measured on the player's screen. */
-  clientElapsedMs: z.number(),
-});
+export const whoseEyesActionSchema = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("guess"),
+    text: z.string().trim().min(1).max(WHOSE_EYES_GUESS_MAX_LENGTH),
+    /** Milliseconds from the eyes appearing to the guess, measured on the player's screen. */
+    clientElapsedMs: z.number(),
+  }),
+  /** Skips the rest of this round's reveal; the next round starts once everyone has. */
+  z.object({ type: z.literal("skip"), round: z.number().int().min(0) }),
+]);
 
 export type WhoseEyesAction = z.infer<typeof whoseEyesActionSchema>;
 
@@ -65,6 +69,8 @@ export interface WhoseEyesRound {
   players: string[];
   /** What the round scored, by player id, once it is over. */
   points: Record<string, number>;
+  /** Who has skipped the reveal. Not there until someone does. */
+  skipped?: string[];
 }
 
 interface WhoseEyesPlayer {
@@ -124,6 +130,8 @@ export type WhoseEyesStage =
   | {
       kind: "intro" | "answer";
       round: number;
+      /** The category of whoever it is, as a hint. */
+      category: WhoseEyesTopic;
       role: WhoseEyesRole;
       eyes: string;
       startsAt: number;
@@ -145,18 +153,8 @@ export type WhoseEyesStage =
       results: WhoseEyesResult[];
       /** The first to name them, or null if nobody did. */
       firstId: string | null;
-      endsAt: number;
-    }
-  /**
-   * With the faces kept for the end: how the round went, without the name or the photo, for a
-   * moment before the next round.
-   */
-  | {
-      kind: "result";
-      round: number;
-      role: WhoseEyesRole;
-      results: WhoseEyesResult[];
-      firstId: string | null;
+      /** Who has skipped on to the next round, which starts once everyone has. */
+      skipped: string[];
       endsAt: number;
     }
   | { kind: "done" };
@@ -175,7 +173,8 @@ export interface WhoseEyesRecap {
 export interface WhoseEyesView {
   game: "whose-eyes";
   mode: WhoseEyesMode;
-  topic: WhoseEyesTopic;
+  /** The categories being played; none is Auto, a mixture of them all. */
+  categories: string[];
   rounds: number;
   answerMs: number;
   maxTries: number;
@@ -186,8 +185,6 @@ export interface WhoseEyesView {
   standings: WhoseEyesStanding[];
   playerCount: number;
   final: boolean;
-  /** When the faces are shown: after each round, or all at the end. */
-  reveal: WhoseEyesSettings["reveal"];
   /** Every round's face, once the game is over; null until then. */
   recap: WhoseEyesRecap[] | null;
 }
@@ -279,10 +276,21 @@ function resolve(state: WhoseEyesState, now: number): WhoseEyesState {
     ...state,
     history: [...state.history.slice(0, -1), { ...round, over: true, players, points }],
     phase: "reveal",
-    revealEndsAt:
-      now + (state.settings.reveal === "end" ? WHOSE_EYES_RESULT_MS : WHOSE_EYES_REVEAL_MS),
+    revealEndsAt: now + WHOSE_EYES_REVEAL_MS,
   };
 }
+
+/** Leaves the reveal, for the next round or the results. */
+function moveOn(state: WhoseEyesState, now: number): WhoseEyesState {
+  const next = state.history.length;
+  if (next >= roundCount(state)) return { ...state, finishedAt: now, revealEndsAt: null };
+  return beginRound(state, next, now);
+}
+
+/** Whether everyone still here has skipped the reveal. */
+const allSkipped = (state: WhoseEyesState) =>
+  state.phase === "reveal" &&
+  active(state).every((p) => currentRound(state).skipped?.includes(p.id));
 
 const nobodyLeft = (state: WhoseEyesState) => active(state).length === 0;
 
@@ -381,11 +389,6 @@ function stageFor(state: WhoseEyesState, playerId: string): WhoseEyesStage {
     const results = resultsOf(round);
     const role = round.players.includes(playerId) ? "player" : "spectator";
     const firstId = round.solvedOrder[0] ?? null;
-    const endsAt = state.revealEndsAt ?? 0;
-    // Kept for the end: how it went, but not who it was.
-    if (state.settings.reveal === "end") {
-      return { kind: "result", round: index, role, results, firstId, endsAt };
-    }
     return {
       kind: "reveal",
       round: index,
@@ -396,7 +399,8 @@ function stageFor(state: WhoseEyesState, playerId: string): WhoseEyesStage {
       credit: round.person.credit,
       results,
       firstId,
-      endsAt,
+      skipped: round.skipped ?? [],
+      endsAt: state.revealEndsAt ?? 0,
     };
   }
 
@@ -407,6 +411,7 @@ function stageFor(state: WhoseEyesState, playerId: string): WhoseEyesStage {
     round: index,
     role: player && inRound(player, index) ? "player" : "spectator",
     eyes: round.person.eyes,
+    category: round.person.topic,
     startsAt: state.answerStartsAt,
     deadline: state.answerEndsAt,
     participants: taking,
@@ -422,7 +427,7 @@ function viewFor(state: WhoseEyesState, playerId: string): WhoseEyesView {
   return {
     game: "whose-eyes",
     mode: state.settings.mode,
-    topic: state.settings.topic,
+    categories: whoseEyesCategories(state.settings),
     rounds: roundCount(state),
     answerMs: answerMsOf(state),
     maxTries: WHOSE_EYES_MAX_TRIES,
@@ -438,7 +443,6 @@ function viewFor(state: WhoseEyesState, playerId: string): WhoseEyesView {
     standings,
     playerCount: state.players.length,
     final: state.finishedAt !== null,
-    reveal: state.settings.reveal,
     recap: state.finishedAt !== null ? recapFor(state, playerId) : null,
   };
 }
@@ -462,7 +466,7 @@ export const whoseEyesGame: GameModule<
 
   contentNeeded: (settings): WhoseEyesContentRequest => ({
     kind: "whose-eyes-people",
-    topic: settings.topic,
+    categories: whoseEyesCategories(settings),
     count: settings.rounds,
   }),
 
@@ -488,6 +492,19 @@ export const whoseEyesGame: GameModule<
     const player = state.players.find((p) => p.id === playerId);
     if (!player || player.left) return reject("You're watching this game.");
     const index = state.history.length - 1;
+    if (action.type === "skip") {
+      const round = currentRound(state);
+      // One that arrives after the round has moved on has nothing left to do.
+      if (state.phase !== "reveal" || action.round !== index || round.skipped?.includes(playerId)) {
+        return state;
+      }
+      const skipped = [...(round.skipped ?? []), playerId];
+      const updated: WhoseEyesState = {
+        ...state,
+        history: [...state.history.slice(0, -1), { ...round, skipped }],
+      };
+      return allSkipped(updated) ? moveOn(updated, now) : updated;
+    }
     if (player.inFrom > index) return reject("You're in from the next round.");
     if (state.phase !== "answer") return reject("Answers aren't open.");
     const round = currentRound(state);
@@ -549,6 +566,7 @@ export const whoseEyesGame: GameModule<
     const next: WhoseEyesState = { ...state, players };
     if (nobodyLeft(next)) return { ...next, finishedAt: now, revealEndsAt: null };
     if (next.phase === "answer" && settled(next)) return resolve(next, now);
+    if (allSkipped(next)) return moveOn(next, now);
     return next;
   },
 
@@ -564,9 +582,7 @@ export const whoseEyesGame: GameModule<
       return resolve(state, now);
     }
     if (state.revealEndsAt === null || now < state.revealEndsAt) return state;
-    const next = state.history.length;
-    if (next >= roundCount(state)) return { ...state, finishedAt: now, revealEndsAt: null };
-    return beginRound(state, next, now);
+    return moveOn(state, now);
   },
 
   nextWakeAt(state) {
@@ -580,8 +596,9 @@ export const whoseEyesGame: GameModule<
 
   summarize(state) {
     const stayed = standingsOf(state).filter((s) => !s.left);
+    const categories = whoseEyesCategories(state.settings);
     return {
-      category: state.settings.topic,
+      category: categories.length === 1 ? categories[0]! : "mixed",
       difficulty: null,
       mode: state.settings.mode,
       rounds: state.history.filter((r) => r.over).length,

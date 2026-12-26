@@ -1,6 +1,5 @@
 import {
   WHOSE_EYES_GUESS_MAX_LENGTH,
-  whoseEyesTopicName,
   type WhoseEyesStage,
   type WhoseEyesView,
 } from "@whizard/game-core";
@@ -31,6 +30,8 @@ import {
   timerMs,
   type VerdictTone,
 } from "../play";
+import { categoriesLabel, categoryName, useCategories } from "./categories";
+import { useRevealEachRound } from "./revealSetting";
 import { whoseEyesModeName } from "./WhoseEyesSettingsRows";
 
 interface Props {
@@ -47,19 +48,20 @@ interface Props {
 
 type GuessStage = Extract<WhoseEyesStage, { kind: "intro" | "answer" }>;
 type RevealStage = Extract<WhoseEyesStage, { kind: "reveal" }>;
-type ResultStage = Extract<WhoseEyesStage, { kind: "result" }>;
 
 const GAME = "whose-eyes";
 const GAME_NAME = "Whose Eyes?";
 const ART = "/art/games/whose-eyes.webp";
+/** With the answers kept for the end: how long your result shows before skipping on by itself. */
+const RESULT_MS = 1500;
 
 export function WhoseEyesScreen(props: Props) {
   const { view } = props;
+  // Category names in here follow the live list.
+  useCategories();
   switch (view.stage.kind) {
     case "done":
       return <Results {...props} />;
-    case "result":
-      return <RoundResult key={`r${view.stage.round}`} {...props} stage={view.stage} />;
     case "reveal":
       return <Reveal key={`r${view.stage.round}`} {...props} stage={view.stage} />;
     case "intro":
@@ -217,7 +219,7 @@ function Guess(props: Props & { stage: GuessStage }) {
   }, [solved]);
 
   const label = roundLabel(stage.round, view.rounds);
-  const topic = whoseEyesTopicName(view.topic);
+  const topic = categoryName(stage.category);
 
   if (!open) {
     return (
@@ -229,7 +231,7 @@ function Guess(props: Props & { stage: GuessStage }) {
           <p className="countdown-label">Whose eyes?</p>
           <CountdownNumber value={countdown} />
           <span className="pill pill-glow">
-            {topic} · {whoseEyesModeName(view.mode)}
+            {categoriesLabel(view.categories)} · {whoseEyesModeName(view.mode)}
           </span>
         </div>
       </PlayFrame>
@@ -298,7 +300,7 @@ function Guess(props: Props & { stage: GuessStage }) {
 /** One short line on the reveal: how the round went for you. */
 function verdict(
   view: WhoseEyesView,
-  stage: RevealStage | ResultStage,
+  stage: RevealStage,
   playerId: string,
   nameOf: (id: string) => string,
 ): { text: string; points: number; tone: VerdictTone } {
@@ -324,44 +326,46 @@ function verdict(
 }
 
 /**
- * With the faces kept for the end: how the round went for you, for a moment, without the name
- * or the photo; then straight on to the next.
+ * The countdown to the next round, riding in the button that skips it. With others still
+ * looking, it waits for them, or for the countdown to run out.
  */
-function RoundResult(props: Props & { stage: ResultStage }) {
-  const { view, stage, playerId } = props;
-  const names = new Map(view.standings.map((s) => [s.playerId, s.nickname]));
-  const nameOf = (id: string) => (id === playerId ? "You" : (names.get(id) ?? ""));
-  const { text, points, tone } = verdict(view, stage, playerId, nameOf);
-
+function SkipReveal({ client, stage, playerId }: Props & { stage: RevealStage }) {
+  const now = useServerNow(client.serverNow);
+  const eachRound = useRevealEachRound();
+  const [sent, setSent] = useState(false);
+  const skipped = sent || stage.skipped.includes(playerId);
+  const skip = () => {
+    setSent(true);
+    client.act({ type: "skip", round: stage.round });
+  };
+  // Those who keep the answers for the end skip by themselves.
   useEffect(() => {
-    if (stage.role === "spectator") return;
-    play(points > 0 ? "correct" : "wrong");
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- the verdict is judged once, on entry
-  }, []);
+    if (eachRound || skipped) return;
+    const timer = setTimeout(skip, RESULT_MS);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one timer for the round
+  }, [eachRound, skipped]);
 
+  const left = Math.max(0, Math.ceil((stage.endsAt - now) / 1000));
+  const count = (
+    <span className="skip-count" aria-label={`, next in ${left}`}>
+      {left}
+    </span>
+  );
   return (
-    <PlayScreen
-      label={roundLabel(stage.round, view.rounds)}
-      latency={props.latency}
-      onQuit={props.onQuit}
-      game={GAME}
-      className="eyes-main eyes-reveal"
-    >
-      <div className="eyes-clock-space" aria-hidden="true">
-        <PlayTimer ms={0} totalMs={1} />
-      </div>
-      <Staged wide aside={<LiveBoard {...props} />}>
-        <div className="eyes-toast">
-          <PlayVerdict tone={tone} points={points}>
-            {text}
-          </PlayVerdict>
-        </div>
-        <p className="play-note eyes-later">
-          <Icon name="eye" size={18} />
-          Who it was comes at the end.
+    <div className="play-actions eyes-skip">
+      {skipped || !eachRound ? (
+        <p className="play-note" role="status">
+          {stage.results.length > 1 ? "Waiting for the others" : "Next round"}
+          {count}
         </p>
-      </Staged>
-    </PlayScreen>
+      ) : (
+        <button className="play-pill go" onClick={skip}>
+          Skip
+          {count}
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -396,12 +400,16 @@ function Recap({ recap }: { recap: NonNullable<WhoseEyesView["recap"]> }) {
   );
 }
 
-/** The whole photo and the name, with the photo's credit, and how the round went for you. */
+/**
+ * The whole photo and the name, with the photo's credit, and how the round went for you. Players
+ * who keep the answers for the end only see how it went.
+ */
 function Reveal(props: Props & { stage: RevealStage }) {
   const { view, stage, playerId } = props;
   const names = new Map(view.standings.map((s) => [s.playerId, s.nickname]));
   const nameOf = (id: string) => (id === playerId ? "You" : (names.get(id) ?? ""));
   const { text, points, tone } = verdict(view, stage, playerId, nameOf);
+  const eachRound = useRevealEachRound();
   const got = stage.results.filter((r) => r.correct).sort((a, b) => a.usedMs! - b.usedMs!);
 
   useEffect(() => {
@@ -428,32 +436,46 @@ function Reveal(props: Props & { stage: RevealStage }) {
             {text}
           </PlayVerdict>
         </div>
-        <figure className="eyes-photo-card">
-          <img className="eyes-photo" src={stage.photo} alt={stage.name} width={640} height={800} />
-          <figcaption>
-            <span className="eyes-name display">{stage.name}</span>
-            {credit.author && (
-              <span className="eyes-credit">
-                Photo:{" "}
-                {credit.source ? (
-                  <a href={credit.source} target="_blank" rel="noopener noreferrer">
-                    {credit.author}
-                  </a>
-                ) : (
-                  credit.author
-                )}
-                ,{" "}
-                {credit.licenseUrl ? (
-                  <a href={credit.licenseUrl} target="_blank" rel="noopener noreferrer license">
-                    {credit.license}
-                  </a>
-                ) : (
-                  credit.license
-                )}
-              </span>
-            )}
-          </figcaption>
-        </figure>
+        {!eachRound ? (
+          <p className="play-note eyes-later">
+            <Icon name="eye" size={18} />
+            Who it was comes at the end.
+          </p>
+        ) : (
+          <figure className="eyes-photo-card">
+            <img
+              className="eyes-photo"
+              src={stage.photo}
+              alt={stage.name}
+              width={640}
+              height={800}
+            />
+            <figcaption>
+              <span className="eyes-name display">{stage.name}</span>
+              {credit.author && (
+                <span className="eyes-credit">
+                  Photo:{" "}
+                  {credit.source ? (
+                    <a href={credit.source} target="_blank" rel="noopener noreferrer">
+                      {credit.author}
+                    </a>
+                  ) : (
+                    credit.author
+                  )}
+                  ,{" "}
+                  {credit.licenseUrl ? (
+                    <a href={credit.licenseUrl} target="_blank" rel="noopener noreferrer license">
+                      {credit.license}
+                    </a>
+                  ) : (
+                    credit.license
+                  )}
+                </span>
+              )}
+            </figcaption>
+          </figure>
+        )}
+        {view.me && <SkipReveal {...props} />}
         {got.length > 0 && (
           <ol className="eyes-got" aria-label="Who got it">
             {got.map((r) => (
@@ -476,12 +498,12 @@ function Results({ view, client, isHost, room, playerId, onQuit }: Props) {
   const podium = stayed.slice(0, 3);
   const usernames = room.players.flatMap((p) => (p.username ? [p.username] : []));
   const me = view.me;
-  const topic = whoseEyesTopicName(view.topic);
+  const topic = categoriesLabel(view.categories);
   const subtitle = `${topic} · ${whoseEyesModeName(view.mode)} · ${view.rounds} rounds`;
   useEffect(() => play("fanfare"), []);
 
   const text = me
-    ? `I named ${me.correct} of ${view.rounds} famous faces from just their eyes on Whose Eyes? (${topic}) on Whizard! Can you beat me?`
+    ? `I named ${me.correct} of ${view.rounds} famous faces from just their eyes on Whose Eyes?${view.categories.length > 0 ? ` (${topic})` : ""} on Whizard! Can you beat me?`
     : "Can you name famous people from just their eyes? Play Whose Eyes? on Whizard!";
   const { open: share, dialog: shareDialog } = useShareResults(
     buildCard({

@@ -23,6 +23,7 @@ export interface UserRow {
   public_leaderboard: number;
   created_at: number;
   is_admin: number;
+  is_staff: number;
   suspended_at: number | null;
 }
 
@@ -53,6 +54,7 @@ export function toAccountUser(row: UserRow, pro?: { until: number | null } | nul
     publicLeaderboard: true,
     createdAt: row.created_at,
     admin: row.is_admin === 1,
+    staff: row.is_staff === 1,
     isPro: pro !== null && pro !== undefined && (pro.until === null || pro.until > Date.now()),
     proUntil: pro?.until ?? null,
   };

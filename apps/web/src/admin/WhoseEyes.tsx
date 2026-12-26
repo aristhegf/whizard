@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from "react";
 import {
+  addWhoseEyesCategory,
   addWhoseEyesPerson,
+  deleteWhoseEyesCategory,
   addWhoseEyesPhoto,
   deleteWhoseEyesPerson,
   deleteWhoseEyesPhoto,
   updateWhoseEyesNames,
   fetchAdminWhoseEyes,
   type AdminWhoseEyesPerson,
+  type WhoseEyesCategory,
 } from "../api";
 import { formatNumber } from "../format";
 import { errorText } from "../ui/common";
@@ -99,9 +102,12 @@ function loadImage(file: File): Promise<Picked> {
   });
 }
 
-/** `/admin/whose-eyes`: the famous people in Whose Eyes?, and adding more with a photo. */
-export function WhoseEyes() {
-  const [topics, setTopics] = useState<{ id: string; name: string }[]>([]);
+/**
+ * `/admin/whose-eyes`: the famous people in Whose Eyes?, and adding more with a photo. Staff can
+ * only add (`canChange` is false): no taking anyone or any photo out, and no changing names.
+ */
+export function WhoseEyes({ canChange }: { canChange: boolean }) {
+  const [topics, setTopics] = useState<WhoseEyesCategory[]>([]);
   const [people, setPeople] = useState<AdminWhoseEyesPerson[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [draft, setDraft] = useState<Draft>(emptyDraft("nigerian-music"));
@@ -231,12 +237,17 @@ export function WhoseEyes() {
           subtitle="Pick a clear photo of their face: the box finds the eyes, and the 4:5 frame is the photo shown after. Drag either if it's off."
         />
         {forPerson && (
-          <PersonPhotos person={forPerson} onBack={() => addingTo(null)} onChange={reload} />
+          <PersonPhotos
+            person={forPerson}
+            canChange={canChange}
+            onBack={() => addingTo(null)}
+            onChange={reload}
+          />
         )}
         <form className="question-form" onSubmit={(e) => void submit(e)}>
           {!forPerson && (
             <label className="form-field">
-              <span className="form-label">Topic</span>
+              <span className="form-label">Category</span>
               <select value={draft.topic} onChange={(e) => set("topic")(e.target.value)}>
                 {topics.map((t) => (
                   <option key={t.id} value={t.id}>
@@ -245,6 +256,15 @@ export function WhoseEyes() {
                 ))}
               </select>
             </label>
+          )}
+          {!forPerson && (
+            <NewCategory
+              onMade={(made) => {
+                setTopics((now) => [...now, made]);
+                setDraft((d) => ({ ...d, topic: made.id }));
+                setShowing(made.id);
+              }}
+            />
           )}
           <label className="form-field">
             <span className="form-label">Photo</span>
@@ -307,9 +327,9 @@ export function WhoseEyes() {
           id="eyes-list-title"
           icon="eye"
           title="Whose Eyes? People"
-          subtitle={`${formatNumber(inTopic.length)} in this topic. The starter set ships with the site and can’t be removed here.`}
+          subtitle={`${formatNumber(inTopic.length)} in this category. ${canChange ? "The starter set ships with the site and can’t be removed here." : "Press a name to add another photo of them."}`}
         />
-        <div className="chips eyes-admin-tabs" role="group" aria-label="Show topic">
+        <div className="chips eyes-admin-tabs" role="group" aria-label="Show category">
           {topics.map((t) => (
             <button
               key={t.id}
@@ -327,12 +347,25 @@ export function WhoseEyes() {
             Couldn’t load the people. {loadError}
           </p>
         )}
+        {inTopic.length === 0 && !loadError && topics.length > 0 && (
+          <EmptyCategory
+            key={showing}
+            category={topics.find((t) => t.id === showing)}
+            canDelete={canChange}
+            onGone={() => {
+              setShowing(topics[0]!.id);
+              setDraft((d) => (d.topic === showing ? { ...d, topic: topics[0]!.id } : d));
+              void reload();
+            }}
+          />
+        )}
         <ul className="eyes-admin-list">
           {inTopic.map((p) => (
             <PersonLine
               key={p.id}
               person={p}
               chosen={p.id === forId}
+              canChange={canChange}
               onChoose={() => addingTo(p.id)}
               onGone={() => {
                 if (p.id === forId) addingTo(null);
@@ -342,6 +375,115 @@ export function WhoseEyes() {
           ))}
         </ul>
       </section>
+    </div>
+  );
+}
+
+/** "New category", which opens a name to fill in under the category being added to. */
+function NewCategory({ onMade }: { onMade: (made: WhoseEyesCategory) => void }) {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const close = () => {
+    setOpen(false);
+    setName("");
+    setProblem(null);
+  };
+  const make = async () => {
+    if (busy || !name.trim()) return;
+    setBusy(true);
+    setProblem(null);
+    try {
+      onMade(await addWhoseEyesCategory(name.trim()));
+      close();
+    } catch (cause) {
+      setProblem(errorText(cause));
+    } finally {
+      setBusy(false);
+    }
+  };
+  if (!open) {
+    return (
+      <button type="button" className="btn btn-small eyes-back" onClick={() => setOpen(true)}>
+        <Icon name="plus" size={16} />
+        New category
+      </button>
+    );
+  }
+  // Not a form of its own: it sits inside the photo's.
+  return (
+    <div className="eyes-new-category">
+      <label className="form-field">
+        <span className="form-label">New category’s name</span>
+        <input
+          autoFocus
+          value={name}
+          maxLength={30}
+          placeholder="Gospel Stars"
+          onChange={(e) => setName(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key !== "Enter") return;
+            e.preventDefault();
+            void make();
+          }}
+        />
+      </label>
+      <span className="eyes-admin-actions">
+        <button
+          type="button"
+          className="btn btn-small btn-primary"
+          disabled={busy || !name.trim()}
+          onClick={() => void make()}
+        >
+          Create
+        </button>
+        <button type="button" className="btn btn-small" onClick={close}>
+          Cancel
+        </button>
+      </span>
+      {problem && (
+        <p className="error small" role="alert">
+          {problem}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Said where the people would be; an added category nobody is in can be deleted by an admin. */
+function EmptyCategory({
+  category,
+  canDelete,
+  onGone,
+}: {
+  category: WhoseEyesCategory | undefined;
+  canDelete: boolean;
+  onGone: () => void;
+}) {
+  const [problem, setProblem] = useState<string | null>(null);
+  const remove = async () => {
+    setProblem(null);
+    try {
+      await deleteWhoseEyesCategory(category!.id);
+      onGone();
+    } catch (cause) {
+      setProblem(errorText(cause));
+    }
+  };
+  return (
+    <div className="eyes-empty">
+      <p className="admin-empty">No one here yet. Hosts can pick it once it has a face.</p>
+      {canDelete && category?.custom && (
+        <button type="button" className="btn btn-small btn-danger" onClick={() => void remove()}>
+          Delete category
+        </button>
+      )}
+      {problem && (
+        <p className="error small" role="alert">
+          {problem}
+        </p>
+      )}
     </div>
   );
 }
@@ -563,10 +705,12 @@ function Cropper({
  */
 function PersonPhotos({
   person,
+  canChange,
   onBack,
   onChange,
 }: {
   person: AdminWhoseEyesPerson;
+  canChange: boolean;
   onBack: () => void;
   onChange: () => Promise<void> | void;
 }) {
@@ -589,7 +733,7 @@ function PersonPhotos({
         <Icon name="arrowLeft" size={18} />
         New person
       </button>
-      <OtherNames key={person.id} person={person} onSaved={onChange} />
+      {canChange && <OtherNames key={person.id} person={person} onSaved={onChange} />}
       <p className="muted small">
         {count === 1 ? "1 photo" : `${count} photos`}. Each game shows one of them, picked at
         random.
@@ -602,7 +746,7 @@ function PersonPhotos({
         {person.photos.map((photo, i) => (
           <li key={photo.id}>
             <img src={photo.eyes} alt="" width={160} height={48} loading="lazy" />
-            {confirming === photo.id ? (
+            {!canChange ? null : confirming === photo.id ? (
               <span className="eyes-admin-actions">
                 <button
                   type="button"
@@ -718,12 +862,14 @@ function OtherNames({
 function PersonLine({
   person,
   chosen,
+  canChange,
   onChoose,
   onGone,
 }: {
   person: AdminWhoseEyesPerson;
   /** The form is adding photos to them. */
   chosen: boolean;
+  canChange: boolean;
   /** Adds photos to them. */
   onChoose: () => void;
   onGone: () => void;
@@ -760,11 +906,6 @@ function PersonLine({
           </span>
         </button>
         <span>{person.answers.slice(1).join(", ") || "No other names"}</span>
-        {person.credit.author && (
-          <span className="muted small">
-            {person.credit.author} · {person.credit.license}
-          </span>
-        )}
         {problem && (
           <span className="error" role="alert">
             {problem}
@@ -773,7 +914,7 @@ function PersonLine({
       </span>
       {person.starter ? (
         <span className="status-pill">Starter</span>
-      ) : confirming ? (
+      ) : !canChange ? null : confirming ? (
         <span className="eyes-admin-actions">
           <button className="btn btn-danger" disabled={busy} onClick={() => void remove()}>
             Remove

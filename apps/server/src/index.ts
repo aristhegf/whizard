@@ -1,5 +1,8 @@
 import {
   addWhoseEyes,
+  addWhoseEyesCategory,
+  deleteWhoseEyesCategory,
+  getWhoseEyesCategories,
   addWhoseEyesPhoto,
   deleteWhoseEyes,
   deleteWhoseEyesPhoto,
@@ -119,6 +122,7 @@ import { getPhoto, uploadPhoto } from "./photos";
 import { getSite, siteSettings } from "./settings";
 import { closeRoom, getAdminRooms } from "./adminRooms";
 import { getAdminSettings, grantAdmin, revokeAdmin, updateSettings } from "./adminSettings";
+import { addStaff, getAdminStaff, removeStaff } from "./adminStaff";
 import { getAdminUsers, manageUser } from "./adminUsers";
 import { reportQuestion } from "./reports";
 import { categoriesPayload, getTopics, isKnown, topicArt } from "./topics";
@@ -345,6 +349,7 @@ const ROUTES: [Method, RegExp, Handler][] = [
   ["GET", /^\/api\/health$/, health],
   ["GET", /^\/api\/quiz\/categories$/, quizCategories],
   ["GET", /^\/api\/topics\/([^/]+)\/art$/, getTopicArt],
+  ["GET", /^\/api\/whose-eyes\/categories$/, getWhoseEyesCategories],
   ["GET", /^\/api\/whose-eyes\/pictures\/([^/]+)$/, getWhoseEyesPicture],
   ["POST", /^\/api\/rooms$/, createRoom],
   ["GET", /^\/api\/rooms\/public$/, publicRooms],
@@ -389,6 +394,8 @@ const ROUTES: [Method, RegExp, Handler][] = [
   ["GET", /^\/api\/admin\/games$/, getAdminGames],
   ["GET", /^\/api\/admin\/whose-eyes$/, listWhoseEyes],
   ["POST", /^\/api\/admin\/whose-eyes$/, addWhoseEyes],
+  ["POST", /^\/api\/admin\/whose-eyes\/categories$/, addWhoseEyesCategory],
+  ["DELETE", /^\/api\/admin\/whose-eyes\/categories\/([^/]+)$/, deleteWhoseEyesCategory],
   ["DELETE", /^\/api\/admin\/whose-eyes\/([^/]+)$/, deleteWhoseEyes],
   ["PATCH", /^\/api\/admin\/whose-eyes\/([^/]+)$/, updateWhoseEyesNames],
   ["POST", /^\/api\/admin\/whose-eyes\/([^/]+)\/photos$/, addWhoseEyesPhoto],
@@ -398,6 +405,9 @@ const ROUTES: [Method, RegExp, Handler][] = [
   ["POST", /^\/api\/admin\/pro$/, giveProFree],
   ["DELETE", /^\/api\/admin\/pro\/([^/]+)$/, endPro],
   ["PATCH", /^\/api\/admin\/settings$/, updateSettings],
+  ["GET", /^\/api\/admin\/staff$/, getAdminStaff],
+  ["POST", /^\/api\/admin\/staff$/, addStaff],
+  ["DELETE", /^\/api\/admin\/staff\/([^/]+)$/, removeStaff],
   ["POST", /^\/api\/admin\/admins$/, grantAdmin],
   ["DELETE", /^\/api\/admin\/admins\/([^/]+)$/, revokeAdmin],
 

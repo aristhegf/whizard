@@ -28,6 +28,11 @@ import {
   useUsernameCheck,
 } from "./accountFields";
 import { setReduceMotion, useReduceMotionSetting } from "./display";
+import {
+  REVEAL_CHOICES,
+  setRevealEachRound,
+  useRevealEachRound,
+} from "./games/whoseEyes/revealSetting";
 import { disablePings, enablePings, localTimeZone, pingSupport, pingsOnThisDevice } from "./pings";
 import { linkTo, navigate } from "./router";
 import { setMusicEnabled, setMuted, useMusicEnabled, useMuted } from "./sounds";
@@ -332,6 +337,7 @@ function PlayingSettings({ user }: { user: AccountUser }) {
   const muted = useMuted();
   const music = useMusicEnabled();
   const reduceMotion = useReduceMotionSetting();
+  const revealEachRound = useRevealEachRound();
   const { busy, save } = useAccountSetting();
   return (
     <Group id="playing" title="Playing">
@@ -388,6 +394,19 @@ function PlayingSettings({ user }: { user: AccountUser }) {
             value={user.pauseAfterAnswer}
             disabled={busy}
             onPick={(value) => save({ pauseAfterAnswer: value })}
+          />
+        }
+      />
+      <Row
+        name="Whose Eyes? answers"
+        nameId="pref-eyes-answers"
+        stacked
+        control={
+          <Segmented
+            labelledBy="pref-eyes-answers"
+            options={REVEAL_CHOICES}
+            value={revealEachRound}
+            onPick={setRevealEachRound}
           />
         }
       />

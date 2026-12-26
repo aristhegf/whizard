@@ -1,0 +1,202 @@
+import { WHOSE_EYES_PEOPLE } from "@whizard/content";
+import {
+  normalizeUsername,
+  type AdminStaff,
+  type StaffMember,
+  type StaffPhoto,
+} from "@whizard/protocol";
+import { z } from "zod";
+import { logAdmin, requireAdmin } from "./admin";
+import { dayOf } from "./analytics";
+import { HttpError, readJson, requireSameOrigin, type RequestContext } from "./http";
+import { asAvatar } from "./sessions";
+import { PICTURE_PATH } from "./whoseEyes";
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+/** Days on the chart. */
+const CHART_DAYS = 30;
+/** The latest photos shown for each member of staff. */
+const LATEST = 24;
+/** Adding a new person brings their first photo, so it counts as one too. */
+const ADDED = "('whose-eyes:add', 'whose-eyes:photo-add')";
+
+/** A `YYYY-MM-DD` day moved by a number of days. */
+const shift = (day: string, by: number) => dayOf(Date.parse(day) + by * DAY_MS);
+
+/** Tells which day a moment falls on somewhere, as `YYYY-MM-DD`; in UTC if the zone is unknown. */
+function dayIn(timeZone: string | null): (at: number) => string {
+  const options = { year: "numeric", month: "2-digit", day: "2-digit" } as const;
+  let format: Intl.DateTimeFormat;
+  try {
+    format = new Intl.DateTimeFormat("en-CA", { ...options, timeZone: timeZone || "UTC" });
+  } catch {
+    format = new Intl.DateTimeFormat("en-CA", { ...options, timeZone: "UTC" });
+  }
+  return (at) => {
+    const parts = Object.fromEntries(format.formatToParts(at).map((p) => [p.type, p.value]));
+    return `${parts.year}-${parts.month}-${parts.day}`;
+  };
+}
+
+/**
+ * How many photos were added today, this week (from Monday) and this month, each with the whole
+ * one before, and on each of the last 30 days. `today` and `added` are days in one time zone.
+ */
+export function photoCounts(added: readonly string[], today: string) {
+  const between = (from: string, to: string) =>
+    added.filter((day) => day >= from && day <= to).length;
+  const weekday = (new Date(today).getUTCDay() + 6) % 7;
+  const monday = shift(today, -weekday);
+  const first = `${today.slice(0, 7)}-01`;
+  const lastMonth = shift(first, -1);
+  return {
+    today: { value: between(today, today), previous: between(shift(today, -1), shift(today, -1)) },
+    week: {
+      value: between(monday, today),
+      previous: between(shift(monday, -7), shift(monday, -1)),
+    },
+    month: {
+      value: between(first, today),
+      previous: between(`${lastMonth.slice(0, 7)}-01`, lastMonth),
+    },
+    perDay: Array.from({ length: CHART_DAYS }, (_, i) => {
+      const day = shift(today, i + 1 - CHART_DAYS);
+      return { day, count: between(day, day) };
+    }),
+  };
+}
+
+/**
+ * `GET /api/admin/staff?tz=Africa/Lagos`: the staff, how many Whose Eyes? photos each added and
+ * the latest ones. Counted from the admin log, so a photo taken out later still counts. Someone
+ * no longer on the staff stays listed while they have photos to show for it.
+ */
+export async function getAdminStaff(context: RequestContext): Promise<Response> {
+  await requireAdmin(context);
+  const { env, url } = context;
+  const db = env.DB;
+  const now = Date.now();
+  const localDay = dayIn(url.searchParams.get("tz"));
+  const [people, totals, recent, latest] = await db.batch<Record<string, unknown>>([
+    db.prepare(
+      `SELECT id, username, display_name, avatar, is_staff, suspended_at FROM users
+        WHERE is_admin = 0
+          AND (is_staff = 1 OR id IN (SELECT user_id FROM admin_log WHERE action IN ${ADDED}))
+        ORDER BY is_staff DESC, username`,
+    ),
+    db.prepare(
+      `SELECT user_id, COUNT(*) AS n FROM admin_log WHERE action IN ${ADDED} GROUP BY user_id`,
+    ),
+    // Two whole months, and a day over for the time zone.
+    db
+      .prepare(`SELECT user_id, at FROM admin_log WHERE action IN ${ADDED} AND at >= ?`)
+      .bind(now - 64 * DAY_MS),
+    db.prepare(
+      `SELECT l.user_id, l.at, l.action, l.target,
+              COALESCE(p.name, owner.name) AS name,
+              COALESCE(p.eyes_key, ph.eyes_key) AS eyes_key,
+              COALESCE(p.photo_key, ph.photo_key) AS photo_key
+         FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY id DESC) AS place
+                 FROM admin_log WHERE action IN ${ADDED}) l
+         LEFT JOIN whose_eyes_people p ON l.action = 'whose-eyes:add' AND p.id = l.target
+         LEFT JOIN whose_eyes_photos ph
+                ON l.action = 'whose-eyes:photo-add'
+               AND ph.id = substr(l.target, instr(l.target, '/') + 1)
+         LEFT JOIN whose_eyes_people owner
+                ON l.action = 'whose-eyes:photo-add'
+               AND l.target LIKE 'whose-eyes-up-%'
+               AND owner.id = substr(l.target, 15, instr(l.target, '/') - 15)
+        WHERE l.place <= ${LATEST}
+        ORDER BY l.id DESC`,
+    ),
+  ]);
+
+  const total = new Map(
+    ((totals?.results ?? []) as { user_id: string; n: number }[]).map((r) => [r.user_id, r.n]),
+  );
+  const daysBy = new Map<string, string[]>();
+  for (const r of (recent?.results ?? []) as { user_id: string; at: number }[]) {
+    daysBy.set(r.user_id, [...(daysBy.get(r.user_id) ?? []), localDay(r.at)]);
+  }
+  const photosBy = new Map<string, StaffPhoto[]>();
+  for (const r of (latest?.results ?? []) as {
+    user_id: string;
+    at: number;
+    action: string;
+    target: string;
+    name: string | null;
+    eyes_key: string | null;
+    photo_key: string | null;
+  }[]) {
+    const starter = WHOSE_EYES_PEOPLE.find((p) => p.id === r.target.split("/")[0]);
+    const photo: StaffPhoto = {
+      at: r.at,
+      person: r.name ?? starter?.name ?? null,
+      newPerson: r.action === "whose-eyes:add",
+      eyes: r.eyes_key && PICTURE_PATH + r.eyes_key,
+      photo: r.photo_key && PICTURE_PATH + r.photo_key,
+    };
+    photosBy.set(r.user_id, [...(photosBy.get(r.user_id) ?? []), photo]);
+  }
+
+  const today = localDay(now);
+  const staff = (
+    (people?.results ?? []) as {
+      id: string;
+      username: string;
+      display_name: string;
+      avatar: string | null;
+      is_staff: number;
+      suspended_at: number | null;
+    }[]
+  ).map((u): StaffMember => ({
+    id: u.id,
+    username: u.username,
+    displayName: u.display_name,
+    avatar: asAvatar(u.avatar),
+    active: u.is_staff === 1,
+    suspended: u.suspended_at !== null,
+    photos: { ...photoCounts(daysBy.get(u.id) ?? [], today), total: total.get(u.id) ?? 0 },
+    latest: photosBy.get(u.id) ?? [],
+  }));
+  const body: AdminStaff = { staff };
+  return Response.json(body, { headers: { "Cache-Control": "no-store" } });
+}
+
+/** `POST /api/admin/staff` with `{ username }`: puts an account on the staff. */
+export async function addStaff(context: RequestContext): Promise<Response> {
+  requireSameOrigin(context);
+  const { user } = await requireAdmin(context);
+  const { username } = await readJson(context.request, z.object({ username: z.string() }));
+  const db = context.env.DB;
+  const target = await db
+    .prepare("SELECT id, is_admin, is_staff, suspended_at FROM users WHERE username = ?")
+    .bind(normalizeUsername(username))
+    .first<{ id: string; is_admin: number; is_staff: number; suspended_at: number | null }>();
+  if (!target) throw new HttpError(404, "user_not_found", "Nobody has that username.");
+  if (target.suspended_at !== null) {
+    throw new HttpError(400, "suspended", "That account is suspended. Let it back in first.");
+  }
+  if (target.is_admin === 1) {
+    throw new HttpError(400, "already_admin", "They’re an admin, who can already do everything.");
+  }
+  if (target.is_staff === 1) throw new HttpError(400, "already_staff", "They’re already on staff.");
+  await db.batch([
+    db.prepare("UPDATE users SET is_staff = 1 WHERE id = ?").bind(target.id),
+    logAdmin(db, user.id, "staff:grant", target.id),
+  ]);
+  return Response.json({ ok: true });
+}
+
+/** `DELETE /api/admin/staff/:id`: takes someone off the staff, from their next request on. */
+export async function removeStaff(context: RequestContext): Promise<Response> {
+  requireSameOrigin(context);
+  const { user } = await requireAdmin(context);
+  const id = decodeURIComponent(context.params[0] ?? "");
+  const db = context.env.DB;
+  await db.batch([
+    db.prepare("UPDATE users SET is_staff = 0 WHERE id = ?").bind(id),
+    logAdmin(db, user.id, "staff:revoke", id),
+  ]);
+  return Response.json({ ok: true });
+}

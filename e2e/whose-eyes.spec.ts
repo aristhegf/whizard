@@ -26,6 +26,15 @@ async function openWhoseEyes(page: Page, nickname: string) {
   await joinAs(page, nickname);
 }
 
+/** Game Mode's Categories, which opens the pop-up: ticks these and confirms. */
+async function pickCategories(page: Page, ...names: string[]) {
+  await page.getByRole("button", { name: "Categories", exact: true }).click();
+  const popUp = page.getByRole("dialog", { name: "Pick Categories" });
+  for (const name of names) await popUp.getByRole("checkbox", { name }).click();
+  await popUp.getByRole("button", { name: /^Play/ }).click();
+  await expect(popUp).toHaveCount(0);
+}
+
 const eyes = (page: Page) => page.locator("img.eyes-strip");
 
 /** Who the eyes on screen belong to, from the starter set. */
@@ -47,11 +56,11 @@ test("solo Classic: wrong names are struck off, the right one scores, and the re
 }) => {
   await openWhoseEyes(page, "Ada");
   await openSettings(page);
-  await chooseSetting(page, "Topic", "nollywood");
+  await pickCategories(page, "Nollywood");
   await chooseSetting(page, "Rounds", "5");
   await chooseSetting(page, "Time limit", "20");
   await closeSheet(page);
-  await expect(page.locator(".summary")).toContainText("Classic, Nollywood, 5 rounds, 20s each");
+  await expect(page.locator(".summary")).toContainText("Nollywood, Classic, 5 rounds, 20s each");
   await page.getByRole("button", { name: /play solo/i }).press("Enter");
 
   await expect(page.getByText("Whose eyes?")).toBeVisible();
@@ -73,6 +82,11 @@ test("solo Classic: wrong names are struck off, the right one scores, and the re
   await expect(card.locator(`img[src$="${first.photo}"]`)).toBeVisible();
   await expect(card.locator(".eyes-credit")).toContainText("Photo:");
   await expect(page.locator(".play-verdict.good")).toBeVisible();
+  // It counts down to the next round by itself, or goes straight on when skipped.
+  const skip = page.getByRole("button", { name: /^Skip/ });
+  await expect(skip).toContainText(/[1-6]/);
+  await skip.click();
+  await expect(page.getByText("Round 2 of 5")).toBeVisible({ timeout: 2_000 });
 
   // The rest of the rounds, then the results.
   for (let round = 2; round <= 5; round++) {
@@ -91,11 +105,11 @@ test("Speed with two: the first right name takes the round and ends it", async (
   const ada = await newPlayer(browser);
   await openWhoseEyes(ada, "Ada");
   await openSettings(ada);
-  await chooseSetting(ada, "Topic", "nigerian-music");
-  await chooseSetting(ada, "Game Mode", "speed");
+  await pickCategories(ada, "Nigerian Music");
+  await chooseSetting(ada, "Scoring", "speed");
   await chooseSetting(ada, "Rounds", "5");
   await closeSheet(ada);
-  await expect(ada.locator(".summary")).toContainText("Speed, Nigerian Music, 5 rounds");
+  await expect(ada.locator(".summary")).toContainText("Nigerian Music, Speed, 5 rounds");
 
   const tolu = await newPlayer(browser);
   await tolu.goto(ada.url());
@@ -117,17 +131,50 @@ test("Speed with two: the first right name takes the round and ends it", async (
   await expect(ada.getByLabel("Who got it")).toContainText("Tolu");
 });
 
-test("faces at the end: rounds run straight on, then every face is shown with the results", async ({
+test("the game mode is Auto or the categories picked in the pop-up", async ({ page }) => {
+  await openWhoseEyes(page, "Ada");
+  await expect(page.locator(".summary")).toContainText("Auto, Classic, 10 rounds");
+  await openSettings(page);
+  const auto = page.getByRole("button", { name: "Auto", exact: true });
+  await expect(auto).toHaveAttribute("aria-pressed", "true");
+
+  // Closed without confirming, nothing changes.
+  await page.getByRole("button", { name: "Categories", exact: true }).click();
+  const popUp = page.getByRole("dialog", { name: "Pick Categories" });
+  await expect(popUp.getByRole("button", { name: "Pick at least one" })).toBeDisabled();
+  await expect(popUp).not.toContainText(/\d/);
+  await popUp.getByRole("checkbox", { name: "Football" }).click();
+  await popUp.getByRole("button", { name: "Close" }).click();
+  await expect(popUp).toHaveCount(0);
+  await expect(auto).toHaveAttribute("aria-pressed", "true");
+
+  await pickCategories(page, "Football", "Nollywood");
+  await expect(page.locator(".eyes-picked")).toHaveText("Nollywood, Football");
+  await expect(auto).toHaveAttribute("aria-pressed", "false");
+  await auto.click();
+  await expect(page.locator(".eyes-picked")).toHaveCount(0);
+});
+
+test("a player can keep the answers for the end in their own settings, during the game", async ({
   page,
 }) => {
   await openWhoseEyes(page, "Ada");
   await openSettings(page);
-  await chooseSetting(page, "Topic", "nollywood");
+  await pickCategories(page, "Nollywood");
   await chooseSetting(page, "Rounds", "5");
-  await chooseSetting(page, "Faces", "end");
+  // The room has no say in it.
+  await expect(page.getByText("Show answers")).toHaveCount(0);
   await closeSheet(page);
-  await expect(page.locator(".summary")).toContainText("faces at the end");
   await page.getByRole("button", { name: /play solo/i }).press("Enter");
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  const settings = page.getByRole("dialog", { name: "Settings", exact: true });
+  const answers = settings.getByRole("group", { name: "Show answers" });
+  await expect(answers.getByRole("button", { name: "After each round" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await answers.getByRole("button", { name: "At the end" }).click();
+  await settings.getByRole("button", { name: "Done" }).click();
 
   const named: string[] = [];
   for (let round = 1; round <= 5; round++) {
@@ -168,7 +215,7 @@ test("an admin adds a famous person from a photo, and takes them out again", asy
   await expect(page.locator(".eyes-admin-row .status-pill").first()).toHaveText("Starter");
 
   // Football, so the games above, on other topics, never draw this test's person.
-  await page.getByRole("combobox", { name: "Topic" }).selectOption("football");
+  await page.getByRole("combobox", { name: "Category" }).selectOption("football");
   const frame = page.locator(".eyes-crop-frame");
   const eyesBox = page.locator(".eyes-crop-box");
   /** The box's middle, as a share of the photo across and down. */
@@ -256,7 +303,7 @@ test("an admin adds a famous person from a photo, and takes them out again", asy
   );
 
   // Adding them again, by name, adds the photo to them rather than refusing or doubling them.
-  await page.getByRole("combobox", { name: "Topic" }).selectOption("football");
+  await page.getByRole("combobox", { name: "Category" }).selectOption("football");
   await page.locator('input[type="file"]').setInputFiles("e2e/fixtures/photo.jpg");
   await expect(frame).toHaveAttribute("data-eyes", "guess", { timeout: 30_000 });
   await page.getByLabel("Name", { exact: true }).fill(name);
@@ -284,7 +331,7 @@ test("an admin adds a famous person from a photo, and takes them out again", asy
   await osimhen.getByRole("button", { name: "Add photos of Victor Osimhen" }).click();
   await expect(page.getByRole("heading", { name: "Add A Photo Of Victor Osimhen" })).toBeVisible();
   // Only the photo to pick: no topic or names to fill in.
-  await expect(page.getByRole("combobox", { name: "Topic" })).toHaveCount(0);
+  await expect(page.getByRole("combobox", { name: "Category" })).toHaveCount(0);
   await expect(page.getByLabel("Name", { exact: true })).toHaveCount(0);
   await page
     .locator('input[type="file"]')

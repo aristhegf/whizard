@@ -47,7 +47,9 @@ if (found.length === 0) {
   console.error(`No account with the username "${username}".`);
   process.exit(1);
 }
-run(`UPDATE users SET is_admin = ${action === "grant" ? 1 : 0} WHERE username = '${username}'`);
+run(
+  `UPDATE users SET is_admin = ${action === "grant" ? 1 : 0}, is_staff = 0 WHERE username = '${username}'`,
+);
 console.log(
   action === "grant" ? `@${username} is now an admin.` : `@${username} is no longer an admin.`,
 );
