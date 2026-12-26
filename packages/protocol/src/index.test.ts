@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  CHAT_QUICK_REACTIONS,
   encode,
   MAX_MESSAGE_BYTES,
   parseClientMessage,
@@ -39,6 +40,16 @@ describe("parseClientMessage", () => {
     });
     expect(parseClientMessage(JSON.stringify({ type: "chat", text: "" }))).toBeNull();
     expect(parseClientMessage(JSON.stringify({ type: "chat", text: "x".repeat(201) }))).toBeNull();
+  });
+
+  it("takes chat reactions the picker offers, or none, and nothing else", () => {
+    const react = (emoji: unknown) =>
+      parseClientMessage(JSON.stringify({ type: "chatReact", messageId: "m1", emoji }));
+    for (const emoji of [...CHAT_QUICK_REACTIONS, "🎯", null]) {
+      expect(react(emoji)).toEqual({ type: "chatReact", messageId: "m1", emoji });
+    }
+    expect(react("hi")).toBeNull();
+    expect(react("")).toBeNull();
   });
 
   it("rejects unknown message types", () => {
