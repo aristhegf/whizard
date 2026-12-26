@@ -204,3 +204,14 @@ export function getAllBankMistakes(): Record<string, string[]> {
   }
   return result;
 }
+
+/** Where the old address's pings reach this browser, brought over when it moved. */
+export const OLD_PUSH_KEY = "whizard:old-push";
+
+export function oldPush(): string | null {
+  return read<string>(OLD_PUSH_KEY);
+}
+
+export function clearOldPush(): void {
+  write(OLD_PUSH_KEY, null);
+}

@@ -4,7 +4,7 @@ Whizard is a live multiplayer party-games site: friends join a room by link, cod
 
 ## Stack and layout
 
-- pnpm monorepo, GitHub `aristhegf/whizard`, production: https://whizard.aristhegf.workers.dev
+- pnpm monorepo, GitHub `aristhegf/whizard`, production: https://whizard.xyz (the old https://whizard.aristhegf.workers.dev sends browsers on; see "The address" in `docs/ARCHITECTURE.md`)
 - `apps/web` — React + Vite + TypeScript + Phaser SPA; page styles in `apps/web/src/styles/`
 - `apps/server` — Cloudflare Worker: WebSockets, server-authoritative game state, Durable Objects (one per game room), D1, cron and rate limits; migrations in `apps/server/migrations/`
 - `packages/` — `protocol` (shared types), `game-core` (game logic), `content` (quiz content)
@@ -31,7 +31,7 @@ pnpm build           # production build (vite + Cloudflare plugin)
 - Each PR gets a **live preview**: CI builds the branch and deploys it to a separate disposable worker, then comments the URL on the PR (currently https://whizard-pr-preview.aristhegf.workers.dev). Cloudflare never issues version preview URLs for workers that use Durable Objects (this one does), which is why the preview is a separate worker. The preview shares the production D1 database, so data created in it is live; production traffic itself is untouched until merge.
 - `apps/server/wrangler.jsonc` must keep the placeholder D1 `database_id` (`00000000-…`) in git — CI substitutes the real id via `apps/server/scripts/use-remote-db.sh`. Never commit the real id.
 - CI secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `GOOGLE_CLIENT_SECRET` in Settings → Secrets and variables → Actions.
-- Sign in with Google: the OAuth client ID is the plain var `GOOGLE_CLIENT_ID` in `apps/server/wrangler.jsonc`; the client secret is only a Worker secret, which the `preview` and `deploy` jobs push from the `GOOGLE_CLIENT_SECRET` Actions secret (`wrangler secret put … --name <worker>`). Google accounts are linked by Google's `sub`, never by matching an email. Its redirect URIs are registered in Google Cloud for production, the PR preview and `http://localhost:5173`, all at `/api/auth/google/callback`; keep that path.
+- Sign in with Google: the OAuth client ID is the plain var `GOOGLE_CLIENT_ID` in `apps/server/wrangler.jsonc`; the client secret is only a Worker secret, which the `preview` and `deploy` jobs push from the `GOOGLE_CLIENT_SECRET` Actions secret (`wrangler secret put … --name <worker>`). Google accounts are linked by Google's `sub`, never by matching an email. Its redirect URIs are registered in Google Cloud for production (both addresses), the PR preview and `http://localhost:5173`, all at `/api/auth/google/callback`; keep that path.
 - Keep the `google-site-verification` meta tag in `apps/web/index.html` and the static description in its `#root`: the first proves site ownership to Google Search Console, the second is what Google's branding check reads. Removing either can lose the verified "Whizard" name and logo on Google's sign-in page.
 - Passkeys are bound to the exact hostname, so production passkeys don't work on the PR preview worker; test sign-in there with a new account or Google.
 

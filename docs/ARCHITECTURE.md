@@ -433,6 +433,20 @@ Sign-in is by **passkey**, the phone or computer's screen lock (face, fingerprin
 - `next` is only ever a path on this site. The redirect URI is built from the request's origin, so production, the PR preview worker and localhost all work. The callback adds `?google=new|linked` or `?google_error=<code>` to the page it returns to, which shows a toast and tidies the address (`ui/GoogleResult.tsx`).
 - `GOOGLE_CLIENT_ID` is a plain var in `wrangler.jsonc`; `GOOGLE_CLIENT_SECRET` is a Worker secret, pushed by CI from the GitHub secret of the same name. Without both the button is hidden (`GET /api/auth/google`). Locally, put both in `apps/server/.dev.vars`. Starts and callbacks are rate-limited per address (`AUTH_LIMIT`).
 
+### The address
+
+Whizard lives at **whizard.xyz**. It's a custom domain on the `whizard` Worker, added in the Cloudflare dashboard (Worker → Settings → Domains & Routes) and deliberately not in `wrangler.jsonc`: PR previews deploy from the same file under another name and would take the domain from production. Deploys leave it alone.
+
+The first address, `whizard.aristhegf.workers.dev`, serves the same Worker, and its pages send browsers on to the same path at the new one (`apps/web/src/moving.ts`, `apps/server/src/move.ts`). A plain redirect would lose what browsers keep per address, so the page posts it over in a form: everything in `localStorage` (guest ID, open rooms, avatar and so on), and a one-time code, good for two minutes, that the new address swaps for a session.
+
+- The new address only accepts that post with the old one's `Origin`, which other sites can't fake, so nobody can plant their account or details in someone else's browser.
+- Only a browser's first move brings anything. Later visits through old links just go to the page, so signing out here isn't undone by a sign-in left there. Anything already at the new address wins, except that open rooms from both are kept.
+- The old page first asks the new address's `/api/health`. If it can't be reached (some schools and offices block newer domains), the player stays on the old address, which works in full. Home-screen apps installed from the old address stay there too.
+- **Passkeys** made at the old address only work there. The new sign-in page links to **Use your old passkey**, a page at the old address that signs in and comes back signed in.
+- **Pings** turned on at the old address keep arriving. Turning them on at the new one, or signing out there, drops the old subscription.
+
+The old address has to stay up for as long as anyone might have an old link or passkey.
+
 ### Recording results
 
 When a game finishes, the room saves one match record to D1: the game, category, level and mode, and each player's placing, score and correct answers (and, for Reaction, their fastest tap), with their user ID or guest ID. The room keeps a roster of who started, so a result is saved even if someone closes the tab before the end. Players who quit mid-game aren't included.
@@ -669,4 +683,3 @@ pnpm lint && pnpm typecheck
 
 - **Deploys** run from CI on every green push to `main`, using the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets. The job creates the D1 database the first time and applies new migrations before deploying.
 - The Cloudflare API token needs **D1 → Edit** as well as the Workers permissions, so the deploy job can create the database and run migrations.
-- **Domain name:** optional. The app can run on a free `*.workers.dev` address until there is one.

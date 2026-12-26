@@ -39,6 +39,7 @@ import {
   clock,
   withWhom,
 } from "./matchInfo";
+import { moveOver, oldPasskeyLink, onOldPasskeyPage } from "./moving";
 import { disablePings } from "./pings";
 import { linkTo, navigate, playerPath } from "./router";
 import { fetchFriends, inviteLink, shareLink } from "./social";
@@ -61,7 +62,15 @@ export function AccountScreen() {
       className={user ? "account-page profile-page" : "account-page"}
       column
     >
-      {account.status === "loading" ? <Loading /> : user ? <Profile user={user} /> : <SignedOut />}
+      {onOldPasskeyPage() ? (
+        <OldPasskey />
+      ) : account.status === "loading" ? (
+        <Loading />
+      ) : user ? (
+        <Profile user={user} />
+      ) : (
+        <SignedOut />
+      )}
     </TopLayout>
   );
 }
@@ -112,6 +121,35 @@ function GoogleSignIn() {
   );
 }
 
+/** At the old address: signs in with a passkey made there, then carries on at the new one. */
+function OldPasskey() {
+  const signingIn = useToastAction();
+  return (
+    <div className="screen">
+      <header className="stack">
+        <h1 className="page-title">Use your old passkey</h1>
+        <p className="muted">
+          Passkeys only work at the address they were made at, so this page is at Whizard’s old one.
+          Once you’re in, you’ll go back to whizard.xyz, where you can add a new passkey for next
+          time.
+        </p>
+      </header>
+      <button
+        className="btn btn-primary"
+        disabled={signingIn.busy}
+        onClick={() =>
+          void signingIn.run(async () => {
+            await signIn();
+            await moveOver(nextPath() ?? "/account/settings#sign-in", true);
+          })
+        }
+      >
+        {signingIn.busy ? "Waiting for your passkey…" : "Sign in with a passkey"}
+      </button>
+    </div>
+  );
+}
+
 function SignedOut() {
   const signingIn = useToastAction();
   const creating = useAction();
@@ -125,6 +163,7 @@ function SignedOut() {
   const nameError = displayNameProblem(name);
   const { ref: nameRef, isError: nameInvalid } = useShakeOnError<HTMLInputElement>(nameError);
   const google = useGoogleEnabled();
+  const oldLink = oldPasskeyLink(nextPath());
 
   if (!passkeysSupported()) {
     return (
@@ -188,6 +227,12 @@ function SignedOut() {
         >
           {signingIn.busy ? "Waiting for your passkey…" : "Sign in with a passkey"}
         </button>
+        {oldLink && (
+          <p className="muted small">
+            Made your passkey before Whizard moved to whizard.xyz?{" "}
+            <a href={oldLink}>Use your old passkey</a>
+          </p>
+        )}
         {google && <GoogleSignIn />}
       </div>
 

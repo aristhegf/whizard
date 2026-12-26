@@ -4,12 +4,11 @@ import { createRoot } from "react-dom/client";
 import { loadAccount } from "./account";
 import { App } from "./App";
 import { usePrefersStill } from "./display";
+import { leaveOldAddress } from "./moving";
 import { ConfirmProvider } from "./ui/ConfirmDialog";
 import { ToastProvider } from "./ui/toast";
 import "./styles.css";
 import "./styles/tailwind.css";
-
-void loadAccount();
 
 /** Keeps the motion components still, or not, as `display.ts` says. */
 function Motion({ children }: { children: ReactNode }) {
@@ -17,14 +16,17 @@ function Motion({ children }: { children: ReactNode }) {
   return <MotionConfig reducedMotion={still ? "always" : "never"}>{children}</MotionConfig>;
 }
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <Motion>
-      <ToastProvider>
-        <ConfirmProvider>
-          <App />
-        </ConfirmProvider>
-      </ToastProvider>
-    </Motion>
-  </StrictMode>,
-);
+if (!(await leaveOldAddress())) {
+  void loadAccount();
+  createRoot(document.getElementById("root")!).render(
+    <StrictMode>
+      <Motion>
+        <ToastProvider>
+          <ConfirmProvider>
+            <App />
+          </ConfirmProvider>
+        </ToastProvider>
+      </Motion>
+    </StrictMode>,
+  );
+}
