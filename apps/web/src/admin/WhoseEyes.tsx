@@ -235,7 +235,11 @@ export function WhoseEyes({ canChange }: { canChange: boolean }) {
 
   return (
     <div className="admin-grid eyes-admin">
-      <section ref={formTop} className="admin-panel on-tray eyes-form" aria-labelledby="eyes-form-title">
+      <section
+        ref={formTop}
+        className="admin-panel on-tray eyes-form"
+        aria-labelledby="eyes-form-title"
+      >
         <PanelHead id="eyes-form-title" title={forPerson ? forPerson.name : "Add a person"}>
           {forPerson && (
             <button type="button" className="btn btn-small" onClick={() => addingTo(null)}>

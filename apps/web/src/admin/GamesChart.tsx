@@ -67,7 +67,11 @@ export function GamesChart({
         ))}
         {n > 0 && (
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-            <polygon points={`0,100 ${points} 100,100`} fill="var(--accent-soft)" fillOpacity="0.12" />
+            <polygon
+              points={`0,100 ${points} 100,100`}
+              fill="var(--accent-soft)"
+              fillOpacity="0.12"
+            />
             <polyline
               points={points}
               fill="none"
