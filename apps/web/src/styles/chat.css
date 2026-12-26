@@ -339,19 +339,19 @@
   font-size: 0.86rem;
 }
 
-:is(.chat-quote, .chat-replying) :is(b, span) {
+:is(.chat-quote, .chat-replying > div) > :is(b, span) {
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-:is(.chat-quote, .chat-replying) b {
+:is(.chat-quote, .chat-replying > div) > b {
   color: var(--who);
   font-weight: 700;
 }
 
-:is(.chat-quote, .chat-replying) span {
+:is(.chat-quote, .chat-replying > div) > span {
   color: rgb(255 255 255 / 80%);
 }
 
@@ -381,7 +381,7 @@
   background: #5a45c9;
 }
 
-.chat-reactions span {
+.chat-tally {
   font-size: 0.78rem;
   font-weight: 700;
 }
@@ -448,19 +448,43 @@
   background: var(--chat-field);
 }
 
+.chat-write {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+/* What's typed, laid out again over the box with only its Whizard emojis to be seen. */
+.chat-draft {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: transparent;
+  pointer-events: none;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+.chat-field textarea,
+.chat-draft {
+  padding: 11px 0 11px 16px;
+  /* Under 16px, iPhones zoom the page in to type. */
+  font:
+    400 1rem/22px "Whizard Emoji",
+    var(--body);
+}
+
 .chat-field textarea {
   flex: 1;
   min-width: 0;
   /* Five lines, then it scrolls. */
   max-height: 132px;
   min-height: 44px;
-  padding: 11px 0 11px 16px;
   border: 0;
   outline: 0;
   background: none;
   color: var(--text);
-  /* Under 16px, iPhones zoom the page in to type. */
-  font: 400 1rem/22px var(--body);
   resize: none;
   scrollbar-width: none;
 }
@@ -560,6 +584,49 @@
   font-weight: 600;
 }
 
+/* Whizard emojis ----------------------------------------------------------------------------- */
+
+/* Blank, and as wide as the pictures are drawn, for the characters that stand for them. */
+@font-face {
+  font-family: "Whizard Emoji";
+  src: url("./whizard-emoji.woff") format("woff");
+  unicode-range: U+EE10-EE3F;
+}
+
+.whizard-emoji {
+  padding-block: 0.17em;
+  background: var(--face) center / contain no-repeat;
+  color: transparent;
+  font-family: "Whizard Emoji", var(--body);
+}
+
+.chat-bubble.big .whizard-emoji {
+  font-size: 1.18em;
+  /* As tall as the picture, to keep clear of the name over it. */
+  line-height: 1.55;
+}
+
+/* Each on its sender's face, one over the edge of the last. */
+.chat-faces {
+  display: flex;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.chat-faces .whizard-emoji + .whizard-emoji {
+  margin-left: -0.35em;
+}
+
+.emoji-grid.whizard {
+  grid-template-columns: repeat(auto-fill, minmax(54px, 1fr));
+}
+
+.room-chat .emoji-grid.whizard button {
+  height: 56px;
+  font-size: 1.9rem;
+  line-height: 1.55;
+}
+
 /* Emoji ------------------------------------------------------------------------------------- */
 
 .emoji-picker {
@@ -636,11 +703,14 @@
 }
 
 .chat-menu-emojis {
-  display: flex;
   max-width: 100%;
   padding: 4px;
-  border-radius: 999px;
+  border-radius: 25px;
   background: #322c74;
+}
+
+.chat-menu-emojis > div {
+  display: flex;
 }
 
 .chat-menu-emojis button {
@@ -659,6 +729,14 @@
 .room-chat .chat-menu-emojis button {
   font-size: 1.55rem;
   line-height: 1;
+}
+
+/* As wide as the seven under them. */
+.room-chat .chat-menu-emojis > :first-child button {
+  flex-basis: 49px;
+  height: 48px;
+  font-size: 1.75rem;
+  line-height: 1.55;
 }
 
 .chat-menu-emojis button[aria-pressed="true"] {

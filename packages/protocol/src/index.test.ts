@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   CHAT_QUICK_REACTIONS,
+  plainChatText,
+  WHIZARD_EMOJIS,
   encode,
   MAX_MESSAGE_BYTES,
   parseClientMessage,
@@ -33,6 +35,12 @@ describe("parseClientMessage", () => {
     expect(parseClientMessage(JSON.stringify({ type: "react", emoji: "💣" }))).toBeNull();
   });
 
+  it("reads a message's Whizard emojis as ordinary ones", () => {
+    const [laugh] = WHIZARD_EMOJIS;
+    expect(plainChatText(`Me o ${laugh.char}${laugh.char}`)).toBe("Me o 😂😂");
+    for (const { char, plain } of WHIZARD_EMOJIS) expect(plainChatText(char)).toBe(plain);
+  });
+
   it("accepts room chat messages and rejects empty or oversized text", () => {
     expect(parseClientMessage(encode({ type: "chat", text: "gg everyone!" }))).toEqual({
       type: "chat",
@@ -45,7 +53,7 @@ describe("parseClientMessage", () => {
   it("takes chat reactions the picker offers, or none, and nothing else", () => {
     const react = (emoji: unknown) =>
       parseClientMessage(JSON.stringify({ type: "chatReact", messageId: "m1", emoji }));
-    for (const emoji of [...CHAT_QUICK_REACTIONS, "🎯", null]) {
+    for (const emoji of [...CHAT_QUICK_REACTIONS, "🎯", WHIZARD_EMOJIS[0].char, null]) {
       expect(react(emoji)).toEqual({ type: "chatReact", messageId: "m1", emoji });
     }
     expect(react("hi")).toBeNull();
