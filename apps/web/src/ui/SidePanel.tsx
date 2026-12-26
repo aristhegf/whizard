@@ -2,7 +2,7 @@ import { useEffect, useState, useSyncExternalStore, type MouseEvent, type ReactN
 import { useAccount } from "../account";
 import { GAME_GROUPS } from "../catalog";
 import { linkTo, useSearchParam } from "../router";
-import { Avatar } from "./Avatar";
+import { AccountMenu } from "./AccountMenu";
 import { useMediaQuery } from "./common";
 import { Icon, type IconName } from "./Icon";
 import { SettingsDialog } from "./SettingsDialog";
@@ -286,7 +286,7 @@ export function SidePanel({
 
 /**
  * The bar along the bottom of a phone's screen, as on CrazyGames' phone site: Dashboard, Games, and
- * Sign in, which becomes the player's own avatar once they're signed in. A game starts a room
+ * Sign in, which becomes the player's own avatar and menu once they're signed in. A game starts a room
  * itself, so there's no Create here; everything else is in the menu. Signed out, Dashboard leads
  * to signing in first.
  */
@@ -308,16 +308,11 @@ export function BottomBar({ active }: { active: PanelSection }) {
         active === "dashboard",
       )}
       {tab("/games", <Icon name="games" size={24} />, "Games", active === "games")}
-      {user
-        ? tab(
-            "/account",
-            <span className="tab-face">
-              <Avatar id={user.avatar} name={user.username} size={26} />
-            </span>,
-            "Me",
-            active === "profile",
-          )
-        : tab("/account", <Icon name="user" size={24} />, "Sign in", active === "profile")}
+      {user ? (
+        <AccountMenu variant="tab" current={active === "profile"} />
+      ) : (
+        tab("/account", <Icon name="user" size={24} />, "Sign in", active === "profile")
+      )}
     </nav>
   );
 }

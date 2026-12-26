@@ -1,5 +1,5 @@
 import type { PingResult, WaitingPing } from "@whizard/protocol";
-import { api, updateAccount } from "./account";
+import { api, signOut, updateAccount } from "./account";
 import { clearOldPush, oldPush } from "./storage";
 
 export type PingSupport = "ready" | "needs-install" | "unsupported";
@@ -81,6 +81,12 @@ export async function disablePings(): Promise<void> {
   } finally {
     await subscription.unsubscribe();
   }
+}
+
+/** Signs out, without leaving pings for the account arriving on a signed-out browser. */
+export async function signOutHere(): Promise<void> {
+  await disablePings().catch(() => undefined);
+  await signOut();
 }
 
 /** Asks a friend to join a room. `sent` is false if their settings held it back. */

@@ -15,7 +15,6 @@ import {
   passkeysSupported,
   setGoogleNudge,
   signIn,
-  signOut,
   signUp,
   useAccount,
 } from "./account";
@@ -40,7 +39,7 @@ import {
   withWhom,
 } from "./matchInfo";
 import { moveOver, oldPasskeyLink, onOldPasskeyPage } from "./moving";
-import { disablePings } from "./pings";
+import { signOutHere } from "./pings";
 import { linkTo, navigate, playerPath } from "./router";
 import { fetchFriends, inviteLink, shareLink } from "./social";
 import { loadNickname } from "./storage";
@@ -407,9 +406,7 @@ function SignOutButton() {
       disabled={action.busy}
       onClick={() =>
         void action.run(async () => {
-          // Don't leave pings for this account arriving on a signed-out browser.
-          await disablePings().catch(() => undefined);
-          await signOut();
+          await signOutHere();
           navigate("/");
         })
       }
