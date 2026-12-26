@@ -188,7 +188,7 @@ export interface AccountUser {
   pings: boolean;
   /** No pings between these times, in minutes after midnight in `timeZone`. */
   quietHours: QuietHours | null;
-  /** Chose to be listed by name on the public leaderboard on the stats page. */
+  /** Chose to be listed by name on the public leaderboard (`/leaderboard` and the stats page). */
   publicLeaderboard: boolean;
   createdAt: number;
   /** Can open the admin dashboard. */

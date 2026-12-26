@@ -36,6 +36,9 @@ const PricingPage = lazy(() =>
   import("./pages/PricingPage").then((m) => ({ default: m.PricingPage })),
 );
 const StatsPage = lazy(() => import("./pages/StatsPage").then((m) => ({ default: m.StatsPage })));
+const LeaderboardPage = lazy(() =>
+  import("./pages/LeaderboardPage").then((m) => ({ default: m.LeaderboardPage })),
+);
 const TopicsPage = lazy(() =>
   import("./pages/TopicsPage").then((m) => ({ default: m.TopicsPage })),
 );
@@ -126,6 +129,8 @@ export function App() {
             <PrivacyScreen />
           ) : route.name === "stats" ? (
             <StatsPage />
+          ) : route.name === "leaderboard" ? (
+            <LeaderboardPage />
           ) : route.name === "daily" ? (
             <DailyPage />
           ) : route.name === "rooms" ? (

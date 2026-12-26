@@ -21,6 +21,7 @@ export const PAGE_NAMES = [
   "group",
   "privacy",
   "stats",
+  "leaderboard",
   "pricing",
   "about",
   "banks",
