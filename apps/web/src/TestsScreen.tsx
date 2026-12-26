@@ -18,6 +18,7 @@ import { fetchBanks } from "./banks";
 import { linkTo, navigate, useSearchParam } from "./router";
 import { ReviewList } from "./TakeTestScreen";
 import {
+  awayName,
   createTest,
   dayTime,
   deleteAttempt,
@@ -591,6 +592,9 @@ function Details({
                       ? `Answering now, ${attempt.answered} of ${test.questionCount}`
                       : `Finished ${dayTime(attempt.finishedAt)}`}
                   </span>
+                  {attempt.away.times > 0 && (
+                    <span className="test-away">{awayName(attempt.away)}</span>
+                  )}
                 </span>
                 {attempt.score !== null && (
                   <span className="test-count">
@@ -734,6 +738,12 @@ function Person({
     >
       {(close) => (
         <div className="test-person">
+          {attempt.away.times > 0 && (
+            <p className="study-note">
+              <span className="test-away">{awayName(attempt.away)}.</span> It could be another app,
+              but also a call or a locked screen, so ask before you decide.
+            </p>
+          )}
           {!attempt.done ? (
             <p className="study-note">Still answering.</p>
           ) : isPro ? (

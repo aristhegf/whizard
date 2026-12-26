@@ -1,6 +1,7 @@
 import type {
   TestAnswers,
   TestAttempt,
+  TestAway,
   TestCreate,
   TestDetail,
   TestIntro,
@@ -43,16 +44,26 @@ export const startTest = async (id: string, name: string) =>
   (await api<{ paper: TestPaper }>(`${path(id)}/start`, { method: "POST", body: { name } })).paper;
 export const resumeTest = (id: string, { attemptId, key }: Place) =>
   api<TestResume>(`${attemptPath(id, attemptId)}/resume`, { method: "POST", body: { key } });
-export const saveTest = (id: string, { attemptId, key }: Place, answers: TestAnswers) =>
+export const saveTest = (
+  id: string,
+  { attemptId, key }: Place,
+  answers: TestAnswers,
+  away: TestAway,
+) =>
   api<TestSaved>(`${attemptPath(id, attemptId)}/answers`, {
     method: "PUT",
-    body: { key, answers },
+    body: { key, answers, away },
   });
-export const submitTest = async (id: string, { attemptId, key }: Place, answers: TestAnswers) =>
+export const submitTest = async (
+  id: string,
+  { attemptId, key }: Place,
+  answers: TestAnswers,
+  away: TestAway,
+) =>
   (
     await api<{ result: TestResult }>(`${attemptPath(id, attemptId)}/submit`, {
       method: "POST",
-      body: { key, answers },
+      body: { key, answers, away },
     })
   ).result;
 
@@ -63,6 +74,9 @@ export interface Place {
   key: string;
   /** Kept as they're picked, in case a save didn't get through. */
   answers?: TestAnswers;
+  away?: TestAway;
+  /** When they left the page, if they haven't come back yet. */
+  leftAt?: number | null;
 }
 
 const placeKey = (id: string) => `whizard.test.${id}`;
@@ -92,6 +106,12 @@ export function clearPlace(id: string): void {
   } catch {
     // Nothing kept, nothing to clear.
   }
+}
+
+/** "Left the page 3 times, 2 min away". */
+export function awayName({ times, seconds }: TestAway): string {
+  const long = seconds < 60 ? `${seconds} s` : `${Math.round(seconds / 60)} min`;
+  return `Left the page ${times === 1 ? "once" : `${times} times`}, ${long} away`;
 }
 
 /** "Fri 2 Jan, 17:00", as this device writes it. */
