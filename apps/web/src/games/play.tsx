@@ -4,12 +4,13 @@ import { CATALOG } from "../catalog";
 import { usePrefersStill } from "../display";
 import { PlayToast } from "../ui/gameNotice";
 import { Avatar } from "../ui/Avatar";
+import { ChatButton } from "../ui/chat/ChatButton";
 import { Icon } from "../ui/Icon";
 import { SettingsButton } from "../ui/SettingsDialog";
 
 /**
  * The parts every game screen shares, in the night-and-purple look: a plain line of text at
- * the top left (how far along you are), bare Settings and Quit icons at the top right, a big
+ * the top left (how far along you are), bare Chat, Settings and Quit icons at the top right, a big
  * timer, the players' faces on phones, and a slim notice line at the bottom.
  */
 
@@ -28,6 +29,7 @@ export function PlayTop({
       <span className="play-count">{label}</span>
       <span className="play-icons">
         {latency}
+        <ChatButton />
         <SettingsButton iconOnly />
         <button className="icon-btn play-quit" aria-label="Quit" onClick={onQuit}>
           <Icon name="logout" size={22} />

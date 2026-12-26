@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { CUSTOM_AVATAR_MAX_LENGTH } from "./accounts";
+import { CHAT_MAX_LENGTH, chatEmojiSchema, chatMessageSchema } from "./chat";
 
 export const PROTOCOL_VERSION = 10;
 
@@ -7,19 +8,6 @@ export const PROTOCOL_VERSION = 10;
 export const REACTION_EMOJIS = ["🔥", "😂", "💀", "😱", "🧢", "👏", "❤️", "🤯"] as const;
 export type ReactionEmoji = (typeof REACTION_EMOJIS)[number];
 const reactionEmojiSchema = z.enum(REACTION_EMOJIS);
-
-export const CHAT_MAX_LENGTH = 200;
-
-export const chatMessageSchema = z.object({
-  id: z.string(),
-  playerId: z.string(),
-  nickname: z.string(),
-  avatar: z.string().nullable(),
-  text: z.string().max(CHAT_MAX_LENGTH),
-  at: z.number(),
-});
-
-export type ChatMessage = z.infer<typeof chatMessageSchema>;
 
 /** The most a player may send in one message. Server messages can be far bigger: a finished
  * game's review or a full lobby easily passes this, so they have their own, looser cap. */
@@ -57,6 +45,8 @@ export const ErrorCode = {
   NoGame: "no_game",
   NoContent: "no_content",
   BadAction: "bad_action",
+  /** A chat message that wasn't posted: a blocked word, or too many at once. */
+  ChatRefused: "chat_refused",
 } as const;
 
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];
@@ -96,8 +86,11 @@ export const roomSnapshotSchema = z.object({
   playlist: z.array(z.string()).default([]),
   /** Cumulative wins across games played in this room. */
   nightScores: z.array(nightScoreSchema).default([]),
-  /** Recent room chat messages (last 50). */
-  chat: z.array(chatMessageSchema).default([]),
+  /**
+   * The room chat so far, sent on joining. Left out of later snapshots, where it hasn't changed:
+   * each new or changed message comes on its own as a `chat`.
+   */
+  chat: z.array(chatMessageSchema).optional(),
   /** Televisions showing this room right now. They watch; they aren't players. */
   screens: z.number().int().default(0),
   /**
@@ -160,8 +153,18 @@ const clientMessageBody = z.discriminatedUnion("type", [
   z.object({ type: z.literal("rejoinGame") }),
   /** Throw a live emoji reaction into the room. */
   z.object({ type: z.literal("react"), emoji: reactionEmojiSchema }),
-  /** Send a message to the room chat. */
-  z.object({ type: z.literal("chat"), text: z.string().min(1).max(CHAT_MAX_LENGTH) }),
+  /** Send a message to the room chat, as an answer to another with `replyTo`. */
+  z.object({
+    type: z.literal("chat"),
+    text: z.string().min(1).max(CHAT_MAX_LENGTH),
+    replyTo: z.string().max(64).optional(),
+  }),
+  /** React to a chat message, in place of any reaction you had on it; null takes yours off. */
+  z.object({
+    type: z.literal("chatReact"),
+    messageId: z.string().max(64),
+    emoji: chatEmojiSchema.nullable(),
+  }),
   /** Host only: set the Game Night playlist queue. */
   z.object({ type: z.literal("setPlaylist"), games: z.array(z.string().max(32)).max(8) }),
   /** Host only: advance to the next game in the playlist, `game` being the one they saw as next. */
@@ -205,6 +208,7 @@ export const serverMessageSchema = z.discriminatedUnion("type", [
     emoji: reactionEmojiSchema,
     at: z.number(),
   }),
+  /** A new chat message, or with the `id` of one already sent, how it is now. */
   z.object({
     type: z.literal("chat"),
     message: chatMessageSchema,
@@ -249,6 +253,7 @@ export function encode(message: ClientMessage | ServerMessage): string {
 
 export * from "./accounts";
 export * from "./banks";
+export * from "./chat";
 export * from "./presence";
 export * from "./stats";
 export * from "./reports";

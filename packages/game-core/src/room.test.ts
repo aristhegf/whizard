@@ -6,7 +6,9 @@ import {
   HOST_GRACE_MS,
   MAX_PLAYERS,
   ROOM_IDLE_TTL_MS,
+  ROOM_CHAT_LIMIT,
   addChatMessage,
+  reactToChatMessage,
   combineScores,
   configureRoom,
   createRoomState,
@@ -666,6 +668,44 @@ describe("room settings", () => {
       at: T0 + 10,
     });
     expect(toSnapshot(sent.state, new Set()).chat).toEqual([sent.message]);
+  });
+
+  it("quotes the chat message being answered, and forgets only the oldest", () => {
+    let { state } = roomWith("Ada", "Tolu");
+    const say = (player: string, text: string, id: string, replyTo?: string) => {
+      const sent = addChatMessage(state, player, text, id, T0, replyTo);
+      if (!sent.ok) throw new Error("expected chat message to succeed");
+      state = sent.state;
+      return sent.message;
+    };
+    say("p1", "Ready?", "m1");
+    const quote = { id: "m1", playerId: "p1", nickname: "Ada", text: "Ready?" };
+    expect(say("p2", "Yes", "m2", "m1").replyTo).toEqual(quote);
+    expect(say("p2", "Yes", "m3", "gone")).not.toHaveProperty("replyTo");
+    for (let i = 4; i <= ROOM_CHAT_LIMIT + 1; i++) say("p1", "hi", `m${i}`);
+    expect(state.chat).toHaveLength(ROOM_CHAT_LIMIT);
+    // The answer still says what it answered.
+    expect(state.chat![0]).toMatchObject({ id: "m2", replyTo: quote });
+  });
+
+  it("keeps one reaction to a chat message from each player", () => {
+    const { state } = roomWith("Ada", "Tolu");
+    const sent = addChatMessage(state, "p1", "gg", "m1", T0);
+    if (!sent.ok) throw new Error("expected chat message to succeed");
+    const react = (from: RoomState, player: string, emoji: string | null) => {
+      const result = reactToChatMessage(from, player, "m1", emoji);
+      if (!result.ok) throw new Error("expected the reaction to be taken");
+      return result.state;
+    };
+    const both = react(react(sent.state, "p1", "🔥"), "p2", "😂");
+    const changed = react(both, "p1", "👍");
+    expect(changed.chat![0]!.reactions).toEqual([
+      { playerId: "p2", nickname: "Tolu", emoji: "😂" },
+      { playerId: "p1", nickname: "Ada", emoji: "👍" },
+    ]);
+    expect(react(react(changed, "p1", null), "p2", null).chat![0]!.reactions).toEqual([]);
+    expect(reactToChatMessage(state, "p1", "m1", "🔥")).toEqual({ ok: false });
+    expect(reactToChatMessage(sent.state, "ghost", "m1", "🔥")).toEqual({ ok: false });
   });
 
   it("lets late joiners into a running game by default, until the host turns it off", () => {

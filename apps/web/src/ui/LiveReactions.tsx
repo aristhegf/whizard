@@ -2,6 +2,7 @@ import { REACTION_EMOJIS, type ReactionEmoji } from "@whizard/protocol";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { RoomClient, RoomReaction } from "../roomClient";
 import { play } from "../sounds";
+import { ChatButton } from "./chat/ChatButton";
 
 interface FloatingReaction extends RoomReaction {
   /** Horizontal lane percentage (12–82) so bursts spread naturally across the screen. */
@@ -115,6 +116,7 @@ export function LiveReactions({
             ))}
           </div>
         )}
+        <ChatButton className="react-toggle" />
         <button
           type="button"
           className="react-toggle"

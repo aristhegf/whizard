@@ -68,9 +68,14 @@ export interface RoomChatMessage {
   avatar: string | null;
   text: string;
   at: number;
+  /** The message this one answers, as it read then. */
+  replyTo?: { id: string; playerId: string; nickname: string; text: string };
+  /** One for each player who reacted, in the order they did. */
+  reactions?: { playerId: string; nickname: string; emoji: string }[];
 }
 
-export const ROOM_CHAT_LIMIT = 50;
+/** Enough for a long game night: the chat stays for as long as the room is open. */
+export const ROOM_CHAT_LIMIT = 300;
 export const ROOM_CHAT_MAX_LENGTH = 200;
 
 export interface NightScore {
@@ -130,7 +135,7 @@ export interface RoomState {
   nightScores?: Record<string, NightScore>;
   /** Player IDs whose wins count for another row of the tally: one person, joined more than once. */
   sameAs?: Record<string, string>;
-  /** Recent room chat messages (up to 50). */
+  /** The room chat, oldest first (the last ROOM_CHAT_LIMIT). Lasts as long as the room. */
   chat?: RoomChatMessage[];
   /**
    * IDs of the last messages done for each player, newest last. A phone that lost its connection
@@ -563,17 +568,22 @@ export function isExpired(state: RoomState, connected: ConnectedIds, now: number
   return connected.size === 0 && now - state.lastActivityAt >= ROOM_IDLE_TTL_MS;
 }
 
-/** Appends a chat message from a player in the room (capped to the last 50 messages). */
+/**
+ * Appends a chat message from a player in the room, dropping the oldest past ROOM_CHAT_LIMIT.
+ * `replyTo` is the ID of the message it answers, if that one is still here.
+ */
 export function addChatMessage(
   state: RoomState,
   playerId: string,
   text: string,
   id: string,
   now: number,
+  replyTo?: string,
 ): { ok: true; state: RoomState; message: RoomChatMessage } | { ok: false } {
   const player = state.players.find((p) => p.id === playerId);
   const cleaned = text.trim().replace(/\s+/g, " ");
   if (!player || !cleaned || cleaned.length > ROOM_CHAT_MAX_LENGTH) return { ok: false };
+  const answered = state.chat?.find((m) => m.id === replyTo);
   const message: RoomChatMessage = {
     id,
     playerId: player.id,
@@ -581,9 +591,37 @@ export function addChatMessage(
     avatar: player.avatar ?? null,
     text: cleaned,
     at: now,
+    ...(answered && {
+      replyTo: {
+        id: answered.id,
+        playerId: answered.playerId,
+        nickname: answered.nickname,
+        text: answered.text,
+      },
+    }),
   };
   const chat = [...(state.chat ?? []), message].slice(-ROOM_CHAT_LIMIT);
   return { ok: true, state: { ...state, chat, lastActivityAt: now }, message };
+}
+
+/**
+ * A player's reaction to a chat message, in place of any they had on it; null takes it off.
+ * Each player has one reaction to a message.
+ */
+export function reactToChatMessage(
+  state: RoomState,
+  playerId: string,
+  messageId: string,
+  emoji: string | null,
+): { ok: true; state: RoomState; message: RoomChatMessage } | { ok: false } {
+  const player = state.players.find((p) => p.id === playerId);
+  const before = state.chat?.find((m) => m.id === messageId);
+  if (!player || !before) return { ok: false };
+  const others = (before.reactions ?? []).filter((r) => r.playerId !== playerId);
+  const reactions = emoji ? [...others, { playerId, nickname: player.nickname, emoji }] : others;
+  const message = { ...before, reactions };
+  const chat = state.chat!.map((m) => (m === before ? message : m));
+  return { ok: true, state: { ...state, chat }, message };
 }
 
 /** Host sets the Game Night playlist queue (up to 8 upcoming games). */

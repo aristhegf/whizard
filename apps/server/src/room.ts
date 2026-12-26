@@ -3,6 +3,7 @@ import { extraPhotos, uploadedPeople, withPictures } from "./whoseEyes";
 import { WHOSE_EYES_PEOPLE, drawContent, drawWhoseEyes, loadEnglishWords } from "@whizard/content";
 import {
   addChatMessage,
+  reactToChatMessage,
   applyGameAction,
   chooseGame,
   combineScores,
@@ -58,6 +59,7 @@ import {
   type JoinResult,
   type Player,
   type ProfileError,
+  type RoomChatMessage,
   type RoomSnapshot,
   type RoomState,
 } from "@whizard/game-core";
@@ -92,6 +94,10 @@ import { siteSettings } from "./settings";
 import { getTopics, settingsTopicProblems } from "./topics";
 
 const STATE_KEY = "room";
+const CHAT_KEY = "chat";
+/** At most this many chat messages from one player in this long. */
+const CHAT_WINDOW_MESSAGES = 6;
+const CHAT_WINDOW_MS = 6000;
 /** The host's jigsaw photo, if they've brought one. Deleted with the room. */
 const PHOTO_KEY = "photo";
 
@@ -188,8 +194,10 @@ export class Room extends DurableObject<Env> {
   private readonly startedAt = Date.now();
   /** Per-player reaction cooldown (ms timestamp) so rapid taps don't flood the room. */
   private readonly lastReaction = new Map<string, number>();
-  /** Per-player chat cooldown (ms timestamp) so rapid sends don't spam the room. */
-  private readonly lastChat = new Map<string, number>();
+  /** When each player last sent chat messages, so nobody can flood the room. */
+  private readonly recentChat = new Map<string, number[]>();
+  /** The chat as it was last written, so it's only written again when it changes. */
+  private savedChat: RoomState["chat"];
 
   /**
    * Claims this room for a newly generated code, for a game, optionally with settings picked
@@ -447,7 +455,10 @@ export class Room extends DurableObject<Env> {
         await this.handleReact(ws, message.emoji);
         return;
       case "chat":
-        await this.handleChat(ws, message.text, message.msgId);
+        await this.handleChat(ws, message);
+        return;
+      case "chatReact":
+        await this.handleChatReact(ws, message);
         return;
       case "setPlaylist": {
         const site = await siteSettings(this.env);
@@ -518,38 +529,56 @@ export class Room extends DurableObject<Env> {
     }
   }
 
-  private async handleChat(ws: WebSocket, text: string, id?: string): Promise<void> {
+  private async handleChat(
+    ws: WebSocket,
+    { text, replyTo, msgId }: Extract<ClientMessage, { type: "chat" }>,
+  ): Promise<void> {
     const playerId = attachmentOf(ws)?.playerId;
     if (!playerId) {
       sendError(ws, ErrorCode.NotJoined, "You haven’t joined this room.");
       return;
     }
+    // One sent again after a dropped connection isn't new, so it's neither counted nor refused.
+    const before = await this.load();
+    if (!before || wasHandled(before, playerId, msgId)) return;
     const now = Date.now();
-    const prev = this.lastChat.get(playerId) ?? 0;
-    if (now - prev < 800) return;
-
-    const trimmed = text.trim();
-    if (!trimmed) return;
-    if (await refusedName(this.env, trimmed)) {
-      sendError(ws, ErrorCode.BadAction, TEXT_BLOCKED_MESSAGE);
+    const recent = (this.recentChat.get(playerId) ?? []).filter((at) => now - at < CHAT_WINDOW_MS);
+    if (recent.length >= CHAT_WINDOW_MESSAGES) {
+      sendError(ws, ErrorCode.ChatRefused, "That’s a lot at once. Wait a moment, then send it.");
       return;
     }
-    const state = await this.current(now);
-    if (!state || wasHandled(state, playerId, id)) return;
-    const added = addChatMessage(state, playerId, trimmed, randomToken(6), now);
+    this.recentChat.set(playerId, [...recent, now]);
+    if (await refusedName(this.env, text)) {
+      sendError(ws, ErrorCode.ChatRefused, TEXT_BLOCKED_MESSAGE);
+      return;
+    }
+    // The state as it is, not `current`: that would move a running game on without telling anyone.
+    const state = await this.load();
+    if (!state || wasHandled(state, playerId, msgId)) return;
+    const added = addChatMessage(state, playerId, text, randomToken(6), now, replyTo);
     if (!added.ok) return;
+    await this.save(markHandled(added.state, playerId, msgId));
+    this.sendChat(added.message);
+  }
 
-    this.lastChat.set(playerId, now);
-    await this.save(markHandled(added.state, playerId, id));
-    const raw = encode({ type: "chat", message: added.message });
+  private async handleChatReact(
+    ws: WebSocket,
+    { messageId, emoji, msgId }: Extract<ClientMessage, { type: "chatReact" }>,
+  ): Promise<void> {
+    const playerId = attachmentOf(ws)?.playerId;
+    const state = await this.load();
+    if (!playerId || !state || wasHandled(state, playerId, msgId)) return;
+    const reacted = reactToChatMessage(state, playerId, messageId, emoji);
+    if (!reacted.ok) return;
+    await this.save(markHandled(reacted.state, playerId, msgId));
+    this.sendChat(reacted.message);
+  }
+
+  /** A new or changed chat message, to every player. */
+  private sendChat(message: RoomChatMessage) {
+    const raw = encode({ type: "chat", message });
     for (const socket of this.ctx.getWebSockets()) {
-      if (attachmentOf(socket)?.playerId) {
-        try {
-          socket.send(raw);
-        } catch {
-          // Closing sockets will be cleaned up on close.
-        }
-      }
+      if (attachmentOf(socket)?.playerId && socket.readyState === OPEN) socket.send(raw);
     }
   }
 
@@ -1106,7 +1135,7 @@ export class Room extends DurableObject<Env> {
       });
     }
 
-    const roomMessage = encode({ type: "room", room: snapshot });
+    const roomMessage = encode({ type: "room", room: withoutChat(snapshot) });
     for (const ws of this.ctx.getWebSockets()) {
       const playerId = attachmentOf(ws)?.playerId;
       if (!playerId || ws.readyState !== OPEN) continue;
@@ -1184,6 +1213,7 @@ export class Room extends DurableObject<Env> {
     }
     for (const { ws } of this.claims()) this.rejectMissingRoom(ws);
     this.cached = null;
+    this.savedChat = undefined;
     this.listed = undefined;
     await this.ctx.storage.deleteAlarm();
     await this.ctx.storage.deleteAll();
@@ -1216,14 +1246,24 @@ export class Room extends DurableObject<Env> {
 
   private async load(): Promise<RoomState | null> {
     if (this.cached === undefined) {
-      this.cached = (await this.ctx.storage.get<RoomState>(STATE_KEY)) ?? null;
+      const state = (await this.ctx.storage.get<RoomState>(STATE_KEY)) ?? null;
+      this.savedChat = await this.ctx.storage.get<RoomState["chat"]>(CHAT_KEY);
+      // Rooms saved before the chat was kept on its own have it in their state.
+      this.cached = state && { ...state, chat: this.savedChat ?? state.chat ?? [] };
     }
     return this.cached;
   }
 
   private async save(state: RoomState) {
     this.cached = state;
-    await this.ctx.storage.put(STATE_KEY, state);
+    // The chat is kept on its own: a game saves the room on every move, and the chat is long.
+    const { chat, ...rest } = state;
+    if (chat && chat !== this.savedChat) {
+      this.savedChat = chat;
+      await this.ctx.storage.put({ [STATE_KEY]: rest, [CHAT_KEY]: chat });
+    } else {
+      await this.ctx.storage.put(STATE_KEY, rest);
+    }
     const deadline = nextDeadline(state, this.connectedIds());
     if (deadline === null) await this.ctx.storage.deleteAlarm();
     else await this.ctx.storage.setAlarm(deadline);
@@ -1255,7 +1295,7 @@ export class Room extends DurableObject<Env> {
 
   /** Tells the players about the room when its state hasn't changed: a television, or someone asking. */
   private sendToPlayers(snapshot: FullSnapshot) {
-    const message = encode({ type: "room", room: snapshot });
+    const message = encode({ type: "room", room: withoutChat(snapshot) });
     for (const ws of this.ctx.getWebSockets()) {
       if (attachmentOf(ws)?.playerId && ws.readyState === OPEN) ws.send(message);
     }
@@ -1276,6 +1316,11 @@ type FullSnapshot = RoomSnapshot & {
   screens: number;
   claims: { id: string; playerId: string }[];
 };
+
+/** For everyone already in the room, who has the chat: it's long, and goes out with every move. */
+function withoutChat(snapshot: FullSnapshot) {
+  return { ...snapshot, chat: undefined };
+}
 
 /** What a television gets: the room without its chat or anyone's account, and the shared view. */
 function screenMessage(state: RoomState, snapshot: FullSnapshot): ServerMessage {

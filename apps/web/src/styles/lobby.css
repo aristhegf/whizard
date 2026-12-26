@@ -771,7 +771,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
 }
 
-/* Make Public and the chat: here in place, arriving soon. */
+/* Make Public. */
 .lobby-public {
   align-self: end;
   display: grid;
@@ -787,83 +787,6 @@
 
 .lobby-public .setting-label {
   font-weight: 700;
-}
-
-.lobby-chat {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  gap: 10px;
-  min-height: 0;
-  padding: 16px;
-  border-radius: var(--radius-lg);
-  background: rgb(14 10 36 / 82%);
-  border: 1.5px solid var(--line-strong);
-}
-
-.chat-title {
-  margin: 0;
-  font-family: var(--display);
-  font-weight: 800;
-  font-size: 1.15rem;
-  white-space: nowrap;
-}
-
-.chat-empty {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: center;
-  justify-items: center;
-  gap: 6px;
-  min-height: 0;
-  overflow: hidden;
-  padding-inline: 8px;
-  text-align: center;
-  text-wrap: balance;
-  color: var(--muted);
-}
-
-.chat-empty p {
-  margin: 0;
-}
-
-.chat-empty svg {
-  color: var(--lilac);
-  opacity: 0.8;
-}
-
-.chat-input {
-  display: flex;
-  gap: 8px;
-}
-
-.chat-input input {
-  flex: 1;
-  min-width: 0;
-  min-height: 44px;
-  padding: 0 14px;
-  border-radius: var(--radius-sm);
-  border: 1.5px solid var(--line);
-  background: var(--field);
-  color: var(--text);
-  font: inherit;
-}
-
-.chat-input button {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-sm);
-  border: 1.5px solid var(--line);
-  background: var(--field);
-  color: var(--muted);
-}
-
-.chat-input :disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
 }
 
 /* On what's here to see but not working yet. */
@@ -1344,7 +1267,7 @@
     0 18px 36px rgb(0 0 0 / 45%);
 }
 
-/* The game, and the chat anchored at the bottom-left opening upwards over the column. */
+/* The game, and the chat's button at the bottom-left. */
 .lobby-left {
   grid-area: left;
   position: relative;
@@ -1364,61 +1287,33 @@
     0 18px 36px rgb(0 0 0 / 45%);
 }
 
-/* The chat card sits down by the players and opens upwards without stretching the page. */
-.chat-expandable {
-  position: absolute;
-  right: 4%;
-  bottom: 0;
-  left: 0;
-  z-index: 4;
-  min-width: 0;
-  transform: rotate(var(--tilt));
-  transform-origin: bottom left;
-}
-
-.lobby-chat.chat-card {
-  display: block;
-  padding: 0;
-  border: 3px solid var(--wood);
-  background: linear-gradient(180deg, rgb(30 22 46 / 95%), rgb(14 10 26 / 95%));
-  box-shadow:
-    inset 0 0 0 1.5px rgb(255 200 110 / 22%),
-    0 18px 36px rgb(0 0 0 / 45%);
-}
-
-.chat-head {
+/* The chat's button, down by the players; it opens over the column. */
+.lobby-chat-btn {
   display: flex;
+  align-self: end;
   align-items: center;
-  gap: 8px;
-  min-height: 56px;
-  padding: 12px 14px;
-  border-radius: var(--radius-lg);
-}
-
-.chat-head:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: -3px;
-}
-
-.chat-chevron {
-  margin-left: auto;
-  color: var(--muted);
-}
-
-.chat-chevron[data-open="true"] {
-  transform: scaleY(-1);
-}
-
-.chat-open {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
-  min-width: 0;
-  padding: 0 16px 16px;
+  margin-right: 8%;
+  min-height: 56px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--radius);
+  background: #5a2be0;
+  box-shadow: 0 5px 0 #2a0a63;
+  color: var(--text);
+  font-family: var(--display);
+  font-size: 1.15rem;
+  font-weight: 800;
+  cursor: pointer;
 }
 
-.chat-open .chat-empty {
-  padding-block: 4px 8px;
+.lobby-chat-btn .chat-count {
+  margin-left: auto;
+}
+
+.lobby-chat-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #2a0a63;
 }
 
 /* The title and code sit centered in front of the animated mascot. */
@@ -1823,7 +1718,7 @@
   padding: 0;
 }
 
-/* A sheet holds the settings, the game or the chat, scrolling if it needs to. */
+/* A sheet holds the settings or the game, scrolling if it needs to. */
 .lobby-sheet-body {
   max-height: calc(68dvh / var(--z));
   padding: 12px 20px 4px;
@@ -2053,15 +1948,10 @@
   margin-left: 0;
 }
 
-.lobby-sheet-body .lobby-game,
-.lobby-sheet-body .lobby-chat {
+.lobby-sheet-body .lobby-game {
   padding: 0;
   border: 0;
   background: none;
-}
-
-.lobby-sheet-body .lobby-chat {
-  min-height: 240px;
 }
 
 /* Gold marks what's chosen, here as everywhere in the lobby: the setting that's open, its choice
