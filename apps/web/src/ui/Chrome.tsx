@@ -138,11 +138,13 @@ function useCreateRoom() {
 /**
  * The bar across the top of every page outside a game: the menu button (which opens the side
  * panel with everything else), the logo, then the room-code box, friend requests and the
- * account menu on the right.
+ * account menu on the right. On a phone the account is in the bottom bar instead, so the
+ * room-code box ends the bar.
  */
 export function TopNav() {
   const account = useAccount();
   const signedIn = account.status === "ready" && !!account.user;
+  const phone = usePhoneNav();
   return (
     <header className="topnav app-bar">
       <div className="topnav-start">
@@ -151,16 +153,22 @@ export function TopNav() {
       </div>
       <div className="topnav-end">
         <JoinRoomBox />
-        <div className="nav-end">
-          {signedIn && (
-            <Tooltip content="Friend requests" side="bottom">
-              <a className="icon-btn bell-btn" {...linkTo("/friends")} aria-label="Friend requests">
-                <Icon name="bell" size={24} />
-              </a>
-            </Tooltip>
-          )}
-          <AccountMenu variant="bar" />
-        </div>
+        {!phone && (
+          <div className="nav-end">
+            {signedIn && (
+              <Tooltip content="Friend requests" side="bottom">
+                <a
+                  className="icon-btn bell-btn"
+                  {...linkTo("/friends")}
+                  aria-label="Friend requests"
+                >
+                  <Icon name="bell" size={24} />
+                </a>
+              </Tooltip>
+            )}
+            <AccountMenu variant="bar" />
+          </div>
+        )}
       </div>
     </header>
   );

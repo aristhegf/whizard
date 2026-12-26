@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { accountMenu, bottomBar, createRoomFromMenu, openMenu } from "./menu";
+import { bottomBar, createRoomFromMenu, openMe, openMenu } from "./menu";
 import { signUp, uniqueUsername, withPasskeys } from "./passkeys";
 
 test.describe.configure({ timeout: 90_000 });
@@ -240,19 +240,19 @@ test("phones have a bar along the bottom, and the rest in the menu beside the lo
   await expect(page).toHaveURL(/\/account\?next=\/dashboard$/);
 });
 
-test("the dashboard: the player's record, friends and tools, Pro ones locked on the free plan", async ({
+test("the study dashboard: what to do next, making banks locked on the free plan, topics open", async ({
   page,
 }) => {
   await withPasskeys(page);
   await signUp(page, uniqueUsername(), "Ada");
   const bar = bottomBar(page);
   // Signed in, the last tab is the player's own face.
-  await expect(bar.getByRole("link", { name: "Me" }).locator("img.avatar")).toBeVisible();
+  await expect(bar.getByRole("button", { name: "Me" }).locator("img.avatar")).toBeVisible();
   await bar.getByRole("link", { name: "Dashboard" }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ada");
-  await expect(page.getByText("Day streak")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Friends" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Study dashboard");
+  // Nothing made yet: the next thing to do is a quiz topic.
+  await expect(page.getByRole("link", { name: "Pick a topic" })).toBeVisible();
 
   // Free plan: creating a custom quiz asks to subscribe, and goes nowhere else.
   await page.getByRole("button", { name: /Create a custom quiz/ }).click();
@@ -270,17 +270,27 @@ test("the dashboard: the player's record, friends and tools, Pro ones locked on 
 
   // What's free stays open.
   await page.goto("/dashboard");
-  await page.getByRole("link", { name: /Quiz topics/ }).click();
+  await page.getByRole("link", { name: "All topics" }).click();
   await expect(page).toHaveURL(/\/games\?kind=quiz$/);
+  await page.goto("/dashboard");
+  await page.getByRole("button", { name: "Play Bible quiz" }).click();
+  await expect(page).toHaveURL(/\/r\//);
 });
 
 test("signed-in players find their profile and friends in the menu", async ({ page }) => {
   await withPasskeys(page);
   await signUp(page, uniqueUsername(), "Ada");
 
-  await accountMenu(page).click();
-  const menu = page.getByRole("group", { name: "Menu" });
-  await menu.getByRole("link", { name: "Friends" }).click();
+  // On a phone the avatar is only in the bottom bar, with a menu of its own.
+  await expect(page.getByRole("button", { name: /^Menu for/ })).toHaveCount(0);
+  const me = await openMe(page);
+  await me.getByRole("link", { name: "Study dashboard" }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(me).toBeHidden();
+  await openMe(page);
+  await me.getByRole("link", { name: "My profile" }).click();
+  await expect(page).toHaveURL(/\/account$/);
+  await (await openMenu(page)).getByRole("link", { name: "Friends" }).click();
   await expect(page).toHaveURL(/\/friends$/);
 
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -290,7 +300,12 @@ test("signed-in players find their profile and friends in the menu", async ({ pa
   await expect(panel.getByRole("link", { name: "My profile" })).toBeVisible();
   await expect(panel.getByRole("link", { name: "Friends" })).toBeVisible();
   await page.getByRole("button", { name: "Menu for Ada" }).click();
-  await menu.getByRole("link", { name: "My profile" }).click();
+  await page.getByRole("group", { name: "Menu" }).getByRole("link", { name: "My profile" }).click();
   await expect(page).toHaveURL(/\/account$/);
   await expect(page.getByRole("link", { name: "Friend requests" })).toBeVisible();
+
+  // Back on a phone, signing out is in the Me menu too.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await (await openMe(page)).getByRole("button", { name: "Sign out" }).click();
+  await expect(bottomBar(page).getByRole("link", { name: "Sign in" })).toBeVisible();
 });

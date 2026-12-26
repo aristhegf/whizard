@@ -1029,8 +1029,8 @@ select option {
   gap: 12px;
 }
 
-/* On phones the bar keeps the menu, the logo, the room-code box and the account; friend requests
-   are in the side panel's Friends. */
+/* On narrower screens friend requests are in the side panel's Friends. On a phone the account is
+   in the bottom bar too. */
 @media (max-width: 1099px) {
   .topnav .bell-btn {
     display: none;
@@ -1215,7 +1215,7 @@ select option {
 /* The same slim pill everywhere; only its width changes. On a phone it stays small, so it
    doesn't pull the eye from the page. */
 .join-room {
-  width: min(164px, 44vw);
+  width: 164px;
 }
 
 @media (min-width: 1100px) {
@@ -1274,12 +1274,12 @@ select option {
   background: var(--panel-strong);
 }
 
-/* From the phone tab, it opens upward above the tabs. */
-.account-menu.tab {
+/* From the phone's Me tab, it opens upward above the tabs. */
+.account-menu.in-tab {
   display: grid;
 }
 
-.account-menu.tab .account-menu-list {
+.account-menu.in-tab .account-menu-list {
   position: fixed;
   top: auto;
   right: 8px;

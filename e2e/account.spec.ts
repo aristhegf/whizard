@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { createRoomFromMenu, accountMenu } from "./menu";
+import { bottomBar, createRoomFromMenu, openMenu } from "./menu";
 import {
   closeSheet,
   openSettings as openRoomSettings,
@@ -52,11 +52,8 @@ async function playSoloGame(page: Page) {
 test("signs up, signs out and signs back in with a passkey", async ({ page }) => {
   await withPasskeys(page);
   await page.goto("/");
-  // Guests find Sign in in the menu under "Me".
-  const signIn = async () => {
-    await accountMenu(page).click();
-    await page.getByRole("group", { name: "Menu" }).getByRole("link", { name: "Sign in" }).click();
-  };
+  // Guests find Sign in at the end of the bottom bar.
+  const signIn = () => bottomBar(page).getByRole("link", { name: "Sign in" }).click();
   await signIn();
 
   const username = uniqueUsername();
@@ -160,11 +157,7 @@ test("saves settings and uses the account name in rooms", async ({ page }) => {
 
   // Quiz settings live in the Settings dialog, saved to the account.
   const openSettings = async () => {
-    await accountMenu(page).click();
-    await page
-      .getByRole("group", { name: "Menu" })
-      .getByRole("button", { name: "Settings", exact: true })
-      .click();
+    await (await openMenu(page)).getByRole("button", { name: "Settings", exact: true }).click();
     return page.getByRole("dialog", { name: "Settings", exact: true });
   };
   let settings = await openSettings();
@@ -210,11 +203,8 @@ test("deletes the account", async ({ page }) => {
   await page.goto("/account/settings");
   await page.getByRole("button", { name: "Delete account" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
-  // Signed out, the avatar's menu is a guest's.
-  await page.getByRole("button", { name: "Menu", exact: true }).click();
-  await expect(
-    page.getByRole("group", { name: "Menu" }).getByRole("link", { name: "Sign in" }),
-  ).toBeVisible();
+  // Signed out, the bottom bar offers Sign in again.
+  await expect(bottomBar(page).getByRole("link", { name: "Sign in" })).toBeVisible();
   await page.goto("/account");
   await expect(page.getByRole("button", { name: "Sign in with a passkey" })).toBeVisible();
 });

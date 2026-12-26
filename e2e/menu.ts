@@ -22,5 +22,8 @@ export async function createRoomFromMenu(page: Page) {
   await panel.getByRole("button", { name: "Create a room" }).click();
 }
 
-/** The account menu: the avatar at the end of the top bar. */
-export const accountMenu = (page: Page) => page.getByRole("button", { name: /^Menu( for |$)/ });
+/** The signed-in player's own menu on a phone: the avatar at the end of the bottom bar. */
+export async function openMe(page: Page) {
+  await bottomBar(page).getByRole("button", { name: "Me" }).click();
+  return page.getByRole("group", { name: "Me" });
+}

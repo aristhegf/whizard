@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { accountMenu } from "./menu";
+import { openMenu } from "./menu";
 import { grantPro, signUp, signUpPro, uniqueUsername, withPasskeys } from "./passkeys";
 
 test.describe.configure({ timeout: 90_000 });
@@ -56,12 +56,8 @@ test("makes a bank, writes a question, renames and clears up after itself", asyn
   await withPasskeys(page);
   await signUpPro(page, uniqueUsername());
 
-  // The banks live in the menu under the avatar.
-  await accountMenu(page).click();
-  await page
-    .getByRole("group", { name: "Menu" })
-    .getByRole("link", { name: "Question banks" })
-    .click();
+  // The banks live in the menu beside the logo.
+  await (await openMenu(page)).getByRole("link", { name: "Question banks" }).click();
   await expect(page).toHaveURL(/\/banks$/);
   await expect(page.getByText("No banks yet.")).toBeVisible();
 

@@ -51,6 +51,14 @@ export function HomePage() {
       : gamesOf(id).map((game, i) => (
           <GameCard key={game.id} game={game} index={i} onSpotlight={setHovered} />
         ));
+  // What the player hearted, newest first, as a row of their own above the kinds.
+  const { ids } = useFavourites();
+  const favourites = ids.flatMap((id, i) => {
+    const topic = quizTopics.find((t) => topicFavouriteId(t.id) === id);
+    if (topic) return <TopicCard key={id} topic={topic} index={i} onSpotlight={setHovered} />;
+    const game = CATALOG.find((g) => g.id === id && isPlayable(g));
+    return game ? <GameCard key={id} game={game} index={i} onSpotlight={setHovered} /> : [];
+  });
   const sections = GAME_GROUPS.filter((g) => g.id !== "all")
     .map((group) => ({ group, tiles: tilesOf(group.id) }))
     .filter((section) => section.tiles.length > 0);
@@ -82,6 +90,11 @@ export function HomePage() {
           </ul>
         ) : (
           <div className="game-rows">
+            {favourites.length > 0 && (
+              <GameRow group={{ id: "favourites", name: "Favourite" }} title="Your favourites">
+                {favourites}
+              </GameRow>
+            )}
             {sections.map(({ group, tiles }) => (
               <GameRow key={group.id} group={group}>
                 {tiles}
@@ -102,9 +115,12 @@ export function HomePage() {
  */
 function GameRow({
   group,
+  title = group.name,
   children,
 }: {
-  group: (typeof GAME_GROUPS)[number];
+  group: { id: string; name: string };
+  /** The row's heading, when it isn't just the group's name. */
+  title?: string;
   /** Its tiles. */
   children: ReactNode;
 }) {
@@ -200,7 +216,7 @@ function GameRow({
       onTouchStart={() => setTouched(true)}
     >
       <h2 id={titleId} className="game-row-title">
-        {group.name}
+        {title}
       </h2>
       <div className="game-row-track">
         <ul
