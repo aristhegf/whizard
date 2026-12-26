@@ -45,40 +45,31 @@ export function Payments() {
       <KpiTiles
         tiles={[
           {
-            tone: "purple",
-            icon: "crown",
-            label: "Pro Members",
+            label: "Pro members",
             value: t ? formatNumber(t.members) : "–",
             note: "with Pro right now",
           },
           {
-            tone: "green",
-            icon: "wallet",
-            label: "Last 30 Days",
+            label: "Last 30 days",
             value: t ? naira(t.last30) : "–",
             note: "payments recorded",
           },
           {
-            tone: "blue",
-            icon: "chart",
-            label: "All Time",
+            label: "All time",
             value: t ? naira(t.allTime) : "–",
             note: "payments recorded",
           },
           {
-            tone: "orange",
-            icon: "clock",
-            label: "Ending Soon",
+            label: "Ending soon",
             value: t ? formatNumber(t.endingSoon) : "–",
             note: "Pro ends within 7 days",
           },
         ]}
       />
 
-      <section className="panel admin-panel span-8" aria-labelledby="payments-title">
+      <section className="admin-panel span-8" aria-labelledby="payments-title">
         <PanelHead
           id="payments-title"
-          icon="wallet"
           title="Payments"
           subtitle="Newest first. Online payments show up by themselves; record the others here."
         />
@@ -152,8 +143,8 @@ function RecordPayment({ onDone }: { onDone: () => void }) {
   };
 
   return (
-    <section className="panel admin-panel" aria-labelledby="record-title">
-      <PanelHead id="record-title" icon="plus" title="Record a Payment" />
+    <section className="admin-panel" aria-labelledby="record-title">
+      <PanelHead id="record-title" title="Record a payment" />
       <form
         className="question-form"
         onSubmit={(e) => {
@@ -276,8 +267,8 @@ function GivePro({ onDone }: { onDone: () => void }) {
     }
   };
   return (
-    <section className="panel admin-panel" aria-labelledby="give-title">
-      <PanelHead id="give-title" icon="crown" title="Give Pro for Free" />
+    <section className="admin-panel" aria-labelledby="give-title">
+      <PanelHead id="give-title" title="Give Pro for free" />
       <form
         className="question-form"
         onSubmit={(e) => {
@@ -313,7 +304,7 @@ function GivePro({ onDone }: { onDone: () => void }) {
           </p>
         )}
         <div className="form-actions">
-          <button className="btn btn-small">Give Pro</button>
+          <button className="btn btn-small btn-primary">Give Pro</button>
         </div>
       </form>
     </section>
@@ -323,11 +314,10 @@ function GivePro({ onDone }: { onDone: () => void }) {
 function Members({ data, onChange }: { data: AdminPayments | null; onChange: () => void }) {
   const [problem, setProblem] = useState<string | null>(null);
   return (
-    <section className="panel admin-panel span-12" aria-labelledby="members-title">
+    <section className="admin-panel span-12" aria-labelledby="members-title">
       <PanelHead
         id="members-title"
-        icon="crown"
-        title="Pro Members"
+        title="Pro members"
         subtitle="Ending soonest first. More paid time is added after what's left."
       />
       {data && data.members.length === 0 && <p className="admin-empty">Nobody has Pro yet.</p>}
@@ -339,7 +329,7 @@ function Members({ data, onChange }: { data: AdminPayments | null; onChange: () 
       <ul className="user-list">
         {(data?.members ?? []).map((m) => (
           <li key={m.userId} className="member-row">
-            <Avatar id={m.avatar} name={m.username} size={40} />
+            <Avatar id={m.avatar} name={m.username} size={32} />
             <span className="user-name">
               <strong>{m.displayName}</strong>
               <span>

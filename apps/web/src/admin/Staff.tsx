@@ -48,10 +48,9 @@ function Members({ members, onChange }: { members: StaffMember[]; onChange: () =
     }
   };
   return (
-    <section className="panel admin-panel span-12" aria-labelledby="staff-title">
+    <section className="admin-panel span-12" aria-labelledby="staff-title">
       <PanelHead
         id="staff-title"
-        icon="userPlus"
         title="Staff"
         subtitle="Staff can add Whose Eyes? photos and categories, and look at the analytics. Nothing else."
       />
@@ -59,7 +58,7 @@ function Members({ members, onChange }: { members: StaffMember[]; onChange: () =
         <ul className="user-list admins-list">
           {members.map((m) => (
             <li key={m.id} className="admin-row">
-              <Avatar id={m.avatar} name={m.username} size={40} />
+              <Avatar id={m.avatar} name={m.username} size={32} />
               <span className="user-name">
                 <strong>{m.displayName}</strong>
                 <span>
@@ -68,7 +67,7 @@ function Members({ members, onChange }: { members: StaffMember[]; onChange: () =
                 </span>
               </span>
               <button
-                className="btn btn-small btn-danger"
+                className="btn btn-small"
                 disabled={busy}
                 aria-label={`Remove @${m.username} from staff`}
                 onClick={() => void run(() => removeStaff(m.id))}
@@ -118,9 +117,9 @@ function Activity({ member }: { member: StaffMember }) {
   const { photos, latest } = member;
   const title = `staff-${member.id}`;
   return (
-    <section className="panel admin-panel span-12 staff-activity" aria-labelledby={title}>
+    <section className="admin-panel span-12 staff-activity" aria-labelledby={title}>
       <div className="admin-panel-head">
-        <Avatar id={member.avatar} name={member.username} size={44} />
+        <Avatar id={member.avatar} name={member.username} size={32} />
         <div>
           <h2 id={title}>{member.displayName}</h2>
           <p>
@@ -133,30 +132,22 @@ function Activity({ member }: { member: StaffMember }) {
       <KpiTiles
         tiles={[
           {
-            tone: "purple",
-            icon: "clock",
             label: "Today",
             value: formatNumber(photos.today.value),
             note: `${formatNumber(photos.today.previous)} yesterday`,
           },
           {
-            tone: "blue",
-            icon: "calendar",
-            label: "This Week",
+            label: "This week",
             value: formatNumber(photos.week.value),
             note: `${formatNumber(photos.week.previous)} last week`,
           },
           {
-            tone: "orange",
-            icon: "calendar",
-            label: "This Month",
+            label: "This month",
             value: formatNumber(photos.month.value),
             note: `${formatNumber(photos.month.previous)} last month`,
           },
           {
-            tone: "green",
-            icon: "eye",
-            label: "All Time",
+            label: "All time",
             value: formatNumber(photos.total),
             note: "photos added",
           },

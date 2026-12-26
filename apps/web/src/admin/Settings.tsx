@@ -94,11 +94,10 @@ export function Settings({ me }: { me: string }) {
     <div className={data ? "admin-grid" : "admin-grid loading"}>
       {data && <Site settings={data.settings} onSaved={reload} />}
       {data && <Admins admins={data.admins} me={me} onChange={reload} />}
-      <section className="panel admin-panel span-12" aria-labelledby="log-title">
+      <section className="admin-panel span-12" aria-labelledby="log-title">
         <PanelHead
           id="log-title"
-          icon="clock"
-          title="Admin Activity"
+          title="Admin activity"
           subtitle="The latest 50 things admins did."
         />
         {data && data.log.length === 0 && <p className="admin-empty">Nothing yet.</p>}
@@ -133,13 +132,8 @@ function Site({ settings, onSaved }: { settings: SiteSettings; onSaved: () => vo
   };
 
   return (
-    <section className="panel admin-panel span-6" aria-labelledby="site-title">
-      <PanelHead
-        id="site-title"
-        icon="settings"
-        title="Site"
-        subtitle="Changes show within a minute."
-      />
+    <section className="admin-panel span-6" aria-labelledby="site-title">
+      <PanelHead id="site-title" title="Site" subtitle="Changes show within a minute." />
       <form
         className="question-form"
         onSubmit={(e) => {
@@ -262,17 +256,16 @@ function Admins({
     }
   };
   return (
-    <section className="panel admin-panel span-6" aria-labelledby="admins-title">
+    <section className="admin-panel span-6" aria-labelledby="admins-title">
       <PanelHead
         id="admins-title"
-        icon="shield"
         title="Admins"
         subtitle="Admins can see and change everything on these pages."
       />
       <ul className="user-list admins-list">
         {admins.map((a) => (
           <li key={a.id} className="admin-row">
-            <Avatar id={a.avatar} name={a.username} size={40} />
+            <Avatar id={a.avatar} name={a.username} size={32} />
             <span className="user-name">
               <strong>{a.displayName}</strong>
               <span>@{a.username}</span>

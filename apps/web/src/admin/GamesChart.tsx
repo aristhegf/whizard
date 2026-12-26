@@ -1,4 +1,4 @@
-import { useId, useState, type PointerEvent } from "react";
+import { useState, type PointerEvent } from "react";
 import { formatNumber, shortDate } from "../format";
 import { useMediaQuery } from "../ui/common";
 
@@ -12,8 +12,8 @@ function niceMax(max: number): { top: number; step: number } {
 }
 
 /**
- * A count per day as a line with a soft fill: finished games, or visitors. The line is SVG stretched to the panel;
- * the labels, dots and tooltip are HTML on top, so they stay crisp at any width.
+ * A count per day as a line over a faint fill: finished games, or visitors. The line is SVG stretched to the panel;
+ * the labels, the dot and the tooltip are HTML on top, so they stay crisp at any width.
  */
 export function GamesChart({
   days,
@@ -28,8 +28,6 @@ export function GamesChart({
 }) {
   const [hover, setHover] = useState<number | null>(null);
   const narrow = useMediaQuery("(max-width: 700px)");
-  // useId has characters that "url(#...)" can't refer to.
-  const fillId = `fill-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const max = Math.max(0, ...days.map((d) => d.count));
   const { top, step } = niceMax(max);
   const n = days.length;
@@ -39,7 +37,6 @@ export function GamesChart({
   const ticks = Array.from({ length: Math.round(top / step) + 1 }, (_, i) => i * step);
   // Fewer dates on a phone, so they don't run into each other.
   const labelEvery = Math.max(1, Math.ceil(n / (narrow ? 4 : 8)));
-  const dotEvery = n > 45 ? 3 : n > 14 ? 2 : 1;
   const total = days.reduce((sum, d) => sum + d.count, 0);
 
   const onMove = (event: PointerEvent<HTMLDivElement>) => {
@@ -70,32 +67,24 @@ export function GamesChart({
         ))}
         {n > 0 && (
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-            <defs>
-              <linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#8b5cff" stopOpacity="0.55" />
-                <stop offset="100%" stopColor="#8b5cff" stopOpacity="0" />
-              </linearGradient>
-            </defs>
-            <polygon points={`0,100 ${points} 100,100`} fill={`url(#${fillId})`} />
+            <polygon
+              points={`0,100 ${points} 100,100`}
+              fill="var(--accent-soft)"
+              fillOpacity="0.12"
+            />
             <polyline
               points={points}
               fill="none"
-              stroke="#a47bff"
-              strokeWidth="3"
+              stroke="var(--accent-soft)"
+              strokeWidth="2"
               strokeLinejoin="round"
               strokeLinecap="round"
               vectorEffect="non-scaling-stroke"
             />
           </svg>
         )}
-        {days.map((d, i) =>
-          i % dotEvery === 0 || i === n - 1 || i === hover ? (
-            <span
-              key={d.day}
-              className={i === hover ? "chart-dot active" : "chart-dot"}
-              style={{ left: `${x(i)}%`, top: `${y(d.count)}%` }}
-            />
-          ) : null,
+        {shown && hover !== null && (
+          <span className="chart-dot" style={{ left: `${x(hover)}%`, top: `${y(shown.count)}%` }} />
         )}
         {shown && hover !== null && (
           <span

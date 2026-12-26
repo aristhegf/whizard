@@ -4,7 +4,6 @@ import { createTopic, updateTopic, uploadTopicArt, type AdminTopicInfo } from ".
 import { formatNumber } from "../format";
 import { useTopics } from "../topics";
 import { errorText } from "../ui/common";
-import { Icon } from "../ui/Icon";
 import { dominantColors, imagePixels, squareWebP } from "./artwork";
 import { PanelHead } from "./parts";
 import { changeSet, removeTopic, topicRows, type TopicRow } from "./topicList";
@@ -90,16 +89,11 @@ export function Topics() {
 
   return (
     <div className="admin-grid">
-      <section className="panel admin-panel span-4" aria-labelledby="topic-form-title">
+      <section className="admin-panel on-tray span-4" aria-labelledby="topic-form-title">
         <PanelHead
           id="topic-form-title"
-          icon={editing ? "pencil" : "plus"}
-          title={editing ? "Edit Topic" : "Add A Topic"}
-          subtitle={
-            editing
-              ? "The id stays put — everything else is yours to change."
-              : "The server picks the id from the name."
-          }
+          title={editing ? "Edit topic" : "Add a topic"}
+          subtitle={editing ? "The id can’t change. Everything else can." : undefined}
         />
         <form className="question-form" onSubmit={(e) => void submit(e)}>
           <Field label="Name" count={[draft.name.length, 40]}>
@@ -165,12 +159,11 @@ export function Topics() {
         </form>
       </section>
 
-      <section className="panel admin-panel span-8" aria-labelledby="topics-list-title">
+      <section className="admin-panel span-8" aria-labelledby="topics-list-title">
         <PanelHead
           id="topics-list-title"
-          icon="star"
-          title="Quiz Topics"
-          subtitle={`${formatNumber(topics.length)} topics, the ones turned off included.`}
+          title="Quiz topics"
+          subtitle={`${formatNumber(topics.length)} topics, including any turned off. Only a topic with no questions can be deleted.`}
         />
         {error && (
           <p className="error" role="alert">
@@ -222,7 +215,7 @@ function TopicLine({
       onEdit(
         topic,
         dominantColors(pixels),
-        "Picture replaced. The colours below came from it — save to use them.",
+        "Picture replaced. The colours below came from it. Save to use them.",
       );
       onReload();
     } catch (cause) {
@@ -250,15 +243,16 @@ function TopicLine({
     <li className="topic-row">
       {topic.art && <img src={topic.art} alt="" loading="lazy" />}
       <span className="name-text">
-        <strong>{topic.name}</strong>
+        <strong>
+          {topic.name}
+          {topic.off && <span className="status-pill status-open">Off</span>}
+        </strong>
         <span>
           <code>{topic.id}</code> · {row.countLabel}
         </span>
         {topic.tagline && <span>{topic.tagline}</span>}
       </span>
-      <span className="topic-flags">
-        {topic.off && <span className="status-pill status-open">Off</span>}
-      </span>
+
       <span className="user-actions">
         <button type="button" className="btn btn-small" onClick={() => onEdit(topic)}>
           Edit
@@ -277,11 +271,10 @@ function TopicLine({
           disabled={busy}
           onClick={() => file.current?.click()}
         >
-          <Icon name="upload" size={18} />
-          Picture
+          Change picture
         </button>
-        {row.canDelete ? (
-          confirming ? (
+        {row.canDelete &&
+          (confirming ? (
             <>
               <button
                 type="button"
@@ -303,25 +296,7 @@ function TopicLine({
             >
               Delete
             </button>
-          )
-        ) : (
-          <>
-            <button
-              type="button"
-              className="btn btn-small btn-danger"
-              disabled
-              aria-disabled="true"
-            >
-              Delete
-            </button>
-            <span
-              className="status-pill status-retired"
-              title="Delete is only for a topic with no questions."
-            >
-              {row.deleteNote}
-            </span>
-          </>
-        )}
+          ))}
       </span>
       {problem && (
         <p className="error small user-error" role="alert">

@@ -1,5 +1,5 @@
 import { QUIZ_VARIANTS } from "@whizard/game-core";
-import { STATS_RANGES, type AdminAnalytics, type StatsRange } from "@whizard/protocol";
+import { type AdminAnalytics, type StatsRange } from "@whizard/protocol";
 import { useCallback } from "react";
 import { fetchAdminAnalytics } from "../api";
 import { countryFlag, countryName, formatNumber, formatPercent } from "../format";
@@ -59,13 +59,7 @@ function secondsChange(value: number | null, previous: number | null): Change {
 }
 
 /** `/admin/analytics`: who visits, from where, and what they look at. */
-export function Analytics({
-  range,
-  onRange,
-}: {
-  range: StatsRange;
-  onRange: (range: StatsRange) => void;
-}) {
+export function Analytics({ range }: { range: StatsRange }) {
   const load = useCallback(() => fetchAdminAnalytics(range), [range]);
   const { data, error } = useRefreshing(load, REFRESH_MS);
 
@@ -84,40 +78,30 @@ export function Analytics({
       <KpiTiles
         tiles={[
           {
-            tone: "purple",
-            icon: "users",
             label: "Visitors",
             value: s ? formatNumber(s.totals.visitors) : "–",
             note: "different people",
           },
           {
-            tone: "blue",
-            icon: "userPlus",
-            label: "New Visitors",
+            label: "New visitors",
             value: data ? formatNumber(data.newVisitors.value) : "–",
             ...(data && { change: countChange(data.newVisitors.value, data.newVisitors.previous) }),
             note,
           },
           {
-            tone: "orange",
-            icon: "door",
             label: "Visits",
             value: data ? formatNumber(data.visits.value) : "–",
             ...(data && { change: countChange(data.visits.value, data.visits.previous) }),
             note,
           },
           {
-            tone: "pink",
-            icon: "layers",
-            label: "Page Views",
+            label: "Page views",
             value: data ? formatNumber(data.pageViews.value) : "–",
             ...(data && { change: countChange(data.pageViews.value, data.pageViews.previous) }),
             note,
           },
           {
-            tone: "green",
-            icon: "clock",
-            label: "Avg. Visit",
+            label: "Average visit",
             value: data ? duration(data.averageVisitSeconds.value) : "–",
             ...(data && {
               change: secondsChange(
@@ -130,21 +114,12 @@ export function Analytics({
         ]}
       />
 
-      <section className="panel admin-panel span-8 chart-panel" aria-labelledby="visitors-title">
+      <section className="admin-panel span-8 chart-panel" aria-labelledby="visitors-title">
         <PanelHead
           id="visitors-title"
-          icon="users"
-          title="Visitors Over Time"
+          title="Visitors over time"
           subtitle="Different people who visited each day"
-        >
-          <div className="range-switch admin-switch" role="group" aria-label="Chart range">
-            {STATS_RANGES.map((r) => (
-              <button key={r} aria-pressed={range === r} onClick={() => onRange(r)}>
-                {r}d
-              </button>
-            ))}
-          </div>
-        </PanelHead>
+        />
         <GamesChart
           days={(s?.days ?? []).map((d) => ({ day: d.day, count: d.visitors }))}
           unit={["visitor", "visitors"]}
@@ -155,48 +130,39 @@ export function Analytics({
       <NewAndReturning data={data} range={range} />
 
       <RankPanel
-        title="Top Pages"
-        icon="layers"
+        title="Top pages"
         entries={s?.pages.slice(0, TOP)}
         label={(id) => PAGE_LABELS[id] ?? capitalise(id)}
         empty="No page views yet."
       />
       <RankPanel
-        title="Where New Visitors Came From"
-        icon="link2"
+        title="Where new visitors came from"
         entries={s?.sources.slice(0, TOP)}
         label={sourceLabel}
         empty="No new visitors yet."
-        tone="blue"
       />
       <Shares
-        title="New Visitors by Country"
-        icon="globe"
+        title="New visitors by country"
         entries={s?.countries}
         label={(code) => `${countryFlag(code) || "🌍"} ${countryName(code)}`}
         empty="No new visitors yet."
       />
 
       <Shares
-        title="New Visitors’ Devices"
-        icon="phone"
+        title="New visitors’ devices"
         entries={s?.devices}
         label={(id) => DEVICE_LABELS[id] ?? capitalise(id)}
         empty="No new visitors yet."
       />
       <RankPanel
-        title="Topics Started"
-        icon="help"
+        title="Topics started"
         entries={s?.topics.slice(0, TOP)}
         label={topicName}
         art={(id) => topicStyle(id).art}
         empty="No quiz games yet."
-        tone="blue"
-        leaderTone="gold"
       />
       <Shares
-        title="Game Modes"
-        icon="games"
+        title="Game modes"
         entries={s?.modes}
         label={(id) => QUIZ_VARIANTS.find((v) => v.id === id)?.name ?? capitalise(id)}
         empty="No quiz games yet."
@@ -211,11 +177,11 @@ function NewAndReturning({ data, range }: { data: AdminAnalytics | null; range: 
   const newOnes = Math.max(0, visitors - returning);
   const perVisitor = data && visitors > 0 ? data.visits.value / visitors : null;
   return (
-    <section className="panel admin-panel span-4" aria-labelledby="returning-title">
-      <PanelHead id="returning-title" icon="repeat" title="New and Returning" />
+    <section className="admin-panel span-4" aria-labelledby="returning-title">
+      <PanelHead id="returning-title" title="New and returning" />
       <div className="room-stats two">
-        <StatBox label="First Visit" value={data ? formatNumber(newOnes) : "–"} />
-        <StatBox label="Came Back" value={data ? formatNumber(returning) : "–"} />
+        <StatBox label="First visit" value={data ? formatNumber(newOnes) : "–"} />
+        <StatBox label="Came back" value={data ? formatNumber(returning) : "–"} />
       </div>
       <ul className="share-list plain">
         <li>
@@ -228,7 +194,7 @@ function NewAndReturning({ data, range }: { data: AdminAnalytics | null; range: 
       </ul>
       <div className="room-stats two">
         <StatBox
-          label="Visits per Visitor"
+          label="Visits per visitor"
           value={perVisitor === null ? "–" : perVisitor.toFixed(1)}
         />
         <StatBox
@@ -250,21 +216,19 @@ function NewAndReturning({ data, range }: { data: AdminAnalytics | null; range: 
 /** A breakdown as shares of its whole total, e.g. phones 70%, computers 30%; the top five. */
 function Shares({
   title,
-  icon,
   entries,
   label,
   empty,
 }: {
   title: string;
-  icon: Parameters<typeof PanelHead>[0]["icon"];
   entries: { name: string; count: number }[] | undefined;
   label: (name: string) => string;
   empty: string;
 }) {
   const total = (entries ?? []).reduce((sum, e) => sum + e.count, 0);
   return (
-    <section className="panel admin-panel span-4" aria-label={title}>
-      <PanelHead icon={icon} title={title} />
+    <section className="admin-panel span-4" aria-label={title}>
+      <PanelHead title={title} />
       {entries && total === 0 ? (
         <p className="admin-empty">{empty}</p>
       ) : (

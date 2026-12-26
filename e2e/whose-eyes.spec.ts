@@ -210,7 +210,7 @@ test("an admin adds a famous person from a photo, and takes them out again", asy
   });
 
   await page.goto("/admin/whose-eyes");
-  await expect(page.getByRole("heading", { name: "Add A Famous Person" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Add a person" })).toBeVisible();
   // Starter people are listed but can't be removed here.
   await expect(page.locator(".eyes-admin-row .status-pill").first()).toHaveText("Starter");
 
@@ -309,7 +309,7 @@ test("an admin adds a famous person from a photo, and takes them out again", asy
   await page.getByLabel("Name", { exact: true }).fill(name);
   await page.getByRole("button", { name: "Add person" }).click();
   await expect(page.getByRole("status")).toContainText(`${name} was already in`);
-  await expect(page.getByRole("heading", { name: `Add A Photo Of ${name}` })).toBeVisible();
+  await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
   await expect(row).toContainText("2 photos");
   await expect(page.locator(".eyes-admin-row", { hasText: name })).toHaveCount(1);
 
@@ -329,7 +329,7 @@ test("an admin adds a famous person from a photo, and takes them out again", asy
   // More photos of someone already in: press their name, add a photo, and it's counted.
   const osimhen = page.locator(".eyes-admin-row", { hasText: "Victor Osimhen" });
   await osimhen.getByRole("button", { name: "Add photos of Victor Osimhen" }).click();
-  await expect(page.getByRole("heading", { name: "Add A Photo Of Victor Osimhen" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Victor Osimhen", exact: true })).toBeVisible();
   // Only the photo to pick: no topic or names to fill in.
   await expect(page.getByRole("combobox", { name: "Category" })).toHaveCount(0);
   await expect(page.getByLabel("Name", { exact: true })).toHaveCount(0);
@@ -354,5 +354,5 @@ test("an admin adds a famous person from a photo, and takes them out again", asy
   await expect(photos).toHaveCount(1);
   await expect(osimhen).toContainText("1 photo");
   await page.getByRole("button", { name: "New person" }).click();
-  await expect(page.getByRole("heading", { name: "Add A Famous Person" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Add a person" })).toBeVisible();
 });

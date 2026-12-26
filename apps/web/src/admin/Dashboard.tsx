@@ -1,5 +1,4 @@
 import {
-  STATS_RANGES,
   type ActivityItem,
   type AdminOverview,
   type StatsEntry,
@@ -10,12 +9,12 @@ import { fetchAdminActivity, fetchAdminOverview } from "../api";
 import { CATALOG } from "../catalog";
 import { countryFlag, countryName, formatNumber, formatPercent, timeAgo } from "../format";
 import { topicName, topicStyle } from "../topics";
-import { Icon, type IconName } from "../ui/Icon";
 import { GamesChart } from "./GamesChart";
 import {
   amountChange,
   countChange,
   KpiTiles,
+  PanelHead,
   pointsChange,
   RankPanel,
   StatBox,
@@ -31,11 +30,9 @@ const gameName = (id: string) => CATALOG.find((g) => g.id === id)?.name ?? id;
 
 export function Dashboard({
   range,
-  onRange,
   onOpenReports,
 }: {
   range: StatsRange;
-  onRange: (range: StatsRange) => void;
   onOpenReports: (count: number) => void;
 }) {
   const load = useCallback(() => fetchAdminOverview(range), [range]);
@@ -57,45 +54,30 @@ export function Dashboard({
     <div className={data ? "admin-grid" : "admin-grid loading"}>
       <Kpis data={data} range={range} />
 
-      <section className="panel admin-panel span-8 chart-panel" aria-labelledby="chart-title">
-        <div className="admin-panel-head">
-          <span className="admin-panel-icon">
-            <Icon name="games" size={26} />
-          </span>
-          <div>
-            <h2 id="chart-title">Games Played Over Time</h2>
-            <p>Total completed games per day</p>
-          </div>
-          <div className="range-switch admin-switch" role="group" aria-label="Chart range">
-            {STATS_RANGES.map((r) => (
-              <button key={r} aria-pressed={range === r} onClick={() => onRange(r)}>
-                {r}d
-              </button>
-            ))}
-          </div>
-        </div>
+      <section className="admin-panel span-8 chart-panel" aria-labelledby="chart-title">
+        <PanelHead
+          id="chart-title"
+          title="Games played over time"
+          subtitle="Finished games, each day"
+        />
         <GamesChart days={data?.gamesPerDay ?? []} />
       </section>
 
       <LiveActivity />
 
       <RankPanel
-        title="Most Played Games"
-        icon="games"
+        title="Most played games"
         entries={data?.games}
         label={gameName}
         art={(id) => CATALOG.find((g) => g.id === id)?.art}
         empty="No games finished yet."
       />
       <RankPanel
-        title="Most Popular Topics"
-        icon="layers"
+        title="Most played topics"
         entries={data?.topics}
         label={topicName}
         art={(id) => topicStyle(id).art}
         empty="No quiz games finished yet."
-        leaderTone="gold"
-        tone="blue"
       />
       <PlayersPerRoom entries={data?.playersPerGame} />
 
@@ -112,45 +94,35 @@ function Kpis({ data, range }: { data: AdminOverview | null; range: StatsRange }
   const k = data?.kpis;
   const tiles: Omit<KpiTile, "note">[] = [
     {
-      tone: "purple",
-      icon: "games",
-      label: "Games Played",
+      label: "Games played",
       value: k ? formatNumber(k.gamesPlayed.value) : "–",
       change: k
         ? countChange(k.gamesPlayed.value, k.gamesPlayed.previous)
         : { text: "–", up: null },
     },
     {
-      tone: "blue",
-      icon: "users",
-      label: "Unique Players",
+      label: "Players",
       value: k ? formatNumber(k.uniquePlayers.value) : "–",
       change: k
         ? countChange(k.uniquePlayers.value, k.uniquePlayers.previous)
         : { text: "–", up: null },
     },
     {
-      tone: "orange",
-      icon: "door",
-      label: "Rooms Created",
+      label: "Rooms created",
       value: k ? formatNumber(k.roomsCreated.value) : "–",
       change: k
         ? countChange(k.roomsCreated.value, k.roomsCreated.previous)
         : { text: "–", up: null },
     },
     {
-      tone: "pink",
-      icon: "checkCircle",
-      label: "Completion Rate",
+      label: "Games finished",
       value: k?.completionRate.value != null ? formatPercent(k.completionRate.value, 1) : "–",
       change: k
         ? pointsChange(k.completionRate.value, k.completionRate.previous)
         : { text: "–", up: null },
     },
     {
-      tone: "green",
-      icon: "users",
-      label: "Avg. Players / Room",
+      label: "Players per room",
       value: k?.avgPlayersPerRoom.value != null ? k.avgPlayersPerRoom.value.toFixed(1) : "–",
       change: k
         ? amountChange(k.avgPlayersPerRoom.value, k.avgPlayersPerRoom.previous)
@@ -164,24 +136,18 @@ function Kpis({ data, range }: { data: AdminOverview | null; range: StatsRange }
 
 const ACTIVITY: Record<
   ActivityItem["kind"],
-  { title: string; icon: IconName; tone: string; detail: (d: ActivityItem["detail"]) => string }
+  { title: string; detail: (d: ActivityItem["detail"]) => string }
 > = {
   room_created: {
     title: "New room created",
-    icon: "games",
-    tone: "purple",
     detail: (d) => (d.topic ? `${topicName(String(d.topic))} Quiz` : gameName(String(d.game))),
   },
   player_joined: {
     title: "Player joined",
-    icon: "user",
-    tone: "blue",
     detail: (d) => `Room ${String(d.room ?? "")}`,
   },
   game_finished: {
     title: "Game completed",
-    icon: "trophy",
-    tone: "gold",
     detail: (d) => {
       const players = Number(d.players ?? 0);
       const name = d.topic ? topicName(String(d.topic)) : gameName(String(d.game ?? "quiz"));
@@ -190,8 +156,6 @@ const ACTIVITY: Record<
   },
   account_created: {
     title: "New user signed up",
-    icon: "userPlus",
-    tone: "green",
     detail: (d) => (d.country ? `from ${countryName(String(d.country))}` : "New account"),
   },
 };
@@ -202,14 +166,12 @@ function LiveActivity() {
   const items = data ?? [];
   const shown = all ? items : items.slice(0, 5);
   return (
-    <section className="panel admin-panel span-4 activity-panel" aria-labelledby="activity-title">
+    <section className="admin-panel span-4 activity-panel" aria-labelledby="activity-title">
       <div className="admin-panel-head">
-        <span className="live-dot" aria-hidden="true" />
-        <h2 id="activity-title">Live Activity</h2>
+        <h2 id="activity-title">Live activity</h2>
         {items.length > 5 && (
-          <button className="admin-more" onClick={() => setAll(!all)}>
+          <button className="btn-link" onClick={() => setAll(!all)}>
             {all ? "Show less" : "View all"}
-            <Icon name="arrowRight" size={16} />
           </button>
         )}
       </div>
@@ -221,9 +183,6 @@ function LiveActivity() {
             const look = ACTIVITY[item.kind];
             return (
               <li key={`${item.at}-${i}`}>
-                <span className={`activity-icon tone-${look.tone}`} aria-hidden="true">
-                  <Icon name={look.icon} size={22} />
-                </span>
                 <span className="activity-text">
                   <strong>{look.title}</strong>
                   <span>{look.detail(item.detail)}</span>
@@ -250,20 +209,14 @@ const SIZE_LABELS: Record<string, string> = {
 function PlayersPerRoom({ entries }: { entries: StatsEntry[] | undefined }) {
   const total = (entries ?? []).reduce((sum, e) => sum + e.count, 0);
   return (
-    <section className="panel admin-panel span-4" aria-labelledby="size-title">
-      <div className="admin-panel-head">
-        <span className="admin-panel-icon">
-          <Icon name="users" size={26} />
-        </span>
-        <h2 id="size-title">Players per Room</h2>
-      </div>
+    <section className="admin-panel span-4" aria-labelledby="size-title">
+      <PanelHead id="size-title" title="Room sizes" />
       {entries && total === 0 ? (
         <p className="admin-empty">No games with friends yet.</p>
       ) : (
-        <ul className="share-list">
+        <ul className="share-list plain">
           {(entries ?? []).map((e) => (
             <li key={e.name}>
-              <Icon name="users" size={22} />
               <span className="share-name">{SIZE_LABELS[e.name] ?? e.name}</span>
               <Bar share={total ? e.count / total : 0} />
               <span className="share-value">{total ? formatPercent(e.count / total) : "–"}</span>
@@ -285,27 +238,20 @@ function Retention({ data, range }: { data: AdminOverview | null; range: StatsRa
     ["Day 30", r?.day30],
   ];
   return (
-    <section className="panel admin-panel span-4" aria-labelledby="retention-title">
-      <div className="admin-panel-head">
-        <span className="admin-panel-icon">
-          <Icon name="repeat" size={26} />
-        </span>
-        <h2 id="retention-title">Player Retention</h2>
-        <span
-          className="admin-info"
-          title={`New players first played in the last ${range} days; returning players had played on an earlier day. Day 1, 7 and 30: of the new players, how many came back within that many days.`}
-        >
-          <Icon name="info" size={18} />
-        </span>
-      </div>
+    <section className="admin-panel span-4" aria-labelledby="retention-title">
+      <PanelHead
+        id="retention-title"
+        title="Coming back"
+        subtitle={`Players whose first game was in the last ${range} days, and how many came back within 1, 7 and 30 days.`}
+      />
       <div className="retention">
         <StatBox
-          label="New Players"
+          label="New players"
           value={r ? formatNumber(r.newPlayers.value) : "–"}
           change={r ? countChange(r.newPlayers.value, r.newPlayers.previous) : undefined}
         />
         <StatBox
-          label="Returning Players"
+          label="Returning players"
           value={r ? formatNumber(r.returningPlayers.value) : "–"}
           change={
             r ? countChange(r.returningPlayers.value, r.returningPlayers.previous) : undefined
@@ -330,13 +276,8 @@ function Retention({ data, range }: { data: AdminOverview | null; range: StatsRa
 function Countries({ entries }: { entries: StatsEntry[] | undefined }) {
   const total = (entries ?? []).reduce((sum, e) => sum + e.count, 0);
   return (
-    <section className="panel admin-panel span-4" aria-labelledby="countries-title">
-      <div className="admin-panel-head">
-        <span className="admin-panel-icon">
-          <Icon name="globe" size={26} />
-        </span>
-        <h2 id="countries-title">Where Players Came From</h2>
-      </div>
+    <section className="admin-panel span-4" aria-labelledby="countries-title">
+      <PanelHead id="countries-title" title="Where players came from" />
       {entries && total === 0 ? (
         <p className="admin-empty">No new visitors in this period.</p>
       ) : (
@@ -362,31 +303,20 @@ function RoomBehaviour({ data }: { data: AdminOverview | null }) {
   const pct = (v: number | null | undefined, digits = 0): ReactNode =>
     v == null ? "–" : formatPercent(v, digits);
   return (
-    <section className="panel admin-panel span-4" aria-labelledby="rooms-title">
-      <div className="admin-panel-head">
-        <span className="admin-panel-icon tone-gold">
-          <Icon name="users" size={26} />
-        </span>
-        <h2 id="rooms-title">Room Behaviour</h2>
-      </div>
+    <section className="admin-panel span-4" aria-labelledby="rooms-title">
+      <PanelHead id="rooms-title" title="Rooms" />
       <div className="room-stats">
         <StatBox
-          label="Avg. Invites per Room"
+          label="Invites per room"
           value={r?.invitesPerRoom == null ? "–" : r.invitesPerRoom.toFixed(1)}
         />
-        <StatBox label="Join Rate" value={String(pct(r?.joinRate))} />
-        <StatBox label="Rematch Rate" value={String(pct(r?.rematchRate, 1))} />
+        <StatBox label="Join rate" value={String(pct(r?.joinRate))} />
+        <StatBox label="Rematch rate" value={String(pct(r?.rematchRate, 1))} />
       </div>
-      <div className="solo-rooms">
-        <span className="activity-icon tone-blue" aria-hidden="true">
-          <Icon name="link2" size={22} />
-        </span>
-        <span className="activity-text">
-          <strong>Rooms with no other players</strong>
-          <span>These rooms were not joined by anyone else.</span>
-        </span>
-        <span className="solo-value">{pct(r?.soloRate)}</span>
-      </div>
+      <p className="solo-rooms">
+        <span>Nobody else joined</span>
+        <strong>{pct(r?.soloRate)}</strong>
+      </p>
     </section>
   );
 }

@@ -58,7 +58,7 @@ export function QuestionLine({ q, note }: { q: AdminQuestion; note?: string }) {
           )}
         </span>
         <span className="question-line-share">
-          <Bar share={share ?? 0} tone={share !== null && share < 0.4 ? "pink" : undefined} />
+          <Bar share={share ?? 0} />
           <span>{share === null ? "–" : formatPercent(share)} right</span>
         </span>
       </a>

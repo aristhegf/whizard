@@ -22,21 +22,21 @@ const joined = (at: number) =>
   new Date(at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
 const durationName = (months: number) =>
-  months === 0 ? "Lifetime (No end)" : months === 1 ? "1 month" : `${months} months`;
+  months === 0 ? "No end date" : months === 1 ? "1 month" : `${months} months`;
 
 const proDate = (at: number | null | undefined) =>
   at
     ? new Date(at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
-    : "Lifetime";
+    : "no end";
 
 const proPillText = (isPro?: boolean, proUntil?: number | null) => {
   if (!isPro) return "Free";
-  if (!proUntil) return "👑 Lifetime";
+  if (!proUntil) return "Pro, no end";
   const dateStr = new Date(proUntil).toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
   });
-  return `👑 Pro · ${dateStr}`;
+  return `Pro until ${dateStr}`;
 };
 
 /** `/admin/users`: accounts, with suspend and delete for abusive ones. */
@@ -84,29 +84,21 @@ export function Users() {
       <KpiTiles
         tiles={[
           {
-            tone: "purple",
-            icon: "users",
             label: "Accounts",
             value: t ? formatNumber(t.accounts) : "–",
             note: "all time",
           },
           {
-            tone: "blue",
-            icon: "userPlus",
-            label: "New This Week",
+            label: "New this week",
             value: t ? formatNumber(t.newThisWeek) : "–",
             note: "last 7 days",
           },
           {
-            tone: "green",
-            icon: "games",
-            label: "Active This Week",
+            label: "Active this week",
             value: t ? formatNumber(t.activeThisWeek) : "–",
             note: "played in the last 7 days",
           },
           {
-            tone: "pink",
-            icon: "shield",
             label: "Suspended",
             value: t ? formatNumber(t.suspended) : "–",
             note: "can’t sign in",
@@ -114,9 +106,9 @@ export function Users() {
         ]}
       />
 
-      <section className="panel admin-panel span-12" aria-labelledby="users-title">
-        <PanelHead id="users-title" icon="users" title="Accounts">
-          <div className="range-switch admin-switch" role="group" aria-label="Sort by">
+      <section className="admin-panel span-12" aria-labelledby="users-title">
+        <PanelHead id="users-title" title="Accounts">
+          <div className="admin-switch" role="group" aria-label="Sort by">
             {USER_SORTS.map((s) => (
               <button
                 key={s}
@@ -155,6 +147,16 @@ export function Users() {
           </p>
         )}
 
+        {data && data.users.length > 0 && (
+          <div className="user-head" aria-hidden="true">
+            <span>Account</span>
+            <span>Joined</span>
+            <span>Games</span>
+            <span>Wins</span>
+            <span>Last played</span>
+            <span>Status</span>
+          </div>
+        )}
         <ul className="user-list">
           {(data?.users ?? []).map((u) => (
             <UserRow key={u.id} user={u} onChanged={() => setVersion((v) => v + 1)} />
@@ -221,7 +223,7 @@ function UserRow({ user, onChanged }: { user: AdminUser; onChanged: () => void }
 
   return (
     <li className={user.suspended ? "user-row suspended" : "user-row"}>
-      <Avatar id={user.avatar} name={user.username} size={44} />
+      <Avatar id={user.avatar} name={user.username} size={32} />
       <span className="user-name">
         <strong>{user.displayName}</strong>
         <span>@{user.username}</span>
@@ -262,8 +264,8 @@ function UserRow({ user, onChanged }: { user: AdminUser; onChanged: () => void }
             user.isPro
               ? user.proUntil
                 ? `Pro active until ${proDate(user.proUntil)}`
-                : "Lifetime Pro membership"
-              : "Free membership (manual question entry only)"
+                : "Pro with no end date"
+              : "No Pro"
           }
         >
           {proPillText(user.isPro, user.proUntil)}
@@ -273,7 +275,6 @@ function UserRow({ user, onChanged }: { user: AdminUser; onChanged: () => void }
         {proMode === "grant" ? (
           <div className="pro-action-inline">
             <select
-              className="pro-duration-select"
               value={proMonths}
               disabled={busy}
               onChange={(e) => setProMonths(Number(e.target.value))}
@@ -281,11 +282,7 @@ function UserRow({ user, onChanged }: { user: AdminUser; onChanged: () => void }
             >
               {PRO_DURATIONS.map((m) => (
                 <option key={m} value={m}>
-                  {user.isPro
-                    ? m === 0
-                      ? "Lifetime (No end)"
-                      : `+${durationName(m)}`
-                    : durationName(m)}
+                  {user.isPro ? (m === 0 ? "No end date" : `+${durationName(m)}`) : durationName(m)}
                 </option>
               ))}
             </select>
@@ -339,14 +336,14 @@ function UserRow({ user, onChanged }: { user: AdminUser; onChanged: () => void }
         ) : (
           <>
             <button
-              className={`btn btn-small ${user.isPro ? "btn-pro-manage" : "btn-pro-grant"}`}
+              className="btn btn-small"
               disabled={busy}
               onClick={() => {
                 setProMonths(1);
                 setProMode("grant");
               }}
             >
-              {user.isPro ? "👑 Manage Pro" : "👑 Give Pro"}
+              {user.isPro ? "Manage Pro" : "Give Pro"}
             </button>
             {user.admin ? null : (
               <>
