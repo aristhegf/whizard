@@ -6,6 +6,7 @@ import {
   type PointerEvent,
   type ReactNode,
 } from "react";
+import { prefersStill } from "../display";
 import { cssZoom } from "./common";
 
 /** How far down, or how fast, a drag has to go to close the sheet rather than spring back. */
@@ -44,7 +45,7 @@ export function BottomSheet({
 
   const close = () => {
     if (closing) return;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) onClose();
+    if (prefersStill()) onClose();
     else setClosing(true);
   };
 
