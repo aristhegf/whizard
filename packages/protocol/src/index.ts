@@ -80,6 +80,8 @@ export const roomSnapshotSchema = z.object({
     lateJoin: z.boolean(),
     isPublic: z.boolean().default(false),
   }),
+  /** The most the host can set `maxPlayers` to: what their plan covers. */
+  limit: z.number().int().default(20),
   /** Players who quit the current game and wait in the lobby for the next one. */
   sittingOut: z.array(z.string()),
   /** Queued games for Game Night Playlist mode. */
@@ -138,7 +140,8 @@ const clientMessageBody = z.discriminatedUnion("type", [
     type: z.literal("roomSettings"),
     settings: z
       .object({
-        maxPlayers: z.number().int().min(2).max(20),
+        // The room holds it to what its host's plan covers.
+        maxPlayers: z.number().int().min(2).max(1000),
         lateJoin: z.boolean(),
         isPublic: z.boolean(),
       })

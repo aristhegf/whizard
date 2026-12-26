@@ -1,6 +1,12 @@
 import { gameModule, type GameId } from "./games/registry";
 import { isRejection, type ContentRequest, type GameSummary } from "./games/types";
-import type { AccountIdentity, ConnectedIds, Player, RoomState } from "./room";
+import {
+  MAX_ROOM_PEOPLE,
+  type AccountIdentity,
+  type ConnectedIds,
+  type Player,
+  type RoomState,
+} from "./room";
 
 export type RoomPhase = "lobby" | "playing" | "finished";
 
@@ -72,6 +78,29 @@ function contentIds(content: unknown[]): string[] {
     const id = (item as { id?: unknown } | null)?.id;
     return typeof id === "string" ? [id] : [];
   });
+}
+
+/**
+ * How many people the game can take with these settings. Any more in the room watch it, or wait
+ * for the next one.
+ */
+export function mostPlayers({ id, settings }: GameConfig): number {
+  const module = gameModule(id);
+  return module.crowd?.(settings) ? MAX_ROOM_PEOPLE : module.maxPlayers;
+}
+
+/**
+ * Whose own screen changed between two states of the room, or null when it may be everybody's:
+ * a game started, ended or was put away, or it's one that everyone plays together.
+ */
+export function screensChanged(before: RoomState | null, after: RoomState): string[] | null {
+  const [was, now] = [before?.session, after.session];
+  if (!now) return was ? null : [];
+  if (!was || was.startedAt !== now.startedAt || was.finished !== now.finished) return null;
+  if (was.state === now.state) return [];
+  const module = gameModule(now.gameId);
+  const moved = module.crowd?.(after.game.settings) && module.movedOn;
+  return moved ? moved(was.state, now.state) : now.roster.map((r) => r.playerId);
 }
 
 export function defaultGameConfig(id: GameId = "quiz"): GameConfig {
@@ -154,7 +183,9 @@ export function startGame(
   if (phaseOf(state) === "playing") return fail("game_in_progress");
 
   const module = gameModule(state.game.id);
-  const playing = state.players.filter((p) => connected.has(p.id)).slice(0, module.maxPlayers);
+  const playing = state.players
+    .filter((p) => connected.has(p.id))
+    .slice(0, mostPlayers(state.game));
   const players = playing.map((p) => ({ id: p.id, nickname: p.nickname }));
   if (players.length < module.minPlayers) return fail("not_enough_players");
   const needed = module.playersNeeded?.(state.game.settings);
@@ -239,7 +270,7 @@ export function gamePlayerJoined(state: RoomState, player: Player, now: number):
   const session = state.session!;
   const module = gameModule(session.gameId);
   const roster = session.roster ?? [];
-  if (roster.length >= module.maxPlayers || roster.some((r) => r.playerId === player.id)) {
+  if (roster.length >= mostPlayers(state.game) || roster.some((r) => r.playerId === player.id)) {
     return state;
   }
   const gameState = module.onPlayerJoined(

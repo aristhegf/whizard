@@ -23,14 +23,16 @@ export async function loadSeen(
 ): Promise<Map<string, QuestionSeen>> {
   const seen = new Map<string, QuestionSeen>();
   if (viewers.length === 0) return seen;
+  // D1 takes 100 bound values. In a bigger room, what the first 90 have seen is a fair sample.
+  const asked = viewers.slice(0, 90);
   try {
     const { results } = await env.DB.prepare(
       `SELECT question_id, COUNT(*) AS players, MAX(seen_at) AS last_seen_at
          FROM seen_questions
-        WHERE (category = ? OR category LIKE ? || ':%') AND viewer IN (${viewers.map(() => "?").join(", ")})
+        WHERE (category = ? OR category LIKE ? || ':%') AND viewer IN (${asked.map(() => "?").join(", ")})
         GROUP BY question_id`,
     )
-      .bind(category, category, ...viewers)
+      .bind(category, category, ...asked)
       .all<{ question_id: string; players: number; last_seen_at: number }>();
     for (const row of results) {
       seen.set(row.question_id, { players: row.players, lastSeenAt: row.last_seen_at });

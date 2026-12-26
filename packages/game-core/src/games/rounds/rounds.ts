@@ -14,6 +14,7 @@ import type { QuizStanding } from "../quiz/quiz";
 import { creditedElapsed } from "../quiz/scoring";
 import {
   isRejection,
+  playersMoved,
   type ContentRequest,
   type GameModule,
   type GamePlayer,
@@ -641,6 +642,8 @@ export function roundsGame<
 
   return {
     ...speed,
+    crowd: (settings) => settings.mode !== "elimination",
+    movedOn: (before, after) => playersMoved(before, after),
     playersNeeded: (settings) =>
       settings.mode === "elimination"
         ? {

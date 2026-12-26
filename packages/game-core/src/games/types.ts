@@ -89,6 +89,16 @@ export interface GameModule<Settings, Content, State, Action, View> {
   name: string;
   minPlayers: number;
   maxPlayers: number;
+  /**
+   * For games where everyone plays at their own pace, so a hall full of people can play at once:
+   * whether these settings are such a game. Others stop at `maxPlayers`.
+   */
+  crowd?(settings: Settings): boolean;
+  /**
+   * With `crowd`: whose own screen changed between two states, so a big room can tell them at
+   * once and everyone else a moment later. Null when it's everybody.
+   */
+  movedOn?(before: State, after: State): string[] | null;
   /** A higher minimum for some settings, such as a mode that needs a crowd, and why. */
   playersNeeded?(settings: Settings): { min: number; message: string } | null;
   settingsSchema: z.ZodType<Settings>;
@@ -121,6 +131,16 @@ export interface GameModule<Settings, Content, State, Action, View> {
   summarize(state: State): GameSummary;
   /** Everything this player may see. Must never include hidden information. */
   viewFor(state: State, playerId: string): View;
+}
+
+/** `movedOn` for games whose state lists each player's own progress, replaced when it changes. */
+export function playersMoved(
+  before: { players: readonly { id: string }[]; finishedAt: number | null },
+  after: { players: readonly { id: string }[]; finishedAt: number | null },
+): string[] | null {
+  if (before.finishedAt !== after.finishedAt) return null;
+  const was = new Map(before.players.map((p) => [p.id, p]));
+  return after.players.filter((p) => was.get(p.id) !== p).map((p) => p.id);
 }
 
 export function isRejection(value: unknown): value is Rejection {

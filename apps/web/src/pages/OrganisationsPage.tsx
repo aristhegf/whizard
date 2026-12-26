@@ -1,8 +1,9 @@
-import { MAX_PLAYERS } from "@whizard/game-core";
+import { MAX_PLAYERS, MAX_ROOM_PEOPLE } from "@whizard/game-core";
 import { FREE_PEOPLE, PEOPLE_STEP } from "@whizard/protocol";
 import { linkTo } from "../router";
 import { TopLayout } from "../ui/Chrome";
 import { Icon } from "../ui/Icon";
+import { BIG_ROOM_GAMES } from "../bigRooms";
 import { TALK_TO_US } from "./talkToUs";
 
 const TEST_STEPS = [
@@ -23,7 +24,11 @@ const PLANS: { what: string; free: string; pro: string }[] = [
     free: `Up to ${FREE_PEOPLE}`,
     pro: `${PEOPLE_STEP}, or more in steps of ${PEOPLE_STEP}`,
   },
-  { what: "People in a live room", free: `Up to ${MAX_PLAYERS}`, pro: `Up to ${MAX_PLAYERS}` },
+  {
+    what: "People in a live room",
+    free: `Up to ${MAX_PLAYERS}`,
+    pro: `${PEOPLE_STEP}, or more in steps of ${PEOPLE_STEP} up to ${MAX_ROOM_PEOPLE}`,
+  },
   { what: "Questions", free: "Ours", pro: "Ours and your own" },
   { what: "Scores", free: "On screen", pro: "On screen and as a spreadsheet" },
   { what: "Each person’s answers", free: "No", pro: "Yes" },
@@ -91,6 +96,9 @@ export function OrganisationsPage() {
             ))}
           </tbody>
         </table>
+        <p className="study-note">
+          {BIG_ROOM_GAMES} Other games take up to {MAX_PLAYERS} at a time.
+        </p>
         <div className="s-actions">
           <a className="s-btn accent" {...linkTo("/pricing")}>
             See prices

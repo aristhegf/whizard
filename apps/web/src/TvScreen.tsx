@@ -227,7 +227,7 @@ function TvLobby({ room }: { room: RoomSnapshot }) {
               : `${room.players.length} ${room.players.length === 1 ? "player" : "players"} in`}
           </h2>
           <ul className={room.players.length > 12 ? "is-packed" : undefined}>
-            {room.players.map((p) => (
+            {room.players.slice(0, TV_FACES).map((p) => (
               <li key={p.id} className={p.connected ? undefined : "is-away"}>
                 <Avatar id={p.avatar} name={p.nickname} size={160} />
                 <span>{p.nickname}</span>
@@ -541,7 +541,9 @@ function TvBoard({
   const away = new Set(room.players.filter((p) => !p.connected).map((p) => p.id));
   const locked = new Set(answered);
   const raced = isRaced(standings);
-  const count = standings.length;
+  const shown = standings.slice(0, short ? TV_ROWS_SHORT : TV_ROWS);
+  const hidden = standings.length - shown.length;
+  const count = shown.length;
   const columns = cards
     ? cardColumns(count)
     : short
@@ -554,44 +556,52 @@ function TvBoard({
         ? 2
         : 1;
   return (
-    <ol
-      className={
-        cards
-          ? `tv-board is-cards${count > 10 ? " is-packed" : count > 4 ? " is-double" : ""}`
-          : `tv-board${columns > 1 ? " is-split" : ""}${columns > 2 ? " is-tight" : ""}`
-      }
-      style={{ "--rows": Math.ceil(count / columns), "--columns": columns } as CSSProperties}
-    >
-      {standings.map((s) => {
-        const gone = isGone(s);
-        const note = [STATUS[s.status] ?? (away.has(s.playerId) ? "Reconnecting" : null), s.note]
-          .filter(Boolean)
-          .join(" · ");
-        return (
-          <motion.li
-            key={s.playerId}
-            layout={still ? false : "position"}
-            transition={SPRING_LAYOUT}
-            className={`tv-row${s.rank === 1 && raced && !gone ? " is-first" : ""}${gone ? " is-gone" : ""}`}
-          >
-            <span className="tv-rank">{s.rank}</span>
-            <Avatar id={avatarOf(s.playerId)} name={s.nickname} size={96} />
-            <span className="tv-who">
-              <b>{s.nickname}</b>
-              {note && <small>{note}</small>}
-            </span>
-            <Moved by={moves.get(s.playerId) ?? 0} />
-            {locked.has(s.playerId) && <Answered />}
-            <span className="tv-value">
-              <b>{s.value}</b>
-              <small>{s.unit}</small>
-            </span>
-          </motion.li>
-        );
-      })}
-    </ol>
+    <>
+      <ol
+        className={
+          cards
+            ? `tv-board is-cards${count > 10 ? " is-packed" : count > 4 ? " is-double" : ""}`
+            : `tv-board${columns > 1 ? " is-split" : ""}${columns > 2 ? " is-tight" : ""}`
+        }
+        style={{ "--rows": Math.ceil(count / columns), "--columns": columns } as CSSProperties}
+      >
+        {shown.map((s) => {
+          const gone = isGone(s);
+          const note = [STATUS[s.status] ?? (away.has(s.playerId) ? "Reconnecting" : null), s.note]
+            .filter(Boolean)
+            .join(" · ");
+          return (
+            <motion.li
+              key={s.playerId}
+              layout={still ? false : "position"}
+              transition={SPRING_LAYOUT}
+              className={`tv-row${s.rank === 1 && raced && !gone ? " is-first" : ""}${gone ? " is-gone" : ""}`}
+            >
+              <span className="tv-rank">{s.rank}</span>
+              <Avatar id={avatarOf(s.playerId)} name={s.nickname} size={96} />
+              <span className="tv-who">
+                <b>{s.nickname}</b>
+                {note && <small>{note}</small>}
+              </span>
+              <Moved by={moves.get(s.playerId) ?? 0} />
+              {locked.has(s.playerId) && <Answered />}
+              <span className="tv-value">
+                <b>{s.value}</b>
+                <small>{s.unit}</small>
+              </span>
+            </motion.li>
+          );
+        })}
+      </ol>
+      {hidden > 0 && <p className="tv-more">and {hidden} more</p>}
+    </>
   );
 }
+
+/** What fits on a television and can be read from the back of the hall. */
+const TV_FACES = 18;
+const TV_ROWS = 20;
+const TV_ROWS_SHORT = 17;
 
 const PODIUM_SHOWN_MS = 12_000;
 

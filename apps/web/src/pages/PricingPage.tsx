@@ -1,4 +1,4 @@
-import { MAX_PLAYERS } from "@whizard/game-core";
+import { MAX_PLAYERS, MAX_ROOM_PEOPLE } from "@whizard/game-core";
 import {
   FREE_PEOPLE,
   MAX_PEOPLE,
@@ -14,6 +14,7 @@ import { api, useAccount } from "../account";
 import { linkTo, navigate } from "../router";
 import { TopLayout } from "../ui/Chrome";
 import { Icon } from "../ui/Icon";
+import { BIG_ROOM_GAMES } from "../bigRooms";
 import { TALK_TO_US } from "./talkToUs";
 
 const money = (amount: number, currency: PlanCurrency) =>
@@ -29,6 +30,7 @@ const FREE_FEATURES = [
 
 const proFeatures = (people: number) => [
   "Everything in Free",
+  `Live rooms of up to ${Math.min(people, MAX_ROOM_PEOPLE)} people`,
   `Tests by link for up to ${people} people`,
   "Your own questions, typed in or from Word, CSV and text files",
   "Everyone’s test scores as a spreadsheet",
@@ -47,6 +49,10 @@ const FAQ: { q: string; a: string }[] = [
   {
     q: "Do I need an account for Pro?",
     a: "Yes. Pro belongs to your account, so sign in first. Playing never needs one.",
+  },
+  {
+    q: "Which games work in a big room?",
+    a: `${BIG_ROOM_GAMES} Other games take up to ${MAX_PLAYERS}, and everyone else in the room watches. The biggest live room is ${MAX_ROOM_PEOPLE} people; a test can take more.`,
   },
   {
     q: "What if my group grows?",
@@ -124,7 +130,7 @@ export function PricingPage() {
             <h1 id="pricing-title" className="display pricing-title">
               Playing is free
             </h1>
-            <p className="pricing-lead">Go Pro for your own questions and bigger tests.</p>
+            <p className="pricing-lead">Go Pro for your own questions and bigger groups.</p>
           </div>
           <div className="currency-toggle" role="group" aria-label="Select currency">
             <button
@@ -165,7 +171,7 @@ export function PricingPage() {
               <span>a month</span>
             </p>
             <label className="plan-people">
-              <span>People in a test</span>
+              <span>People</span>
               <select value={people} onChange={(event) => setPicked(Number(event.target.value))}>
                 {PEOPLE_SIZES.map((size) => (
                   <option key={size} value={size}>

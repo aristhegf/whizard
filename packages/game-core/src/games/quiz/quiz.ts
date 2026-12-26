@@ -2,7 +2,7 @@ import { z } from "zod";
 import { seededRng } from "../../random";
 import { knockoutLevelPlan } from "../knockout/knockout";
 import { levelPlan } from "../levels";
-import type { GameModule, GamePlayer, Rejection } from "../types";
+import { playersMoved, type GameModule, type GamePlayer, type Rejection } from "../types";
 import {
   EARLY_TOLERANCE_MS,
   itemResults,
@@ -338,6 +338,9 @@ export const quizGame: GameModule<
   settingsSchema: quizSettingsSchema,
   defaultSettings: DEFAULT_QUIZ_SETTINGS,
   actionSchema: quizActionSchema,
+
+  crowd: (settings) => settings.variant !== "elimination",
+  movedOn: (before, after) => playersMoved(before, after),
 
   playersNeeded: (settings) =>
     settings.variant === "elimination"

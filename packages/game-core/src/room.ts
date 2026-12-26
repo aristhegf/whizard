@@ -14,7 +14,10 @@ import {
   type RoomPhase,
 } from "./session";
 
+/** People in a room, unless whoever hosts it has Pro for more. */
 export const MAX_PLAYERS = 20;
+/** The biggest room there is, whatever the host's plan: the largest size that has been tested. */
+export const MAX_ROOM_PEOPLE = 200;
 export const MIN_ROOM_CAPACITY = 2;
 /** How long a disconnected host keeps the role, so a locked phone doesn't hand it over. */
 export const HOST_GRACE_MS = 120_000;
@@ -127,6 +130,8 @@ export interface RoomState {
   session: GameSession | null;
   /** Missing from rooms saved before room settings existed. */
   settings?: RoomSettings;
+  /** How many people the host's plan allows here. Missing: `MAX_PLAYERS`. */
+  limit?: number;
   /** IDs of content (such as questions) this room has used, newest first, so games don't repeat. */
   recentContent?: string[];
   /** Queued games for Game Night Playlist mode. */
@@ -175,6 +180,8 @@ export interface RoomSnapshot {
   phase: RoomPhase;
   game: GameConfig;
   settings: RoomSettings;
+  /** The most the host can set `maxPlayers` to. */
+  limit: number;
   /** Players who quit the current game and are waiting in the lobby for the next one. */
   sittingOut: string[];
   playlist: string[];
@@ -220,6 +227,30 @@ export function roomSettings(state: RoomState): RoomSettings {
   return { ...DEFAULT_ROOM_SETTINGS, ...state.settings };
 }
 
+/** How many people this room may hold. */
+export const roomLimit = (state: RoomState): number => state.limit ?? MAX_PLAYERS;
+
+/** How many people can be in it right now: what the host chose, within the limit. */
+export const roomCapacity = (state: RoomState): number =>
+  Math.min(roomSettings(state).maxPlayers, roomLimit(state));
+
+/**
+ * Makes room for as many people as the host's plan covers. It only ever goes up, so a room
+ * doesn't shrink under the people in it when someone else hosts. A room still set to its old
+ * limit opens up to the new one.
+ */
+export function raiseLimit(state: RoomState, people: number): RoomState {
+  const before = roomLimit(state);
+  const limit = Math.min(people, MAX_ROOM_PEOPLE);
+  if (limit <= before) return state;
+  const settings = roomSettings(state);
+  return {
+    ...state,
+    limit,
+    settings: settings.maxPlayers === before ? { ...settings, maxPlayers: limit } : settings,
+  };
+}
+
 export type RoomSettingsError = "not_host" | "bad_settings";
 
 /** The host changes who can join. Doesn't remove anyone already in the room. */
@@ -233,7 +264,7 @@ export function configureRoom(
   if (
     !Number.isInteger(next.maxPlayers) ||
     next.maxPlayers < MIN_ROOM_CAPACITY ||
-    next.maxPlayers > MAX_PLAYERS
+    next.maxPlayers > roomLimit(state)
   ) {
     return { ok: false, error: "bad_settings" };
   }
@@ -321,7 +352,7 @@ export function joinRoom(
   if (!nickname) return { ok: false, error: "nickname_invalid" };
   // Checked before the room being full: an offline player's place may be this person's own.
   if (taken(nickname)) return { ok: false, error: "nickname_taken" };
-  if (state.players.length >= Math.min(roomSettings(state).maxPlayers, MAX_PLAYERS)) {
+  if (state.players.length >= roomCapacity(state)) {
     return { ok: false, error: "room_full" };
   }
 
@@ -758,6 +789,7 @@ export function toSnapshot(state: RoomState, connected: ConnectedIds): RoomSnaps
     phase: phaseOf(state),
     game: state.game,
     settings: roomSettings(state),
+    limit: roomLimit(state),
     sittingOut: sittingOut(state),
     playlist: state.playlist ?? [],
     nightScores,

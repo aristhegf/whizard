@@ -250,11 +250,15 @@ export async function recordPlayerDays(env: Env, viewers: string[], now = Date.n
   if (viewers.length === 0) return;
   const day = dayOf(now);
   try {
-    await env.DB.prepare(
-      `INSERT OR IGNORE INTO player_days (viewer, day) VALUES ${viewers.map(() => "(?, ?)").join(", ")}`,
-    )
-      .bind(...viewers.flatMap((viewer) => [viewer, day]))
-      .run();
+    // One statement each: a full room is more than D1's limit of 100 bound values.
+    await env.DB.batch(
+      viewers.map((viewer) =>
+        env.DB.prepare("INSERT OR IGNORE INTO player_days (viewer, day) VALUES (?, ?)").bind(
+          viewer,
+          day,
+        ),
+      ),
+    );
   } catch (error) {
     console.error("Couldn’t record players", error);
   }

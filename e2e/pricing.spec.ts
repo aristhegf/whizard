@@ -26,7 +26,7 @@ test("the pricing page shows the two plans and answers questions", async ({ page
 
   // Every 50 people more cost one more monthly price.
   await page.getByRole("button", { name: "₦ NGN" }).click();
-  await page.getByLabel("People in a test").selectOption("150");
+  await page.getByLabel(/^People/).selectOption("150");
   await expect(page.getByText("₦15,000", { exact: true })).toBeVisible();
 
   // Going Pro asks a guest to sign in first.

@@ -5,6 +5,7 @@ import {
   HANDLED_LIMIT,
   HOST_GRACE_MS,
   MAX_PLAYERS,
+  MAX_ROOM_PEOPLE,
   ROOM_IDLE_TTL_MS,
   ROOM_CHAT_LIMIT,
   addChatMessage,
@@ -18,7 +19,10 @@ import {
   markDisconnected,
   markHandled,
   nextDeadline,
+  raiseLimit,
   recordNightScores,
+  roomCapacity,
+  roomLimit,
   placeOf,
   removePlayer,
   returnToPlace,
@@ -457,6 +461,7 @@ describe("toSnapshot", () => {
       phase: "lobby",
       game: { id: "quiz", settings: DEFAULT_QUIZ_SETTINGS },
       settings: { maxPlayers: MAX_PLAYERS, lateJoin: true, isPublic: false },
+      limit: MAX_PLAYERS,
       sittingOut: [],
       playlist: [],
       nightScores: [],
@@ -779,5 +784,42 @@ describe("messages sent again after a dropped connection", () => {
     state = leaveRoom(state, "p1", new Set(["p2"]), T0);
     state = markHandled(state, "p2", "b1");
     expect(Object.keys(state.handled!)).toEqual(["p2"]);
+  });
+});
+
+describe("bigger rooms", () => {
+  const guests = (n: number) => Array.from({ length: n }, (_, i) => `Guest ${i + 1}`);
+
+  it("holds as many people as the host's plan covers", () => {
+    const { state } = roomWith("Ada");
+    const raised = raiseLimit(state, 50);
+    expect(roomLimit(raised)).toBe(50);
+    expect(roomCapacity(raised)).toBe(50);
+    let full = raised;
+    for (const name of guests(49)) {
+      const result = joinRoom(full, { nickname: name }, new Set(), T0, () => ({
+        id: name,
+        sessionToken: name,
+      }));
+      if (!result.ok) throw new Error(result.error);
+      full = result.state;
+    }
+    expect(join(full, "One more")).toEqual({ ok: false, error: "room_full" });
+  });
+
+  it("keeps a size the host chose, and lets them choose up to the limit", () => {
+    const { state } = roomWith("Ada");
+    const small = configureRoom(state, "p1", { maxPlayers: 8 });
+    if (!small.ok) throw new Error(small.error);
+    const raised = raiseLimit(small.state, 100);
+    expect(roomCapacity(raised)).toBe(8);
+    expect(configureRoom(raised, "p1", { maxPlayers: 100 })).toMatchObject({ ok: true });
+    expect(configureRoom(raised, "p1", { maxPlayers: 101 })).toMatchObject({ ok: false });
+  });
+
+  it("never shrinks, and stops at the biggest size there is", () => {
+    const raised = raiseLimit(roomWith("Ada").state, 100);
+    expect(raiseLimit(raised, 20)).toBe(raised);
+    expect(roomLimit(raiseLimit(raised, 500))).toBe(MAX_ROOM_PEOPLE);
   });
 });

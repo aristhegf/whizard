@@ -31,7 +31,8 @@
     { "name": "PRESENCE_LIMIT", "namespace_id": "1001", "simple": { "limit": 100, "period": 60 } },
     { "name": "ROOM_LIMIT", "namespace_id": "1002", "simple": { "limit": 30, "period": 60 } },
     { "name": "REPORT_LIMIT", "namespace_id": "1003", "simple": { "limit": 20, "period": 60 } },
-    { "name": "JOIN_LIMIT", "namespace_id": "1004", "simple": { "limit": 120, "period": 60 } },
+    // A whole school or church can share one address and all join, or reconnect, together.
+    { "name": "JOIN_LIMIT", "namespace_id": "1004", "simple": { "limit": 1000, "period": 60 } },
     { "name": "BANK_LIMIT", "namespace_id": "1005", "simple": { "limit": 120, "period": 60 } },
     { "name": "AUTH_LIMIT", "namespace_id": "1006", "simple": { "limit": 30, "period": 60 } },
     // A whole school can share one address, so starting a test allows many; saving is per person.
