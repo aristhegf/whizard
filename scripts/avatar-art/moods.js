@@ -3,6 +3,7 @@
 // creature's colour (eyebrows, a hand), `details` the rest and the shadows it casts. Props are the
 // things round the head, the same for every creature.
 import {
+  EMOJI_PIXELS,
   EYE_FRAME,
   glasses,
   HEAD_ONLY,
@@ -211,6 +212,7 @@ export const MOOD_PARTS = [
       pass: 1,
       area: { top: 200, bottom: 860, left: 150, right: 874 },
       files: ["front", "details"],
+      pixels: EMOJI_PIXELS,
     })),
   ),
   ...Object.entries(PROPS).map(([id, glsl]) => ({
@@ -221,5 +223,6 @@ export const MOOD_PARTS = [
     ),
     pass: 1,
     files: ["details"],
+    pixels: EMOJI_PIXELS,
   })),
 ];

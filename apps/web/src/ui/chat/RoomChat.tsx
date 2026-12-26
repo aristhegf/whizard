@@ -1,6 +1,9 @@
 import {
   CHAT_MAX_LENGTH,
   CHAT_QUICK_REACTIONS,
+  plainChatText,
+  WHIZARD_QUICK_REACTIONS,
+  whizardEmoji,
   type ChatMessage as Message,
 } from "@whizard/protocol";
 import {
@@ -22,6 +25,7 @@ import { Icon } from "../Icon";
 import { EmojiPicker } from "./EmojiPicker";
 import type { RoomChatState } from "./useRoomChat";
 import { useMessageGestures } from "./useMessageGestures";
+import { ChatText, WhizardEmoji } from "./WhizardEmoji";
 
 /** Messages from one person this close together read as one, under a single name and face. */
 const TOGETHER_MS = 3 * 60_000;
@@ -36,6 +40,9 @@ const NAME_COLORS = ["#ffd43f", "#6fe3b4", "#ff9fc4", "#7cc7ff", "#ffab6b", "#c9
 const NameColors = createContext<ReadonlyMap<string, string>>(new Map());
 const useNameColor = (playerId = "") => useContext(NameColors).get(playerId) ?? "#d5d0f5";
 
+/** Everyone's avatar, by player: their Whizard emojis have its face. */
+const Faces = createContext<ReadonlyMap<string, string | null>>(new Map());
+
 const time = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
 
 /** One to three emoji and nothing else are shown big, on no bubble. */
@@ -45,15 +52,21 @@ function isJustEmoji(text: string): boolean {
   return (
     parts.length > 0 &&
     parts.length <= 3 &&
-    parts.every(({ segment }) => /\p{Extended_Pictographic}/u.test(segment))
+    parts.every(
+      ({ segment }) => whizardEmoji(segment) || /\p{Extended_Pictographic}/u.test(segment),
+    )
   );
 }
 
 /** Reactions as they're counted under a message: each emoji once, most used first. */
 function tally(reactions: Message["reactions"], me: string) {
-  const counts = new Map<string, { emoji: string; names: string[]; mine: boolean }>();
+  const counts = new Map<
+    string,
+    { emoji: string; players: string[]; names: string[]; mine: boolean }
+  >();
   for (const r of reactions ?? []) {
-    const row = counts.get(r.emoji) ?? { emoji: r.emoji, names: [], mine: false };
+    const row = counts.get(r.emoji) ?? { emoji: r.emoji, players: [], names: [], mine: false };
+    row.players.push(r.playerId);
     row.names.push(r.playerId === me ? "You" : r.nickname);
     row.mine ||= r.playerId === me;
     counts.set(r.emoji, row);
@@ -61,11 +74,36 @@ function tally(reactions: Message["reactions"], me: string) {
   return [...counts.values()].sort((a, b) => b.names.length - a.names.length);
 }
 
+/** A reaction and who it's from: a Whizard one is on each of their faces, up to three. */
+const FACES_SHOWN = 3;
+function Reaction({ emoji, players }: { emoji: string; players: string[] }) {
+  const faces = useContext(Faces);
+  const own = whizardEmoji(emoji);
+  const shown = own ? FACES_SHOWN : 1;
+  return (
+    <>
+      {own ? (
+        <span className="chat-faces">
+          {players.slice(0, shown).map((id) => (
+            <WhizardEmoji key={id} emoji={own} avatar={faces.get(id)} />
+          ))}
+        </span>
+      ) : (
+        emoji
+      )}
+      {players.length > shown && <span className="chat-tally">{players.length}</span>}
+    </>
+  );
+}
+
 function Quote({ message, me }: { message: NonNullable<Message["replyTo"]>; me: string }) {
+  const faces = useContext(Faces);
   return (
     <>
       <b>{message.playerId === me ? "You" : message.nickname}</b>
-      <span>{message.text}</span>
+      <span>
+        <ChatText text={message.text} avatar={faces.get(message.playerId)} />
+      </span>
     </>
   );
 }
@@ -73,12 +111,15 @@ function Quote({ message, me }: { message: NonNullable<Message["replyTo"]>; me: 
 /** What was said: the message it answers, the words and the time. */
 function Bubble({
   text,
+  playerId,
   replyTo,
   at,
   me,
   onQuote,
 }: {
   text: string;
+  /** Who said it. */
+  playerId: string;
   replyTo?: Message["replyTo"];
   /** Null while it's on its way. */
   at: number | null;
@@ -87,6 +128,7 @@ function Bubble({
 }) {
   const big = !replyTo && isJustEmoji(text);
   const quoted = useNameColor(replyTo?.playerId);
+  const avatar = useContext(Faces).get(playerId);
   return (
     <div className={`chat-bubble${big ? " big" : ""}`}>
       {replyTo && (
@@ -100,7 +142,7 @@ function Bubble({
         </button>
       )}
       <p className="chat-text">
-        {text}
+        <ChatText text={text} avatar={avatar} />
         <span className="chat-time">
           {at === null ? (
             <>
@@ -173,6 +215,7 @@ function Row({
         )}
         <Bubble
           text={message.text}
+          playerId={message.playerId}
           replyTo={message.replyTo}
           at={message.at}
           me={me}
@@ -185,12 +228,11 @@ function Row({
                 key={r.emoji}
                 type="button"
                 aria-pressed={r.mine}
-                aria-label={`${r.emoji} from ${r.names.join(", ")}`}
+                aria-label={`${whizardEmoji(r.emoji)?.name ?? r.emoji} from ${r.names.join(", ")}`}
                 title={r.names.join(", ")}
                 onClick={() => onReact(message, r.emoji)}
               >
-                {r.emoji}
-                {r.names.length > 1 && <span>{r.names.length}</span>}
+                <Reaction emoji={r.emoji} players={r.players} />
               </button>
             ))}
           </div>
@@ -200,7 +242,7 @@ function Row({
       <button
         type="button"
         className="chat-more"
-        aria-label={`React or reply to ${mine ? "your message" : face.nickname}: ${message.text}`}
+        aria-label={`React or reply to ${mine ? "your message" : face.nickname}: ${plainChatText(message.text)}`}
         onClick={() => row.current && onMenu(message, row.current)}
       >
         <Icon name="smilePlus" size={18} />
@@ -233,6 +275,7 @@ function MessageMenu({
   // a press that started in here does anything.
   const pressed = useRef(false);
   const mine = message.playerId === me;
+  const avatar = useContext(Faces).get(me);
   const chosen = message.reactions?.find((r) => r.playerId === me)?.emoji;
 
   // The message stays where it was held, unless what goes round it wouldn't fit there.
@@ -272,27 +315,48 @@ function MessageMenu({
     >
       <div ref={stack} className={`chat-menu-stack${mine ? " mine" : ""}`}>
         {all ? (
-          <EmojiPicker label="Choose a reaction" onPick={onReact} />
+          <EmojiPicker label="Choose a reaction" avatar={avatar} onPick={onReact} />
         ) : (
           <div className="chat-menu-emojis" role="group" aria-label="React">
-            {CHAT_QUICK_REACTIONS.map((emoji) => (
-              <button
-                key={emoji}
-                type="button"
-                aria-label={`React with ${emoji}`}
-                aria-pressed={emoji === chosen}
-                onClick={() => onReact(emoji)}
-              >
-                {emoji}
+            <div>
+              {WHIZARD_QUICK_REACTIONS.map((emoji) => (
+                <button
+                  key={emoji.id}
+                  type="button"
+                  aria-label={`React with ${emoji.name}`}
+                  aria-pressed={emoji.char === chosen}
+                  onClick={() => onReact(emoji.char)}
+                >
+                  <WhizardEmoji emoji={emoji} avatar={avatar} />
+                </button>
+              ))}
+            </div>
+            <div>
+              {CHAT_QUICK_REACTIONS.map((emoji) => (
+                <button
+                  key={emoji}
+                  type="button"
+                  aria-label={`React with ${emoji}`}
+                  aria-pressed={emoji === chosen}
+                  onClick={() => onReact(emoji)}
+                >
+                  {emoji}
+                </button>
+              ))}
+              <button type="button" aria-label="More reactions" onClick={() => setAll(true)}>
+                <Icon name="plus" size={20} />
               </button>
-            ))}
-            <button type="button" aria-label="More reactions" onClick={() => setAll(true)}>
-              <Icon name="plus" size={20} />
-            </button>
+            </div>
           </div>
         )}
         <div className={`chat-menu-message${mine ? " mine" : ""}`} aria-hidden="true" inert>
-          <Bubble text={message.text} replyTo={message.replyTo} at={message.at} me={me} />
+          <Bubble
+            text={message.text}
+            playerId={message.playerId}
+            replyTo={message.replyTo}
+            at={message.at}
+            me={me}
+          />
         </div>
         {!all && (
           <div className="chat-menu-actions">
@@ -303,7 +367,7 @@ function MessageMenu({
             <button
               type="button"
               onClick={() => {
-                void navigator.clipboard?.writeText(message.text).catch(() => {});
+                void navigator.clipboard?.writeText(plainChatText(message.text)).catch(() => {});
                 onClose();
               }}
             >
@@ -340,6 +404,7 @@ export function RoomChat({
   const root = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
+  const shown = useRef<HTMLDivElement>(null);
   const atEnd = useRef(true);
   const [behind, setBehind] = useState(false);
   const [picking, setPicking] = useState(false);
@@ -451,133 +516,158 @@ export function RoomChat({
     room.players.map((p, i) => [p.id, NAME_COLORS[i % NAME_COLORS.length]!] as const),
   );
 
+  // Someone who has left is still known by what they said.
+  const faces = new Map([
+    ...messages.map((m) => [m.playerId, m.avatar] as const),
+    ...room.players.map((p) => [p.id, p.avatar] as const),
+  ]);
+
   const faceOf = (message: Message) =>
     room.players.find((p) => p.id === message.playerId) ?? message;
 
   return (
     <NameColors.Provider value={colors}>
-      <div ref={root} className="room-chat">
-        <div
-          ref={list}
-          className="chat-scroll"
-          onScroll={(event) => {
-            const el = event.currentTarget;
-            atEnd.current = el.scrollHeight - el.scrollTop - el.clientHeight < AT_END_PX;
-            if (atEnd.current) setSeen(newest?.id);
-            setBehind(!atEnd.current);
-          }}
-        >
-          {messages.length === 0 && sending.length === 0 ? (
-            <p className="chat-none">No messages yet. Say hi 👋</p>
-          ) : (
-            <ol className="chat-list" aria-label="Room chat messages" aria-live="polite">
-              {messages.map((message, i) => {
-                const joins = (a: Message | undefined, b: Message | undefined) =>
-                  !!a && !!b && a.playerId === b.playerId && b.at - a.at < TOGETHER_MS;
-                return (
-                  <Row
-                    key={message.id}
-                    message={message}
-                    first={!joins(messages[i - 1], message)}
-                    last={!joins(message, messages[i + 1])}
-                    me={playerId}
-                    face={faceOf(message)}
-                    onMenu={openMenu}
-                    onReply={reply}
-                    onReact={react}
-                    onQuote={goTo}
-                  />
-                );
-              })}
-              {sending.map((message) => (
-                <li key={message.id} className="chat-row mine last sending">
-                  <div className="chat-said">
-                    <Bubble text={message.text} replyTo={message.replyTo} at={null} me={playerId} />
-                  </div>
-                </li>
-              ))}
-            </ol>
-          )}
-        </div>
+      <Faces.Provider value={faces}>
+        <div ref={root} className="room-chat">
+          <div
+            ref={list}
+            className="chat-scroll"
+            onScroll={(event) => {
+              const el = event.currentTarget;
+              atEnd.current = el.scrollHeight - el.scrollTop - el.clientHeight < AT_END_PX;
+              if (atEnd.current) setSeen(newest?.id);
+              setBehind(!atEnd.current);
+            }}
+          >
+            {messages.length === 0 && sending.length === 0 ? (
+              <p className="chat-none">No messages yet. Say hi 👋</p>
+            ) : (
+              <ol className="chat-list" aria-label="Room chat messages" aria-live="polite">
+                {messages.map((message, i) => {
+                  const joins = (a: Message | undefined, b: Message | undefined) =>
+                    !!a && !!b && a.playerId === b.playerId && b.at - a.at < TOGETHER_MS;
+                  return (
+                    <Row
+                      key={message.id}
+                      message={message}
+                      first={!joins(messages[i - 1], message)}
+                      last={!joins(message, messages[i + 1])}
+                      me={playerId}
+                      face={faceOf(message)}
+                      onMenu={openMenu}
+                      onReply={reply}
+                      onReact={react}
+                      onQuote={goTo}
+                    />
+                  );
+                })}
+                {sending.map((message) => (
+                  <li key={message.id} className="chat-row mine last sending">
+                    <div className="chat-said">
+                      <Bubble
+                        text={message.text}
+                        playerId={playerId}
+                        replyTo={message.replyTo}
+                        at={null}
+                        me={playerId}
+                      />
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
 
-        <form className="chat-compose" onSubmit={submit}>
-          {behind && (
-            <button
-              type="button"
-              className="chat-latest"
-              aria-label={missed ? "New messages" : "Latest messages"}
-              onClick={toEnd}
-            >
-              {missed && "New messages"}
-              <Icon name="chevronDown" size={20} />
-            </button>
-          )}
-          {chat.problem && (
-            <p className="chat-problem" role="alert">
-              {chat.problem}
-            </p>
-          )}
-          {replyTo && (
-            <div
-              className="chat-replying"
-              style={{ "--who": colors.get(replyTo.playerId) ?? "#d5d0f5" } as CSSProperties}
-            >
-              <div>
-                <Quote message={replyTo} me={playerId} />
-              </div>
-              <button type="button" aria-label="Don’t reply" onClick={() => setReplyTo(null)}>
-                <Icon name="close" size={18} />
-              </button>
-            </div>
-          )}
-          <div className="chat-line">
-            <div className="chat-field">
-              <textarea
-                ref={field}
-                rows={1}
-                value={draft}
-                maxLength={CHAT_MAX_LENGTH}
-                placeholder="Message"
-                aria-label="Room chat message"
-                autoComplete="off"
-                enterKeyHint="send"
-                onChange={(event) => setDraft(event.target.value)}
-                onKeyDown={onKeyDown}
-                onFocus={() => touchKeyboard() && setPicking(false)}
-              />
+          <form className="chat-compose" onSubmit={submit}>
+            {behind && (
               <button
                 type="button"
-                className="chat-emoji"
-                aria-label="Emoji"
-                aria-expanded={picking}
-                onClick={togglePicker}
+                className="chat-latest"
+                aria-label={missed ? "New messages" : "Latest messages"}
+                onClick={toEnd}
               >
-                <Icon name="smile" size={24} />
+                {missed && "New messages"}
+                <Icon name="chevronDown" size={20} />
+              </button>
+            )}
+            {chat.problem && (
+              <p className="chat-problem" role="alert">
+                {chat.problem}
+              </p>
+            )}
+            {replyTo && (
+              <div
+                className="chat-replying"
+                style={{ "--who": colors.get(replyTo.playerId) ?? "#d5d0f5" } as CSSProperties}
+              >
+                <div>
+                  <Quote message={replyTo} me={playerId} />
+                </div>
+                <button type="button" aria-label="Don’t reply" onClick={() => setReplyTo(null)}>
+                  <Icon name="close" size={18} />
+                </button>
+              </div>
+            )}
+            <div className="chat-line">
+              <div className="chat-field">
+                <div className="chat-write">
+                  <textarea
+                    ref={field}
+                    rows={1}
+                    value={draft}
+                    maxLength={CHAT_MAX_LENGTH}
+                    placeholder="Message"
+                    aria-label="Room chat message"
+                    autoComplete="off"
+                    enterKeyHint="send"
+                    onChange={(event) => setDraft(event.target.value)}
+                    onKeyDown={onKeyDown}
+                    onScroll={(event) => {
+                      if (shown.current) shown.current.scrollTop = event.currentTarget.scrollTop;
+                    }}
+                    onFocus={() => touchKeyboard() && setPicking(false)}
+                  />
+                  {/* A text box can't show pictures, so the Whizard emojis in it are drawn over it. */}
+                  <div ref={shown} className="chat-draft" aria-hidden="true">
+                    <ChatText text={draft} avatar={faces.get(playerId)} />
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="chat-emoji"
+                  aria-label="Emoji"
+                  aria-expanded={picking}
+                  onClick={togglePicker}
+                >
+                  <Icon name="smile" size={24} />
+                </button>
+              </div>
+              <button
+                type="submit"
+                className="chat-send"
+                aria-label="Send message"
+                disabled={!draft.trim()}
+              >
+                <Icon name="send" size={20} />
               </button>
             </div>
-            <button
-              type="submit"
-              className="chat-send"
-              aria-label="Send message"
-              disabled={!draft.trim()}
-            >
-              <Icon name="send" size={20} />
-            </button>
-          </div>
-          {picking && <EmojiPicker label="Add an emoji" onPick={insert} />}
-        </form>
+            {picking && (
+              <EmojiPicker label="Add an emoji" avatar={faces.get(playerId)} onPick={insert} />
+            )}
+          </form>
 
-        {held && (
-          <MessageMenu
-            message={held}
-            top={menu.top}
-            me={playerId}
-            onClose={() => setMenu(null)}
-            onReact={(emoji) => react(held, emoji)}
-            onReply={() => reply(held)}
-          />
-        )}
-      </div>
+          {held && (
+            <MessageMenu
+              message={held}
+              top={menu.top}
+              me={playerId}
+              onClose={() => setMenu(null)}
+              onReact={(emoji) => react(held, emoji)}
+              onReply={() => reply(held)}
+            />
+          )}
+        </div>
+      </Faces.Provider>
     </NameColors.Provider>
   );
 }

@@ -10,6 +10,8 @@ import { COMMON } from "./studio.js";
 /** The picture's window on the grid, and its size in pixels. */
 export const WINDOW = { x: -88, y: -190, size: 1200 };
 export const PIXELS = 768;
+/** The emojis are never shown as big as an avatar can be. */
+export const EMOJI_PIXELS = 512;
 
 /**
  * Head shapes, and what sits where on each: half its width (`HW`), the eyes, how far what's on top
@@ -534,6 +536,7 @@ export const CREATURE_PARTS = Object.keys(SHAPES).flatMap((shape) => {
     glsl: program(shape, id, "", tucked, "1.", head ? HEAD_ONLY : BODY),
     pass: 0,
     files: COLOURED,
+    pixels: head ? EMOJI_PIXELS : PIXELS,
   });
   const clothes = Object.fromEntries(
     Object.entries(outfits).map(([id, glsl]) => [id, moved(glsl, "UP")]),
@@ -569,7 +572,10 @@ export const CREATURE_PARTS = Object.keys(SHAPES).flatMap((shape) => {
 });
 
 /** Makes a part's files, each a canvas. An empty one is null. */
-export function shootPart({ glsl, pass, area, files }, { pixels = PIXELS, sharp = 2 } = {}) {
+export function shootPart(
+  { glsl, pass, area, files, pixels: own = PIXELS },
+  { pixels = own, sharp = 2 } = {},
+) {
   const size = pixels * sharp;
   const gl = new OffscreenCanvas(1, 1).getContext("webgl2");
   const compile = (type, source) => {

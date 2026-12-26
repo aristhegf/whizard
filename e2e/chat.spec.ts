@@ -91,6 +91,30 @@ test("reacting by holding a message, and replying by sliding it or holding it", 
   await expect(message(page, "Good").locator(".chat-quote")).toHaveText("YouMe!");
 });
 
+test("Whizard emojis have the face of whoever sent them", async ({ page, browser }) => {
+  const friend = await twoPlayers(page, browser);
+  await page.getByRole("button", { name: "Chat", exact: true }).click();
+  await box(page).fill("I won ");
+  await page.getByRole("button", { name: "Emoji", exact: true }).click();
+  const picker = page.getByRole("group", { name: "Add an emoji" });
+  await picker.getByRole("button", { name: "You’re finished" }).click();
+  await page.getByRole("button", { name: "Send message" }).click();
+
+  await friend.getByRole("button", { name: "Chat, 1 new" }).click();
+  const said = message(friend, "I won");
+  const emoji = said.locator(".chat-text").getByRole("img", { name: "You’re finished" });
+  await expect(emoji).toHaveCSS("background-image", /^url/);
+  // As wide as its picture, whatever the text's own font has for it.
+  const size = (await emoji.boundingBox())!;
+  expect(size.width / size.height).toBeCloseTo(1, 1);
+
+  await touch(friend, said.locator(".chat-text"), { ms: 600 });
+  await friend.getByRole("button", { name: "React with Laughing" }).click();
+  await expect(
+    message(page, "I won").getByRole("button", { name: "Laughing from Tolu" }),
+  ).toBeVisible();
+});
+
 test("the emoji button adds emoji where the caret is", async ({ page, browser }) => {
   // A phone's keyboard, up while the box is typed in: it covers half of what's seen of the page.
   await page.addInitScript(() => {
