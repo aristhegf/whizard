@@ -441,7 +441,7 @@ The first address, `whizard.aristhegf.workers.dev`, serves the same Worker, and 
 
 - The new address only accepts that post with the old one's `Origin`, which other sites can't fake, so nobody can plant their account or details in someone else's browser.
 - Only a browser's first move brings anything. Later visits through old links just go to the page, so signing out here isn't undone by a sign-in left there. Anything already at the new address wins, except that open rooms from both are kept.
-- The old page first asks the new address's `/api/health`. If it can't be reached (some schools and offices block newer domains), the player stays on the old address, which works in full. Home-screen apps installed from the old address stay there too.
+- The old page first asks the new address's `/api/health`. If it can't be reached (some schools and offices block newer domains), the player stays on the old address, which works in full. A tab that stayed asks again after five minutes, on its next load or when the player comes back to it on a browsing page. Home-screen apps installed from the old address stay there too.
 - **Passkeys** made at the old address only work there. The new sign-in page links to **Use your old passkey**, a page at the old address that signs in and comes back signed in.
 - **Pings** turned on at the old address keep arriving. Turning them on at the new one, or signing out there, drops the old subscription.
 
