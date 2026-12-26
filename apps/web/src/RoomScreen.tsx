@@ -39,7 +39,7 @@ import {
   type SpotItView,
   type WordRushView,
 } from "@whizard/game-core";
-import { AVATAR_IDS, CHAT_MAX_LENGTH } from "@whizard/protocol";
+import { AVATAR_IDS } from "@whizard/protocol";
 import {
   useEffect,
   useLayoutEffect,
@@ -53,12 +53,6 @@ import {
   ActionSwapCascadeIcon,
   ActionSwapCascadeText,
 } from "@/components/motion/action-swap-cascade";
-import {
-  Expandable,
-  ExpandableCard,
-  ExpandableContent,
-  ExpandableTrigger,
-} from "@/components/cult/expandable";
 import { AnimatedBadge } from "@/components/motion/animated-badge";
 import { Tooltip } from "@/components/motion/tooltip";
 import { useAccount } from "./account";
@@ -190,6 +184,8 @@ import { AvatarPicker, openAvatarCreator } from "./ui/AvatarPicker";
 import { Brand } from "./ui/Chrome";
 import { useMediaQuery } from "./ui/common";
 import { useConfirm } from "./ui/ConfirmDialog";
+import { ChatPanel } from "./ui/chat/ChatPanel";
+import { RoomChatContext, useRoomChat, useRoomChatState } from "./ui/chat/useRoomChat";
 import { InfoTip } from "./ui/InfoTip";
 import { Loading } from "./ui/Loading";
 import { useShakeOnError } from "./ui/errorShake";
@@ -245,14 +241,20 @@ export function RoomScreen({ code }: { code: string }) {
     lastChatId.current = newest.id;
   }, [state.room?.chat, state.playerId]);
 
-  if (state.fatal) return <Notice message={state.fatal} />;
-
   const room = state.room;
   const joined = !!(state.playerId && room);
   // Someone who quit the game waits in the room for the next one.
   const sittingOut =
     joined && room!.phase !== "lobby" && room!.sittingOut.includes(state.playerId!);
   const inGame = joined && room!.phase !== "lobby" && !!state.game && !sittingOut;
+
+  // One chat for the room, whatever is on screen. A game that starts isn't left under its sheet.
+  const chatFloats = useMediaQuery(FLOATING_CHAT);
+  const wideLobby = useMediaQuery(WIDE_LOBBY);
+  const startsUnder = !chatFloats && inGame && room!.phase === "playing";
+  const chat = useRoomChat(client, room, state.playerId, startsUnder ? "game" : null);
+
+  if (state.fatal) return <Notice message={state.fatal} />;
 
   const view = inGame
     ? (state.game as
@@ -405,72 +407,89 @@ export function RoomScreen({ code }: { code: string }) {
   return (
     <GameNoticeContext.Provider value={notices}>
       <NextGameContext.Provider value={nextGame}>
-        <div className="page room-page">
-          <h1 className="sr-only">Whizard room {code}</h1>
-          {view?.game === "jigsaw" ? (
-            <JigsawScreen {...gameProps} view={view} />
-          ) : view?.game === "connections" ? (
-            <ConnectionsScreen {...gameProps} view={view} />
-          ) : view?.game === "logic" ? (
-            <LogicScreen {...gameProps} view={view} />
-          ) : view?.game === "reaction" ? (
-            <ReactionScreen {...gameProps} view={view} />
-          ) : view?.game === "memory" ? (
-            <MemoryScreen {...gameProps} view={view} />
-          ) : view?.game === "most-likely-to" ? (
-            <MostLikelyToScreen {...gameProps} view={view} />
-          ) : view?.game === "impostor" ? (
-            <ImpostorScreen {...gameProps} view={view} />
-          ) : view?.game === "how-well" ? (
-            <HowWellScreen {...gameProps} view={view} />
-          ) : view?.game === "bluff-master" ? (
-            <BluffScreen {...gameProps} view={view} />
-          ) : view?.game === "higher-lower" ? (
-            <HigherLowerScreen {...gameProps} view={view} />
-          ) : view?.game === "whose-eyes" ? (
-            <WhoseEyesScreen {...gameProps} view={view} />
-          ) : view?.game === "mind-reader" ? (
-            <MindReaderScreen {...gameProps} view={view} />
-          ) : view?.game === "word-chain" ? (
-            <WordChainScreen {...gameProps} view={view} />
-          ) : view?.game === "category-clash" ? (
-            <CategoryClashScreen {...gameProps} view={view} />
-          ) : view?.game === "would-you-rather" ? (
-            <WouldYouRatherScreen {...gameProps} view={view} />
-          ) : view?.game === "draw-and-guess" ? (
-            <DrawAndGuessScreen {...gameProps} view={view} />
-          ) : view?.game === "predict-me" ? (
-            <PredictMeScreen {...gameProps} view={view} />
-          ) : view?.game === "patterns" ? (
-            <PatternsScreen {...gameProps} view={view} />
-          ) : view && view.game !== "quiz" && "mode" in view ? (
-            <RoundsEliminationScreen {...gameProps} view={view} />
-          ) : view && view.game !== "quiz" ? (
-            <RoundsScreen {...gameProps} view={view} />
-          ) : view ? (
-            <QuizScreen {...gameProps} view={view} />
-          ) : joined ? (
-            <Lobby
-              client={client}
-              state={state}
-              room={room!}
-              playerId={state.playerId!}
-              sittingOut={sittingOut}
-              onLeave={leave}
-              onEndGame={endGame}
-            />
-          ) : (
-            <JoinScreen code={code} state={state} client={client} />
-          )}
-          {state.sending && (
-            <p className="sending-note" role="status">
-              Sending…
-            </p>
-          )}
-          {joined && room && <SeatClaims room={room} client={client} playerId={state.playerId!} />}
-          {/* The button is for the game; in the room there's the chat. */}
-          {joined && <LiveReactions client={client} playerId={state.playerId} watching={!inGame} />}
-        </div>
+        <RoomChatContext.Provider value={chat}>
+          <div className="page room-page">
+            <h1 className="sr-only">Whizard room {code}</h1>
+            {view?.game === "jigsaw" ? (
+              <JigsawScreen {...gameProps} view={view} />
+            ) : view?.game === "connections" ? (
+              <ConnectionsScreen {...gameProps} view={view} />
+            ) : view?.game === "logic" ? (
+              <LogicScreen {...gameProps} view={view} />
+            ) : view?.game === "reaction" ? (
+              <ReactionScreen {...gameProps} view={view} />
+            ) : view?.game === "memory" ? (
+              <MemoryScreen {...gameProps} view={view} />
+            ) : view?.game === "most-likely-to" ? (
+              <MostLikelyToScreen {...gameProps} view={view} />
+            ) : view?.game === "impostor" ? (
+              <ImpostorScreen {...gameProps} view={view} />
+            ) : view?.game === "how-well" ? (
+              <HowWellScreen {...gameProps} view={view} />
+            ) : view?.game === "bluff-master" ? (
+              <BluffScreen {...gameProps} view={view} />
+            ) : view?.game === "higher-lower" ? (
+              <HigherLowerScreen {...gameProps} view={view} />
+            ) : view?.game === "whose-eyes" ? (
+              <WhoseEyesScreen {...gameProps} view={view} />
+            ) : view?.game === "mind-reader" ? (
+              <MindReaderScreen {...gameProps} view={view} />
+            ) : view?.game === "word-chain" ? (
+              <WordChainScreen {...gameProps} view={view} />
+            ) : view?.game === "category-clash" ? (
+              <CategoryClashScreen {...gameProps} view={view} />
+            ) : view?.game === "would-you-rather" ? (
+              <WouldYouRatherScreen {...gameProps} view={view} />
+            ) : view?.game === "draw-and-guess" ? (
+              <DrawAndGuessScreen {...gameProps} view={view} />
+            ) : view?.game === "predict-me" ? (
+              <PredictMeScreen {...gameProps} view={view} />
+            ) : view?.game === "patterns" ? (
+              <PatternsScreen {...gameProps} view={view} />
+            ) : view && view.game !== "quiz" && "mode" in view ? (
+              <RoundsEliminationScreen {...gameProps} view={view} />
+            ) : view && view.game !== "quiz" ? (
+              <RoundsScreen {...gameProps} view={view} />
+            ) : view ? (
+              <QuizScreen {...gameProps} view={view} />
+            ) : joined ? (
+              <Lobby
+                client={client}
+                state={state}
+                room={room!}
+                playerId={state.playerId!}
+                sittingOut={sittingOut}
+                onLeave={leave}
+                onEndGame={endGame}
+              />
+            ) : (
+              <JoinScreen code={code} state={state} client={client} />
+            )}
+            {state.sending && (
+              <p className="sending-note" role="status">
+                Sending…
+              </p>
+            )}
+            {joined && room && (
+              <SeatClaims room={room} client={client} playerId={state.playerId!} />
+            )}
+            {/* The button is for the game; in the room there's the chat. */}
+            {joined && (
+              <LiveReactions client={client} playerId={state.playerId} watching={!inGame} />
+            )}
+            {chat.open && joined && (
+              <ChatPanel
+                client={client}
+                room={room!}
+                sending={state.sendingChat}
+                playerId={state.playerId!}
+                chat={chat}
+                floating={chatFloats}
+                side={wideLobby && !inGame ? "left" : "right"}
+              />
+            )}
+          </div>
+        </RoomChatContext.Provider>
       </NextGameContext.Provider>
     </GameNoticeContext.Provider>
   );
@@ -761,14 +780,29 @@ const CAPACITY_OPTIONS = [2, 4, 6, 8, 10, 12, 16, 20].filter((n) => n <= MAX_PLA
 const LOBBY_PHONE = { width: 390, height: 780 };
 const LOBBY_SCREEN = { width: 1440, height: 900 };
 const LOBBY_WIDE_FROM = 1100;
+/** Room for the chat to stand beside a game rather than over it. */
+const FLOATING_CHAT = "(min-width: 768px) and (min-height: 560px)";
 const SMALLEST_FOR_HEIGHT = 0.72;
 
+let screenSize = { width: 0, height: 0 };
+
+/**
+ * The window's size, but for a phone's keyboard, which takes height from the window on some: the
+ * lobby would shrink behind whatever is being typed in.
+ */
+function sizeWithoutKeyboard() {
+  const typing =
+    matchMedia("(pointer: coarse)").matches && !!document.activeElement?.matches("input, textarea");
+  if (!typing || innerWidth !== screenSize.width) {
+    screenSize = { width: innerWidth, height: innerHeight };
+  }
+  return screenSize;
+}
+
 function lobbyScale(): number {
-  const drawn = innerWidth >= LOBBY_WIDE_FROM ? LOBBY_SCREEN : LOBBY_PHONE;
-  const scale = Math.min(
-    innerWidth / drawn.width,
-    Math.max(innerHeight / drawn.height, SMALLEST_FOR_HEIGHT),
-  );
+  const { width, height } = sizeWithoutKeyboard();
+  const drawn = width >= LOBBY_WIDE_FROM ? LOBBY_SCREEN : LOBBY_PHONE;
+  const scale = Math.min(width / drawn.width, Math.max(height / drawn.height, SMALLEST_FOR_HEIGHT));
   return Math.round(scale * 1000) / 1000;
 }
 
@@ -996,7 +1030,6 @@ function Lobby({
   const [sheet, setSheet] = useState<
     | "game"
     | "settings"
-    | "chat"
     | "scores"
     | "queue"
     | "games"
@@ -1010,17 +1043,7 @@ function Lobby({
   const [combining, setCombining] = useState(false);
   // Choosing a new host on the way out of the room, rather than staying in it.
   const [handingOver, setHandingOver] = useState(false);
-  const [chatOpen, setChatOpen] = useState(false);
-  const [chatText, setChatText] = useState("");
-  const [chatReadCount, setChatReadCount] = useState(room.chat.length);
-  const chatListRef = useRef<HTMLOListElement>(null);
-  const chatVisible = chatOpen || sheet === "chat";
-  const unreadChat = chatVisible ? 0 : Math.max(0, room.chat.length - chatReadCount);
-
-  useEffect(() => {
-    const el = chatListRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, [room.chat.length, chatVisible]);
+  const chat = useRoomChatState()!;
   // Whether the settings were reached by choosing a game, which adds Back and Done to them.
   const [guided, setGuided] = useState(false);
   const wide = useMediaQuery(WIDE_LOBBY);
@@ -1487,124 +1510,6 @@ function Lobby({
     </section>
   );
 
-  const sendChatMessage = (event: FormEvent) => {
-    event.preventDefault();
-    const trimmed = chatText.trim();
-    if (!trimmed) return;
-    client.sendChat(trimmed);
-    setChatText("");
-    setChatReadCount(room.chat.length + 1);
-  };
-
-  const sendQuickChat = (text: string) => {
-    client.sendChat(text);
-    setChatReadCount(room.chat.length + 1);
-  };
-
-  const chatBody = (
-    <>
-      {room.chat.length === 0 ? (
-        <div className="chat-empty">
-          <div className="chat-empty-icon" aria-hidden="true">
-            <Icon name="chat" size={24} />
-          </div>
-          <p className="chat-empty-title">No messages yet</p>
-          <p className="dim small">Break the ice while everyone joins.</p>
-          <div className="chat-quick-row">
-            {["Ready! 🔥", "Let’s go!", "Wait 1 sec"].map((preset) => (
-              <button
-                key={preset}
-                type="button"
-                className="chat-quick-chip"
-                onClick={() => sendQuickChat(preset)}
-              >
-                {preset}
-              </button>
-            ))}
-          </div>
-        </div>
-      ) : (
-        <ol ref={chatListRef} className="chat-messages" aria-label="Room chat messages">
-          {room.chat.map((msg) => {
-            const mine = msg.playerId === playerId;
-            return (
-              <li key={msg.id} className={`chat-msg${mine ? " mine" : ""}`}>
-                {!mine && <Avatar id={msg.avatar} name={msg.nickname} size={28} />}
-                <div className="chat-msg-body">
-                  {!mine && <span className="chat-msg-who">{msg.nickname}</span>}
-                  <p className="chat-msg-text">{msg.text}</p>
-                </div>
-              </li>
-            );
-          })}
-        </ol>
-      )}
-      <form className="chat-input" onSubmit={sendChatMessage}>
-        <input
-          value={chatText}
-          maxLength={CHAT_MAX_LENGTH}
-          placeholder="Message the room…"
-          aria-label="Room chat message"
-          autoComplete="off"
-          onChange={(event) => setChatText(event.target.value)}
-        />
-        <button type="submit" disabled={!chatText.trim()} aria-label="Send message">
-          <Icon name="send" size={16} />
-        </button>
-      </form>
-    </>
-  );
-
-  // In a sheet on phones and tablets.
-  const chat = (
-    <section className="panel lobby-chat" aria-label="Room Chat">
-      {chatBody}
-    </section>
-  );
-
-  // On computers, a card by the game that opens up to the chat (Cult UI's expandable card).
-  const toggleDesktopChat = () => {
-    setChatOpen((prev) => !prev);
-    setChatReadCount(room.chat.length);
-  };
-
-  const chatCard = (
-    <Expandable
-      className="chat-expandable"
-      role="region"
-      aria-label="Room Chat"
-      expanded={chatOpen}
-      onToggle={toggleDesktopChat}
-      transitionDuration={0.28}
-      easeType="easeOut"
-    >
-      {({ isExpanded }) => (
-        <ExpandableCard className="panel lobby-chat chat-card" collapsedSize={{}} expandedSize={{}}>
-          <ExpandableTrigger
-            className="chat-head"
-            aria-label="Room Chat"
-            aria-expanded={isExpanded}
-          >
-            <Icon name="chat" size={20} />
-            <span className="chat-title">Room Chat</span>
-            {unreadChat > 0 && <span className="chat-count">{unreadChat}</span>}
-            {!unreadChat && room.chat.length > 0 && (
-              <span className="chat-total">{room.chat.length}</span>
-            )}
-            <span className="t-acc-chevron chat-chevron" data-open={isExpanded} aria-hidden="true">
-              <svg viewBox="0 0 16 16" width="16" height="16">
-                <path d="M4 6.5L8 10.5L12 6.5" />
-              </svg>
-            </span>
-          </ExpandableTrigger>
-          <ExpandableContent preset="blur-sm">
-            <div className="chat-open">{chatBody}</div>
-          </ExpandableContent>
-        </ExpandableCard>
-      )}
-    </Expandable>
-  );
-
   // Choosing a game doesn't end at the game: it goes on to its settings, by way of the topics
   // for the quiz, so the host sets it up there and then.
   const pickGame = (next: string) => {
@@ -1741,7 +1646,17 @@ function Lobby({
           {bar}
           <aside className="lobby-left">
             {gameCard("game-summary")}
-            {chatCard}
+            <button
+              type="button"
+              className="lobby-chat-btn"
+              aria-expanded={chat.open}
+              aria-label={chat.unread > 0 ? `Room Chat, ${chat.unread} new` : "Room Chat"}
+              onClick={chat.show}
+            >
+              <Icon name="chat" size={24} />
+              Room Chat
+              {chat.unread > 0 && <span className="chat-count">{chat.unread}</span>}
+            </button>
           </aside>
           {hero}
           <div className="lobby-right">
@@ -1791,14 +1706,11 @@ function Lobby({
               )}
               <button
                 className="tray-bubble chat"
-                aria-label={unreadChat > 0 ? `Chat, ${unreadChat} new` : "Chat"}
-                onClick={() => {
-                  setChatReadCount(room.chat.length);
-                  setSheet("chat");
-                }}
+                aria-label={chat.unread > 0 ? `Chat, ${chat.unread} new` : "Chat"}
+                onClick={chat.show}
               >
                 <Icon name="chat" size={30} />
-                {unreadChat > 0 && <span className="chat-count">{unreadChat}</span>}
+                {chat.unread > 0 && <span className="chat-count">{chat.unread}</span>}
               </button>
             </div>
             <div className="tray-name">
@@ -1864,10 +1776,7 @@ function Lobby({
         <BottomSheet
           labelledBy="lobby-sheet-title"
           className="lobby-sheet"
-          onClose={() => {
-            if (sheet === "chat") setChatReadCount(room.chat.length);
-            setSheet(null);
-          }}
+          onClose={() => setSheet(null)}
           header={(close) => (
             <div className="game-sheet-head">
               {back && (
@@ -1889,8 +1798,6 @@ function Lobby({
             <div key={sheet} className={`lobby-sheet-body step-${sheet}`} data-float-choices>
               {sheet === "game" ? (
                 gameCard("in-sheet")
-              ) : sheet === "chat" ? (
-                chat
               ) : sheet === "scores" ? (
                 <GameNightPanel room={room} isHost={isHost} />
               ) : sheet === "queue" ? (
@@ -2239,7 +2146,6 @@ const SHEET_TITLES = {
   queue: "Up Next",
   game: "About the Game",
   settings: "Game Settings",
-  chat: "Room Chat",
   games: "Choose a Game",
   topics: "Choose a Topic",
 } as const;

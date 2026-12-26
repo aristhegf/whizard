@@ -5,11 +5,12 @@ import {
   PROTOCOL_VERSION,
   encode,
   parseServerMessage,
+  type ChatMessage,
   type ClientMessage,
   type ReactionEmoji,
   type ServerMessage,
 } from "@whizard/protocol";
-import type { ScreenView } from "@whizard/game-core";
+import { ROOM_CHAT_LIMIT, type ScreenView } from "@whizard/game-core";
 import { roomSocketUrl } from "./api";
 import { holdRoom } from "./openRoom";
 import {
@@ -47,6 +48,15 @@ interface Outgoing {
   /** For a game move, the moment of the game it was made in: it means nothing in the next. */
   moment: string | null;
   at: number;
+  /** A chat message the room has shown everyone, or refused, though its `ack` isn't here yet. */
+  settled?: boolean;
+}
+
+/** A chat message of this player's that's on its way to the room. */
+export interface SendingChat {
+  id: string;
+  text: string;
+  replyTo: ChatMessage["replyTo"];
 }
 
 /** Names the round, question or turn a game is on, whichever of those the game has. */
@@ -68,7 +78,9 @@ export function momentOf(view: unknown): string {
   ]);
 }
 
-export type RoomSnapshot = Extract<ServerMessage, { type: "room" }>["room"];
+type SentSnapshot = Extract<ServerMessage, { type: "room" }>["room"];
+/** The room, with the chat so far, which the server only sends in full on joining. */
+export type RoomSnapshot = Omit<SentSnapshot, "chat"> & { chat: ChatMessage[] };
 export type RoomReaction = Extract<ServerMessage, { type: "reaction" }>;
 
 export interface RoomClientState {
@@ -90,6 +102,8 @@ export interface RoomClientState {
   notice: string | null;
   /** Something the player pressed is taking a while to reach the room. */
   sending: boolean;
+  /** This player's chat messages that the room doesn't have yet, oldest first. */
+  sendingChat: SendingChat[];
   /** Set when the room can’t be used any more; the UI shows it instead of the room. */
   fatal: string | null;
 }
@@ -136,6 +150,7 @@ export class RoomClient {
   private pendingNickname: string | null = null;
   private readonly rejectionListeners = new Set<(message: string) => void>();
   private readonly reactionListeners = new Set<(reaction: RoomReaction) => void>();
+  private readonly chatRefusedListeners = new Set<(why: string, text: string) => void>();
   private clockSamples: { rtt: number; offset: number }[] = [];
   private clockOffset = 0;
 
@@ -157,6 +172,7 @@ export class RoomClient {
       screen: null,
       notice: null,
       sending: false,
+      sendingChat: [],
       fatal: null,
     };
   }
@@ -181,6 +197,12 @@ export class RoomClient {
   readonly onReaction = (listener: (reaction: RoomReaction) => void): (() => void) => {
     this.reactionListeners.add(listener);
     return () => this.reactionListeners.delete(listener);
+  };
+
+  /** Hears why the room wouldn't take a chat message, with the message, to be tried again. */
+  readonly onChatRefused = (listener: (why: string, text: string) => void): (() => void) => {
+    this.chatRefusedListeners.add(listener);
+    return () => this.chatRefusedListeners.delete(listener);
   };
 
   start(): void {
@@ -286,11 +308,16 @@ export class RoomClient {
     this.send({ type: "react", emoji });
   }
 
-  /** Sends a text message to the room chat. */
-  sendChat(text: string): void {
+  /** Sends a text message to the room chat, as an answer to another with `replyTo`. */
+  sendChat(text: string, replyTo?: string): void {
     const trimmed = text.trim();
     if (!trimmed) return;
-    this.deliver({ type: "chat", text: trimmed });
+    this.deliver({ type: "chat", text: trimmed, ...(replyTo ? { replyTo } : {}) });
+  }
+
+  /** Reacts to a chat message, in place of any reaction already on it; null takes it off. */
+  reactToChat(messageId: string, emoji: string | null): void {
+    this.deliver({ type: "chatReact", messageId, emoji });
   }
 
   /** Host only: set the Game Night playlist queue. */
@@ -449,7 +476,9 @@ export class RoomClient {
     const moment = momentOf(this.state.game);
     this.outbox = this.outbox.filter((item) => {
       if ((item.moment !== null) !== actions) return true;
-      return actions ? item.moment === moment : now - item.at < COMMAND_TTL_MS;
+      if (actions) return item.moment === moment;
+      // A late chat message is still worth sending; a late press of a button isn't.
+      return item.message.type === "chat" || now - item.at < COMMAND_TTL_MS;
     });
     for (const item of this.outbox) {
       if ((item.moment !== null) === actions) this.send(item.message);
@@ -464,7 +493,35 @@ export class RoomClient {
     const wait = oldest ? oldest.at + SLOW_SEND_MS - Date.now() : Infinity;
     const sending = wait <= 0;
     if (sending !== this.state.sending) this.update({ sending });
+    this.updateSendingChat();
     if (oldest && !sending) this.slowTimer = setTimeout(() => this.watchOutbox(), wait);
+  }
+
+  private updateSendingChat(): void {
+    const chat = this.state.room?.chat ?? [];
+    const sending = this.outbox.flatMap(({ message, settled }) =>
+      message.type === "chat" && !settled
+        ? [
+            {
+              id: message.msgId,
+              text: message.text,
+              replyTo: chat.find((m) => m.id === message.replyTo),
+            },
+          ]
+        : [],
+    );
+    if (sending.length > 0 || this.state.sendingChat.length > 0) {
+      this.update({ sendingChat: sending });
+    }
+  }
+
+  /** This player's oldest chat message on its way has been dealt with. Returns its text. */
+  private settleChat(): string | null {
+    const item = this.outbox.find((i) => i.message.type === "chat" && !i.settled);
+    if (item?.message.type !== "chat") return null;
+    item.settled = true;
+    this.updateSendingChat();
+    return item.message.text;
   }
 
   private handle(message: ServerMessage): void {
@@ -480,7 +537,7 @@ export class RoomClient {
         if (this.clockSamples.length === 0) this.clockOffset = message.serverTime - Date.now();
         this.update({
           playerId: message.playerId,
-          room: message.room,
+          room: { ...message.room, chat: message.room.chat ?? [] },
           joining: false,
           claiming: false,
         });
@@ -504,7 +561,7 @@ export class RoomClient {
           if (session) saveSession(this.code, { ...session, nickname: me.nickname });
         }
         this.update({
-          room: message.room,
+          room: { ...message.room, chat: message.room.chat ?? this.state.room?.chat ?? [] },
           ...(message.room.phase === "lobby" ? { game: null } : {}),
         });
         return;
@@ -522,7 +579,10 @@ export class RoomClient {
         return;
       case "screen":
         if (this.clockSamples.length === 0) this.clockOffset = message.serverTime - Date.now();
-        this.update({ room: message.room, screen: message.view as ScreenView | null });
+        this.update({
+          room: { ...message.room, chat: [] },
+          screen: message.view as ScreenView | null,
+        });
         return;
       case "pong": {
         const rtt = performance.now() - message.t;
@@ -536,15 +596,24 @@ export class RoomClient {
       case "chat": {
         const room = this.state.room;
         if (!room) return;
-        if (room.chat.some((m) => m.id === message.message.id)) return;
-        this.update({
-          room: { ...room, chat: [...room.chat, message.message].slice(-50) },
-        });
+        const said = message.message;
+        // One already here has changed: someone reacted to it.
+        const known = room.chat.some((m) => m.id === said.id);
+        const chat = known
+          ? room.chat.map((m) => (m.id === said.id ? said : m))
+          : [...room.chat, said].slice(-ROOM_CHAT_LIMIT);
+        this.update({ room: { ...room, chat } });
+        if (!known && said.playerId === this.state.playerId) this.settleChat();
         return;
       }
       case "error":
         if (message.code === ErrorCode.BadAction) {
           for (const listener of this.rejectionListeners) listener(message.message);
+        }
+        if (message.code === ErrorCode.ChatRefused) {
+          const text = this.settleChat() ?? "";
+          for (const listener of this.chatRefusedListeners) listener(message.message, text);
+          return;
         }
         if (QUIET_ERRORS.has(message.code)) return;
         // Turned away from showing the room: nothing to retry.
