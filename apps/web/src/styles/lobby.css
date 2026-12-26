@@ -1725,9 +1725,53 @@
   }
 }
 
-.lobby-tray :is(.tray-box, .tray-bubble, .tray-settings, .change-game):focus-visible {
+.lobby-tray :is(.tray-box, .tray-bubble, .tray-settings, .tray-queue, .change-game):focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
+}
+
+/* What's queued after this game: the pictures of the next few, then the first one's name. */
+.tray-queue {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 44px;
+  margin-block: -6px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--gold);
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tray-queue-games {
+  display: flex;
+  flex: none;
+}
+
+.tray-queue-games .queue-thumb {
+  width: 40px;
+  height: 40px;
+  border: 2.5px solid #fff;
+  border-radius: 11px;
+}
+
+.tray-queue-games .queue-thumb + .queue-thumb {
+  margin-left: -14px;
+}
+
+.tray-queue-text {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .lobby-tray .lobby-dock {
@@ -1785,6 +1829,183 @@
   padding: 12px 20px 4px;
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+
+/* The queue: the games coming up, in order, over every game there is to add. */
+.queue-thumb {
+  display: block;
+  flex: none;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--art);
+}
+
+.queue-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 34% 50%;
+}
+
+.queue-thumb.art img {
+  padding: 12%;
+  object-fit: contain;
+}
+
+.queue {
+  overflow-anchor: none;
+  display: grid;
+  gap: 14px;
+  width: min(100%, 600px);
+  margin-inline: auto;
+}
+
+.queue-list,
+.queue-games {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.queue-list {
+  gap: 6px;
+}
+
+.queue-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 16px;
+  background: #4319b8;
+}
+
+.queue-row .queue-thumb {
+  width: 52px;
+  height: 52px;
+}
+
+.queue-row strong {
+  flex: 1;
+  min-width: 0;
+  padding-left: 8px;
+  font-size: 1.1rem;
+  line-height: 1.2;
+}
+
+.queue-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--soft);
+  cursor: pointer;
+}
+
+.queue-btn.up svg {
+  transform: rotate(180deg);
+}
+
+.queue-empty {
+  margin: 0;
+  color: var(--soft);
+}
+
+.queue-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.queue-preset {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: #4319b8;
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.queue-preset svg {
+  color: var(--gold);
+}
+
+.queue-now {
+  justify-self: start;
+}
+
+.queue-title {
+  margin: 4px 0 0;
+  font-family: var(--display);
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.queue-games {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 10px;
+}
+
+.queue-game {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--t-small);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+}
+
+/* Where it is in the queue. */
+.queue-place {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  min-width: 28px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--on-gold);
+  font-weight: 800;
+}
+
+.queue-game .queue-thumb {
+  width: 100%;
+  aspect-ratio: 16 / 11;
+  border-radius: 14px;
+}
+
+.queue-game:active:not(:disabled) .queue-thumb {
+  transform: scale(0.95);
+}
+
+.queue-game:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.queue :is(.queue-btn, .queue-preset, .queue-game):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
 }
 
 /* Choosing a game goes step by step in the one sheet; each step slides in. */

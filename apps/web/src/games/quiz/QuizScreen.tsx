@@ -28,6 +28,7 @@ import {
 } from "../play";
 import { GeneratingArt } from "../../ui/GeneratingArt";
 import { Brand } from "../../ui/Chrome";
+import { NextGameButton, WaitingForNextGame } from "../../ui/gameQueue";
 import { Icon } from "../../ui/Icon";
 import { parseQuizSettings } from "./QuizSettingsPanel";
 import { EliminationScreen } from "./EliminationScreen";
@@ -634,13 +635,14 @@ function Results({ context, review }: { context: GameContext; review: QuizReview
                   <Icon name="play" size={20} fill />
                   Play Again
                 </button>
+                <NextGameButton />
                 <button className="btn" onClick={() => client.backToLobby()}>
                   <Icon name="games" size={22} />
                   Change Game
                 </button>
               </div>
             ) : (
-              <p className="muted center">Waiting for the host to start the next game.</p>
+              <WaitingForNextGame />
             ))}
         </section>
 

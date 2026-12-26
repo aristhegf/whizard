@@ -37,6 +37,7 @@ import {
   roomSettings,
   typedTextOf,
   sameNickname,
+  advancePlaylist,
   setPlaylist,
   settle,
   setWordChainDictionary,
@@ -459,14 +460,16 @@ export class Room extends DurableObject<Env> {
       case "nextPlaylistGame": {
         const [site, rows] = await Promise.all([siteSettings(this.env), getTopics(this.env)]);
         await this.handleGame(ws, message.msgId, (state, playerId) => {
-          if (state.hostId !== playerId) return { ok: false, error: "not_host" };
-          const queue = state.playlist ?? [];
-          const nextId = queue[0];
-          if (!nextId || !isGameId(nextId) || site.gamesOff.includes(nextId)) {
-            return { ok: false, error: "bad_settings" };
-          }
-          const base = { ...state, session: null, playlist: queue.slice(1) };
-          const switched = chooseGame(base, playerId, nextId);
+          const moved = advancePlaylist(
+            state,
+            playerId,
+            message.game,
+            (game) => isGameId(game) && !site.gamesOff.includes(game),
+          );
+          if (!moved.ok) return moved;
+          const nextId = moved.next;
+          if (nextId === null || !isGameId(nextId)) return { ok: true, state };
+          const switched = chooseGame(moved.state, playerId, nextId);
           if (!switched.ok) return switched;
           const settings = newRoomSettings(
             switched.state,

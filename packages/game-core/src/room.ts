@@ -596,6 +596,33 @@ export function setPlaylist(
   return { ok: true, state: { ...state, playlist: games.slice(0, 8) } };
 }
 
+/**
+ * Host moves on to the next queued game: it comes off the queue and the finished game is put away,
+ * ready for `next` to be chosen. Games that have been turned off since they were queued are passed
+ * over. `expected` is the game the host saw as next, so a double tap doesn't skip one: when it
+ * isn't next any more, `next` is null and nothing changes.
+ */
+export function advancePlaylist(
+  state: RoomState,
+  playerId: string,
+  expected: string | undefined,
+  available: (game: string) => boolean,
+):
+  | { ok: true; state: RoomState; next: string | null }
+  | { ok: false; error: "not_host" | "game_in_progress" | "bad_settings" } {
+  if (state.hostId !== playerId) return { ok: false, error: "not_host" };
+  const queue = state.playlist ?? [];
+  if (expected !== undefined && queue[0] !== expected) return { ok: true, state, next: null };
+  if (phaseOf(state) === "playing") return { ok: false, error: "game_in_progress" };
+  const at = queue.findIndex(available);
+  if (at === -1) return { ok: false, error: "bad_settings" };
+  return {
+    ok: true,
+    state: { ...state, session: null, playlist: queue.slice(at + 1) },
+    next: queue[at]!,
+  };
+}
+
 /** Adds a finished game's results to the room's running Game Night standings. */
 export function recordNightScores(state: RoomState, summary: GameSummary): RoomState {
   if (summary.players.length < 2) return state;

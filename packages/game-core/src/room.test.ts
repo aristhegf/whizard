@@ -20,6 +20,7 @@ import {
   placeOf,
   removePlayer,
   returnToPlace,
+  advancePlaylist,
   setPlaylist,
   settle,
   toSnapshot,
@@ -483,6 +484,30 @@ describe("toSnapshot", () => {
       { playerId: "p2", nickname: "Tolu", wins: 1, games: 1, beaten: 1 },
       { playerId: "p1", nickname: "Ada", wins: 0, games: 1, beaten: 0 },
     ]);
+  });
+
+  it("moves the host on to the next queued game, once per tap", () => {
+    const { state } = roomWith("Ada", "Tolu");
+    const queued = setPlaylist(state, "p1", ["impostor", "memory", "quiz"]);
+    if (!queued.ok) throw new Error(queued.error);
+    const all = () => true;
+    expect(advancePlaylist(queued.state, "p2", "impostor", all)).toEqual({
+      ok: false,
+      error: "not_host",
+    });
+    const moved = advancePlaylist(queued.state, "p1", "impostor", all);
+    if (!moved.ok) throw new Error(moved.error);
+    expect(moved.next).toBe("impostor");
+    expect(moved.state.playlist).toEqual(["memory", "quiz"]);
+    // A second tap of the same button changes nothing.
+    expect(advancePlaylist(moved.state, "p1", "impostor", all)).toEqual({
+      ok: true,
+      state: moved.state,
+      next: null,
+    });
+    // A game turned off since is passed over.
+    const past = advancePlaylist(moved.state, "p1", "memory", (game) => game !== "memory");
+    expect(past).toMatchObject({ ok: true, next: "quiz", state: { playlist: [] } });
   });
 
   it("separates people level on wins by who they finished ahead of", () => {
