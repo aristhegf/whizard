@@ -27,7 +27,7 @@ import {
   displayNameProblem,
   useUsernameCheck,
 } from "./accountFields";
-import { setReduceMotion, useReduceMotionSetting } from "./display";
+import { setReduceMotion, usePrefersStill } from "./display";
 import {
   REVEAL_CHOICES,
   setRevealEachRound,
@@ -336,7 +336,7 @@ function AvatarSetting({ user }: { user: AccountUser }) {
 function PlayingSettings({ user }: { user: AccountUser }) {
   const muted = useMuted();
   const music = useMusicEnabled();
-  const reduceMotion = useReduceMotionSetting();
+  const reduceMotion = usePrefersStill();
   const revealEachRound = useRevealEachRound();
   const { busy, save } = useAccountSetting();
   return (

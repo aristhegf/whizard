@@ -1,41 +1,50 @@
 import { useSyncExternalStore } from "react";
 
 /**
- * Display choices remembered on this device. "Reduce animations" works on top of the device's own
- * reduced-motion setting: either one turns the movement off.
+ * Whether to keep things still. The device's own reduced-motion setting decides until the player
+ * uses "Reduce animations"; from then on their choice, remembered on this device, wins both ways.
  */
 
 const REDUCE_MOTION_KEY = "whizard:reduceMotion";
-const DEVICE_QUERY = "(prefers-reduced-motion: reduce)";
+const device =
+  typeof matchMedia === "undefined" ? null : matchMedia("(prefers-reduced-motion: reduce)");
 
-let reduceMotion = readReduceMotion();
+/** What the player chose here, or null until they do. */
+let chosen = readChoice();
 const listeners = new Set<() => void>();
 
-function readReduceMotion(): boolean {
+function readChoice(): boolean | null {
   try {
-    return localStorage.getItem(REDUCE_MOTION_KEY) === "1";
+    const saved = localStorage.getItem(REDUCE_MOTION_KEY);
+    return saved === null ? null : saved === "1";
   } catch {
-    return false;
+    return null;
   }
 }
 
-/** The stylesheet turns animations off while the page carries this mark. */
-function mark() {
-  if (typeof document === "undefined") return;
-  if (reduceMotion) document.documentElement.dataset.reduceMotion = "";
-  else delete document.documentElement.dataset.reduceMotion;
+/** Whether to keep things still, from the player's choice or else the device. */
+export function prefersStill(): boolean {
+  return chosen ?? device?.matches ?? false;
 }
-mark();
+
+/** The styles keep still while the page carries this mark (see `reducedMotionCss.ts`). */
+function update() {
+  if (typeof document !== "undefined") {
+    document.documentElement.toggleAttribute("data-reduce-motion", prefersStill());
+  }
+  for (const listener of listeners) listener();
+}
+update();
+device?.addEventListener("change", update);
 
 export function setReduceMotion(value: boolean): void {
-  reduceMotion = value;
+  chosen = value;
   try {
     localStorage.setItem(REDUCE_MOTION_KEY, value ? "1" : "0");
   } catch {
     // Not remembered, but still on for now.
   }
-  mark();
-  for (const listener of listeners) listener();
+  update();
 }
 
 function subscribe(listener: () => void) {
@@ -43,33 +52,7 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
-/** Whether the player turned on "Reduce animations" here. */
-export function useReduceMotionSetting(): boolean {
-  return useSyncExternalStore(subscribe, () => reduceMotion);
-}
-
-function deviceReducesMotion(): boolean {
-  return typeof matchMedia !== "undefined" && matchMedia(DEVICE_QUERY).matches;
-}
-
-/** Whether to keep things still, from either the setting or the device. */
-export function prefersStill(): boolean {
-  return reduceMotion || deviceReducesMotion();
-}
-
 /** {@link prefersStill}, kept up to date. */
 export function usePrefersStill(): boolean {
-  return useSyncExternalStore(
-    (listener) => {
-      const unsubscribe = subscribe(listener);
-      const list = typeof matchMedia === "undefined" ? null : matchMedia(DEVICE_QUERY);
-      list?.addEventListener("change", listener);
-      return () => {
-        unsubscribe();
-        list?.removeEventListener("change", listener);
-      };
-    },
-    prefersStill,
-    () => false,
-  );
+  return useSyncExternalStore(subscribe, prefersStill, () => false);
 }

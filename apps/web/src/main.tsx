@@ -3,7 +3,7 @@ import { StrictMode, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { loadAccount } from "./account";
 import { App } from "./App";
-import { useReduceMotionSetting } from "./display";
+import { usePrefersStill } from "./display";
 import { ConfirmProvider } from "./ui/ConfirmDialog";
 import { ToastProvider } from "./ui/toast";
 import "./styles.css";
@@ -11,10 +11,10 @@ import "./styles/tailwind.css";
 
 void loadAccount();
 
-/** Keeps animations still when the player turns on "Reduce animations", as well as the device. */
+/** Keeps the motion components still, or not, as `display.ts` says. */
 function Motion({ children }: { children: ReactNode }) {
-  const still = useReduceMotionSetting();
-  return <MotionConfig reducedMotion={still ? "always" : "user"}>{children}</MotionConfig>;
+  const still = usePrefersStill();
+  return <MotionConfig reducedMotion={still ? "always" : "never"}>{children}</MotionConfig>;
 }
 
 createRoot(document.getElementById("root")!).render(

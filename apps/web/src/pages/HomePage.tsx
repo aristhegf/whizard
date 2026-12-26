@@ -10,6 +10,7 @@ import {
 } from "../catalog";
 import { useAccount } from "../account";
 import { useFavourites } from "../favourites";
+import { prefersStill } from "../display";
 import { linkTo, navigate, useSearchParam } from "../router";
 import { isComingSoon } from "../topicTiles";
 import { artSrc, topicCover, useTopics, type TopicInfo } from "../topics";
@@ -140,8 +141,7 @@ function GameRow({
     const list = listRef.current;
     if (!list) return;
     const still =
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      document.documentElement.hasAttribute("data-reduce-motion") ||
+      prefersStill() ||
       // Automated tests click the pictures; a row moving under them only gets in the way.
       navigator.webdriver;
     if (still) return;

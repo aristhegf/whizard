@@ -40,6 +40,30 @@ test("a guest can change sound and animations, and they're remembered", async ({
   await expect(page.locator("html")).not.toHaveAttribute("data-reduce-motion");
 });
 
+test("on a device that reduces motion, turning Reduce animations off brings them back", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/games");
+  // How long the dialog's switch takes to slide, as the styles have it now.
+  const slide = (name: string) =>
+    page
+      .getByRole("switch", { name })
+      .evaluate((el) => parseFloat(getComputedStyle(el).transitionDuration));
+  const panel = await openMenu(page);
+  await panel.getByRole("button", { name: "Settings", exact: true }).click();
+  const still = page.getByRole("switch", { name: "Reduce animations" });
+  // It says what the device asked for, rather than off while everything is still.
+  await expect(still).toHaveAttribute("aria-checked", "true");
+  expect(await slide("Music")).toBe(0);
+
+  await still.click();
+  await expect(still).toHaveAttribute("aria-checked", "false");
+  expect(await slide("Music")).toBeGreaterThan(0);
+  await page.reload();
+  await expect(page.locator("html")).not.toHaveAttribute("data-reduce-motion");
+});
+
 test("the Games page has a row for each kind of game, and the strip picks a kind", async ({
   page,
 }) => {
