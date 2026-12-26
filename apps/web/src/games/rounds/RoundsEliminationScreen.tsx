@@ -219,7 +219,7 @@ function Question({ context, stage }: { context: Context; stage: Stage<"question
           )}
           {!busy && <p className="muted center">{waiting}</p>}
           <PlayFaces faces={facesOf(context)} playerId={context.playerId} />
-          {/* Word Rush's give-up sits in its own row of buttons, with Check. */}
+          {/* Word Rush's give-up sits in its own row of buttons, with delete. */}
           {busy && view.game === "spot-it" && (
             <div className="play-actions">
               <button className="play-pill" onClick={skip}>

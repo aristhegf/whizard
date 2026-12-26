@@ -56,6 +56,30 @@
   background: var(--accent, #8b3dff);
 }
 
+/* A letter the player put in is a button that takes it out again. */
+button.word-slot {
+  padding: 0;
+  border: 0;
+  color: #fff;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+button.word-slot:active {
+  transform: scale(0.94);
+}
+
+button.word-slot:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* A wrong word turns red as it shakes. */
+.word-slots.is-shaking button.word-slot {
+  background: #d9365a;
+}
+
 .word-slot.given {
   background: var(--night-tile, #252063);
   color: var(--text);
@@ -65,7 +89,14 @@
   background: rgb(15 198 128 / 28%);
 }
 
-/* Covers the slots so a tap on them brings up the keyboard; its own text stays hidden. */
+/* The letters sit over the field, and let a tap through to it everywhere but on a letter. */
+.word-entry .word-slots {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Behind the slots, so a tap on a gap brings up the keyboard; its own text stays hidden. */
 .word-input {
   position: absolute;
   inset: 0;
@@ -184,7 +215,7 @@
 
 /* Phones (PlayScreen `fill`) --------------------------------------------------------------------
    Word Rush: the word's letters big, as wide as the screen allows for its length, floating in
-   the middle of the free space, with Check at the bottom. Spot It: the grid is the biggest
+   the middle of the free space, with delete and Give up at the bottom. Spot It: the grid is the biggest
    square the free space holds. After a round: the verdict on top, the answer, then Next. */
 @media (max-width: 767px) {
   .play-column.fill > .spot-puzzle,
