@@ -63,6 +63,8 @@ pnpm build           # production build (vite + Cloudflare plugin)
 
 **Page look (2026-12-26):** every page outside a room shares the room screen's look (`apps/web/src/styles/site.css`, scoped to `.site-page`): one solid purple `.tray` for the page's main thing with the one gold button, flat night tiles for everything else, and no outlined boxes. Question banks show as `BankRow` (`apps/web/src/ui/Study.tsx`) everywhere.
 
+**Tests by link (`/tests`, `/t/:id`) and `/organisations`:** see "Tests by link" and "Pro and sizes" in `docs/ARCHITECTURE.md`. The exam screen (`ExamView`) is shared with a bank's timed exam.
+
 **Settings (`/settings`, `/account/settings` still works):** the menu, the avatar's menu and the profile's gear open this full page; guests get the settings kept on their device. Only a room's gear opens the short dialog (`SettingsDialog`), over the game.
 
 **Leaderboard (`/leaderboard`):** its own page, in the room screen's look (`apps/web/src/pages/LeaderboardPage.tsx`, `apps/web/src/styles/leaderboard.css`): the leaning title, the top three on solid blocks, and everyone else on the purple tray, your own row marked "You". The stats page keeps the top eight, with a link to it.

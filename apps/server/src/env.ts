@@ -13,6 +13,10 @@ export interface Env {
   JOIN_LIMIT: RateLimit;
   /** Bank and question writes: create, rename, add, edit, delete. */
   BANK_LIMIT: RateLimit;
+  /** Opening and starting a test by link: high, as a whole class can share one address. */
+  TEST_LIMIT?: RateLimit;
+  /** Saving answers, per person taking a test. */
+  TEST_SAVE_LIMIT?: RateLimit;
   /** Google sign-in starts and callbacks. */
   AUTH_LIMIT?: RateLimit;
   /** The OAuth client for Sign in with Google. Without both, the Google button is hidden. */

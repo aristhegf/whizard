@@ -98,6 +98,9 @@ export function AboutPage() {
               platform used by families, friends, schools, churches and communities around the
               world.
             </p>
+            <a className="btn about-btn" {...linkTo("/organisations")}>
+              For schools, churches and teams
+            </a>
           </div>
           <img
             className="about-story-art"

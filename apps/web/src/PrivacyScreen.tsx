@@ -7,7 +7,7 @@ export function PrivacyScreen() {
       <div className="screen">
         <header>
           <h1 className="page-title">Privacy</h1>
-          <p className="muted">Last updated 27 September 2026</p>
+          <p className="muted">Last updated 26 December 2026</p>
         </header>
         <article className="panel prose">
           <p>
@@ -78,6 +78,14 @@ export function PrivacyScreen() {
             people aged 13 and over.
           </p>
 
+          <h2>Tests by link</h2>
+          <p>
+            If you take a test from a link, Whizard stores the name you type, your answers, your
+            score and when you started and finished. The person who made the test sees all of it,
+            and can download it. It’s kept until they delete your result, the test or their account.
+            Your browser also keeps your answers for that test, so a reload doesn’t lose them.
+          </p>
+
           <h2>Visitor stats</h2>
           <p>
             To count visitors, your browser keeps another random ID, used for nothing else. So that
@@ -120,10 +128,11 @@ export function PrivacyScreen() {
             or reset an account or group name to a plain one.
           </p>
           <p>
-            If you pay for Pro, admins record the payment by hand for now: your username, the
-            amount, how you paid, a short note such as a transfer reference, and how long your Pro
-            lasts. Whizard never sees your card or bank details. If you delete your account, the
-            payment stays in the accounts without your username.
+            If you pay for Pro online, the payment company Bachs handles it and tells Whizard it
+            went through. A payment made another way is recorded by an admin. Either way Whizard
+            keeps your username, the amount, how you paid, a short note such as a transfer
+            reference, and how long your Pro lasts. Whizard never sees your card or bank details. If
+            you delete your account, the payment stays in the accounts without your username.
           </p>
 
           <h2>Your choices</h2>

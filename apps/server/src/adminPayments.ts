@@ -2,6 +2,8 @@ import { randomToken } from "@whizard/game-core";
 import {
   normalizeUsername,
   PAYMENT_METHODS,
+  PEOPLE_STEP,
+  peopleSchema,
   PRO_DURATIONS,
   type AdminPayments,
   type PaymentMethod,
@@ -12,21 +14,11 @@ import { z } from "zod";
 import { logAdmin, requireAdmin } from "./admin";
 import type { Env } from "./env";
 import { HttpError, readJson, requireSameOrigin, type RequestContext } from "./http";
+import { extended, isActive, loadPro, savePro } from "./pro";
 import { asAvatar } from "./sessions";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const SHOWN_PAYMENTS = 100;
-
-/** A month later, on the same day where it exists (31 January goes to 28 or 29 February). */
-export function addMonths(at: number, months: number): number {
-  const date = new Date(at);
-  const day = date.getUTCDate();
-  date.setUTCDate(1);
-  date.setUTCMonth(date.getUTCMonth() + months);
-  const last = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0)).getUTCDate();
-  date.setUTCDate(Math.min(day, last));
-  return date.getTime();
-}
 
 /** `GET /api/admin/payments` */
 export async function getAdminPayments(context: RequestContext): Promise<Response> {
@@ -62,6 +54,7 @@ export async function getAdminPayments(context: RequestContext): Promise<Respons
       since: number;
       until: number | null;
       source: string;
+      people: number;
     }[]
   ).map((m) => ({
     userId: m.user_id,
@@ -71,6 +64,7 @@ export async function getAdminPayments(context: RequestContext): Promise<Respons
     since: m.since,
     until: m.until,
     source: m.source === "paid" ? "paid" : "free",
+    people: m.people,
   }));
   const sum = (sums?.results?.[0] ?? {}) as { total?: number; recent?: number };
   const body: AdminPayments = {
@@ -119,29 +113,6 @@ async function findAccount(env: Env, username: string) {
   return user;
 }
 
-/** Makes someone Pro for `months` more (0: without an end), from when their current Pro ends. */
-function extend(
-  db: D1Database,
-  userId: string,
-  months: number,
-  source: "paid" | "free",
-  now: number,
-  current: { until: number | null } | null,
-) {
-  const from = current && (current.until === null || current.until > now) ? current.until : now;
-  const until = months === 0 || from === null ? null : addMonths(from, months);
-  return db
-    .prepare(
-      `INSERT INTO pro_memberships (user_id, since, until, source, updated_at)
-       VALUES (?1, ?2, ?3, ?4, ?2)
-       ON CONFLICT (user_id) DO UPDATE SET
-         since = CASE WHEN pro_memberships.until IS NOT NULL AND pro_memberships.until <= ?2
-                      THEN ?2 ELSE pro_memberships.since END,
-         until = ?3, source = ?4, updated_at = ?2`,
-    )
-    .bind(userId, now, until, source);
-}
-
 const duration = z
   .number()
   .int()
@@ -151,6 +122,7 @@ const paymentSchema = z.object({
   username: z.string().min(1, "Whose payment is it?"),
   amount: z.number().int().min(1, "Enter the amount paid.").max(10_000_000),
   months: duration.refine((m) => m > 0, "A payment is for a number of months."),
+  people: peopleSchema.default(PEOPLE_STEP),
   method: z.enum(PAYMENT_METHODS),
   note: z.string().trim().max(120).nullable().optional(),
 });
@@ -164,10 +136,7 @@ export async function recordPayment(context: RequestContext): Promise<Response> 
   const user = await findAccount(env, input.username);
   const db = env.DB;
   const now = Date.now();
-  const current = await db
-    .prepare("SELECT until FROM pro_memberships WHERE user_id = ?")
-    .bind(user.id)
-    .first<{ until: number | null }>();
+  const pro = extended(await loadPro(db, user.id), input.months, input.people, now);
   const id = randomToken(9);
   await db.batch([
     db
@@ -187,15 +156,20 @@ export async function recordPayment(context: RequestContext): Promise<Response> 
         now,
         admin.id,
       ),
-    extend(db, user.id, input.months, "paid", now, current),
+    savePro(db, user.id, pro, "paid", now),
     logAdmin(db, admin.id, "pro:payment", user.id),
   ]);
   return Response.json({ ok: true, id });
 }
 
-const grantSchema = z.object({ username: z.string().min(1), months: duration });
+const grantSchema = z.object({
+  username: z.string().min(1),
+  months: duration,
+  /** Left out, they keep the size they have. */
+  people: peopleSchema.optional(),
+});
 
-/** `POST /api/admin/pro` with `{ username, months }`: Pro for free, e.g. for a tester. */
+/** `POST /api/admin/pro` with `{ username, months, people }`: Pro for free, e.g. for a tester. */
 export async function giveProFree(context: RequestContext): Promise<Response> {
   requireSameOrigin(context);
   const { user: admin } = await requireAdmin(context);
@@ -204,12 +178,11 @@ export async function giveProFree(context: RequestContext): Promise<Response> {
   const user = await findAccount(env, input.username);
   const db = env.DB;
   const now = Date.now();
-  const current = await db
-    .prepare("SELECT until FROM pro_memberships WHERE user_id = ?")
-    .bind(user.id)
-    .first<{ until: number | null }>();
+  const current = await loadPro(db, user.id);
+  const people = input.people ?? (isActive(current, now) ? current.people : PEOPLE_STEP);
+  const pro = extended(current, input.months, people, now);
   await db.batch([
-    extend(db, user.id, input.months, "free", now, current),
+    savePro(db, user.id, pro, "free", now),
     logAdmin(db, admin.id, "pro:give", user.id),
   ]);
   return Response.json({ ok: true });

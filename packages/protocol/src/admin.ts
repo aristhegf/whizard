@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PEOPLE_SIZES, PEOPLE_STEP } from "./plans";
 import type { SiteStats, StatsEntry, StatsRange } from "./stats";
 
 /** A number this period, and the same number over the period before, for the change arrow. */
@@ -293,12 +294,6 @@ export interface QuestionImportResult {
 
 // Payments --------------------------------------------------------------------------------------
 
-/** Pro's monthly price in naira, as on the pricing page. */
-export const PRO_MONTHLY_PRICE = 5000;
-export const PRO_MONTHLY_PRICE_NGN = 5000;
-/** Pro's monthly price in US dollars for international visitors. */
-export const PRO_MONTHLY_PRICE_USD = 5;
-
 export const PAYMENT_METHODS = ["transfer", "cash", "bachs", "other"] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
@@ -314,6 +309,8 @@ export interface ProMember {
   /** null: doesn't end. */
   until: number | null;
   source: "paid" | "free";
+  /** How many people one of their tests may have. */
+  people: number;
 }
 
 export interface PaymentRecord {
@@ -343,8 +340,16 @@ export interface AdminPayments {
   provider: null;
 }
 
+/** One of the sizes Pro is sold in. */
+export const peopleSchema = z
+  .number()
+  .int()
+  .refine((n) => PEOPLE_SIZES.includes(n), "Pick how many people.");
+
 export const checkoutRequestSchema = z.object({
   currency: z.enum(["NGN", "USD"]).default("NGN"),
+  /** How many people it's for: 50, 100, 150 and so on. */
+  people: peopleSchema.default(PEOPLE_STEP),
 });
 export type CheckoutRequest = z.infer<typeof checkoutRequestSchema>;
 

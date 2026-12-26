@@ -209,11 +209,34 @@
   margin-top: 0;
 }
 
-.plan-btn-active {
-  margin: auto 0 0;
-  background: rgb(255 212 63 / 14%);
-  border-color: var(--gold);
+/* Which size: the price above follows it. */
+.plan-people {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 6px 6px 16px;
+  border-radius: 14px;
+  background: var(--night-tile);
+  font-weight: 600;
+}
+
+.plan-people select {
+  width: auto;
+  min-height: 44px;
+  border-color: transparent;
+  background-color: var(--night-lift);
+  font-weight: 700;
+}
+
+.plan-now {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
   color: var(--gold);
+  font-weight: 600;
 }
 
 .pro-error {
