@@ -1,5 +1,7 @@
 import type {
   BankImportPatch,
+  BankPaperAnswer,
+  BankPaperQuestion,
   PlayerBank,
   PlayerBankDetail,
   PlayerBankImport,
@@ -36,6 +38,23 @@ export const forkBank = async (id: string): Promise<PlayerBank> =>
 /** One bank with its questions, or a 404 if it isn't theirs. */
 export const fetchBank = async (id: string): Promise<PlayerBankDetail> =>
   (await api<{ bank: PlayerBankDetail }>(`/api/banks/${encodeURIComponent(id)}`)).bank;
+
+/** A homework bank's questions for a timed exam, without their answers. */
+export const fetchBankPaper = async (id: string): Promise<BankPaperQuestion[]> =>
+  (await api<{ questions: BankPaperQuestion[] }>(`/api/banks/${encodeURIComponent(id)}/paper`))
+    .questions;
+
+/** The answers to a homework exam's questions, once it's handed in. */
+export const fetchBankPaperAnswers = async (
+  id: string,
+  questionIds: string[],
+): Promise<BankPaperAnswer[]> =>
+  (
+    await api<{ answers: BankPaperAnswer[] }>(
+      `/api/banks/${encodeURIComponent(id)}/paper/answers`,
+      { method: "POST", body: { questionIds } },
+    )
+  ).answers;
 
 export const createBank = async (input: {
   name: string;

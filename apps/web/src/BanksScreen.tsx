@@ -50,7 +50,7 @@ import {
 } from "./banks";
 import { linkTo, navigate, roomPath, useSearchParam } from "./router";
 import { createGroupAssignment, fetchGroups } from "./social";
-import { getBankMistakes } from "./storage";
+import { getBankMistakes, rememberAssignment } from "./storage";
 import { CbtExamScreen } from "./games/quiz/CbtExamScreen";
 import { BottomSheet } from "./ui/BottomSheet";
 import { TopLayout } from "./ui/Chrome";
@@ -367,7 +367,8 @@ function NewBank({ importAfter }: { importAfter: boolean }) {
 /**
  * `/banks/:id`: one bank. Its own focused views sit on the same address: `?q=new` or `?q=<id>`
  * edits a question, `?view=details` the bank's name and labels, `?view=import` brings a file in
- * and `?view=assign` sets it for a study group.
+ * and `?view=assign` sets it for a study group. A member of a group it was set for as homework sees
+ * how to take it, but not its questions.
  */
 export function BankScreen({ id }: { id: string }) {
   const account = useAccount();
@@ -493,7 +494,7 @@ function BankDetail({ id, accountUser }: { id: string; accountUser: AccountUser 
       </div>
     );
   }
-  if (accountUser && view === "assign") {
+  if (accountUser && !detail.homework && view === "assign") {
     return <AssignView bank={detail} back={back} onLeave={leave} />;
   }
   return (
@@ -551,7 +552,7 @@ function BankHome({
     };
   }, [id, isOwner, bank]);
 
-  const count = bank.questions.length;
+  const count = bank.questionCount;
   const mistakes = getBankMistakes(id).length;
 
   // Solo practice and playing with friends both open a quiz room from the bank: alone, you play
@@ -560,6 +561,7 @@ function BankHome({
     if (count === 0 || practising) return;
     setPractising(true);
     try {
+      if (bank.homework) rememberAssignment(bank.homework);
       const code = await createRoom(
         {
           bankId: id,
@@ -712,19 +714,21 @@ function BankHome({
             <Icon name="clock" size={18} />
             Timed exam
           </button>
-          <button
-            type="button"
-            className="s-btn"
-            disabled={count === 0 || practising}
-            onClick={() => void practise()}
-          >
-            <Icon name="users" size={18} />
-            With friends
-          </button>
+          {!bank.homework && (
+            <button
+              type="button"
+              className="s-btn"
+              disabled={count === 0 || practising}
+              onClick={() => void practise()}
+            >
+              <Icon name="users" size={18} />
+              With friends
+            </button>
+          )}
         </div>
       </section>
 
-      {!isOwner && (
+      {!isOwner && !bank.homework && (
         <button
           type="button"
           className="s-link"
@@ -777,6 +781,11 @@ function BankHome({
             </button>
           )}
         </div>
+      ) : bank.homework ? (
+        <p className="study-note">
+          This is homework, so the questions stay hidden until you start. You see the answers as you
+          practise, or when you submit a timed exam.
+        </p>
       ) : !isOwner ? (
         <ol className="s-list" aria-labelledby="questions-title">
           {bank.questions.map((question, index) => (

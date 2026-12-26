@@ -31,9 +31,13 @@ export function jsonError(status: number, code: string, message: string): Respon
 const MAX_BODY_BYTES = 16 * 1024;
 
 /** Parses and validates a JSON body. Anything malformed is a 400. */
-export async function readJson<T>(request: Request, schema: z.ZodType<T>): Promise<T> {
+export async function readJson<T>(
+  request: Request,
+  schema: z.ZodType<T>,
+  maxBytes = MAX_BODY_BYTES,
+): Promise<T> {
   const text = await request.text();
-  if (text.length > MAX_BODY_BYTES) throw new HttpError(413, "too_large", "Request is too large.");
+  if (text.length > maxBytes) throw new HttpError(413, "too_large", "Request is too large.");
   let body: unknown;
   try {
     body = JSON.parse(text);

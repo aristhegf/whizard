@@ -52,11 +52,42 @@ export interface PlayerBank {
   updatedAt: number;
 }
 
-/** A bank with its questions, in playing order. */
+/** Which study group a private bank is homework for, and the assignment its scores go to. */
+export interface BankHomework {
+  groupId: string;
+  assignmentId: string;
+}
+
+/**
+ * A bank with its questions, in playing order. With `homework`, the reader is a member of a study
+ * group the owner set this private bank for: `questions` is empty, so its answers stay unseen, and
+ * `questionCount` says how many there are.
+ */
 export interface PlayerBankDetail extends PlayerBank {
   questions: PlayerBankQuestion[];
   isOwner?: boolean;
+  homework?: BankHomework;
 }
+
+/** A question as a timed exam asks it: the choices are shuffled, and nothing says which is right. */
+export interface BankPaperQuestion {
+  id: string;
+  prompt: string;
+  choices: string[];
+}
+
+/** What a handed-in exam is marked against. */
+export interface BankPaperAnswer {
+  id: string;
+  correct: string;
+  explanation: string;
+  reference: string | null;
+}
+
+/** `POST /api/banks/:id/paper/answers`: the questions that were on the exam. */
+export const bankPaperAnswersSchema = z.object({
+  questionIds: z.array(z.string().max(40)).min(1).max(MAX_QUESTIONS_PER_BANK),
+});
 
 const trimmed = (label: string, max: number) =>
   z

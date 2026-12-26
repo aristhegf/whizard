@@ -94,6 +94,10 @@ import {
 } from "./adminQuestions";
 import { createTopic, deleteTopic, listTopics, updateTopic, uploadTopicArt } from "./adminTopics";
 import {
+  bankHomework,
+  bankIdOf,
+  getBankPaper,
+  getBankPaperAnswers,
   addBankQuestion,
   bulkDeleteBankQuestions,
   checkBankDuplicates,
@@ -227,8 +231,8 @@ async function createRoom({ env, request, ctx }: RequestContext): Promise<Respon
       return jsonError(503, "game_off", `${name} is turned off for now. Try again soon.`);
     }
   }
-  const bankId = (settings as { bankId?: unknown } | undefined)?.bankId;
-  if (typeof bankId === "string" && bankId.length > 0) {
+  const bankId = bankIdOf(settings);
+  if (bankId) {
     const bank = await env.DB.prepare("SELECT id, owner_id, is_public FROM user_banks WHERE id = ?")
       .bind(bankId)
       .first<{ id: string; owner_id: string; is_public: number }>();
@@ -237,11 +241,15 @@ async function createRoom({ env, request, ctx }: RequestContext): Promise<Respon
     }
     if (!bank.is_public) {
       const signedIn = await currentSession(request, env, Date.now());
-      if (!signedIn || signedIn.user.id !== bank.owner_id) {
+      const allowed =
+        signedIn &&
+        (signedIn.user.id === bank.owner_id ||
+          (await bankHomework(env, bank.id, signedIn.user.id)) !== null);
+      if (!allowed) {
         return jsonError(
           403,
           "not_yours",
-          "Only the owner can create a room from this private bank.",
+          "This bank is private. Only its owner and the study groups it’s set for can play it.",
         );
       }
     }
@@ -477,6 +485,8 @@ const ROUTES: [Method, RegExp, Handler][] = [
   ["POST", /^\/api\/banks$/, createBank],
   ["POST", /^\/api\/banks\/([^/]+)\/fork$/, forkBank],
   ["GET", /^\/api\/banks\/([^/]+)$/, getBank],
+  ["GET", /^\/api\/banks\/([^/]+)\/paper$/, getBankPaper],
+  ["POST", /^\/api\/banks\/([^/]+)\/paper\/answers$/, getBankPaperAnswers],
   ["PATCH", /^\/api\/banks\/([^/]+)$/, updateBank],
   ["DELETE", /^\/api\/banks\/([^/]+)$/, deleteBank],
   ["GET", /^\/api\/banks\/([^/]+)\/duplicates$/, checkBankDuplicates],

@@ -162,6 +162,18 @@ export function markHintSeen(id: string): void {
   if (!seen.includes(id)) write(SEEN_HINTS_KEY, [...seen, id]);
 }
 
+/** The homework being taken in this tab, so its score goes to the study group at the end. */
+export function rememberAssignment(assignment: { groupId: string; assignmentId: string }): void {
+  try {
+    sessionStorage.setItem(
+      "whizard_active_assignment",
+      JSON.stringify({ groupId: assignment.groupId, assignmentId: assignment.assignmentId }),
+    );
+  } catch {
+    // sessionStorage blocked
+  }
+}
+
 const BANK_MISTAKES_PREFIX = "whizard:bank-mistakes:";
 
 /** Question IDs the player answered incorrectly in a question bank. */
