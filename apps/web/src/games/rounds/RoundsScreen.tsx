@@ -14,15 +14,7 @@ import {
   type WordReveal,
   type WordRushSpeedView,
 } from "@whizard/game-core";
-import {
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type FormEvent,
-  type ReactNode,
-  type Ref,
-} from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from "react";
 import { useAccount } from "../../account";
 import { CATALOG } from "../../catalog";
 import { AddFromGame } from "../../FriendsScreen";
@@ -288,7 +280,7 @@ function Puzzle({ context, stage }: { context: Context; stage: Stage<"puzzle"> }
         />
       )}
       <PlayFaces faces={facesOf(context)} playerId={context.playerId} />
-      {/* Word Rush's give-up sits in its own row of buttons, with Check. */}
+      {/* Word Rush's give-up sits in its own row of buttons, with delete. */}
       {view.game === "spot-it" && (
         <div className="play-actions">
           <button className="play-pill" onClick={skip}>
@@ -327,49 +319,87 @@ export function WordPuzzle({
   /** The scores, beside the letters on a computer. */
   aside?: ReactNode;
 }) {
-  const [typed, setTyped] = useState("");
   const input = useRef<HTMLInputElement>(null);
-  const slots = useShakeOnMiss<HTMLDivElement>(tried.length);
+  const { ref: slots, shake } = useErrorShake<HTMLDivElement>();
+  useEffect(() => {
+    if (tried.length > 0) shake();
+  }, [tried.length, shake]);
   const unscramble = puzzle.type === "unscramble";
-  const blanks = unscramble ? 0 : puzzle.pattern.filter((l) => l === null).length;
   const length = unscramble ? puzzle.letters.length : puzzle.pattern.length;
+  // The slots the player fills: all of them when unscrambling, else the word's gaps.
+  const open = unscramble
+    ? puzzle.letters.map((_, i) => i)
+    : puzzle.pattern.flatMap((letter, i) => (letter === null ? [i] : []));
 
-  // Unscramble: letters come off the tiles as they're used. Missing letters: they fill the gaps.
-  const left = unscramble ? remove(puzzle.letters, typed) : [];
-  const shown: (string | null)[] = unscramble
-    ? Array.from({ length }, (_, i) => typed[i] ?? null)
-    : fill(puzzle.pattern, typed);
-  const full = unscramble ? typed.length === length : typed.length === blanks;
-  // Where the next letter goes, marked while typing.
-  const nextAt = shown.findIndex((letter) => letter === null);
+  // What's in each open slot. A letter taken out leaves its gap, and the next one fills the first.
+  const [picks, setPicks] = useState<(Pick | null)[]>(() => open.map(() => null));
+  const typed = lettersOf(picks);
+  const nextOpen = picks.indexOf(null);
+  const nextAt = nextOpen === -1 ? -1 : open[nextOpen]!;
 
-  const change = (value: string) => {
-    let next = value.toUpperCase().replace(/[^A-Z]/g, "");
-    if (unscramble) {
-      // Only letters still on the tiles.
-      let pool = [...puzzle.letters];
-      next = [...next]
-        .filter((letter) => {
-          const at = pool.indexOf(letter);
-          if (at === -1) return false;
-          pool = pool.filter((_, i) => i !== at);
-          return true;
-        })
-        .join("");
+  /** Puts these letters in, and checks the word as soon as the last gap is filled. */
+  const change = (next: (Pick | null)[]) => {
+    setPicks(next);
+    if (next.includes(null) || lettersOf(next) === typed) return;
+    const word = unscramble ? lettersOf(next) : fill(puzzle.pattern, lettersOf(next));
+    if (tried.includes(word)) {
+      // Already known to be wrong, so it doesn't cost another try.
+      play("wrong");
+      shake();
+    } else {
+      onGuess(word);
     }
-    setTyped(next.slice(0, unscramble ? length : blanks));
   };
 
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    if (!full) return;
-    onGuess(shown.join(""));
-    setTyped("");
-    input.current?.focus();
+  const put = (at: number, pick: Pick | null) =>
+    change(picks.map((old, i) => (i === at ? pick : old)));
+
+  // The hidden field holds the letters without their gaps. Whatever the edit took away leaves its
+  // slots, and whatever it added goes in the gaps.
+  const type = (value: string) => {
+    const now = value.toUpperCase().replace(/[^A-Z]/g, "");
+    let start = 0;
+    while (start < typed.length && typed[start] === now[start]) start++;
+    let end = 0;
+    while (
+      end < Math.min(typed.length, now.length) - start &&
+      typed[typed.length - 1 - end] === now[now.length - 1 - end]
+    ) {
+      end++;
+    }
+    let nth = 0;
+    const next = picks.map((pick) => {
+      if (!pick) return null;
+      const removed = nth >= start && nth < typed.length - end;
+      nth++;
+      return removed ? null : pick;
+    });
+    for (const letter of now.slice(start, now.length - end)) {
+      const at = next.indexOf(null);
+      if (at === -1) break;
+      if (!unscramble) {
+        next[at] = { letter };
+        continue;
+      }
+      // Only letters still on the tiles.
+      const tile = puzzle.letters.findIndex(
+        (l, i) => l === letter && !next.some((pick) => pick?.tile === i),
+      );
+      if (tile !== -1) next[at] = { letter, tile };
+    }
+    change(next);
+  };
+
+  // Typing carries on after a tap. On a phone the tiles are enough to unscramble a word, so a tap
+  // on one doesn't bring the keyboard up.
+  const refocus = () => {
+    if (!unscramble || matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      input.current?.focus();
+    }
   };
 
   return (
-    <form className="word-puzzle" onSubmit={submit}>
+    <div className="word-puzzle">
       <p className="play-task word-kind">
         <b className="word-hint">{puzzle.hint}</b>
         <span className="word-sep"> · </span>
@@ -378,29 +408,50 @@ export function WordPuzzle({
       </p>
       <div className="play-stage fit">
         <div className="play-area">
-          {/* The letters show in the slots; the field on top of them takes the typing. */}
+          {/* The letters show in the slots, over the field that takes the typing: a tap on a gap
+              reaches the field, and a tap on a letter takes it out. */}
           <div className="word-entry">
             <div
               ref={slots}
               className="t-input word-slots"
               style={{ "--len": length } as CSSProperties}
-              aria-hidden="true"
+              role="group"
+              aria-label="Your word"
             >
-              {shown.map((letter, i) => (
-                <span
-                  key={i}
-                  className={`word-slot${letter ? " filled" : ""}${
-                    !unscramble && puzzle.pattern[i] !== null ? " given" : ""
-                  }${i === nextAt ? " next" : ""}`}
-                >
-                  {letter ?? ""}
-                </span>
-              ))}
+              {Array.from({ length }, (_, i) => {
+                const at = open.indexOf(i);
+                const pick = at === -1 ? null : picks[at];
+                if (!pick) {
+                  const given = unscramble ? null : puzzle.pattern[i];
+                  return (
+                    <span
+                      key={i}
+                      className={`word-slot${given ? " filled given" : ""}${i === nextAt ? " next" : ""}`}
+                    >
+                      {given ?? ""}
+                    </span>
+                  );
+                }
+                return (
+                  <button
+                    key={i}
+                    type="button"
+                    className="word-slot filled"
+                    aria-label={`Take out ${pick.letter}`}
+                    onClick={() => {
+                      put(at, null);
+                      refocus();
+                    }}
+                  >
+                    {pick.letter}
+                  </button>
+                );
+              })}
             </div>
             <label className="sr-only" htmlFor="word-guess">
               {unscramble
                 ? `Your word, ${length} letters`
-                : `The ${blanks} missing letters, in order`}
+                : `The ${open.length} missing letters, in order`}
             </label>
             <input
               ref={input}
@@ -412,8 +463,7 @@ export function WordPuzzle({
               autoCapitalize="characters"
               autoCorrect="off"
               spellCheck={false}
-              enterKeyHint="go"
-              onChange={(event) => change(event.target.value)}
+              onChange={(event) => type(event.target.value)}
             />
           </div>
           {unscramble && (
@@ -424,7 +474,7 @@ export function WordPuzzle({
               style={{ "--cols": tileColumns(puzzle.letters.length) } as CSSProperties}
             >
               {puzzle.letters.map((letter, i) => {
-                const used = !left.includes(i);
+                const used = picks.some((pick) => pick?.tile === i);
                 return (
                   <button
                     key={i}
@@ -433,8 +483,8 @@ export function WordPuzzle({
                     disabled={used}
                     aria-label={`Letter ${letter}`}
                     onClick={() => {
-                      change(typed + letter);
-                      input.current?.focus();
+                      put(nextOpen, { letter, tile: i });
+                      refocus();
                     }}
                   >
                     {letter}
@@ -463,8 +513,8 @@ export function WordPuzzle({
           className="play-pill square"
           disabled={typed.length === 0}
           onClick={() => {
-            setTyped(typed.slice(0, -1));
-            input.current?.focus();
+            put(Math.max(...picks.map((pick, i) => (pick ? i : -1))), null);
+            refocus();
           }}
         >
           <Icon name="backspace" size={22} />
@@ -481,31 +531,26 @@ export function WordPuzzle({
             Give up
           </button>
         )}
-        <button className="play-pill go" type="submit" disabled={!full}>
-          Check
-        </button>
       </div>
-    </form>
+    </div>
   );
 }
 
 /** Letter tiles in one row up to four, else in two rows. */
 const tileColumns = (count: number) => (count <= 4 ? count : Math.ceil(count / 2));
 
-/** Indexes of the tiles not yet used by `typed`. */
-function remove(letters: readonly string[], typed: string): number[] {
-  const left = letters.map((_, i) => i);
-  for (const letter of typed) {
-    const at = left.findIndex((i) => letters[i] === letter);
-    if (at !== -1) left.splice(at, 1);
-  }
-  return left;
+/** A letter in one of the word's slots, and the tile it came from when unscrambling. */
+interface Pick {
+  letter: string;
+  tile?: number;
 }
 
-/** The pattern with its gaps filled by `typed`, in order. */
-function fill(pattern: readonly (string | null)[], typed: string): (string | null)[] {
+const lettersOf = (picks: readonly (Pick | null)[]) => picks.map((p) => p?.letter ?? "").join("");
+
+/** The whole word: the pattern with its gaps filled by `letters`, in order. */
+function fill(pattern: readonly (string | null)[], letters: string): string {
   let next = 0;
-  return pattern.map((letter) => letter ?? typed[next++] ?? null);
+  return pattern.map((letter) => letter ?? letters[next++] ?? "").join("");
 }
 
 export function SpotPuzzle({

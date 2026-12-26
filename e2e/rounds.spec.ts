@@ -68,7 +68,6 @@ async function solveWord(page: Page) {
   const { unscramble, entry } = await wordPuzzle(page);
   const answer = unscramble ? entry.word : entry.gaps.map((i) => entry.word[i]).join("");
   await page.locator("#word-guess").fill(answer);
-  await page.getByRole("button", { name: "Check" }).click();
   await expect(page.getByRole("status")).toContainText("Solved");
 }
 
@@ -97,22 +96,72 @@ test("plays solo Word Rush: wrong words shake, right ones score", async ({ brows
   await expect(page.getByText("Get ready")).toBeVisible();
 
   await waitForRound(page, 1, 5);
-  const { wrong } = await wordPuzzle(page);
-  await page.locator("#word-guess").fill(wrong);
-  await page.getByRole("button", { name: "Check" }).click();
+  const { wrong, unscramble, entry } = await wordPuzzle(page);
+  const field = page.locator("#word-guess");
+  await field.fill(wrong);
   await expect(page.locator(".word-tries")).toContainText("4 tries left");
   await expect(page.locator(".word-tries s")).toHaveText(/^[A-Z]+$/);
-  await solveWord(page);
+  // The same wrong word again is free, and the right one can go straight over it.
+  await field.press("Backspace");
+  await field.press(wrong.at(-1)!);
+  await expect(page.locator(".word-tries")).toContainText("4 tries left");
+  await field.fill(unscramble ? entry.word : entry.gaps.map((i) => entry.word[i]).join(""));
+  await expect(page.getByRole("status")).toContainText("Solved");
 
   for (let round = 2; round <= 5; round++) {
     await waitForRound(page, round, 5);
-    await expect(page.getByRole("button", { name: "Check" })).toBeVisible();
+    await expect(page.locator("#word-guess")).toBeEditable();
     await solveWord(page);
   }
 
   await expect(page.getByText("Your score")).toBeVisible({ timeout: 10_000 });
   await expect(page.getByText("5 of 5 solved")).toBeVisible();
   await expect(page.locator(".rounds-review li")).toHaveCount(5);
+});
+
+test("Word Rush letters come out with a tap, and the next ones fill the gaps", async ({
+  browser,
+}) => {
+  test.setTimeout(120_000);
+  const page = await newPlayer(browser);
+  await openGame(page, "Word Rush");
+  await page.getByRole("button", { name: /play solo/i }).press("Enter");
+
+  // Rounds are either kind, so go on to one to unscramble.
+  const tiles = page.locator(".word-tile");
+  await expect(page.locator(".word-slots")).toBeVisible({ timeout: 10_000 });
+  for (let round = 1; (await tiles.count()) === 0; round++) {
+    await page.getByRole("button", { name: "Give up on this word" }).click();
+    await waitForRound(page, round + 1, 10);
+    await expect(page.locator("#word-guess")).toBeEditable();
+  }
+  const { entry } = await wordPuzzle(page);
+  const slots = page.locator(".word-slot");
+  const letters = await tiles.allTextContents();
+  const last = letters.length - 1;
+
+  // Tapped in as they come, which is never a word: checked, wrong, and the letters stay.
+  for (let i = 0; i <= last; i++) await tiles.nth(i).click();
+  await expect(page.locator(".word-tries")).toContainText("4 tries left");
+  await expect(slots).toHaveText(letters);
+
+  // The first and third come out, back to their own tiles, and go back in the other way round.
+  await slots.nth(2).click();
+  await slots.nth(0).click();
+  await expect(slots).toHaveText(["", letters[1]!, "", ...letters.slice(3)]);
+  await expect(tiles.nth(0)).toBeEnabled();
+  await expect(tiles.nth(2)).toBeEnabled();
+  await expect(tiles.nth(1)).toBeDisabled();
+  await tiles.nth(2).click();
+  await expect(slots).toHaveText([letters[2]!, letters[1]!, "", ...letters.slice(3)]);
+
+  // Empty it, then the right word goes through by itself.
+  await page.locator("#word-guess").fill("");
+  await expect(slots).toHaveText(letters.map(() => ""));
+  for (const letter of entry.word) {
+    await page.locator(".word-tile:enabled", { hasText: letter }).first().click();
+  }
+  await expect(page.getByRole("status")).toContainText("Solved");
 });
 
 test("two players race through Spot It", async ({ browser }) => {
@@ -273,7 +322,7 @@ test("three players play Word Rush Elimination down to a winner", async ({ brows
     await expect(host.locator(".elim-progress")).toContainText(`The Final · Word ${word} of 5`, {
       timeout: 10_000,
     });
-    await expect(host.getByRole("button", { name: "Check" })).toBeVisible({ timeout: 10_000 });
+    await expect(host.locator("#word-guess")).toBeEditable({ timeout: 10_000 });
     // Kemi watches the final.
     await expect(kemi.getByText(/You’re out \(round 1\)/)).toBeVisible();
     await solveWord(host);

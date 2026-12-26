@@ -220,6 +220,8 @@ Each round is a word with a hint (Animal, Food, Nigerian food, City…), shown o
 - **Unscramble:** the letters in a shuffled order that never already spells an accepted word. Players type or tap the letter tiles.
 - **Missing letters:** the word with some letters hidden, never the first. Players type just the missing ones, which fill the gaps.
 
+There's no button to check the word: it's checked as soon as the last slot is filled (`WordPuzzle` in `RoundsScreen.tsx`). A right one goes to the result and on to the next round; a wrong one shakes, turns red for a moment and plays the wrong sound, and its letters stay. Tapping a letter in the word sends it back to its tile and leaves a gap, and the next letters fill the gaps from the first one on. Filling in a word that's already been tried shakes again without costing a try.
+
 The words come at the level picked, or on Auto from easy to hard. The words are in `packages/content/src/words/source.txt` (240 at launch: 97 easy, 80 medium, 63 hard). `pnpm --filter @whizard/content words` turns them into `words.json`, using an English word list (`an-array-of-english-words`, MIT) to work out two things for each word, so a real word is never marked wrong:
 
 - **Other words from the same letters** (LION: LOIN), which count when unscrambling.
