@@ -106,6 +106,61 @@ test("tutor creates study group, assigns question bank, and invites student", as
       .getByRole("button", { name: "Practise" }),
   ).toBeVisible();
 
+  // 5. The bank is private, and the student can open it, but not see its questions or answers.
+  const sent: string[] = [];
+  studentPage.on("response", (response) => {
+    if (response.url().includes("/api/banks/")) {
+      void response.text().then(
+        (text) => sent.push(text),
+        () => {},
+      );
+    }
+  });
+  await studentPage.getByRole("link", { name: uniqueBankTitle }).click();
+  await expect(studentPage.getByRole("heading", { name: uniqueBankTitle, level: 1 })).toBeVisible();
+  await expect(studentPage.getByText("the questions stay hidden until you start")).toBeVisible();
+  await expect(studentPage.getByText("What is the SI unit of Force?")).toHaveCount(0);
+  await expect(studentPage.getByText("Newton")).toHaveCount(0);
+  await expect(studentPage.getByRole("button", { name: "Copy to my banks" })).toHaveCount(0);
+  await studentPage.screenshot({ path: "test-results/homework-bank.png" });
+
+  // 6. The timed exam. If the answers can't be handed in, they're kept to try again.
+  await studentPage.getByRole("button", { name: "Timed exam" }).click();
+  await studentPage.getByRole("button", { name: /^Start/ }).click();
+  await expect(
+    studentPage.getByRole("heading", { name: "What is the SI unit of Force?" }),
+  ).toBeVisible();
+  await studentPage.getByRole("button", { name: /Newton/ }).click();
+  expect(sent.join()).toContain("SI unit of Force");
+  expect(sent.join()).not.toContain("mass * acceleration");
+
+  const answersUrl = "**/api/banks/*/paper/answers";
+  await studentPage.route(answersUrl, (route) => route.abort());
+  const submit = async () => {
+    await studentPage.getByRole("button", { name: "Submit", exact: true }).click();
+    await studentPage.getByRole("alertdialog").getByRole("button", { name: "Submit" }).click();
+  };
+  await submit();
+  await expect(studentPage.getByText("Your answers are still here")).toBeVisible();
+  await studentPage.screenshot({ path: "test-results/homework-retry.png" });
+  await studentPage.unroute(answersUrl);
+  await submit();
+  await expect(studentPage.getByText("100%")).toBeVisible();
+  await studentPage.getByRole("button", { name: "All 1" }).click();
+  await expect(studentPage.getByText("Force = mass * acceleration")).toBeVisible();
+
+  // The score reached the group.
+  await studentPage.getByRole("link", { name: "Saved to your study group" }).click();
+  await expect(studentPage.getByText("Not done yet")).toHaveCount(0);
+  await expect(studentPage.getByText("1 of 2 done")).toBeVisible();
+
+  // 7. Practise opens a room for it.
+  await studentPage
+    .getByRole("article", { name: uniqueBankTitle })
+    .getByRole("button", { name: "Practise" })
+    .click();
+  await expect(studentPage).toHaveURL(/\/r(oom)?\/[A-Z0-9]+/i);
+
   await tutorContext.close();
   await studentContext.close();
 });

@@ -252,6 +252,11 @@
   grid-column: 1 / -1;
 }
 
+/* Homework has no "With friends", so the timed exam fills the row. */
+.s-play > :nth-child(2):last-child {
+  grid-column: span 2;
+}
+
 @media (min-width: 768px) {
   .s-play {
     grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr));

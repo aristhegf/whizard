@@ -35,6 +35,7 @@ interface CompleteBody {
 
 vi.mock("cloudflare:workers", () => ({ DurableObject: class {} }));
 const app = (await import("./index")).default;
+const { canChangeBank } = await import("./banks");
 
 const ctx = {
   waitUntil: () => {},
@@ -301,5 +302,178 @@ describe("Study Group Assignments & Links", () => {
     });
     const afterDelData = (await afterDelRes.json()) as AssignmentsBody;
     expect(afterDelData.assignments).toHaveLength(0);
+  });
+
+  describe("private homework", () => {
+    async function joined(env: Env, id: string, groupId?: string) {
+      await addUser(env.DB, id);
+      const cookie = (await createSession(env, id, Date.now())).split(";")[0]!;
+      const headers = { Cookie: cookie, Origin: "http://localhost" };
+      if (groupId) {
+        const res = await call(env, `/api/groups/${groupId}/join`, { method: "POST", headers });
+        expect(res.status).toBe(201);
+      }
+      return headers;
+    }
+
+    /** A tutor's private bank, set for a group with one student in it, and somebody outside. */
+    async function homework() {
+      const { env, headers: tutor } = await playerEnv("tutor");
+      const made: string[] = [];
+      env.ROOMS = {
+        getByName: (code: string) => ({
+          create: async () => {
+            made.push(code);
+            return true;
+          },
+        }),
+      } as unknown as Env["ROOMS"];
+      const groupId = await makeGroup(env, tutor);
+      const bankId = await makeBank(env, tutor);
+      const res = await call(env, `/api/groups/${groupId}/assignments`, {
+        method: "POST",
+        ...jsonBody(tutor, { bankId }),
+      });
+      const { id: assignmentId } = (await res.json()) as IdBody;
+      const student = await joined(env, "student", groupId);
+      const outsider = await joined(env, "outsider");
+      const statuses = async (headers: Record<string, string>) => {
+        const key = await call(env, `/api/banks/${bankId}/paper/answers`, {
+          method: "POST",
+          ...jsonBody(headers, { questionIds: ["q"] }),
+        });
+        const room = await call(env, "/api/rooms", {
+          method: "POST",
+          ...jsonBody(headers, { game: "quiz", settings: { bankId } }),
+        });
+        return [
+          (await call(env, `/api/banks/${bankId}`, { headers })).status,
+          (await call(env, `/api/banks/${bankId}/paper`, { headers })).status,
+          key.status,
+          room.status,
+        ];
+      };
+      return { env, tutor, student, outsider, groupId, bankId, assignmentId, statuses, made };
+    }
+
+    it("opens for a member without showing its questions or answers", async () => {
+      const { env, student, tutor, groupId, bankId, assignmentId } = await homework();
+      const res = await call(env, `/api/banks/${bankId}`, { headers: student });
+      expect(res.status).toBe(200);
+      const text = await res.text();
+      expect(text).not.toContain("2x");
+      expect((JSON.parse(text) as { bank: unknown }).bank).toMatchObject({
+        questionCount: 1,
+        questions: [],
+        isOwner: false,
+        homework: { groupId, assignmentId },
+      });
+
+      // The tutor still sees everything in it.
+      const own = await call(env, `/api/banks/${bankId}`, { headers: tutor });
+      const { bank } = (await own.json()) as { bank: { questions: unknown[]; homework?: unknown } };
+      expect(bank.questions).toHaveLength(1);
+      expect(bank.homework).toBeUndefined();
+    });
+
+    it("gives an exam paper with no answers, then the answers to what was asked", async () => {
+      const { env, student, bankId } = await homework();
+      const res = await call(env, `/api/banks/${bankId}/paper`, { headers: student });
+      const { questions } = (await res.json()) as {
+        questions: { id: string; prompt: string; choices: string[] }[];
+      };
+      expect(questions).toHaveLength(1);
+      expect(Object.keys(questions[0]!).sort()).toEqual(["choices", "id", "prompt"]);
+      expect([...questions[0]!.choices].sort()).toEqual(["2", "2x", "x", "x^2"]);
+
+      const key = await call(env, `/api/banks/${bankId}/paper/answers`, {
+        method: "POST",
+        ...jsonBody(student, { questionIds: [questions[0]!.id, "q_gone"] }),
+      });
+      expect(await key.json()).toEqual({
+        answers: [
+          {
+            id: questions[0]!.id,
+            correct: "2x",
+            explanation: "Power rule: d/dx(x^n) = n*x^(n-1)",
+            reference: null,
+          },
+        ],
+      });
+    });
+
+    it("shuffles the paper's choices, which are stored with the right one first", async () => {
+      const { env, student, bankId } = await homework();
+      const firsts = new Set<string>();
+      for (let i = 0; i < 40; i++) {
+        const res = await call(env, `/api/banks/${bankId}/paper`, { headers: student });
+        const { questions } = (await res.json()) as { questions: { choices: string[] }[] };
+        firsts.add(questions[0]!.choices[0]!);
+      }
+      expect(firsts.size).toBeGreaterThan(1);
+    });
+
+    it("can be practised by a member, and by nobody outside the group", async () => {
+      const { env, student, outsider, bankId, statuses, made } = await homework();
+      expect(await statuses(student)).toEqual([200, 200, 200, 201]);
+      expect(made).toHaveLength(1);
+      expect(await statuses(outsider)).toEqual([404, 404, 404, 403]);
+      expect((await call(env, `/api/banks/${bankId}`)).status).toBe(404);
+      expect(made).toHaveLength(1);
+    });
+
+    it("still can't be copied or changed by a member", async () => {
+      const { env, student, bankId } = await homework();
+      await grantPro(env.DB, "student");
+      const fork = await call(env, `/api/banks/${bankId}/fork`, {
+        method: "POST",
+        headers: student,
+      });
+      expect(fork.status).toBe(404);
+      const rename = await call(env, `/api/banks/${bankId}`, {
+        method: "PATCH",
+        ...jsonBody(student, { name: "Mine now" }),
+      });
+      expect(rename.status).toBe(404);
+    });
+
+    it("closes when the student leaves, or the assignment is removed", async () => {
+      const { env, tutor, student, groupId, assignmentId, statuses } = await homework();
+      const other = await joined(env, "student_b", groupId);
+      await call(env, `/api/groups/${groupId}`, { method: "DELETE", headers: student });
+      expect(await statuses(student)).toEqual([404, 404, 404, 403]);
+      expect(await statuses(other)).toEqual([200, 200, 200, 201]);
+
+      await call(env, `/api/groups/${groupId}/assignments/${assignmentId}`, {
+        method: "DELETE",
+        headers: tutor,
+      });
+      expect(await statuses(other)).toEqual([404, 404, 404, 403]);
+    });
+
+    it("isn't opened by someone else's assignment once its owner makes it private", async () => {
+      const { env, headers: author } = await playerEnv("author");
+      const bankId = await makeBank(env, author, "Shared for now", true);
+      const tutor = await joined(env, "tutor_b");
+      const groupId = await makeGroup(env, tutor);
+      const assigned = await call(env, `/api/groups/${groupId}/assignments`, {
+        method: "POST",
+        ...jsonBody(tutor, { bankId }),
+      });
+      expect(assigned.status).toBe(201);
+      await call(env, `/api/banks/${bankId}`, {
+        method: "PATCH",
+        ...jsonBody(author, { isPublic: false }),
+      });
+      expect((await call(env, `/api/banks/${bankId}`, { headers: tutor })).status).toBe(404);
+    });
+
+    it("lets an open room keep its private bank, but not change to one", async () => {
+      const { env, bankId } = await homework();
+      expect(await canChangeBank(env, { bankId }, { bankId, count: 5 })).toBe(true);
+      expect(await canChangeBank(env, { bankId }, { category: "music" })).toBe(true);
+      expect(await canChangeBank(env, { category: "music" }, { bankId })).toBe(false);
+      expect(await canChangeBank(env, undefined, { bankId: "b_gone" })).toBe(false);
+    });
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { prepareCbtQuestions } from "./CbtExamScreen";
+import { markPaper, prepareCbtQuestions, preparePaperQuestions } from "./CbtExamScreen";
 import type { PlayerBankQuestion } from "@whizard/protocol";
 
 describe("prepareCbtQuestions", () => {
@@ -61,5 +61,31 @@ describe("prepareCbtQuestions", () => {
   it("handles empty questions gracefully", () => {
     const prepared = prepareCbtQuestions([], 5, true);
     expect(prepared).toEqual([]);
+  });
+});
+
+describe("homework papers", () => {
+  const paper = [
+    { id: "q1", prompt: "2 + 2?", choices: ["3", "4", "5", "6"] },
+    { id: "q2", prompt: "3 + 3?", choices: ["6", "7", "8", "9"] },
+    { id: "q3", prompt: "4 + 4?", choices: ["9", "7", "8", "6"] },
+  ];
+
+  it("carry no answers until they're marked", () => {
+    const questions = preparePaperQuestions(paper, 3, false);
+    expect(questions.map((q) => q.correctChoiceIndex)).toEqual([-1, -1, -1]);
+    expect(questions.every((q) => q.explanation === "")).toBe(true);
+  });
+
+  it("are marked by the answer's words, leaving out questions changed meanwhile", () => {
+    const { questions, kept } = markPaper(preparePaperQuestions(paper, 3, false), [
+      { id: "q1", correct: "4", explanation: "Two pairs.", reference: null },
+      { id: "q2", correct: "six", explanation: "Reworded.", reference: null },
+      { id: "q3", correct: "8", explanation: "Two fours.", reference: "p. 4" },
+    ]);
+    expect(kept).toEqual([0, 2]);
+    expect(questions.map((q) => q.choices[q.correctChoiceIndex])).toEqual(["4", "8"]);
+    expect(questions[1]!.explanation).toBe("Two fours.");
+    expect(questions[1]!.reference).toBe("p. 4");
   });
 });
