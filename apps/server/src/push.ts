@@ -236,6 +236,7 @@ export async function getPings(context: RequestContext): Promise<Response> {
 interface PingPayload {
   title: string;
   body: string;
+  /** A path: the browser opens it at the address it turned pings on at. */
   url: string;
   /** Replaces an earlier notification with the same tag instead of stacking. */
   tag: string;
@@ -259,7 +260,7 @@ async function sendPush(context: RequestContext, userId: string, payload: PingPa
           privateJWK,
           subscription: { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
           message: {
-            payload: { ...payload, url: new URL(payload.url, url.origin).href },
+            payload: { ...payload },
             adminContact: url.origin,
             options: { ttl: PING_TTL_SECONDS, urgency: "high" },
           },

@@ -19,7 +19,7 @@ import {
   type AccountIdentity,
   type GameId,
 } from "@whizard/game-core";
-import { PROTOCOL_VERSION } from "@whizard/protocol";
+import { OLD_ORIGIN, PROTOCOL_VERSION } from "@whizard/protocol";
 import {
   deleteMe,
   deletePasskey,
@@ -65,6 +65,7 @@ import {
   type RequestContext,
 } from "./http";
 import { cleanUp, getMatches, getStats } from "./matches";
+import { moveCode, moveIn, moveSignIn } from "./move";
 import { getProfile } from "./profiles";
 import {
   addPasskeyOptions,
@@ -138,8 +139,12 @@ export { Room } from "./room";
 
 const CREATE_ATTEMPTS = 5;
 
+/** The old address's pages ask the new one this before sending anyone there. */
 async function health(): Promise<Response> {
-  return Response.json({ ok: true, protocolVersion: PROTOCOL_VERSION });
+  return Response.json(
+    { ok: true, protocolVersion: PROTOCOL_VERSION },
+    { headers: { "Access-Control-Allow-Origin": OLD_ORIGIN } },
+  );
 }
 
 /**
@@ -419,6 +424,10 @@ const ROUTES: [Method, RegExp, Handler][] = [
   ["GET", /^\/api\/auth\/google$/, getGoogleStatus],
   ["GET", /^\/api\/auth\/google\/start$/, googleStart],
   ["GET", /^\/api\/auth\/google\/callback$/, googleCallback],
+
+  ["POST", /^\/api\/move$/, moveIn],
+  ["POST", /^\/api\/move\/code$/, moveCode],
+  ["POST", /^\/api\/move\/sign-in$/, moveSignIn],
 
   ["GET", /^\/api\/me$/, getMe],
   ["PATCH", /^\/api\/me$/, updateMe],

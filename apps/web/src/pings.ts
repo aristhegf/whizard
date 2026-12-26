@@ -1,5 +1,6 @@
 import type { PingResult, WaitingPing } from "@whizard/protocol";
 import { api, updateAccount } from "./account";
+import { clearOldPush, oldPush } from "./storage";
 
 export type PingSupport = "ready" | "needs-install" | "unsupported";
 
@@ -18,10 +19,18 @@ export function pingSupport(): PingSupport {
   return isAppleMobile() ? "needs-install" : "unsupported";
 }
 
-async function currentSubscription(): Promise<PushSubscription | null> {
+export async function currentSubscription(): Promise<PushSubscription | null> {
   if (pingSupport() !== "ready") return null;
   const registration = await navigator.serviceWorker.getRegistration();
   return (await registration?.pushManager.getSubscription()) ?? null;
+}
+
+/** Stops pings set up at the old address, which this browser would otherwise get as well. */
+async function dropOldSubscription(): Promise<void> {
+  const endpoint = oldPush();
+  if (!endpoint) return;
+  await api("/api/push/subscriptions", { method: "DELETE", body: { endpoint } });
+  clearOldPush();
 }
 
 /** Whether pings reach this browser right now. */
@@ -54,12 +63,14 @@ export async function enablePings(): Promise<void> {
       applicationServerKey: keyBytes(publicKey),
     }));
   await api("/api/push/subscriptions", { method: "POST", body: subscription.toJSON() });
+  await dropOldSubscription().catch(() => {});
   // Quiet hours are kept in the time zone the phone is in.
   await updateAccount({ timeZone: localTimeZone() });
 }
 
 /** Stops pings to this browser, e.g. before signing out on a shared computer. */
 export async function disablePings(): Promise<void> {
+  await dropOldSubscription().catch(() => {});
   const subscription = await currentSubscription();
   if (!subscription) return;
   try {
