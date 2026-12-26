@@ -164,8 +164,8 @@ const clientMessageBody = z.discriminatedUnion("type", [
   z.object({ type: z.literal("chat"), text: z.string().min(1).max(CHAT_MAX_LENGTH) }),
   /** Host only: set the Game Night playlist queue. */
   z.object({ type: z.literal("setPlaylist"), games: z.array(z.string().max(32)).max(8) }),
-  /** Host only: advance to the next game in the playlist. */
-  z.object({ type: z.literal("nextPlaylistGame") }),
+  /** Host only: advance to the next game in the playlist, `game` being the one they saw as next. */
+  z.object({ type: z.literal("nextPlaylistGame"), game: z.string().max(32).optional() }),
 ]);
 
 export const MESSAGE_ID_MAX_LENGTH = 24;

@@ -33,6 +33,7 @@ export {
   removePlayer,
   returnToPlace,
   roomSettings,
+  advancePlaylist,
   setPlaylist,
   settle,
   toSnapshot,

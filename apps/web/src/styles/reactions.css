@@ -230,11 +230,6 @@
   color: var(--gold, #ffd43f);
 }
 
-.night-clear {
-  font-size: 0.78rem;
-  color: rgb(255 255 255 / 62%);
-}
-
 .night-scores {
   display: flex;
   flex-wrap: wrap;
@@ -343,15 +338,13 @@
   font-weight: 600;
 }
 
-.night-queue,
-.night-presets {
+.night-queue {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
-.night-chips,
-.night-preset-row {
+.night-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -361,83 +354,14 @@
 }
 
 .night-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 9px;
+  padding: 4px 10px;
   border-radius: 999px;
-  background: rgb(139 61 255 / 26%);
-  border: 1px solid rgb(192 123 255 / 38%);
-  font-size: 0.78rem;
+  background: rgb(139 61 255 / 32%);
+  font-size: 0.8rem;
   font-weight: 700;
 }
 
-.night-chip-x {
-  border: 0;
-  background: transparent;
-  color: rgb(255 255 255 / 75%);
-  cursor: pointer;
-  padding: 0 2px;
-  font-size: 0.95rem;
-  line-height: 1;
-}
-
-.night-preset-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--line, rgb(255 255 255 / 16%));
-  background: rgb(255 255 255 / 7%);
-  color: #fff;
-  font-size: 0.78rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition:
-    background 120ms ease,
-    border-color 120ms ease;
-}
-
-.night-preset-btn:hover {
-  background: rgb(255 255 255 / 14%);
-  border-color: rgb(255 212 63 / 50%);
-}
-
-.night-banner {
-  position: fixed;
-  left: 50%;
-  bottom: max(18px, env(safe-area-inset-bottom));
-  transform: translateX(-50%);
-  z-index: 44;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 10px 14px 10px 18px;
-  border-radius: 999px;
-  background: rgb(24 10 54 / 92%);
-  border: 1px solid rgb(255 212 63 / 45%);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 14px 36px rgb(0 0 0 / 50%);
-  max-width: calc(100vw - 88px);
-}
-
-.night-banner-text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.2;
-}
-
-.night-banner-kicker {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--gold, #ffd43f);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.night-banner-btn {
-  padding: 8px 16px;
-  font-size: 0.88rem;
-  white-space: nowrap;
+.night-open {
+  align-self: flex-start;
+  min-height: 40px;
 }
