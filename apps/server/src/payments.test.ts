@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Env } from "./env";
-import { isProUser, verifyBachsWebhookSignature } from "./payments";
+import { verifyBachsWebhookSignature } from "./payments";
+import { extended, isProUser } from "./pro";
 import { createSession } from "./sessions";
 import { addUser, testDb } from "./testDb";
 
@@ -160,9 +161,14 @@ describe("createBachsCheckout", () => {
       const res = await call(env, "/api/payments/bachs/checkout", {
         method: "POST",
         headers: { ...headers, "Content-Type": "application/json" },
-        body: JSON.stringify({ currency: "NGN" }),
+        body: JSON.stringify({ currency: "NGN", people: 100 }),
       });
       expect(res.status).toBe(200);
+      const sent = vi.mocked(globalThis.fetch).mock.calls[0]![1]!.body as string;
+      expect(JSON.parse(sent)).toMatchObject({
+        pricing: { amount: "10000.00", currency: "NGN" },
+        metadata: { people: "100" },
+      });
       const body = (await res.json()) as { checkoutUrl: string };
       expect(body.checkoutUrl).toBe("https://sandbox-checkout.bachs.io/pay_xyz");
     } finally {
@@ -171,30 +177,46 @@ describe("createBachsCheckout", () => {
   });
 });
 
+const DAY = 24 * 60 * 60 * 1000;
+
+describe("extended", () => {
+  const now = Date.UTC(2026, 11, 1);
+  const month = Date.UTC(2027, 0, 1);
+
+  it("starts a month from today without Pro, or once it has ended", () => {
+    expect(extended(null, 1, 100, now)).toEqual({ until: month, people: 100 });
+    expect(extended({ until: now - 1, people: 50 }, 1, 50, now)).toEqual({
+      until: month,
+      people: 50,
+    });
+  });
+
+  it("adds a month after the time left", () => {
+    const left = extended({ until: month, people: 50 }, 1, 50, now);
+    expect(left.until).toBe(Date.UTC(2027, 1, 1));
+  });
+
+  it("keeps the worth of the time left when the size changes", () => {
+    const bigger = extended({ until: now + 20 * DAY, people: 50 }, 1, 100, now);
+    expect(bigger).toEqual({ until: Date.UTC(2027, 0, 11), people: 100 });
+    const smaller = extended({ until: now + 10 * DAY, people: 100 }, 1, 50, now);
+    expect(smaller).toEqual({ until: Date.UTC(2027, 0, 21), people: 50 });
+  });
+
+  it("never puts an end on Pro that has none", () => {
+    expect(extended({ until: null, people: 100 }, 1, 50, now)).toEqual({
+      until: null,
+      people: 100,
+    });
+  });
+});
+
 describe("handleBachsWebhook", () => {
-  it("credits Pro membership on checkout.completed", async () => {
-    const db = await testDb();
-    await addUser(db, "customer_1");
+  const secret = "test_webhook_secret";
 
-    const secret = "test_webhook_secret";
-    const env = { DB: db, BACHS_WEBHOOK_SECRET: secret } as unknown as Env;
-
-    const timestamp = String(Math.floor(Date.now() / 1000));
-    const payload = {
-      type: "checkout.completed",
-      data: {
-        id: "tx_12345",
-        amount: 5000,
-        currency: "NGN",
-        metadata: {
-          userId: "customer_1",
-          username: "customer_1",
-        },
-      },
-    };
-    const rawBody = JSON.stringify(payload);
-
-    // Compute signature
+  async function webhook(env: Env, payload: unknown, at = Date.now()): Promise<Response> {
+    const timestamp = String(Math.floor(at / 1000));
+    const body = JSON.stringify(payload);
     const encoder = new TextEncoder();
     const key = await crypto.subtle.importKey(
       "raw",
@@ -203,35 +225,84 @@ describe("handleBachsWebhook", () => {
       false,
       ["sign"],
     );
-    const sigBuffer = await crypto.subtle.sign(
-      "HMAC",
-      key,
-      encoder.encode(`${timestamp}.${rawBody}`),
-    );
-    const sigHex = [...new Uint8Array(sigBuffer)]
-      .map((b) => b.toString(16).padStart(2, "0"))
-      .join("");
-
-    const res = await call(env, "/api/payments/bachs/webhook", {
+    const signed = await crypto.subtle.sign("HMAC", key, encoder.encode(`${timestamp}.${body}`));
+    return call(env, "/api/payments/bachs/webhook", {
       method: "POST",
       headers: {
-        "Content-Type": "application/json",
-        "X-Bachs-Signature": sigHex,
+        "X-Bachs-Signature": [...new Uint8Array(signed)]
+          .map((b) => b.toString(16).padStart(2, "0"))
+          .join(""),
         "X-Bachs-Timestamp": timestamp,
       },
-      body: rawBody,
+      body,
     });
+  }
 
-    expect(res.status).toBe(200);
+  async function shop() {
+    const db = await testDb();
+    await addUser(db, "ada");
+    return { db, env: { DB: db, BACHS_WEBHOOK_SECRET: secret } as unknown as Env };
+  }
 
-    // Verify user is now Pro
-    expect(await isProUser(db, "customer_1")).toBe(true);
+  const payment = (type: string, checkout: string, people = "50") => ({
+    id: `evt_${type}_${checkout}`,
+    type,
+    data: {
+      checkout_id: checkout,
+      ...(type === "checkout.completed" ? { payment_status: "paid" } : { status: "SUCCEEDED" }),
+      amount: "5000.00",
+      currency: "NGN",
+      metadata: { userId: "ada", username: "ada", currency: "NGN", people },
+    },
+  });
 
-    // Verify payment record
-    const payment = await db
-      .prepare("SELECT * FROM payments WHERE user_id = ?")
-      .bind("customer_1")
-      .first();
-    expect(payment).not.toBeNull();
+  const proOf = (db: D1Database) =>
+    db
+      .prepare("SELECT until, people FROM pro_memberships WHERE user_id = 'ada'")
+      .first<{ until: number; people: number }>();
+
+  it("gives one month for one payment, however many events arrive", async () => {
+    const { db, env } = await shop();
+    expect((await webhook(env, payment("checkout.completed", "chk_1"))).status).toBe(200);
+    const first = await proOf(db);
+    expect(first!.until).toBeLessThan(Date.now() + 32 * DAY);
+    await webhook(env, payment("collection.succeeded", "chk_1"));
+    await webhook(env, payment("checkout.completed", "chk_1"));
+    expect(await proOf(db)).toEqual(first);
+    const { n } = (await db.prepare("SELECT COUNT(*) AS n FROM payments").first<{ n: number }>())!;
+    expect(n).toBe(1);
+
+    // A second payment is another month.
+    await webhook(env, payment("collection.succeeded", "chk_2"));
+    expect((await proOf(db))!.until).toBeGreaterThan(first!.until + 27 * DAY);
+  });
+
+  it("gives the size that was paid for", async () => {
+    const { db, env } = await shop();
+    await webhook(env, payment("collection.succeeded", "chk_1", "150"));
+    expect((await proOf(db))!.people).toBe(150);
+  });
+
+  it("refuses unsigned, old and unverifiable events", async () => {
+    const { db, env } = await shop();
+    const unsigned = await call(env, "/api/payments/bachs/webhook", {
+      method: "POST",
+      body: JSON.stringify(payment("checkout.completed", "chk_1")),
+    });
+    expect(unsigned.status).toBe(401);
+    const old = await webhook(env, payment("checkout.completed", "chk_1"), Date.now() - DAY);
+    expect(old.status).toBe(401);
+    const noSecret = { DB: db } as unknown as Env;
+    expect((await webhook(noSecret, payment("checkout.completed", "chk_1"))).status).toBe(503);
+    expect(await proOf(db)).toBeNull();
+  });
+
+  it("ignores events that aren’t a payment, and payments from someone who has gone", async () => {
+    const { db, env } = await shop();
+    await webhook(env, payment("checkout.expired", "chk_1"));
+    expect(await proOf(db)).toBeNull();
+    const gone = payment("collection.succeeded", "chk_2");
+    gone.data.metadata.userId = "nobody";
+    expect((await webhook(env, gone)).status).toBe(200);
   });
 });

@@ -34,6 +34,9 @@
     { "name": "JOIN_LIMIT", "namespace_id": "1004", "simple": { "limit": 120, "period": 60 } },
     { "name": "BANK_LIMIT", "namespace_id": "1005", "simple": { "limit": 120, "period": 60 } },
     { "name": "AUTH_LIMIT", "namespace_id": "1006", "simple": { "limit": 30, "period": 60 } },
+    // A whole school can share one address, so starting a test allows many; saving is per person.
+    { "name": "TEST_LIMIT", "namespace_id": "1007", "simple": { "limit": 1000, "period": 60 } },
+    { "name": "TEST_SAVE_LIMIT", "namespace_id": "1008", "simple": { "limit": 60, "period": 60 } },
   ],
   // Daily tidy-up of expired sign-ins and old guest details.
   "triggers": { "crons": ["17 3 * * *"] },

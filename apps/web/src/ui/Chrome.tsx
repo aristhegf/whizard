@@ -37,6 +37,8 @@ export type Section =
   | "privacy"
   | "settings"
   | "banks"
+  | "tests"
+  | "organisations"
   | null;
 
 export function Backdrop() {

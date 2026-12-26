@@ -1,6 +1,7 @@
 import { randomToken } from "@whizard/game-core";
 import { isAvatarValue, type AccountUser, type Avatar } from "@whizard/protocol";
 import type { Env } from "./env";
+import { isActive, peopleFor, type ProRow } from "./pro";
 
 const COOKIE_NAME = "__Host-whizard_session";
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -37,7 +38,7 @@ export function asAvatar(value: string | null | undefined): Avatar | null {
   return isAvatarValue(value) ? value : null;
 }
 
-export function toAccountUser(row: UserRow, pro?: { until: number | null } | null): AccountUser {
+export function toAccountUser(row: UserRow, pro?: ProRow | null): AccountUser {
   return {
     id: row.id,
     username: row.username,
@@ -55,8 +56,9 @@ export function toAccountUser(row: UserRow, pro?: { until: number | null } | nul
     createdAt: row.created_at,
     admin: row.is_admin === 1,
     staff: row.is_staff === 1,
-    isPro: pro !== null && pro !== undefined && (pro.until === null || pro.until > Date.now()),
+    isPro: isActive(pro, Date.now()),
     proUntil: pro?.until ?? null,
+    people: peopleFor(pro, Date.now()),
   };
 }
 

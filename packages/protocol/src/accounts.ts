@@ -199,6 +199,8 @@ export interface AccountUser {
   isPro?: boolean;
   /** When Pro expires, or null if lifetime/unending. */
   proUntil?: number | null;
+  /** How many people one of their tests may have: 20 on Free, 50 or more on Pro. */
+  people?: number;
 }
 
 export interface QuietHours {

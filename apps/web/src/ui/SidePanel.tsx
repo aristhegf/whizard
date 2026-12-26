@@ -113,6 +113,8 @@ export type PanelSection =
   | "privacy"
   | "settings"
   | "banks"
+  | "tests"
+  | "organisations"
   | "profile"
   | "friends"
   | "dashboard"
@@ -209,11 +211,13 @@ export function SidePanel({
       {link("/daily", "bolt", "Daily Challenge", active === "daily")}
       {link("/rooms", "users", "Open Rooms", active === "rooms")}
       {link("/leaderboard", "trophy", "Leaderboard", active === "leaderboard")}
+      {link("/organisations", "school", "Schools and teams", active === "organisations")}
       {link("/pricing", "wallet", "Pricing", active === "pricing")}
       {user && (
         <>
           {link("/friends", "users", "Friends", active === "friends")}
           {link("/banks", "layers", "Question banks", active === "banks")}
+          {link("/tests", "pencil", "Tests", active === "tests")}
         </>
       )}
       {settings}
@@ -231,6 +235,7 @@ export function SidePanel({
       {link("/rooms", "users", "Open Rooms", active === "rooms")}
       {link("/leaderboard", "trophy", "Leaderboard", active === "leaderboard")}
       {link("/stats", "chart", "Stats", active === "stats")}
+      {link("/organisations", "school", "Schools and teams", active === "organisations")}
       {link("/pricing", "wallet", "Pricing", active === "pricing")}
       <hr />
       {link(
@@ -244,6 +249,7 @@ export function SidePanel({
           {link("/account", "user", "My profile", active === "profile")}
           {link("/friends", "users", "Friends", active === "friends")}
           {link("/banks", "layers", "Question banks", active === "banks")}
+          {link("/tests", "pencil", "Tests", active === "tests")}
         </>
       ) : (
         link("/account", "user", "Sign in", active === "profile")

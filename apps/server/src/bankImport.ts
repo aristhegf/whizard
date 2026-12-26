@@ -20,7 +20,7 @@ import type { z } from "zod";
 import { parseCsvLines } from "./adminImport";
 import { ownedBank, withinWriteLimit } from "./banks";
 import { requireUser } from "./account";
-import { isProUser } from "./payments";
+import { isProUser } from "./pro";
 import type { Env } from "./env";
 import { AiBusyError, answerBatch, type BatchQuestion } from "./gemini";
 import { HttpError, requireSameOrigin, type RequestContext } from "./http";
@@ -815,7 +815,7 @@ export async function discardImport(context: RequestContext): Promise<Response> 
 // Export -----------------------------------------------------------------------------------------
 
 /** One CSV cell, quoted the way spreadsheets expect when it must be. */
-function csvCell(value: string): string {
+export function csvCell(value: string): string {
   return /[",\n\r]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
 }
 

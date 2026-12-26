@@ -6,17 +6,17 @@ import type {
   PlayerBankQuestion,
 } from "@whizard/protocol";
 import type { QuizReviewItem } from "@whizard/game-core";
-import { HorizontalAlert } from "@/components/styled-alert";
 import { fetchBankPaper, fetchBankPaperAnswers } from "../../banks";
 import { saveBankMistakes } from "../../storage";
 import { completeGroupAssignment } from "../../social";
 import { play } from "../../sounds";
-import { BottomSheet } from "../../ui/BottomSheet";
 import { TopLayout } from "../../ui/Chrome";
 import { errorText } from "../../ui/common";
 import { Icon } from "../../ui/Icon";
 import { Answer, BackButton, dotted, ErrorLine, plural } from "../../ui/Study";
 import { linkTo } from "../../router";
+import { ExamView } from "./ExamView";
+import { formatTime } from "./examTime";
 import { MistakeMastery } from "./MistakeMastery";
 import { ReportQuestion } from "./ReportQuestion";
 
@@ -109,14 +109,6 @@ export function markPaper(
   return { questions: marked, kept };
 }
 
-function formatTime(seconds: number): string {
-  const m = Math.floor(seconds / 60);
-  const s = seconds % 60;
-  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-}
-
-const letter = (i: number) => String.fromCharCode(65 + i);
-
 const COUNT_PRESETS = [5, 10, 15, 20, 30, 40];
 const TIME_PRESETS = [5, 10, 15, 20, 30, 45, 60];
 
@@ -145,13 +137,10 @@ export function CbtExamScreen({ bank, onExit, assignmentContext }: CbtExamScreen
 
   // Active exam state
   const [examQuestions, setExamQuestions] = useState<CbtQuestion[]>([]);
-  const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<number, number | null>>({});
   const [flagged, setFlagged] = useState<Set<number>>(new Set());
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [totalTimeSeconds, setTotalTimeSeconds] = useState(0);
-  const [showConfirmSubmit, setShowConfirmSubmit] = useState(false);
-  const [mapOpen, setMapOpen] = useState(false);
   const [autoSubmitted, setAutoSubmitted] = useState(false);
   const [reviewFilter, setReviewFilter] = useState<"missed" | "all" | "flagged">("missed");
   const [drillingMistakes, setDrillingMistakes] = useState(false);
@@ -206,7 +195,6 @@ export function CbtExamScreen({ bank, onExit, assignmentContext }: CbtExamScreen
       questions = prepareCbtQuestions(bank.questions, questionCount, shuffleQuestions);
     }
     setExamQuestions(questions);
-    setCurrentIndex(0);
     setAnswers({});
     setFlagged(new Set());
     setAutoSubmitted(false);
@@ -241,15 +229,6 @@ export function CbtExamScreen({ bank, onExit, assignmentContext }: CbtExamScreen
     return () => clearInterval(interval);
   }, [phase, totalTimeSeconds]);
 
-  // Handle Pick Choice: picking the chosen answer again clears it.
-  const handleSelectChoice = (choiceIndex: number) => {
-    if (locked) return;
-    setAnswers((prev) => ({
-      ...prev,
-      [currentIndex]: prev[currentIndex] === choiceIndex ? null : choiceIndex,
-    }));
-  };
-
   // Toggle Flag
   const toggleFlag = (index: number) => {
     setFlagged((prev) => {
@@ -267,8 +246,6 @@ export function CbtExamScreen({ bank, onExit, assignmentContext }: CbtExamScreen
   const handleSubmitExam = async (timeRanOut = false) => {
     // Once only: the clock and the Submit button can both get here.
     if (phase !== "exam" || marking) return;
-    setShowConfirmSubmit(false);
-    setMapOpen(false);
     if (timeRanOut) setAutoSubmitted(true);
     if (!bank.homework) {
       finishExam(examQuestions, answers);
@@ -340,12 +317,6 @@ export function CbtExamScreen({ bank, onExit, assignmentContext }: CbtExamScreen
   });
 
   // Calculated Results
-  const answeredCount = useMemo(() => {
-    return Object.values(answers).filter((val) => val !== null && val !== undefined).length;
-  }, [answers]);
-
-  const unansweredCount = examQuestions.length - answeredCount;
-
   const scoreCount = useMemo(() => {
     let score = 0;
     examQuestions.forEach((q, idx) => {
@@ -661,198 +632,19 @@ export function CbtExamScreen({ bank, onExit, assignmentContext }: CbtExamScreen
   }
 
   // 3. THE EXAM ITSELF
-  const currentQ = examQuestions[currentIndex];
-  if (!currentQ) return null;
-
-  const currentAnswer = answers[currentIndex] ?? null;
-  const isCurrentFlagged = flagged.has(currentIndex);
-  const isLast = currentIndex === examQuestions.length - 1;
-  const summary = `${answeredCount} answered · ${flagged.size} flagged`;
-
-  const stateOf = (idx: number) => {
-    const done = answers[idx] !== null && answers[idx] !== undefined;
-    return { done, flag: flagged.has(idx), cur: idx === currentIndex };
-  };
-
-  const map = (onPick: (idx: number) => void) => (
-    <div className="exam-map">
-      {examQuestions.map((_, idx) => {
-        const s = stateOf(idx);
-        return (
-          <button
-            key={idx}
-            type="button"
-            className={`exam-num${s.done ? " is-done" : ""}${s.flag ? " is-flag" : ""}${s.cur ? " is-cur" : ""}`}
-            aria-label={[
-              `Question ${idx + 1}`,
-              s.done ? "answered" : "not answered",
-              s.flag ? "flagged" : "",
-            ]
-              .filter(Boolean)
-              .join(", ")}
-            aria-current={s.cur ? "step" : undefined}
-            onClick={() => onPick(idx)}
-          >
-            {idx + 1}
-          </button>
-        );
-      })}
-    </div>
-  );
-
   return (
-    <div className="exam">
-      <header className="exam-top">
-        <span className="exam-bank">{bank.name}</span>
-        <p
-          className={`exam-timer${secondsLeft <= 60 ? " critical" : secondsLeft <= 180 ? " low" : ""}`}
-          role="timer"
-          aria-label="Time left"
-        >
-          {formatTime(secondsLeft)}
-        </p>
-        <button
-          type="button"
-          className="s-btn gold"
-          disabled={marking}
-          onClick={() => {
-            // With the time gone there's nothing left to change, so nothing to be sure of.
-            if (locked) void handleSubmitExam(true);
-            else setShowConfirmSubmit(true);
-          }}
-        >
-          {marking ? "Submitting…" : "Submit"}
-        </button>
-      </header>
-
-      <div className="exam-body">
-        <main className="exam-main">
-          <button
-            type="button"
-            className="exam-strip"
-            aria-haspopup="dialog"
-            onClick={() => setMapOpen(true)}
-          >
-            <span className="exam-strip-row">
-              <span>{summary}</span>
-              <span>
-                All questions <Icon name="grid" size={16} />
-              </span>
-            </span>
-            <span className="exam-bars" aria-hidden="true">
-              {examQuestions.map((_, idx) => {
-                const s = stateOf(idx);
-                return (
-                  <span
-                    key={idx}
-                    className={
-                      s.cur ? "is-cur" : s.flag ? "is-flag" : s.done ? "is-done" : undefined
-                    }
-                  />
-                );
-              })}
-            </span>
-          </button>
-
-          <ErrorLine error={error} />
-          <p className="exam-count">
-            Question {currentIndex + 1} of {examQuestions.length}
-          </p>
-          <h1 className="exam-prompt">{currentQ.prompt}</h1>
-
-          <div className="exam-choices" role="group" aria-label="Answers">
-            {currentQ.choices.map((choiceText, cIdx) => (
-              <button
-                key={cIdx}
-                type="button"
-                className="exam-choice"
-                aria-pressed={currentAnswer === cIdx}
-                disabled={locked}
-                onClick={() => handleSelectChoice(cIdx)}
-              >
-                <span className="letter" aria-hidden="true">
-                  {letter(cIdx)}
-                </span>
-                <span>{choiceText}</span>
-              </button>
-            ))}
-          </div>
-
-          <div className="exam-nav">
-            <button
-              type="button"
-              className="s-btn"
-              disabled={currentIndex === 0}
-              onClick={() => setCurrentIndex((idx) => Math.max(0, idx - 1))}
-            >
-              <Icon name="chevronLeft" size={18} stroke={2.2} />
-              Back
-            </button>
-            <button
-              type="button"
-              className="s-btn"
-              aria-pressed={isCurrentFlagged}
-              onClick={() => toggleFlag(currentIndex)}
-            >
-              <Icon name="flag" size={18} fill={isCurrentFlagged} />
-              {isCurrentFlagged ? "Flagged" : "Flag"}
-            </button>
-            <span className="grow" />
-            <button
-              type="button"
-              className="s-btn accent"
-              onClick={() => {
-                if (isLast && locked) void handleSubmitExam(true);
-                else if (isLast) setShowConfirmSubmit(true);
-                else setCurrentIndex((idx) => idx + 1);
-              }}
-            >
-              {isLast ? "Finish" : "Next"}
-              <Icon name="chevronRight" size={18} stroke={2.2} />
-            </button>
-          </div>
-        </main>
-
-        <aside className="exam-rail" aria-label="All questions">
-          <p className="exam-map-summary">{summary}</p>
-          {map(setCurrentIndex)}
-        </aside>
-      </div>
-
-      {mapOpen && (
-        <BottomSheet
-          labelledBy="exam-map-title"
-          className="s-sheet exam-sheet"
-          onClose={() => setMapOpen(false)}
-          header={() => (
-            <h2 id="exam-map-title" className="s-sheet-title">
-              {summary}
-            </h2>
-          )}
-        >
-          {(close) =>
-            map((idx) => {
-              setCurrentIndex(idx);
-              close();
-            })
-          }
-        </BottomSheet>
-      )}
-
-      <HorizontalAlert
-        open={showConfirmSubmit}
-        onOpenChange={setShowConfirmSubmit}
-        tone="gold"
-        title="Submit your exam?"
-        description={
-          unansweredCount > 0
-            ? `${plural(unansweredCount, "question")} still unanswered. You can’t change answers after this.`
-            : "You can’t change answers after this."
-        }
-        confirmLabel="Submit"
-        cancelLabel="Keep going"
-        onConfirm={() => void handleSubmitExam()}
-      />
-    </div>
+    <ExamView
+      title={bank.name}
+      questions={examQuestions}
+      answers={examQuestions.map((_, idx) => answers[idx] ?? null)}
+      onAnswer={(idx, choice) => setAnswers((prev) => ({ ...prev, [idx]: choice }))}
+      flagged={flagged}
+      onFlag={toggleFlag}
+      secondsLeft={secondsLeft}
+      onSubmit={() => void handleSubmitExam(locked)}
+      busy={marking}
+      locked={locked}
+      notice={<ErrorLine error={error} />}
+    />
   );
 }

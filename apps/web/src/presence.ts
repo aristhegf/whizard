@@ -40,6 +40,7 @@ let source: string | null = null;
 
 export function pageOf(route: Route): PageName {
   if (route.name === "bankExam") return "bank";
+  if (route.name === "newTest" || route.name === "test") return "tests";
   return route.name;
 }
 
