@@ -24,6 +24,11 @@ test("the pricing page shows the two plans and answers questions", async ({ page
   await expect(page.getByText("$0", { exact: true })).toBeVisible();
   await expect(page.getByText("$5", { exact: true })).toBeVisible();
 
+  // Every 50 people more cost one more monthly price.
+  await page.getByRole("button", { name: "₦ NGN" }).click();
+  await page.getByLabel("People in a test").selectOption("150");
+  await expect(page.getByText("₦15,000", { exact: true })).toBeVisible();
+
   // Going Pro asks a guest to sign in first.
   await page.getByRole("button", { name: "Go Pro" }).click();
   await expect(page).toHaveURL(/\/account\?next=%2Fpricing$/);

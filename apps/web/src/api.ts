@@ -248,11 +248,12 @@ export const recordPayment = (payment: {
   username: string;
   amount: number;
   months: number;
+  people: number;
   method: PaymentMethod;
   note: string | null;
 }) => adminPost("payments", payment);
-export const giveProFree = (username: string, months: number) =>
-  adminPost("pro", { username, months });
+export const giveProFree = (username: string, months: number, people?: number) =>
+  adminPost("pro", { username, months, people });
 export const endPro = (userId: string) =>
   adminPost(`pro/${encodeURIComponent(userId)}`, undefined, "DELETE");
 export const updateSettings = (update: Partial<SiteSettings>) =>

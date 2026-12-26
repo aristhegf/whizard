@@ -936,6 +936,14 @@ function BankHome({
                   Assign to a study group
                 </button>
               )}
+              {count > 0 && (
+                <a
+                  className="s-sheet-item"
+                  {...linkTo(`/tests/new?bank=${encodeURIComponent(id)}`)}
+                >
+                  Give as a test
+                </a>
+              )}
               <a className="s-sheet-item" href={bankExportHref(id)} download onClick={close}>
                 Export CSV
               </a>

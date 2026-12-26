@@ -119,6 +119,21 @@ import {
   startImport,
 } from "./bankImport";
 import { loadBank } from "./bank";
+import {
+  createTest,
+  deleteAttempt,
+  deleteTest,
+  getAttempt,
+  getTest,
+  getTestIntro,
+  listTests,
+  resumeTest,
+  saveTest,
+  startTest,
+  submitTest,
+  testResultsCsv,
+  updateTest,
+} from "./tests";
 import { getPhoto, uploadPhoto } from "./photos";
 import { getSite, siteSettings } from "./settings";
 import { closeRoom, getAdminRooms } from "./adminRooms";
@@ -492,6 +507,21 @@ const ROUTES: [Method, RegExp, Handler][] = [
   ["POST", /^\/api\/banks\/([^/]+)\/imports\/([^/]+)\/answers$/, processImportAnswers],
   ["PATCH", /^\/api\/banks\/([^/]+)\/imports\/([^/]+)\/rows$/, patchImportRows],
   ["POST", /^\/api\/banks\/([^/]+)\/imports\/([^/]+)\/commit$/, commitImport],
+  ["GET", /^\/api\/tests$/, listTests],
+  ["POST", /^\/api\/tests$/, createTest],
+  ["GET", /^\/api\/tests\/([^/]+)$/, getTest],
+  ["PATCH", /^\/api\/tests\/([^/]+)$/, updateTest],
+  ["DELETE", /^\/api\/tests\/([^/]+)$/, deleteTest],
+  ["GET", /^\/api\/tests\/([^/]+)\/results$/, testResultsCsv],
+  ["GET", /^\/api\/tests\/([^/]+)\/attempts\/([^/]+)$/, getAttempt],
+  ["DELETE", /^\/api\/tests\/([^/]+)\/attempts\/([^/]+)$/, deleteAttempt],
+  // For the people taking it, who need no account.
+  ["GET", /^\/api\/tests\/([^/]+)\/intro$/, getTestIntro],
+  ["POST", /^\/api\/tests\/([^/]+)\/start$/, startTest],
+  ["POST", /^\/api\/tests\/([^/]+)\/attempts\/([^/]+)\/resume$/, resumeTest],
+  ["PUT", /^\/api\/tests\/([^/]+)\/attempts\/([^/]+)\/answers$/, saveTest],
+  ["POST", /^\/api\/tests\/([^/]+)\/attempts\/([^/]+)\/submit$/, submitTest],
+
   ["GET", /^\/api\/geo$/, getGeo],
   ["POST", /^\/api\/payments\/bachs\/checkout$/, createBachsCheckout],
   ["POST", /^\/api\/payments\/bachs[/.]webhook$/, handleBachsWebhook],

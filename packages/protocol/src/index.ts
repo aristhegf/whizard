@@ -261,3 +261,5 @@ export * from "./admin";
 export * from "./moderation";
 export * from "./favourites";
 export * from "./address";
+export * from "./plans";
+export * from "./tests";

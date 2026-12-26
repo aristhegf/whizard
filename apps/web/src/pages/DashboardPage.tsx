@@ -76,6 +76,14 @@ function Study({ isPro }: { isPro: boolean }) {
           <p className="study-note">Your own questions, to practise alone or play with friends.</p>
         )}
         <Tools isPro={isPro} />
+        <a className="s-row" {...linkTo("/tests")}>
+          <Icon name="pencil" size={22} stroke={2.2} />
+          <span className="s-row-main">
+            <span className="s-row-name">Tests</span>
+            <span className="s-row-sub">Send a link and get everyone’s scores</span>
+          </span>
+          <Icon name="chevronRight" size={20} stroke={2.2} className="s-go" />
+        </a>
       </section>
 
       <section className="dash-section" aria-labelledby="ready-title">

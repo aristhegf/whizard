@@ -23,7 +23,7 @@ import { requireUser } from "./account";
 import type { Env } from "./env";
 import { HttpError, requireSameOrigin, withinLimit, type RequestContext } from "./http";
 import { plainProblems } from "./adminQuestions";
-import { isProUser } from "./payments";
+import { isProUser } from "./pro";
 
 /**
  * A signed-in player's own question banks: private rows in `user_banks`, kept apart from the
@@ -108,7 +108,7 @@ export async function withinWriteLimit(context: RequestContext): Promise<void> {
 }
 
 /** Parses a body, showing the first validation message under the form that sent it. */
-async function readBody<T>(
+export async function readBody<T>(
   context: RequestContext,
   schema: z.ZodType<T>,
   code: string,

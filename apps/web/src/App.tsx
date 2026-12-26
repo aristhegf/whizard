@@ -67,6 +67,18 @@ const PublicRoomsPage = lazy(() =>
   import("./pages/PublicRoomsPage").then((m) => ({ default: m.PublicRoomsPage })),
 );
 
+const TestsScreen = lazy(() => import("./TestsScreen").then((m) => ({ default: m.TestsScreen })));
+const NewTestScreen = lazy(() =>
+  import("./TestsScreen").then((m) => ({ default: m.NewTestScreen })),
+);
+const TestScreen = lazy(() => import("./TestsScreen").then((m) => ({ default: m.TestScreen })));
+const TakeTestScreen = lazy(() =>
+  import("./TakeTestScreen").then((m) => ({ default: m.TakeTestScreen })),
+);
+const OrganisationsPage = lazy(() =>
+  import("./pages/OrganisationsPage").then((m) => ({ default: m.OrganisationsPage })),
+);
+
 /** Guests get the page that introduces Whizard; people signed in go straight to the games. Blank
  * for the moment it takes to find out, so neither flashes up first. */
 function HomeRoute() {
@@ -80,6 +92,8 @@ export function App() {
   const page = pageOf(route);
   // A room, or a television showing one: nothing else belongs on screen.
   const inRoom = route.name === "room" || route.name === "tv";
+  // Someone taking a test isn't called away from it.
+  const quiet = inRoom || route.name === "admin" || route.name === "takeTest";
   useEffect(() => reportPage(page), [page]);
   // Warm the room screen eagerly on home/games so tapping any game opens without waiting on JS.
   useEffect(() => {
@@ -91,7 +105,7 @@ export function App() {
     <>
       <Backdrop />
       <RingFieldBackdrop />
-      {!inRoom && <Announcement />}
+      {!inRoom && route.name !== "takeTest" && <Announcement />}
       <GoogleResult />
       <main>
         <Suspense fallback={null}>
@@ -135,6 +149,16 @@ export function App() {
             <DailyPage />
           ) : route.name === "rooms" ? (
             <PublicRoomsPage />
+          ) : route.name === "tests" ? (
+            <TestsScreen />
+          ) : route.name === "newTest" ? (
+            <NewTestScreen />
+          ) : route.name === "test" ? (
+            <TestScreen key={route.id} id={route.id} />
+          ) : route.name === "takeTest" ? (
+            <TakeTestScreen key={route.id} id={route.id} />
+          ) : route.name === "organisations" ? (
+            <OrganisationsPage />
           ) : route.name === "admin" ? (
             <AdminApp section={route.section} item={route.item} />
           ) : route.name === "pricing" ? (
@@ -148,9 +172,9 @@ export function App() {
           )}
         </Suspense>
       </main>
-      {!inRoom && route.name !== "admin" && <ReturnToRoom page={page} />}
+      {!quiet && <ReturnToRoom page={page} />}
       {/* Not in a room, where there's a game to get on with. */}
-      {!inRoom && route.name !== "admin" && <PingInbox />}
+      {!quiet && <PingInbox />}
     </>
   );
 }

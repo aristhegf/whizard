@@ -1643,3 +1643,122 @@ button.s-row {
 .pro-dialog .s-actions {
   justify-content: center;
 }
+
+/* Tests by link ------------------------------------------------------------------------------- */
+
+.tray-kicker {
+  margin: 0 0 6px !important;
+  font-weight: 600;
+}
+
+.tray-note {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--tray-tile);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.tray .s-label {
+  color: #fff;
+}
+
+.tray-points {
+  margin: 0;
+  padding-left: 1.1em;
+  color: #e4daff;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+/* Straight, so a camera reads it easily. */
+.tray-art.test-qr {
+  transform: none;
+}
+
+.test-qr .qr {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.test-link {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--tray-tile);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.test-count {
+  flex: none;
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.test-count b {
+  color: var(--text);
+  font-size: 1.1rem;
+}
+
+.test-count + .s-go {
+  margin-left: 0;
+}
+
+.test-full p {
+  margin: 0;
+}
+
+.test-person {
+  display: grid;
+  gap: 14px;
+  padding: 6px 14px 12px;
+  overflow-y: auto;
+}
+
+.org-how {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.org-plans {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 3px;
+  font-size: 0.95rem;
+}
+
+.org-plans :is(th, td) {
+  padding: 12px;
+  text-align: left;
+  vertical-align: top;
+  font-weight: 500;
+}
+
+.org-plans thead th {
+  padding-block: 4px;
+  font-weight: 700;
+}
+
+.org-plans thead th:last-child {
+  color: var(--gold);
+}
+
+.org-plans tbody :is(th, td) {
+  background: var(--night);
+}
+
+.org-plans tbody th {
+  border-radius: 12px 0 0 12px;
+  color: var(--muted);
+}
+
+.org-plans tbody td:last-child {
+  border-radius: 0 12px 12px 0;
+}

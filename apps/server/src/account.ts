@@ -15,6 +15,8 @@ import { exportSocial } from "./friends";
 import { googleLinkOf } from "./google";
 import { exportMatches } from "./matches";
 import { recordName, requireAllowedName } from "./moderation";
+import { loadPro } from "./pro";
+import { deleteTestStatements, exportTests } from "./tests";
 import { usernameTaken } from "./passkeys";
 import {
   clearedSessionCookie,
@@ -36,12 +38,7 @@ export async function getMe(context: RequestContext): Promise<Response> {
   const session = await currentSession(context.request, context.env, Date.now());
   const headers = new Headers({ "Cache-Control": "no-store" });
   if (session?.refreshCookie) headers.set("Set-Cookie", session.refreshCookie);
-  let pro: { until: number | null } | null = null;
-  if (session) {
-    pro = await context.env.DB.prepare("SELECT until FROM pro_memberships WHERE user_id = ?")
-      .bind(session.user.id)
-      .first<{ until: number | null }>();
-  }
+  const pro = session ? await loadPro(context.env.DB, session.user.id) : null;
   return Response.json({ user: session ? toAccountUser(session.user, pro) : null }, { headers });
 }
 
@@ -107,9 +104,7 @@ export async function updateMe(context: RequestContext): Promise<Response> {
       user.id,
     )
     .run();
-  const pro = await context.env.DB.prepare("SELECT until FROM pro_memberships WHERE user_id = ?")
-    .bind(user.id)
-    .first<{ until: number | null }>();
+  const pro = await loadPro(context.env.DB, user.id);
   return Response.json({ user: toAccountUser(next, pro) });
 }
 
@@ -181,9 +176,7 @@ export async function changeUsername(context: RequestContext): Promise<Response>
   return Response.json({
     user: toAccountUser(
       { ...user, username, username_changed_at: now },
-      await context.env.DB.prepare("SELECT until FROM pro_memberships WHERE user_id = ?")
-        .bind(user.id)
-        .first<{ until: number | null }>(),
+      await loadPro(context.env.DB, user.id),
     ),
   });
 }
@@ -239,6 +232,7 @@ export async function deleteAccount(db: D1Database, userId: string): Promise<voi
       .bind(`u:${userId}`),
     // Their question banks and the questions in them go with the account.
     ...deleteBankStatements(db, userId),
+    ...deleteTestStatements(db, userId),
     db.prepare("DELETE FROM users WHERE id = ?").bind(userId),
   ]);
 }
@@ -257,6 +251,7 @@ export async function exportMe(context: RequestContext): Promise<Response> {
     matches: await exportMatches(context.env, user.id),
     ...(await exportSocial(context.env, user.id)),
     ...(await exportBanks(context.env, user.id)),
+    ...(await exportTests(context.env, user.id)),
     questionsSeen: (
       await context.env.DB.prepare(
         "SELECT question_id, seen_at FROM seen_questions WHERE viewer = ? ORDER BY seen_at DESC",
@@ -265,7 +260,7 @@ export async function exportMe(context: RequestContext): Promise<Response> {
         .all<{ question_id: string; seen_at: number }>()
     ).results.map((r) => ({ question: r.question_id, seenAt: new Date(r.seen_at).toISOString() })),
     pro: await context.env.DB.prepare(
-      "SELECT since, until, source FROM pro_memberships WHERE user_id = ?",
+      "SELECT since, until, source, people FROM pro_memberships WHERE user_id = ?",
     )
       .bind(user.id)
       .first(),

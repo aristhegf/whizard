@@ -31,6 +31,9 @@ export const PAGE_NAMES = [
   "daily",
   "rooms",
   "tv",
+  "tests",
+  "takeTest",
+  "organisations",
   "other",
 ] as const;
 

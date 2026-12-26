@@ -9,7 +9,7 @@ import {
   type RoomState,
 } from "@whizard/game-core";
 import { describe, expect, it } from "vitest";
-import { addMonths } from "./adminPayments";
+import { addMonths } from "./pro";
 import { blockedTypedText, newRoomSettings } from "./gameRules";
 import { DEFAULT_SETTINGS } from "./settings";
 

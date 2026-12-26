@@ -1,31 +1,20 @@
-import { randomToken } from "@whizard/game-core";
 import {
   PRO_MONTHLY_PRICE_NGN,
   PRO_MONTHLY_PRICE_USD,
+  PEOPLE_SIZES,
+  PEOPLE_STEP,
   checkoutRequestSchema,
+  proPrice,
   type CheckoutRequest,
   type CheckoutResponse,
 } from "@whizard/protocol";
 import { countryCode } from "./analytics";
-import { addMonths } from "./adminPayments";
 import { HttpError, readJson, requireSameOrigin, type RequestContext } from "./http";
 import { requireUser } from "./account";
+import { extended, isActive, loadPro, savePro } from "./pro";
 
 const DEFAULT_SANDBOX_URL = "https://sandbox-api.bachs.io";
 const DEFAULT_LIVE_URL = "https://api.bachs.io";
-
-/** Check whether a given user has an active Pro membership. */
-export async function isProUser(
-  db: D1Database,
-  userId: string,
-  now = Date.now(),
-): Promise<boolean> {
-  const row = await db
-    .prepare("SELECT until FROM pro_memberships WHERE user_id = ? AND (until IS NULL OR until > ?)")
-    .bind(userId, now)
-    .first<{ until: number | null }>();
-  return row !== null;
-}
 
 /** Check signature on incoming Bachs webhook using HMAC-SHA256 of `${timestamp}.${rawBody}`. */
 export async function verifyBachsWebhookSignature(
@@ -99,7 +88,15 @@ export async function getGeo(context: RequestContext): Promise<Response> {
 export async function createBachsCheckout(context: RequestContext): Promise<Response> {
   requireSameOrigin(context);
   const { user } = await requireUser(context);
-  const input = await readJson<CheckoutRequest>(context.request, checkoutRequestSchema);
+  const { currency, people } = await readJson<CheckoutRequest>(
+    context.request,
+    checkoutRequestSchema,
+  );
+
+  const current = await loadPro(context.env.DB, user.id);
+  if (isActive(current, Date.now()) && current.until === null) {
+    throw new HttpError(409, "pro_unending", "Your Pro doesn’t end, so there’s nothing to pay.");
+  }
 
   const apiKey = context.env.BACHS_API_KEY;
   if (!apiKey) {
@@ -117,8 +114,7 @@ export async function createBachsCheckout(context: RequestContext): Promise<Resp
   const successUrl = `${origin}/pricing?payment=success`;
   const cancelUrl = `${origin}/pricing?payment=cancelled`;
 
-  const currency = input.currency ?? "NGN";
-  const amount = currency === "USD" ? "5.00" : "5000.00";
+  const amount = proPrice(people, currency).toFixed(2);
 
   const sessionPayload = {
     pricing: {
@@ -131,6 +127,7 @@ export async function createBachsCheckout(context: RequestContext): Promise<Resp
       userId: user.id,
       username: user.username,
       currency,
+      people: String(people),
     },
   };
 
@@ -170,90 +167,103 @@ export async function createBachsCheckout(context: RequestContext): Promise<Resp
   return Response.json(response);
 }
 
+/** How far from now a webhook's timestamp may be, as Bachs advises. */
+const WEBHOOK_TOLERANCE_S = 300;
+
+interface BachsEvent {
+  id?: string;
+  type?: string;
+  data?: {
+    /** The older payloads' only ID. */
+    id?: string;
+    checkout_id?: string | null;
+    payment_status?: string;
+    amount?: string | number;
+    currency?: string;
+    metadata?: Record<string, string | undefined> | null;
+  };
+}
+
 /**
- * `POST /api/payments/bachs/webhook`
- * Receives webhook events from Bachs, verifies signature, and credits Pro membership.
+ * `POST /api/payments/bachs/webhook`: a finished checkout gives or extends Pro. Bachs may send an
+ * event more than once, and sends both `checkout.completed` and `collection.succeeded` for one
+ * payment, so a payment is known by its checkout and counts once.
  */
 export async function handleBachsWebhook(context: RequestContext): Promise<Response> {
-  const req = context.request;
-  const signature = req.headers.get("X-Bachs-Signature") || req.headers.get("x-bachs-signature");
-  const timestamp = req.headers.get("X-Bachs-Timestamp") || req.headers.get("x-bachs-timestamp");
-
-  const rawBody = await req.text();
-
-  const secret = context.env.BACHS_WEBHOOK_SECRET;
-  if (secret) {
-    if (!signature || !timestamp) {
-      throw new HttpError(401, "missing_signature", "Webhook signature or timestamp missing.");
-    }
-    const valid = await verifyBachsWebhookSignature(secret, timestamp, rawBody, signature);
-    if (!valid) {
-      throw new HttpError(401, "invalid_signature", "Webhook signature verification failed.");
-    }
+  const { env, request } = context;
+  const secret = env.BACHS_WEBHOOK_SECRET;
+  // Without the secret anyone could claim to have paid. A 5xx makes Bachs try again later.
+  if (!secret) {
+    console.error("BACHS_WEBHOOK_SECRET isn’t set, so payments can’t be checked");
+    throw new HttpError(503, "webhook_not_configured", "Webhook secret isn’t configured.");
+  }
+  const signature = request.headers.get("X-Bachs-Signature");
+  const timestamp = request.headers.get("X-Bachs-Timestamp");
+  const rawBody = await request.text();
+  if (!signature || !timestamp) {
+    throw new HttpError(401, "missing_signature", "Webhook signature or timestamp missing.");
+  }
+  if (!(await verifyBachsWebhookSignature(secret, timestamp, rawBody, signature))) {
+    throw new HttpError(401, "invalid_signature", "Webhook signature verification failed.");
+  }
+  const now = Date.now();
+  if (!(Math.abs(now / 1000 - Number(timestamp)) <= WEBHOOK_TOLERANCE_S)) {
+    throw new HttpError(401, "stale_signature", "Webhook timestamp is too old.");
   }
 
-  let event: Record<string, unknown>;
+  let event: BachsEvent;
   try {
-    event = JSON.parse(rawBody) as Record<string, unknown>;
+    event = JSON.parse(rawBody) as BachsEvent;
   } catch {
     throw new HttpError(400, "invalid_json", "Webhook body is not valid JSON.");
   }
+  const data = event.data ?? {};
+  const paid =
+    event.type === "collection.succeeded" ||
+    (event.type === "checkout.completed" && data.payment_status !== "no_payment_required");
+  const reference = data.checkout_id ?? data.id;
+  const userId = data.metadata?.userId;
+  if (!paid || !reference || !userId) return Response.json({ received: true });
 
-  const eventType = String(event.type || event.event || "");
-  const data = (event.data || event) as Record<string, unknown>;
-  const metadata = (data.metadata || {}) as Record<string, string | undefined>;
-
-  // Check if this is a completed payment event
-  const isPaymentSuccess =
-    eventType === "checkout.completed" ||
-    eventType === "collection.succeeded" ||
-    eventType === "invoice.paid" ||
-    eventType === "charge.succeeded";
-
-  if (isPaymentSuccess) {
-    const userId = metadata.userId || metadata.user_id;
-    if (userId) {
-      const now = Date.now();
-      const existing = await context.env.DB.prepare(
-        "SELECT until FROM pro_memberships WHERE user_id = ?",
+  const db = env.DB;
+  const id = `bachs_${reference}`;
+  const asked = Number(data.metadata?.people);
+  const people = PEOPLE_SIZES.includes(asked) ? asked : PEOPLE_STEP;
+  const currency = data.metadata?.currency === "USD" ? "USD" : "NGN";
+  const amount = Math.round(Number(data.amount)) || proPrice(people, currency);
+  // Someone may delete their account between paying and this arriving.
+  const user = await db
+    .prepare("SELECT id FROM users WHERE id = ?")
+    .bind(userId)
+    .first<{ id: string }>();
+  await db.batch([
+    ...(user
+      ? [
+          savePro(
+            db,
+            user.id,
+            extended(await loadPro(db, user.id), 1, people, now),
+            "paid",
+            now,
+            id,
+          ),
+        ]
+      : []),
+    db
+      .prepare(
+        `INSERT INTO payments (id, user_id, username, amount, currency, months, method, note, paid_at, recorded_by)
+         VALUES (?1, ?2, ?3, ?4, ?5, 1, 'bachs', ?6, ?7, NULL)
+         ON CONFLICT (id) DO NOTHING`,
       )
-        .bind(userId)
-        .first<{ until: number | null }>();
-
-      // Base date: if current membership is still active, extend from its until date; else start from now
-      const baseDate = existing?.until && existing.until > now ? existing.until : now;
-      const newUntil = addMonths(baseDate, 1);
-
-      // Amount & currency from data or metadata
-      const rawAmount = data.amount || (data.pricing as { amount?: unknown } | undefined)?.amount;
-      const amount = typeof rawAmount === "number" ? rawAmount : Number(rawAmount) || 5000;
-      const currency = String(
-        data.currency ||
-          (data.pricing as { currency?: unknown } | undefined)?.currency ||
-          metadata.currency ||
-          "NGN",
-      ).toUpperCase();
-
-      const username = metadata.username || "user";
-      const paymentId = String(data.id || `bachs_${randomToken(12)}`);
-
-      await context.env.DB.batch([
-        // Upsert pro membership for 1 month
-        context.env.DB.prepare(
-          `INSERT INTO pro_memberships (user_id, since, until, source, updated_at)
-           VALUES (?1, ?2, ?3, 'paid', ?2)
-           ON CONFLICT (user_id) DO UPDATE SET
-             until = ?3, source = 'paid', updated_at = ?2`,
-        ).bind(userId, now, newUntil),
-        // Record payment transaction
-        context.env.DB.prepare(
-          `INSERT INTO payments (id, user_id, username, amount, currency, months, method, note, paid_at, recorded_by)
-           VALUES (?1, ?2, ?3, ?4, ?5, 1, 'bachs', ?6, ?7, NULL)
-           ON CONFLICT (id) DO NOTHING`,
-        ).bind(paymentId, userId, username, amount, currency, `Bachs payment (${eventType})`, now),
-      ]);
-    }
-  }
-
+      .bind(
+        id,
+        user?.id ?? null,
+        data.metadata?.username ?? "user",
+        amount,
+        String(data.currency ?? currency).toUpperCase(),
+        `Up to ${people} people`,
+        now,
+      ),
+  ]);
   return Response.json({ received: true });
 }

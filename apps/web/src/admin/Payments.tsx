@@ -1,7 +1,9 @@
 import {
   PAYMENT_METHODS,
   PRO_DURATIONS,
-  PRO_MONTHLY_PRICE,
+  PEOPLE_SIZES,
+  PEOPLE_STEP,
+  proPrice,
   type AdminPayments,
   type PaymentMethod,
 } from "@whizard/protocol";
@@ -27,7 +29,7 @@ const durationName = (months: number) =>
 const day = (at: number) =>
   new Date(at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
-/** `/admin/payments`: Pro members, and payments recorded by hand until checkout exists. */
+/** `/admin/payments`: Pro members, and the payments that came through the checkout or were recorded by hand. */
 export function Payments() {
   const { data, error, reload } = useLoaded(fetchAdminPayments);
   if (error && !data) {
@@ -78,7 +80,7 @@ export function Payments() {
           id="payments-title"
           icon="wallet"
           title="Payments"
-          subtitle="Newest first. No card checkout is connected yet, so payments are recorded here."
+          subtitle="Newest first. Online payments show up by themselves; record the others here."
         />
         {data && data.payments.length === 0 && <p className="admin-empty">No payments yet.</p>}
         <ul className="payment-list">
@@ -115,7 +117,8 @@ export function Payments() {
 function RecordPayment({ onDone }: { onDone: () => void }) {
   const [username, setUsername] = useState("");
   const [months, setMonths] = useState(1);
-  const [amount, setAmount] = useState(String(PRO_MONTHLY_PRICE));
+  const [people, setPeople] = useState(PEOPLE_STEP);
+  const [amount, setAmount] = useState(String(proPrice(PEOPLE_STEP, "NGN")));
   const [method, setMethod] = useState<PaymentMethod>("transfer");
   const [note, setNote] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
@@ -131,6 +134,7 @@ function RecordPayment({ onDone }: { onDone: () => void }) {
         username: username.trim().replace(/^@/, ""),
         amount: Number(amount.replace(/[^0-9]/g, "")),
         months,
+        people,
         method,
         note: note.trim() || null,
       });
@@ -169,7 +173,7 @@ function RecordPayment({ onDone }: { onDone: () => void }) {
               onChange={(e) => {
                 const next = Number(e.target.value);
                 setMonths(next);
-                setAmount(String(next * PRO_MONTHLY_PRICE));
+                setAmount(String(next * proPrice(people, "NGN")));
               }}
             >
               {PRO_DURATIONS.filter((m) => m > 0).map((m) => (
@@ -179,6 +183,15 @@ function RecordPayment({ onDone }: { onDone: () => void }) {
               ))}
             </select>
           </label>
+          <PeopleSelect
+            value={people}
+            onChange={(next) => {
+              setPeople(next);
+              setAmount(String(months * proPrice(next, "NGN")));
+            }}
+          />
+        </div>
+        <div className="form-row two">
           <label className="form-field">
             <span className="form-label">Amount (₦)</span>
             <input
@@ -188,17 +201,17 @@ function RecordPayment({ onDone }: { onDone: () => void }) {
               required
             />
           </label>
+          <label className="form-field">
+            <span className="form-label">Paid by</span>
+            <select value={method} onChange={(e) => setMethod(e.target.value as PaymentMethod)}>
+              {PAYMENT_METHODS.map((m) => (
+                <option key={m} value={m}>
+                  {METHODS[m]}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
-        <label className="form-field">
-          <span className="form-label">Paid by</span>
-          <select value={method} onChange={(e) => setMethod(e.target.value as PaymentMethod)}>
-            {PAYMENT_METHODS.map((m) => (
-              <option key={m} value={m}>
-                {METHODS[m]}
-              </option>
-            ))}
-          </select>
-        </label>
         <label className="form-field">
           <span className="form-label">Note (optional)</span>
           <input
@@ -228,9 +241,25 @@ function RecordPayment({ onDone }: { onDone: () => void }) {
   );
 }
 
+function PeopleSelect({ value, onChange }: { value: number; onChange: (people: number) => void }) {
+  return (
+    <label className="form-field">
+      <span className="form-label">People</span>
+      <select value={value} onChange={(e) => onChange(Number(e.target.value))}>
+        {PEOPLE_SIZES.map((n) => (
+          <option key={n} value={n}>
+            Up to {n}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 function GivePro({ onDone }: { onDone: () => void }) {
   const [username, setUsername] = useState("");
   const [months, setMonths] = useState(1);
+  const [people, setPeople] = useState(PEOPLE_STEP);
   const [problem, setProblem] = useState<string | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
   const submit = async () => {
@@ -238,7 +267,7 @@ function GivePro({ onDone }: { onDone: () => void }) {
     setSaved(null);
     const name = username.trim().replace(/^@/, "");
     try {
-      await giveProFree(name, months);
+      await giveProFree(name, months, people);
       setSaved(`@${name} has Pro for free: ${durationName(months).toLowerCase()}.`);
       setUsername("");
       onDone();
@@ -256,11 +285,11 @@ function GivePro({ onDone }: { onDone: () => void }) {
           void submit();
         }}
       >
+        <label className="form-field">
+          <span className="form-label">Username</span>
+          <input value={username} onChange={(e) => setUsername(e.target.value)} required />
+        </label>
         <div className="form-row two">
-          <label className="form-field">
-            <span className="form-label">Username</span>
-            <input value={username} onChange={(e) => setUsername(e.target.value)} required />
-          </label>
           <label className="form-field">
             <span className="form-label">For</span>
             <select value={months} onChange={(e) => setMonths(Number(e.target.value))}>
@@ -271,6 +300,7 @@ function GivePro({ onDone }: { onDone: () => void }) {
               ))}
             </select>
           </label>
+          <PeopleSelect value={people} onChange={setPeople} />
         </div>
         {problem && (
           <p className="error small" role="alert">
@@ -312,7 +342,9 @@ function Members({ data, onChange }: { data: AdminPayments | null; onChange: () 
             <Avatar id={m.avatar} name={m.username} size={40} />
             <span className="user-name">
               <strong>{m.displayName}</strong>
-              <span>@{m.username}</span>
+              <span>
+                @{m.username} · up to {m.people} people
+              </span>
             </span>
             <span className={`status-pill ${m.source === "paid" ? "status-kept" : "status-admin"}`}>
               {m.source === "paid" ? "Paid" : "Free"}

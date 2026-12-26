@@ -27,6 +27,14 @@ export type Route =
   | { name: "about" }
   | { name: "dashboard" }
   | { name: "daily" }
+  /** Tests by link, for whoever gives them. */
+  | { name: "tests" }
+  | { name: "newTest" }
+  | { name: "test"; id: string }
+  /** Taking one, from its link. */
+  | { name: "takeTest"; id: string }
+  /** How schools, churches and teams use Whizard. */
+  | { name: "organisations" }
   | { name: "rooms" }
   /** A room on a television. Without a code, it asks for one. */
   | { name: "tv"; code: string | null }
@@ -76,6 +84,14 @@ export function useRoute(): Route {
   if (/^\/dashboard\/?$/.test(path)) return { name: "dashboard" };
   if (/^\/daily\/?$/.test(path)) return { name: "daily" };
   if (/^\/rooms\/?$/.test(path)) return { name: "rooms" };
+  if (/^\/tests\/?$/.test(path)) return { name: "tests" };
+  if (/^\/tests\/new\/?$/.test(path)) return { name: "newTest" };
+  const test = /^\/tests\/([^/]+)\/?$/.exec(path);
+  if (test) return { name: "test", id: decodeURIComponent(test[1] ?? "") };
+  const takeTest = /^\/t\/([^/]+)\/?$/.exec(path);
+  if (takeTest) return { name: "takeTest", id: decodeURIComponent(takeTest[1] ?? "") };
+  // Both spellings, since people type it.
+  if (/^\/organi[sz]ations\/?$/.test(path)) return { name: "organisations" };
   const tv = /^\/tv(?:\/([^/]+))?\/?$/.exec(path);
   if (tv) return { name: "tv", code: tv[1] ? decodeURIComponent(tv[1]) : null };
   const admin = /^\/admin(?:\/([a-z-]+)(?:\/([a-z0-9_-]+))?)?\/?$/.exec(path);
