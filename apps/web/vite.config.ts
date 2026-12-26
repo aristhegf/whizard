@@ -4,6 +4,7 @@ import { cloudflare } from "@cloudflare/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
+import { reducedMotionCss } from "./reducedMotionCss";
 
 /**
  * MediaPipe's WebAssembly face detector, for the admin's eyes cropper, served at /mediapipe/:
@@ -48,6 +49,7 @@ export default defineConfig({
     mediapipeWasm(),
     cloudflare({ configPath: "../server/wrangler.jsonc" }),
   ],
+  css: { postcss: { plugins: [reducedMotionCss()] } },
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },

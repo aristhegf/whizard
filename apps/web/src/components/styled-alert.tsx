@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { AlertTriangle, CheckCircle, Info, Trash2 } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotionConfig } from "motion/react";
 
 import { cn } from "@/lib/utils";
 
@@ -126,7 +126,7 @@ function StyledAlertDialog({
   iconClassName,
   layout,
 }: StyledAlertCoreProps) {
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotionConfig();
   const isControlled = open !== undefined;
   const [internalOpen, setInternalOpen] = React.useState(defaultOpen ?? false);
   const actualOpen = isControlled ? open : internalOpen;

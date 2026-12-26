@@ -1,7 +1,7 @@
 import type { AccountUser } from "@whizard/protocol";
 import { useEffect, useRef, useState } from "react";
 import { useAccount } from "../account";
-import { setReduceMotion, useReduceMotionSetting } from "../display";
+import { setReduceMotion, usePrefersStill } from "../display";
 import {
   REVEAL_CHOICES,
   setRevealEachRound,
@@ -26,7 +26,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const muted = useMuted();
   const music = useMusicEnabled();
-  const reduceMotion = useReduceMotionSetting();
+  const reduceMotion = usePrefersStill();
   const revealEachRound = useRevealEachRound();
   const account = useAccount();
   const user = account.status === "ready" ? account.user : null;

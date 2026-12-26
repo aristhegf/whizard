@@ -1408,22 +1408,17 @@ select option {
   font-weight: 700;
 }
 
+/* "Reduce animations", or the device's own setting until the player chooses: the build turns this
+   media query, here and in every other file, into a check for the page's data-reduce-motion mark
+   (reducedMotionCss.ts). */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     transition: none !important;
     animation: none !important;
+    scroll-behavior: auto !important;
   }
-}
-
-/* The "Reduce animations" setting does the same, whatever the device says. */
-html[data-reduce-motion] *,
-html[data-reduce-motion] *::before,
-html[data-reduce-motion] *::after {
-  transition: none !important;
-  animation: none !important;
-  scroll-behavior: auto !important;
 }
 
 /* "Return to your room", floating at the bottom of the screen. */
