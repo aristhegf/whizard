@@ -76,6 +76,7 @@ import {
 import type { Env } from "./env";
 import { count, logActivity, recordPlayerDays, sizeBucket } from "./analytics";
 import { loadCategoryBank, recordQuestionStats } from "./bank";
+import { canChangeBank } from "./banks";
 import {
   blockedTypedText,
   GAME_OFF_MESSAGE,
@@ -404,14 +405,16 @@ export class Room extends DurableObject<Env> {
         return;
       }
       case "configure": {
-        const [site, problems] = await Promise.all([
+        const current = (await this.load())?.game.settings;
+        const [site, problems, bankAllowed] = await Promise.all([
           siteSettings(this.env),
           settingsTopicProblems(this.env, message.settings),
+          canChangeBank(this.env, current, message.settings),
         ]);
         const topic = topicOf(message.settings);
         const off = topic !== null && site.topicsOff.includes(topic);
         await this.handleGame(ws, message.msgId, (state, playerId) =>
-          problems.length > 0
+          problems.length > 0 || !bankAllowed
             ? { ok: false, error: "bad_settings", message: TOPIC_UNAVAILABLE_MESSAGE }
             : off
               ? { ok: false, error: "bad_settings", message: TOPIC_OFF_MESSAGE }

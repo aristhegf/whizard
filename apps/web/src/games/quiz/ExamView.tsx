@@ -22,6 +22,7 @@ export function ExamView({
   secondsLeft,
   onSubmit,
   busy = false,
+  locked = busy,
   notice,
 }: {
   title: string;
@@ -36,6 +37,8 @@ export function ExamView({
   onSubmit: () => void;
   /** Submitting. */
   busy?: boolean;
+  /** Answers can't change any more, so Submit sends them without asking. */
+  locked?: boolean;
   /** A line above the question, such as that saving failed. */
   notice?: ReactNode;
 }) {
@@ -51,6 +54,7 @@ export function ExamView({
   const currentAnswer = answers[currentIndex] ?? null;
   const isCurrentFlagged = flagged.has(currentIndex);
   const isLast = currentIndex === questions.length - 1;
+  const submit = () => (locked ? onSubmit() : setConfirming(true));
   const summary = `${answeredCount} answered · ${flagged.size} flagged`;
 
   const stateOf = (idx: number) => ({
@@ -100,12 +104,7 @@ export function ExamView({
             {formatTime(secondsLeft)}
           </p>
         )}
-        <button
-          type="button"
-          className="s-btn gold"
-          disabled={busy}
-          onClick={() => setConfirming(true)}
-        >
+        <button type="button" className="s-btn gold" disabled={busy} onClick={submit}>
           {busy ? "Submitting…" : "Submit"}
         </button>
       </header>
@@ -153,7 +152,7 @@ export function ExamView({
                 type="button"
                 className="exam-choice"
                 aria-pressed={currentAnswer === cIdx}
-                disabled={busy}
+                disabled={locked}
                 // Picking the chosen answer again clears it.
                 onClick={() => onAnswer(currentIndex, currentAnswer === cIdx ? null : cIdx)}
               >
@@ -190,7 +189,7 @@ export function ExamView({
               className="s-btn accent"
               disabled={busy && isLast}
               onClick={() => {
-                if (isLast) setConfirming(true);
+                if (isLast) submit();
                 else setCurrentIndex((idx) => idx + 1);
               }}
             >

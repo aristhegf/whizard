@@ -32,6 +32,7 @@ import {
   shareLink,
   updateGroup,
 } from "./social";
+import { rememberAssignment } from "./storage";
 import { useTopics } from "./topics";
 import { Avatar } from "./ui/Avatar";
 import { TopLayout } from "./ui/Chrome";
@@ -698,12 +699,7 @@ function GroupDetail({
     if (launchingId) return;
     setLaunchingId(assignment.id);
     try {
-      if (typeof sessionStorage !== "undefined") {
-        sessionStorage.setItem(
-          "whizard_active_assignment",
-          JSON.stringify({ groupId: id, assignmentId: assignment.id }),
-        );
-      }
+      rememberAssignment({ groupId: id, assignmentId: assignment.id });
       const code = await createRoom(
         {
           bankId: assignment.bankId,
@@ -896,10 +892,7 @@ function GroupDetail({
                 className="s-btn small"
                 disabled={assignment.questionCount === 0}
                 onClick={() => {
-                  sessionStorage.setItem(
-                    "whizard_active_assignment",
-                    JSON.stringify({ groupId: id, assignmentId: assignment.id }),
-                  );
+                  rememberAssignment({ groupId: id, assignmentId: assignment.id });
                   navigate(
                     `/banks/${encodeURIComponent(assignment.bankId)}/exam?group=${encodeURIComponent(id)}&assignment=${encodeURIComponent(assignment.id)}`,
                   );
