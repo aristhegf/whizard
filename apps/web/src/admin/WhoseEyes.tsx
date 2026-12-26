@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type PointerEvent,
+  type RefObject,
+} from "react";
 import {
   addWhoseEyesCategory,
   addWhoseEyesPerson,
@@ -11,7 +18,6 @@ import {
   type AdminWhoseEyesPerson,
   type WhoseEyesCategory,
 } from "../api";
-import { formatNumber } from "../format";
 import { errorText } from "../ui/common";
 import { Icon } from "../ui/Icon";
 import {
@@ -228,22 +234,17 @@ export function WhoseEyes({ canChange }: { canChange: boolean }) {
     .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
 
   return (
-    <div className="admin-grid">
-      <section ref={formTop} className="panel admin-panel span-6" aria-labelledby="eyes-form-title">
-        <PanelHead
-          id="eyes-form-title"
-          icon="plus"
-          title={forPerson ? `Add A Photo Of ${forPerson.name}` : "Add A Famous Person"}
-          subtitle="Pick a clear photo of their face: the box finds the eyes, and the 4:5 frame is the photo shown after. Drag either if it's off."
-        />
-        {forPerson && (
-          <PersonPhotos
-            person={forPerson}
-            canChange={canChange}
-            onBack={() => addingTo(null)}
-            onChange={reload}
-          />
-        )}
+    <div className="admin-grid eyes-admin">
+      <section ref={formTop} className="admin-panel eyes-form" aria-labelledby="eyes-form-title">
+        <PanelHead id="eyes-form-title" title={forPerson ? forPerson.name : "Add a person"}>
+          {forPerson && (
+            <button type="button" className="btn btn-small" onClick={() => addingTo(null)}>
+              <Icon name="plus" size={16} />
+              New person
+            </button>
+          )}
+        </PanelHead>
+        {forPerson && <PersonPhotos person={forPerson} canChange={canChange} onChange={reload} />}
         <form className="question-form" onSubmit={(e) => void submit(e)}>
           {!forPerson && (
             <label className="form-field">
@@ -266,21 +267,19 @@ export function WhoseEyes({ canChange }: { canChange: boolean }) {
               }}
             />
           )}
-          <label className="form-field">
-            <span className="form-label">Photo</span>
-            <input
-              ref={file}
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              onChange={(e) => void choose(e.target.files?.[0] ?? null)}
-            />
-          </label>
+          <PhotoPicker input={file} picked={picked !== null} onChoose={(f) => void choose(f)} />
           {picked && (
             <Cropper
               picked={picked}
               onEyes={(eyes) => setPicked((now) => now && { ...now, eyes, moved: true })}
               onPhoto={(photo) => setPicked((now) => now && { ...now, photo })}
             />
+          )}
+          {picked && (
+            <p className="admin-note">
+              Players see the gold box, then the dashed photo as the answer. Drag either one to move
+              it, and scroll or pinch to resize it.
+            </p>
           )}
           {!forPerson && (
             <>
@@ -297,10 +296,14 @@ export function WhoseEyes({ canChange }: { canChange: boolean }) {
               <label className="form-field">
                 <span className="form-label">Other names that count</span>
                 <input
+                  aria-describedby="eyes-also-hint"
                   value={draft.also}
-                  placeholder="Burna, Damini Ogulu, Odogwu"
+                  placeholder="Damini Ogulu, Odogwu"
                   onChange={(e) => set("also")(e.target.value)}
                 />
+                <span className="form-hint" id="eyes-also-hint">
+                  Separate them with commas.
+                </span>
               </label>
             </>
           )}
@@ -322,23 +325,22 @@ export function WhoseEyes({ canChange }: { canChange: boolean }) {
         </form>
       </section>
 
-      <section className="panel admin-panel span-6" aria-labelledby="eyes-list-title">
+      <section className="admin-panel eyes-people" aria-labelledby="eyes-list-title">
         <PanelHead
           id="eyes-list-title"
-          icon="eye"
-          title="Whose Eyes? People"
-          subtitle={`${formatNumber(inTopic.length)} in this category. ${canChange ? "The starter set ships with the site and can’t be removed here." : "Press a name to add another photo of them."}`}
+          title="People"
+          subtitle="Press a name to see their photos and add more."
         />
-        <div className="chips eyes-admin-tabs" role="group" aria-label="Show category">
+        <div className="admin-tabs" role="group" aria-label="Show category">
           {topics.map((t) => (
             <button
               key={t.id}
               type="button"
               aria-pressed={showing === t.id}
-              className="chip"
+              aria-label={`${t.name} · ${people.filter((p) => p.topic === t.id).length}`}
               onClick={() => setShowing(t.id)}
             >
-              {t.name} · {people.filter((p) => p.topic === t.id).length}
+              {t.name} <span>{people.filter((p) => p.topic === t.id).length}</span>
             </button>
           ))}
         </div>
@@ -379,6 +381,48 @@ export function WhoseEyes({ canChange }: { canChange: boolean }) {
   );
 }
 
+/** Where a photo is picked: press it to choose a file, or drop one on it. */
+function PhotoPicker({
+  input,
+  picked,
+  onChoose,
+}: {
+  input: RefObject<HTMLInputElement | null>;
+  picked: boolean;
+  onChoose: (file: File | null) => void;
+}) {
+  const [over, setOver] = useState(false);
+  return (
+    <label
+      className="eyes-picker"
+      data-over={over}
+      onDragOver={(e) => {
+        e.preventDefault();
+        setOver(true);
+      }}
+      onDragLeave={() => setOver(false)}
+      onDrop={(e) => {
+        e.preventDefault();
+        setOver(false);
+        onChoose(e.dataTransfer.files[0] ?? null);
+      }}
+    >
+      <input
+        ref={input}
+        className="sr-only"
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        onChange={(e) => onChoose(e.target.files?.[0] ?? null)}
+      />
+      <Icon name="upload" size={20} />
+      <span>
+        <strong>{picked ? "Choose another photo" : "Choose a photo"}</strong>
+        {!picked && <span>A clear one of their face. You can also drop it here.</span>}
+      </span>
+    </label>
+  );
+}
+
 /** "New category", which opens a name to fill in under the category being added to. */
 function NewCategory({ onMade }: { onMade: (made: WhoseEyesCategory) => void }) {
   const [open, setOpen] = useState(false);
@@ -405,7 +449,7 @@ function NewCategory({ onMade }: { onMade: (made: WhoseEyesCategory) => void }) 
   };
   if (!open) {
     return (
-      <button type="button" className="btn btn-small eyes-back" onClick={() => setOpen(true)}>
+      <button type="button" className="btn btn-small eyes-new" onClick={() => setOpen(true)}>
         <Icon name="plus" size={16} />
         New category
       </button>
@@ -499,7 +543,7 @@ const backgroundAt = (start: number, size: number, total: number) =>
 const RESIZE_STEP = 1.08;
 
 /** The crop area is never taller than this share of the window; it keeps the photo's shape. */
-const FRAME_MAX_VH = 60;
+const FRAME_MAX_VH = 45;
 
 type Which = "eyes" | "photo";
 
@@ -701,17 +745,15 @@ function Cropper({
 
 /**
  * The person the form is adding photos to: every photo a game can pick for them, their own
- * first, and a way back to adding someone new. Added photos can be taken out one by one.
+ * first. Added photos can be taken out one by one.
  */
 function PersonPhotos({
   person,
   canChange,
-  onBack,
   onChange,
 }: {
   person: AdminWhoseEyesPerson;
   canChange: boolean;
-  onBack: () => void;
   onChange: () => Promise<void> | void;
 }) {
   const [problem, setProblem] = useState<string | null>(null);
@@ -726,48 +768,48 @@ function PersonPhotos({
       setProblem(errorText(cause));
     }
   };
-  const count = person.photos.length + 1;
   return (
     <div className="eyes-person-photos">
-      <button type="button" className="btn eyes-back" onClick={onBack}>
-        <Icon name="arrowLeft" size={18} />
-        New person
-      </button>
       {canChange && <OtherNames key={person.id} person={person} onSaved={onChange} />}
-      <p className="muted small">
-        {count === 1 ? "1 photo" : `${count} photos`}. Each game shows one of them, picked at
-        random.
-      </p>
+      <div>
+        <h3>Photos</h3>
+        <p className="admin-note">Each game shows one of them, picked at random.</p>
+      </div>
       <ul className="eyes-photo-list" aria-label={`${person.name}’s photos`}>
         <li>
           <img src={person.eyes} alt="" width={160} height={48} />
-          <span className="muted small">Original</span>
+          <span>First photo</span>
         </li>
         {person.photos.map((photo, i) => (
           <li key={photo.id}>
             <img src={photo.eyes} alt="" width={160} height={48} loading="lazy" />
-            {!canChange ? null : confirming === photo.id ? (
-              <span className="eyes-admin-actions">
+            {confirming === photo.id ? (
+              <span className="eyes-photo-actions">
                 <button
                   type="button"
-                  className="btn btn-danger"
+                  className="btn-link danger"
                   onClick={() => void remove(photo.id)}
                 >
                   Remove
                 </button>
-                <button type="button" className="btn" onClick={() => setConfirming(null)}>
+                <button type="button" className="btn-link" onClick={() => setConfirming(null)}>
                   Keep
                 </button>
               </span>
             ) : (
-              <button
-                type="button"
-                className="btn icon-btn"
-                aria-label={`Remove photo ${i + 2}`}
-                onClick={() => setConfirming(photo.id)}
-              >
-                <Icon name="close" size={16} />
-              </button>
+              <span className="eyes-photo-actions">
+                <span>Photo {i + 2}</span>
+                {canChange && (
+                  <button
+                    type="button"
+                    className="btn-link"
+                    aria-label={`Remove photo ${i + 2}`}
+                    onClick={() => setConfirming(photo.id)}
+                  >
+                    Remove
+                  </button>
+                )}
+              </span>
             )}
           </li>
         ))}
@@ -798,11 +840,7 @@ function OtherNames({
   const [problem, setProblem] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   if (person.starter) {
-    return (
-      <p className="muted small">
-        Other names: {current || "none"}. The starter set’s names ship with the site.
-      </p>
-    );
+    return <p className="admin-note">Also accepted: {current || "no other names"}.</p>;
   }
   const save = async () => {
     setBusy(true);
@@ -900,10 +938,6 @@ function PersonLine({
           onClick={onChoose}
         >
           <strong>{person.name}</strong>
-          <span className="eyes-photo-count">
-            <Icon name="plus" size={14} />
-            {person.photos.length + 1} {person.photos.length === 0 ? "photo" : "photos"}
-          </span>
         </button>
         <span>{person.answers.slice(1).join(", ") || "No other names"}</span>
         {problem && (
@@ -912,24 +946,33 @@ function PersonLine({
           </span>
         )}
       </span>
+      <span className="eyes-photo-count">
+        {person.photos.length + 1} {person.photos.length === 0 ? "photo" : "photos"}
+      </span>
       {person.starter ? (
-        <span className="status-pill">Starter</span>
+        <span className="status-pill" title="Comes with the site, so it can’t be removed">
+          Starter
+        </span>
       ) : !canChange ? null : confirming ? (
         <span className="eyes-admin-actions">
-          <button className="btn btn-danger" disabled={busy} onClick={() => void remove()}>
+          <button
+            className="btn btn-small btn-danger"
+            disabled={busy}
+            onClick={() => void remove()}
+          >
             Remove
           </button>
-          <button className="btn" onClick={() => setConfirming(false)}>
+          <button className="btn btn-small" onClick={() => setConfirming(false)}>
             Keep
           </button>
         </span>
       ) : (
         <button
-          className="btn icon-btn"
+          className="btn btn-small"
           aria-label={`Remove ${person.name}`}
           onClick={() => setConfirming(true)}
         >
-          <Icon name="close" size={18} />
+          Remove
         </button>
       )}
     </li>

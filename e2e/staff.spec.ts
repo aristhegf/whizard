@@ -32,12 +32,15 @@ test("staff can add Whose Eyes? photos and read analytics, and an admin sees wha
   // Two pages and no more, whatever address they type.
   const page = staff.page;
   await page.goto("/admin/users");
-  await expect(page.getByRole("heading", { name: "Add A Famous Person" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Add a person" })).toBeVisible();
+  await page.getByRole("button", { name: "Menu" }).click();
   await expect(page.getByRole("navigation", { name: "Admin" }).getByRole("link")).toHaveText([
-    "Whose Eyes?",
     "Analytics",
+    "Whose Eyes?",
   ]);
   expect((await page.request.get("/api/admin/users")).status()).toBe(403);
+
+  await page.getByRole("button", { name: "Menu" }).click();
 
   // They can add a photo, but not take one out.
   await page.getByRole("button", { name: "Football ·" }).click();
@@ -70,8 +73,9 @@ test("staff can add Whose Eyes? photos and read analytics, and an admin sees wha
   await admin.page.getByRole("button", { name: "Delete category" }).click();
   await expect(admin.page.getByRole("button", { name: `${category} · 0` })).toHaveCount(0);
 
+  await page.getByRole("button", { name: "Menu" }).click();
   await page.getByRole("link", { name: "Analytics", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Visitors Over Time" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Visitors over time" })).toBeVisible();
 
   await admin.page.goto("/admin/staff");
   await expect(activity.locator(".admin-kpi", { hasText: "Today" }).locator("dd")).toHaveText("1");

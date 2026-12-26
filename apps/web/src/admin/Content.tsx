@@ -199,11 +199,10 @@ function Browser() {
 
   return (
     <div className={data ? "admin-grid" : "admin-grid loading"}>
-      <section className="panel admin-panel span-12" aria-labelledby="content-title">
+      <section className="admin-panel span-12" aria-labelledby="content-title">
         <PanelHead
           id="content-title"
-          icon="layers"
-          title="Question Bank"
+          title="Question bank"
           subtitle={data ? `${formatNumber(data.total)} questions` : "Loading…"}
         >
           <span className="admin-head-actions">
@@ -308,7 +307,7 @@ function Browser() {
             </select>
           </label>
         </div>
-        <div className="range-switch admin-switch content-filter" role="group" aria-label="Show">
+        <div className="admin-switch content-filter" role="group" aria-label="Show">
           {QUESTION_FILTERS.map((f) => (
             <button key={f} aria-pressed={filter === f} onClick={() => reset(setFilter)(f)}>
               {FILTER_LABELS[f]}
@@ -565,18 +564,17 @@ function Editor({ id }: { id: string | null }) {
   const reference = REQUIRED_REFERENCE[chosen];
   return (
     <div className="admin-grid">
-      <section className="panel admin-panel span-8" aria-labelledby="editor-title">
+      <section className="admin-panel span-8" aria-labelledby="editor-title">
         <PanelHead
           id="editor-title"
-          icon={id ? "layers" : "plus"}
-          title={id ? "Edit Question" : "Add a Question"}
+          title={id ? "Edit question" : "Add a question"}
           subtitle={
             id
               ? `${id} · ${chosenName}`
               : "Checked the same way as the questions that ship with Whizard."
           }
         >
-          <a className="admin-more" {...linkTo("/admin/content")}>
+          <a className="btn btn-small" {...linkTo("/admin/content")}>
             All questions
           </a>
         </PanelHead>
@@ -704,8 +702,8 @@ function Editor({ id }: { id: string | null }) {
       <div className="span-4 editor-side">
         {detail && (
           <>
-            <section className="panel admin-panel" aria-labelledby="play-title">
-              <PanelHead id="play-title" icon="help" title="How It Plays" />
+            <section className="admin-panel" aria-labelledby="play-title">
+              <PanelHead id="play-title" title="How it plays" />
               <div className="room-stats two">
                 <StatBox label="Answers" value={formatNumber(answersOf(detail))} />
                 <StatBox
@@ -729,8 +727,8 @@ function Editor({ id }: { id: string | null }) {
               )}
             </section>
 
-            <section className="panel admin-panel" aria-labelledby="status-title">
-              <PanelHead id="status-title" icon="shield" title="Status" />
+            <section className="admin-panel" aria-labelledby="status-title">
+              <PanelHead id="status-title" title="Status" />
               <p className="content-status">
                 <span className={`status-pill ${PLAY[detail.play].tone}`}>
                   {PLAY[detail.play].label}
@@ -795,8 +793,8 @@ function Editor({ id }: { id: string | null }) {
             </section>
 
             {detail.original && (
-              <section className="panel admin-panel" aria-labelledby="original-title">
-                <PanelHead id="original-title" icon="repeat" title="How It Ships" />
+              <section className="admin-panel" aria-labelledby="original-title">
+                <PanelHead id="original-title" title="How it ships" />
                 <p className="report-prompt">{detail.original.prompt}</p>
                 <p className="report-answer">✓ {detail.original.choices[0]}</p>
                 <p className="admin-note">
@@ -816,8 +814,8 @@ function Editor({ id }: { id: string | null }) {
 /** The house rules for questions, from docs/QUESTIONS.md, in short. */
 function Tips() {
   return (
-    <section className="panel admin-panel" aria-labelledby="tips-title">
-      <PanelHead id="tips-title" icon="info" title="A Good Question" />
+    <section className="admin-panel" aria-labelledby="tips-title">
+      <PanelHead id="tips-title" title="A good question" />
       <ul className="tips">
         <li>
           <strong>Certain, not likely.</strong> Only if the answer is definitely right.

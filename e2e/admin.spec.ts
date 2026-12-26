@@ -37,20 +37,24 @@ test("only admins get the dashboard", async ({ page }) => {
 
   grantAdmin(username);
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Admin Dashboard" })).toBeVisible();
-  for (const label of ["Games Played", "Unique Players", "Rooms Created"]) {
+  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+  for (const label of ["Games played", "Players per room", "Rooms created"]) {
     await expect(page.locator(".admin-kpi", { hasText: label }).locator("dd")).toBeVisible();
   }
-  await expect(page.getByRole("heading", { name: "Live Activity" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Live activity" })).toBeVisible();
 
-  await page.getByRole("link", { name: "Reports", exact: true }).click();
+  // On a phone the menu opens from the bar at the top, and closes once a page is picked.
+  await page.getByRole("button", { name: "Menu" }).click();
+  await page.getByRole("link", { name: /^Reports/ }).click();
   await expect(page).toHaveURL(/\/admin\/reports$/);
   await expect(page.getByRole("heading", { name: "Reported questions" })).toBeVisible();
 
+  await expect(page.getByRole("link", { name: "Analytics", exact: true })).toBeHidden();
+  await page.getByRole("button", { name: "Menu" }).click();
   await page.getByRole("link", { name: "Analytics", exact: true }).click();
   await expect(page).toHaveURL(/\/admin\/analytics$/);
-  await expect(page.getByRole("heading", { name: "Visitors Over Time" })).toBeVisible();
-  await expect(page.locator(".admin-kpi", { hasText: "Page Views" }).locator("dd")).toHaveText(
+  await expect(page.getByRole("heading", { name: "Visitors over time" })).toBeVisible();
+  await expect(page.locator(".admin-kpi", { hasText: "Page views" }).locator("dd")).toHaveText(
     /^[\d,]+$/,
   );
 });
@@ -107,7 +111,7 @@ test("an admin can edit a question, undo it, and add their own", async ({ browse
   const page = admin.page;
 
   await page.goto("/admin/questions");
-  await expect(page.getByRole("heading", { name: "Questions by Topic and Level" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Questions by topic and level" })).toBeVisible();
 
   // Edit a shipped question, then put it back.
   await page.goto("/admin/content");
@@ -277,7 +281,7 @@ test("admins can put up an announcement and add another admin", async ({ browser
   const row = page.locator(".admin-row", { hasText: `@${other.username}` });
   await expect(row).toBeVisible();
   await other.page.goto("/admin");
-  await expect(other.page.getByRole("heading", { name: "Admin Dashboard" })).toBeVisible();
+  await expect(other.page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
   await row.getByRole("button", { name: "Remove admin" }).click();
   await expect(row).toHaveCount(0);
   await expect(page.locator(".log-list")).toContainText(`took admin away from @${other.username}`);
@@ -295,7 +299,7 @@ test("an admin can turn a topic off and back on", async ({ browser }) => {
     ).categories.map((c) => c.id);
 
   await page.goto("/admin/games");
-  await expect(page.getByRole("heading", { name: "New Room Defaults" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "New room defaults" })).toBeVisible();
   const toggle = page.getByRole("switch", { name: "General knowledge on" });
   await expect(toggle).toHaveAttribute("aria-checked", "true");
   await toggle.click();

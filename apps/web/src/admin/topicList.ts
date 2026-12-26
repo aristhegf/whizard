@@ -9,8 +9,6 @@ export interface TopicRow {
   countLabel: string;
   /** Only a topic with no questions in the bank or in `custom_questions` can be deleted. */
   canDelete: boolean;
-  /** What the row says beside a delete it won't offer. */
-  deleteNote: string | null;
 }
 
 /** The rows the list renders, in the catalogue's own order. */
@@ -22,7 +20,6 @@ export function topicRows(topics: readonly AdminTopicInfo[]): TopicRow[] {
         ? "No questions"
         : `${formatNumber(topic.questionCount)} ${topic.questionCount === 1 ? "question" : "questions"}`,
     canDelete: topic.questionCount === 0,
-    deleteNote: topic.questionCount === 0 ? null : "Has questions",
   }));
 }
 

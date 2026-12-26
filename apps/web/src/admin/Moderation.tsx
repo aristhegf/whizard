@@ -34,44 +34,35 @@ export function Moderation() {
       <KpiTiles
         tiles={[
           {
-            tone: "purple",
-            icon: "shield",
-            label: "Blocked Words",
+            label: "Blocked words",
             value: t ? formatNumber(t.words) : "–",
             note: "checked in every name",
           },
           {
-            tone: "pink",
-            icon: "flag",
-            label: "Flagged Names",
+            label: "Flagged names",
             value: t ? formatNumber(t.flagged) : "–",
             note: "chosen in the last 7 days",
           },
           {
-            tone: "orange",
-            icon: "userPlus",
-            label: "Names Refused",
+            label: "Names refused",
             value: t ? formatNumber(t.refused) : "–",
             note: "in the last 7 days",
           },
           {
-            tone: "blue",
-            icon: "door",
-            label: "Players Removed",
+            label: "Players removed",
             value: t ? formatNumber(t.removed) : "–",
             note: "from rooms, last 7 days",
           },
         ]}
       />
 
-      <section className="panel admin-panel span-8" aria-labelledby="names-title">
+      <section className="admin-panel span-8" aria-labelledby="names-title">
         <PanelHead
           id="names-title"
-          icon="users"
-          title="Recent Names"
+          title="Recent names"
           subtitle="Nicknames, account names and group names chosen in the last 7 days."
         >
-          <div className="range-switch admin-switch" role="group" aria-label="Show">
+          <div className="admin-switch" role="group" aria-label="Show">
             {(
               [
                 ["flagged", "Flagged"],
@@ -208,8 +199,8 @@ function BlockedWords({
   const match = trial.trim() ? blockedWordIn(trial, words ?? []) : null;
 
   return (
-    <section className="panel admin-panel span-4" aria-labelledby="words-title">
-      <PanelHead id="words-title" icon="shield" title="Blocked Words" />
+    <section className="admin-panel span-4" aria-labelledby="words-title">
+      <PanelHead id="words-title" title="Blocked words" />
       <p className="admin-note">
         Names using these are refused in rooms, sign-ups, profiles and groups. Spaced-out letters,
         accents and look-alikes like 0 for o are caught too.

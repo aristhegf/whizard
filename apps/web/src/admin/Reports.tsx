@@ -51,10 +51,10 @@ export function Reports({ onOpenReports }: { onOpenReports: (count: number) => v
   );
 
   return (
-    <section className="panel admin-panel reports" aria-label="Reported questions">
+    <section className="admin-panel reports" aria-label="Reported questions">
       <div className="admin-panel-head">
         <h2>Reported questions</h2>
-        <div className="range-switch admin-switch" role="group" aria-label="Show">
+        <div className="admin-switch" role="group" aria-label="Show">
           {(
             [
               ["check", "To check"],
@@ -89,11 +89,8 @@ export function Reports({ onOpenReports }: { onOpenReports: (count: number) => v
           <li key={q.questionId} className="report-item">
             <div className="report-main">
               <p className="report-meta">
-                <span className="pill">{topicName(q.category)}</span>
-                <span className="pill">{q.difficulty}</span>
-                <span className="dim">
-                  {q.questionId} · last reported {timeAgo(q.lastReportedAt)}
-                </span>
+                {topicName(q.category)} · {q.difficulty} · {q.questionId} · last reported{" "}
+                {timeAgo(q.lastReportedAt)}
               </p>
               <p className="report-prompt">{q.prompt}</p>
               <p className="report-answer">✓ {q.answer}</p>

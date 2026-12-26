@@ -26,45 +26,35 @@ export function Questions() {
       <KpiTiles
         tiles={[
           {
-            tone: "purple",
-            icon: "help",
-            label: "In Play",
+            label: "In play",
             value: t ? formatNumber(t.inPlay) : "–",
             note: "in games now",
           },
           {
-            tone: "blue",
-            icon: "checkCircle",
             label: "Answers",
             value: t ? formatNumber(t.answers) : "–",
             note: "from finished games",
           },
           {
-            tone: "green",
-            icon: "userPlus",
             label: "Added",
             value: t ? formatNumber(t.added) : "–",
             note: "written by admins",
           },
           {
-            tone: "orange",
-            icon: "layers",
             label: "Edited",
             value: t ? formatNumber(t.edited) : "–",
             note: "changed from the bank",
           },
           {
-            tone: "pink",
-            icon: "flag",
-            label: "Out of Play",
+            label: "Out of play",
             value: t ? formatNumber(t.outOfPlay) : "–",
             note: "reported or retired",
           },
         ]}
       />
       <Coverage data={data} />
-      <section className="panel admin-panel span-4" aria-labelledby="level-title">
-        <PanelHead id="level-title" icon="repeat" title="Level Check" />
+      <section className="admin-panel span-4" aria-labelledby="level-title">
+        <PanelHead id="level-title" title="Level check" />
         <p className="admin-note">
           Easy questions most players miss, and hard ones nearly everyone gets. Open one to change
           its level.
@@ -86,15 +76,13 @@ export function Questions() {
         )}
       </section>
       <Ranked
-        title="Hardest Questions"
-        icon="flag"
+        title="Hardest questions"
         data={data}
         list={data?.hardest}
         empty="Fewer than half of players get these right."
       />
       <Ranked
-        title="Easiest Questions"
-        icon="checkCircle"
+        title="Easiest questions"
         data={data}
         list={data?.easiest}
         empty="Three in four players or more get these right."
@@ -111,17 +99,13 @@ function Coverage({ data }: { data: AdminQuestionsSummary | null }) {
   const rows = data?.coverage ?? [];
   const most = Math.max(1, ...rows.flatMap((r) => [r.easy, r.medium, r.hard]));
   return (
-    <section className="panel admin-panel span-8" aria-labelledby="coverage-title">
+    <section className="admin-panel span-8" aria-labelledby="coverage-title">
       <PanelHead
         id="coverage-title"
-        icon="layers"
-        title="Questions by Topic and Level"
+        title="Questions by topic and level"
         subtitle={`In play now. Under ${THIN} in a level means players see repeats sooner.`}
       >
-        <a
-          className="btn btn-small btn-primary admin-head-action"
-          {...linkTo("/admin/content/new")}
-        >
+        <a className="btn btn-small" {...linkTo("/admin/content/new")}>
           Add a question
         </a>
       </PanelHead>
@@ -168,20 +152,18 @@ function Coverage({ data }: { data: AdminQuestionsSummary | null }) {
 
 function Ranked({
   title,
-  icon,
   data,
   list,
   empty,
 }: {
   title: string;
-  icon: "flag" | "checkCircle";
   data: AdminQuestionsSummary | null;
   list: AdminQuestionsSummary["hardest"] | undefined;
   empty: string;
 }) {
   return (
-    <section className="panel admin-panel span-6" aria-label={title}>
-      <PanelHead icon={icon} title={title} subtitle={empty} />
+    <section className="admin-panel span-6" aria-label={title}>
+      <PanelHead title={title} subtitle={empty} />
       {data && (list ?? []).length === 0 ? (
         <p className="admin-empty">
           None yet. A question needs {data.minAnswers} answers to be ranked.

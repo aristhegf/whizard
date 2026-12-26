@@ -35,13 +35,11 @@ describe("the admin topic list", () => {
     ]);
   });
 
-  it("offers delete only on a topic with no questions, and says why not when there are", () => {
+  it("offers delete only on a topic with no questions", () => {
     const [empty, withQuestions] = topicRows([row(), row({ id: "venus", questionCount: 3 })]);
 
     expect(empty!.canDelete).toBe(true);
-    expect(empty!.deleteNote).toBeNull();
     expect(withQuestions!.canDelete).toBe(false);
-    expect(withQuestions!.deleteNote).toBe("Has questions");
   });
 
   it("carries the off switch through so the row can badge it", () => {

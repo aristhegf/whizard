@@ -2,7 +2,6 @@ import type { StatsEntry } from "@whizard/protocol";
 import { useEffect, type ReactNode } from "react";
 import { formatNumber, formatPercent } from "../format";
 import { useLoaded } from "../ui/common";
-import { Icon, type IconName } from "../ui/Icon";
 
 // Shared pieces of the admin pages.
 
@@ -38,70 +37,58 @@ export function amountChange(value: number | null, previous: number | null): Cha
 }
 
 export interface KpiTile {
-  tone: string;
-  icon: IconName;
   label: string;
   value: string;
   change?: Change;
-  /** Under the change, e.g. "vs previous 30 days". */
+  /** Under the number, e.g. "vs previous 30 days". */
   note: string;
 }
 
-/** A row of coloured headline tiles; four or five across on wide screens. */
+/** Up or down since the period before. */
+function ChangeText({ change }: { change: Change }) {
+  return (
+    <span className={`admin-change${change.up === false ? " down" : ""}`}>
+      {change.up !== null && <span aria-hidden="true">{change.up ? "↑" : "↓"}</span>} {change.text}
+    </span>
+  );
+}
+
+/** The page's headline numbers, side by side on one strip. */
 export function KpiTiles({ tiles }: { tiles: KpiTile[] }) {
   return (
-    <dl className={tiles.length === 4 ? "admin-kpis four" : "admin-kpis"}>
+    <dl className="admin-kpis">
       {tiles.map((t) => (
-        <div key={t.label} className={`admin-kpi tone-${t.tone}`}>
-          <span className="admin-kpi-icon" aria-hidden="true">
-            <Icon name={t.icon} size={34} stroke={2.2} />
-          </span>
-          <div className="admin-kpi-text">
-            <dt>{t.label}</dt>
-            <dd>{t.value}</dd>
-            {t.change && (
-              <p className={`admin-change${t.change.up === false ? " down" : ""}`}>
-                {t.change.up !== null && <span aria-hidden="true">{t.change.up ? "↑" : "↓"}</span>}{" "}
-                {t.change.text}
-              </p>
-            )}
-            <p className="admin-vs">{t.note}</p>
-          </div>
+        <div key={t.label} className="admin-kpi">
+          <dt>{t.label}</dt>
+          <dd>{t.value}</dd>
+          <p className="admin-vs">
+            {t.change && t.change.up !== null && <ChangeText change={t.change} />}{" "}
+            {t.change?.up === null ? "nothing earlier to compare" : t.note}
+          </p>
         </div>
       ))}
     </dl>
   );
 }
 
-/** A panel's title row, with an icon and anything else (a switch, a button) on the right. */
+/** A panel's title row, with anything else (a switch, a button) on the right. */
 export function PanelHead({
   id,
-  icon,
   title,
   subtitle,
-  tone,
   children,
 }: {
   id?: string;
-  icon: IconName;
   title: string;
-  subtitle?: string;
-  tone?: string;
+  subtitle?: string | undefined;
   children?: ReactNode;
 }) {
   return (
     <div className="admin-panel-head">
-      <span className={tone ? `admin-panel-icon tone-${tone}` : "admin-panel-icon"}>
-        <Icon name={icon} size={26} />
-      </span>
-      {subtitle ? (
-        <div>
-          <h2 id={id}>{title}</h2>
-          <p>{subtitle}</p>
-        </div>
-      ) : (
+      <div>
         <h2 id={id}>{title}</h2>
-      )}
+        {subtitle && <p>{subtitle}</p>}
+      </div>
       {children}
     </div>
   );
@@ -109,34 +96,21 @@ export function PanelHead({
 
 export function RankPanel({
   title,
-  icon,
   entries,
   label,
   art,
   empty,
-  leaderTone,
-  tone,
-  className = "span-4",
 }: {
   title: string;
-  icon: IconName;
   entries: StatsEntry[] | undefined;
   label: (id: string) => string;
   art?: (id: string) => string | undefined;
   empty: string;
-  leaderTone?: string;
-  tone?: string;
-  className?: string;
 }) {
   const top = entries?.[0]?.count ?? 0;
   return (
-    <section className={`panel admin-panel ${className}`} aria-label={title}>
-      <div className="admin-panel-head">
-        <span className="admin-panel-icon">
-          <Icon name={icon} size={26} />
-        </span>
-        <h2>{title}</h2>
-      </div>
+    <section className="admin-panel span-4" aria-label={title}>
+      <PanelHead title={title} />
       {entries && entries.length === 0 ? (
         <p className="admin-empty">{empty}</p>
       ) : (
@@ -150,10 +124,7 @@ export function RankPanel({
                 </span>
               )}
               <span className="rank-name">{label(e.name)}</span>
-              <Bar
-                share={top ? e.count / top : 0}
-                tone={i === 0 && leaderTone ? leaderTone : tone}
-              />
+              <Bar share={top ? e.count / top : 0} />
               <span className="rank-count">{formatNumber(e.count)}</span>
             </li>
           ))}
@@ -163,13 +134,10 @@ export function RankPanel({
   );
 }
 
-export function Bar({ share, tone }: { share: number; tone?: string | undefined }) {
+export function Bar({ share }: { share: number }) {
   return (
     <span className="admin-bar" aria-hidden="true">
-      <span
-        className={tone ? `tone-${tone}` : undefined}
-        style={{ width: `${Math.max(share > 0 ? 3 : 0, share * 100)}%` }}
-      />
+      <span style={{ width: `${Math.max(share > 0 ? 3 : 0, share * 100)}%` }} />
     </span>
   );
 }
@@ -187,12 +155,7 @@ export function StatBox({
     <div className="stat-box">
       <span className="stat-box-label">{label}</span>
       <strong className="stat-box-value">{value}</strong>
-      {change && (
-        <span className={`admin-change${change.up === false ? " down" : ""}`}>
-          {change.up !== null && <span aria-hidden="true">{change.up ? "↑" : "↓"}</span>}{" "}
-          {change.text}
-        </span>
-      )}
+      {change && <ChangeText change={change} />}
     </div>
   );
 }

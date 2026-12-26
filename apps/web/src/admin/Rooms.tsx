@@ -33,41 +33,32 @@ export function Rooms() {
       <KpiTiles
         tiles={[
           {
-            tone: "purple",
-            icon: "door",
-            label: "Open Rooms",
+            label: "Open rooms",
             value: t ? formatNumber(t.open) : "–",
             note: "right now",
           },
           {
-            tone: "blue",
-            icon: "clock",
             label: "Waiting",
             value: t ? formatNumber(t.waiting) : "–",
             note: "in the lobby",
           },
           {
-            tone: "orange",
-            icon: "games",
             label: "Playing",
             value: t ? formatNumber(t.playing) : "–",
             note: "a game in progress",
           },
           {
-            tone: "green",
-            icon: "users",
-            label: "Players Online",
+            label: "Players online",
             value: t ? formatNumber(t.online) : "–",
             note: "connected to a room",
           },
         ]}
       />
 
-      <section className="panel admin-panel span-12" aria-labelledby="rooms-list-title">
+      <section className="admin-panel span-12" aria-labelledby="rooms-list-title">
         <PanelHead
           id="rooms-list-title"
-          icon="door"
-          title="Open Rooms"
+          title="Open rooms"
           subtitle="Games in progress first. Updates every 10 seconds."
         />
         {error && !data && (

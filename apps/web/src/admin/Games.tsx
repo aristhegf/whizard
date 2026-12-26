@@ -58,30 +58,22 @@ export function Games() {
       <KpiTiles
         tiles={[
           {
-            tone: "purple",
-            icon: "games",
-            label: "Games On",
+            label: "Games on",
             value: data ? `${on.length} of ${live.length}` : "–",
             note: `${CATALOG.length - live.length} more being made`,
           },
           {
-            tone: "blue",
-            icon: "checkCircle",
-            label: "Games Played",
+            label: "Games played",
             value: data ? formatNumber(total30) : "–",
             note: "finished, last 30 days",
           },
           {
-            tone: "green",
-            icon: "layers",
-            label: "Topics On",
+            label: "Topics on",
             value: data ? `${topicsOn.length} of ${catalogue.length}` : "–",
             note: "quiz topics players can pick",
           },
           {
-            tone: "orange",
-            icon: "trophy",
-            label: "Top Topic",
+            label: "Top topic",
             value: top && top.last30 > 0 ? label(top.id) : "–",
             note:
               top && top.last30 > 0 ? `${formatNumber(top.last30)} games, 30 days` : "no games yet",
@@ -97,10 +89,9 @@ export function Games() {
         </p>
       )}
 
-      <section className="panel admin-panel span-8" aria-labelledby="games-title">
+      <section className="admin-panel span-8" aria-labelledby="games-title">
         <PanelHead
           id="games-title"
-          icon="games"
           title="Games"
           subtitle="Turning a game off stops new rooms for it; rooms already playing finish."
         />
@@ -163,11 +154,10 @@ export function Games() {
         />
       )}
 
-      <section className="panel admin-panel span-12" aria-labelledby="topics-title">
+      <section className="admin-panel span-12" aria-labelledby="topics-title">
         <PanelHead
           id="topics-title"
-          icon="layers"
-          title="Quiz Topics"
+          title="Quiz topics"
           subtitle="A topic that's off is hidden and can't be picked. Keep at least one on."
         />
         <ul className="topic-admin-grid">
@@ -226,11 +216,10 @@ function Defaults({
   const set = (key: keyof QuizDefaults, value: string | number) =>
     setForm((f) => ({ ...f, [key]: value }));
   return (
-    <section className="panel admin-panel span-4" aria-labelledby="defaults-title">
+    <section className="admin-panel span-4" aria-labelledby="defaults-title">
       <PanelHead
         id="defaults-title"
-        icon="settings"
-        title="New Room Defaults"
+        title="New room defaults"
         subtitle="What a quiz room starts with. Hosts can still change it in the lobby."
       />
       <form
