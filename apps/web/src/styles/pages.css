@@ -277,8 +277,6 @@ button.topic-tile {
   padding: 10px 10px 14px;
   border-radius: 20px;
   background: linear-gradient(180deg, rgb(40 30 110 / 90%), rgb(20 16 64 / 95%));
-  border: 1.5px solid rgb(255 255 255 / 18%);
-  box-shadow: var(--shadow);
   color: #fff;
   text-align: left;
   transition:

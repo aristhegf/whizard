@@ -115,8 +115,8 @@ function ShareButton({ url, label }: { url: string; label: string }) {
 
 const record = (friend: Friend) =>
   friend.record.games === 0
-    ? "No games together yet"
-    : `${friend.record.games} ${friend.record.games === 1 ? "game" : "games"} · won ${friend.record.wins}, lost ${friend.record.losses}`;
+    ? "No games yet"
+    : `Won ${friend.record.wins} of ${plural(friend.record.games, "game")}`;
 
 // Friends -----------------------------------------------------------------------------------------
 
@@ -181,11 +181,22 @@ function Friends({ username }: { username: string }) {
   const list = friends.data;
 
   return (
-    <div className="screen">
+    <div className="screen friends">
       <h1 className="page-title">Friends</h1>
 
-      <section className="stack" aria-label="Add a friend">
-        <div className={`t-input-wrap stack${isError ? " is-error" : ""}`}>
+      <section className="tray" aria-labelledby="add-title">
+        <div className="tray-words">
+          <h2 id="add-title">Add a friend</h2>
+          <p>By their username, or send them your link.</p>
+        </div>
+        <img
+          className="tray-art is-wide"
+          src="/art/pricing/free.webp"
+          alt=""
+          width={120}
+          height={56}
+        />
+        <div className={`tray-wide t-input-wrap stack${isError ? " is-error" : ""}`}>
           <form className="inline-form" onSubmit={handleAdd}>
             <input
               ref={ref}
@@ -205,7 +216,7 @@ function Friends({ username }: { username: string }) {
                 setAddError(null);
               }}
             />
-            <button className="btn btn-primary" type="submit" disabled={adding || !addName.trim()}>
+            <button className="btn btn-gold" type="submit" disabled={adding || !addName.trim()}>
               Add
             </button>
           </form>
@@ -213,8 +224,7 @@ function Friends({ username }: { username: string }) {
             {message}
           </p>
         </div>
-        <div className="link-row">
-          <span className="muted small">Or send them your link.</span>
+        <div className="tray-wide">
           <ShareButton url={inviteLink(username)} label="Share my link" />
         </div>
       </section>
@@ -222,7 +232,7 @@ function Friends({ username }: { username: string }) {
       <ErrorLine error={friends.error} />
 
       {list && list.incoming.length > 0 && (
-        <section className="stack" aria-labelledby="incoming-title">
+        <section className="friends-part" aria-labelledby="incoming-title">
           <h2 id="incoming-title" className="section-title">
             Friend requests
           </h2>
@@ -232,7 +242,7 @@ function Friends({ username }: { username: string }) {
                 <Person user={p} />
                 <div className="row-actions">
                   <button
-                    className="btn btn-small btn-primary"
+                    className="btn btn-small btn-gold"
                     disabled={action.busy}
                     onClick={() => act(() => addFriend(p.username))}
                   >
@@ -253,7 +263,7 @@ function Friends({ username }: { username: string }) {
       )}
 
       {list && (
-        <section className="stack" aria-labelledby="friends-title">
+        <section className="friends-part" aria-labelledby="friends-title">
           <h2 id="friends-title" className="section-title">
             Your friends
           </h2>
@@ -340,11 +350,11 @@ function Person({ user, detail }: { user: PublicUser; detail?: string }) {
     <a className="person-row" {...linkTo(playerPath(user.username))}>
       <Avatar id={user.avatar} name={user.username} size={44} />
       <div className="person">
-        <span className="person-name">{user.displayName}</span>
-        <span className="muted small">
-          @{user.username}
-          {detail && ` · ${detail}`}
+        <span className="person-name">
+          {user.displayName}
+          {detail && <span className="muted small"> @{user.username}</span>}
         </span>
+        <span className="muted small">{detail ?? `@${user.username}`}</span>
       </div>
     </a>
   );
@@ -363,7 +373,7 @@ function Groups({
 }) {
   const [creating, setCreating] = useState(false);
   return (
-    <section className="stack" aria-labelledby="groups-title">
+    <section className="friends-part" aria-labelledby="groups-title">
       <div className="hint-row">
         <h2 id="groups-title" className="section-title">
           Groups

@@ -1,5 +1,7 @@
-import type { FormEvent, ReactNode } from "react";
+import type { PlayerBank } from "@whizard/protocol";
+import type { CSSProperties, FormEvent, ReactNode } from "react";
 import { linkTo } from "../router";
+import { getBankMistakes } from "../storage";
 import { Icon } from "./Icon";
 
 /**
@@ -60,6 +62,57 @@ export const dotted = (...parts: (string | null | undefined | false)[]) =>
 
 export const plural = (n: number, one: string, many = `${one}s`) =>
   `${n.toLocaleString()} ${n === 1 ? one : many}`;
+
+export const bankPath = (id: string) => `/banks/${encodeURIComponent(id)}`;
+
+/** Solid cover colours, each dark enough for white letters. */
+const COVERS = ["#c2410c", "#0e7490", "#15803d", "#be185d", "#1d4ed8", "#a16207", "#7e22ce"];
+
+/** A bank's cover: the first letter of its subject (or name), always in that subject's colour. */
+function BankCover({ bank }: { bank: PlayerBank }) {
+  const word = (bank.subject || bank.name).trim();
+  const sum = [...word.toLowerCase()].reduce(
+    (total, c) => (total * 31 + (c.codePointAt(0) ?? 0)) % 9973,
+    7,
+  );
+  return (
+    <span
+      className="s-cover"
+      style={{ "--cover": COVERS[sum % COVERS.length] } as CSSProperties}
+      aria-hidden="true"
+    >
+      {[...word][0]?.toUpperCase()}
+    </span>
+  );
+}
+
+/** One bank in a list, opening it: its cover, its name, and what's in it. */
+export function BankRow({ bank, by }: { bank: PlayerBank; by?: string }) {
+  // What this player missed is only kept for banks they practise as their own.
+  const missed = by ? 0 : getBankMistakes(bank.id).length;
+  return (
+    <li>
+      <a className="s-row" {...linkTo(bankPath(bank.id))}>
+        <BankCover bank={bank} />
+        <span className="s-row-main">
+          <span className="s-row-name">{bank.name}</span>
+          <span className="s-row-sub">
+            {dotted(
+              by && `by ${by}`,
+              plural(bank.questionCount, "question"),
+              bank.exam,
+              // Someone else's row has their name to fit in too; the cover hints at the subject.
+              !by && bank.subject,
+              !by && bank.isPublic && "Public",
+            )}
+          </span>
+        </span>
+        {missed > 0 && <span className="s-missed">{missed} to review</span>}
+        <Icon name="chevronRight" size={20} stroke={2.2} className="s-go" />
+      </a>
+    </li>
+  );
+}
 
 /** ✓ and ✗ before an answer, as the exam's result and a bank preview show them. */
 export function Answer({

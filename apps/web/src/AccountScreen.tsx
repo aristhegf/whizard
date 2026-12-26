@@ -205,39 +205,37 @@ function SignedOut() {
 
   return (
     <div className="screen">
-      <header className="stack">
-        <h1 className="page-title">Your account</h1>
-        <p className="muted">
-          Keep your scores, see your best categories and add friends. It’s optional: you can always
-          play as a guest.
-        </p>
-      </header>
-
-      <div className="stack">
-        <button
-          className="btn btn-primary"
-          disabled={signingIn.busy}
-          onClick={() =>
-            void signingIn.run(async () => {
-              await signIn();
-              afterSignIn();
-            })
-          }
-        >
-          {signingIn.busy ? "Waiting for your passkey…" : "Sign in with a passkey"}
-        </button>
-        {oldLink && (
-          <p className="muted small">
-            Made your passkey before Whizard moved to whizard.xyz?{" "}
-            <a href={oldLink}>Use your old passkey</a>
-          </p>
-        )}
-        {google && <GoogleSignIn />}
-      </div>
-
-      <div className="or">new here?</div>
+      <section className="tray signin-tray" aria-label="Sign in">
+        <div className="tray-words">
+          <h1>Sign in</h1>
+          <p>Keep your scores and play with friends. You can always play as a guest.</p>
+        </div>
+        <img className="tray-art" src="/art/mascot/wave.webp" alt="" width={120} height={120} />
+        <div className="tray-wide">
+          <button
+            className="btn btn-gold"
+            disabled={signingIn.busy}
+            onClick={() =>
+              void signingIn.run(async () => {
+                await signIn();
+                afterSignIn();
+              })
+            }
+          >
+            {signingIn.busy ? "Waiting for your passkey…" : "Sign in with a passkey"}
+          </button>
+          {oldLink && (
+            <p className="muted small">
+              Made your passkey before Whizard moved to whizard.xyz?{" "}
+              <a href={oldLink}>Use your old passkey</a>
+            </p>
+          )}
+          {google && <GoogleSignIn />}
+        </div>
+      </section>
 
       <form className="stack" onSubmit={handleCreate}>
+        <h2 className="form-title">New here?</h2>
         <label className="label" htmlFor="username">
           Username
         </label>
@@ -335,7 +333,7 @@ function Profile({ user }: { user: AccountUser }) {
                 className="icon-btn"
                 aria-label="Settings"
                 title="Settings"
-                {...linkTo("/account/settings")}
+                {...linkTo("/settings")}
               >
                 <Icon name="settings" size={22} />
               </a>
@@ -348,13 +346,13 @@ function Profile({ user }: { user: AccountUser }) {
               @{user.username} · Joined {joined.format(user.createdAt)}
             </p>
             <div className="profile-actions">
-              <a className="soft-pill" {...linkTo("/account/settings#profile")}>
+              <a className="soft-pill" {...linkTo("/settings#profile")}>
                 Edit profile
               </a>
               <ShareProfile username={user.username} />
             </div>
+            <StatTiles stats={stats.data?.stats ?? null} error={stats.error} />
           </section>
-          <StatTiles stats={stats.data?.stats ?? null} error={stats.error} />
           <FriendsStrip />
         </aside>
         <YourGames stats={stats.data?.stats ?? null} />
@@ -465,9 +463,7 @@ function StatTiles({ stats, error }: { stats: PlayerStats | null; error: string 
             {streak.current}
             {streak.current > 0 && <Icon name="flame" size={22} fill className="flame" />}
           </span>
-          <small>
-            {streak.current === 1 ? "day" : "days"} · best {streak.best}
-          </small>
+          <small>best {streak.best}</small>
         </dd>
       </div>
     </dl>

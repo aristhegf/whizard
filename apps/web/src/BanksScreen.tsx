@@ -61,6 +61,8 @@ import { Loading } from "./ui/Loading";
 import { Icon } from "./ui/Icon";
 import {
   AssignFields,
+  BankRow,
+  bankPath,
   Answer,
   BackLink,
   ErrorLine,
@@ -72,39 +74,11 @@ import {
 import { parseDocxFile, parseDocumentToCsv } from "./documentImport";
 import { useToast, useToastAction } from "./ui/toast";
 
-const bankPath = (id: string) => `/banks/${encodeURIComponent(id)}`;
-
 const EXAM_PRESETS = ["JAMB", "WAEC", "NECO", "GMAT", "ICAN"] as const;
 
 /** "by Ada", for a bank someone else made. */
 const ownerName = (bank: PlayerBank) =>
   bank.ownerDisplayName || (bank.ownerUsername ? `@${bank.ownerUsername}` : "its creator");
-
-/** One bank in a list: its name, its labels under it, its question count on the right. */
-function BankRow({ bank, community = false }: { bank: PlayerBank; community?: boolean }) {
-  const mistakes = community ? 0 : getBankMistakes(bank.id).length;
-  const sub = dotted(
-    community && `by ${ownerName(bank)}`,
-    bank.exam,
-    bank.subject,
-    !community && bank.isPublic && "Public",
-    mistakes > 0 && `${mistakes} to review`,
-  );
-  return (
-    <li>
-      <a className="s-row" {...linkTo(bankPath(bank.id))}>
-        <span className="s-row-main">
-          <span className="s-row-name">{bank.name}</span>
-          {sub && <span className="s-row-sub">{sub}</span>}
-        </span>
-        <span className="s-row-count">
-          {bank.questionCount}
-          <span className="sr-only"> {bank.questionCount === 1 ? "question" : "questions"}</span>
-        </span>
-      </a>
-    </li>
-  );
-}
 
 // The list ----------------------------------------------------------------------------------------
 
@@ -117,36 +91,19 @@ export function BanksScreen() {
     new URLSearchParams(location.search).get("tab") === "community" ? "community" : "mine",
   );
   const user = account.status === "ready" ? account.user : null;
-  const locked = useLockedToFree();
-  const [showPro, setShowPro] = useState(false);
 
   if (making && user) {
     return (
-      <TopLayout active={null} className="study-page" column>
+      <TopLayout active="banks" className="study-page" column>
         <NewBank importAfter={importAfter} />
       </TopLayout>
     );
   }
 
   return (
-    <TopLayout active={null} className="study-page" column>
+    <TopLayout active="banks" className="study-page" column>
       <div className="study">
-        <div className="study-head">
-          <h1 className="study-title">Question banks</h1>
-          {user &&
-            (locked ? (
-              <button type="button" className="s-btn gold" onClick={() => setShowPro(true)}>
-                <Icon name="plus" size={18} stroke={2.4} />
-                New bank
-                <ProBadge />
-              </button>
-            ) : (
-              <a className="s-btn gold" {...linkTo("/banks?new=1")}>
-                <Icon name="plus" size={18} stroke={2.4} />
-                New bank
-              </a>
-            ))}
-        </div>
+        <h1 className="study-title">Question banks</h1>
 
         <div className="s-seg" role="group" aria-label="Which banks">
           <button type="button" aria-pressed={tab === "mine"} onClick={() => setTab("mine")}>
@@ -176,7 +133,6 @@ export function BanksScreen() {
           </>
         )}
       </div>
-      {showPro && <ProDialog onClose={() => setShowPro(false)} />}
     </TopLayout>
   );
 }
@@ -185,8 +141,49 @@ function MyBanks() {
   const banks = useLoaded(fetchBanks);
   const locked = useLockedToFree();
   const [showPro, setShowPro] = useState(false);
+  const make = (
+    <>
+      <Icon name="plus" size={18} stroke={2.4} />
+      New bank
+      {locked && <ProBadge />}
+    </>
+  );
   return (
     <>
+      <section className="tray" aria-labelledby="make-title">
+        <div className="tray-words">
+          <h2 id="make-title">Make your own quiz</h2>
+          <p>Type the questions in, or bring a Word, CSV or text file.</p>
+        </div>
+        <img
+          className="tray-art is-wide"
+          src="/art/pricing/pro.webp"
+          alt=""
+          width={120}
+          height={64}
+        />
+        <div className="tray-actions">
+          {locked ? (
+            <>
+              <button type="button" className="s-btn gold big" onClick={() => setShowPro(true)}>
+                {make}
+              </button>
+              <button type="button" className="s-btn big" onClick={() => setShowPro(true)}>
+                Import a file
+              </button>
+            </>
+          ) : (
+            <>
+              <a className="s-btn gold big" {...linkTo("/banks?new=1")}>
+                {make}
+              </a>
+              <a className="s-btn big" {...linkTo("/banks?new=1&import=1")}>
+                Import a file
+              </a>
+            </>
+          )}
+        </div>
+      </section>
       <ErrorLine error={banks.error} />
       {banks.data === null ? (
         banks.error ? null : (
@@ -195,31 +192,17 @@ function MyBanks() {
       ) : banks.data.length === 0 ? (
         <p className="s-empty">No banks yet.</p>
       ) : (
-        <ul className="s-list" aria-label="Your banks">
-          {banks.data.map((bank) => (
-            <BankRow key={bank.id} bank={bank} />
-          ))}
-        </ul>
-      )}
-      <div className="s-actions">
-        {locked ? (
-          <button type="button" className="s-link" onClick={() => setShowPro(true)}>
-            <Icon name="upload" size={18} />
-            Import a Word, CSV or text file
-            <ProBadge />
-          </button>
-        ) : (
-          <a className="s-link" {...linkTo("/banks?new=1&import=1")}>
-            <Icon name="upload" size={18} />
-            Import a Word, CSV or text file
-          </a>
-        )}
-        {banks.data && banks.data.length > 0 && (
+        <>
+          <ul className="s-list" aria-label="Your banks">
+            {banks.data.map((bank) => (
+              <BankRow key={bank.id} bank={bank} />
+            ))}
+          </ul>
           <a className="s-link" href={allBanksExportHref} download>
             Export all as CSV
           </a>
-        )}
-      </div>
+        </>
+      )}
       {showPro && <ProDialog onClose={() => setShowPro(false)} />}
     </>
   );
@@ -253,7 +236,7 @@ function CommunityBanks() {
           onChange={(event) => setSearch(event.target.value)}
         />
       </label>
-      <div className="s-chips" role="group" aria-label="Exam">
+      <div className="s-chips slide" role="group" aria-label="Exam">
         {["", ...EXAM_PRESETS].map((preset) => (
           <button
             key={preset || "all"}
@@ -278,7 +261,7 @@ function CommunityBanks() {
       ) : (
         <ul className="s-list" aria-label="Community banks">
           {banks.data.map((bank) => (
-            <BankRow key={bank.id} bank={bank} community />
+            <BankRow key={bank.id} bank={bank} by={ownerName(bank)} />
           ))}
         </ul>
       )}
@@ -389,7 +372,7 @@ function NewBank({ importAfter }: { importAfter: boolean }) {
 export function BankScreen({ id }: { id: string }) {
   const account = useAccount();
   return (
-    <TopLayout active={null} className="study-page" column>
+    <TopLayout active="banks" className="study-page" column>
       {account.status === "loading" ? (
         <Loading />
       ) : (
@@ -406,7 +389,7 @@ export function BankExamScreen({ id }: { id: string }) {
 
   if (!bank.data) {
     return (
-      <TopLayout active={null} className="study-page" column>
+      <TopLayout active="banks" className="study-page" column>
         {bank.error ? (
           <div className="study">
             <div className="study-top">
@@ -696,48 +679,50 @@ function BankHome({
         )}
       </div>
 
-      <div>
-        <h1 className="study-title">{bank.name}</h1>
-        <p className="study-meta">
-          {dotted(
-            !isOwner && `by ${ownerName(bank)}`,
-            bank.exam,
-            bank.subject,
-            plural(count, "question"),
-            mistakes > 0 && `${mistakes} to review`,
-          )}
-        </p>
-      </div>
+      <section className="tray" aria-label="Play this bank">
+        <div className="tray-words">
+          <h1>{bank.name}</h1>
+          <p>
+            {dotted(
+              !isOwner && `by ${ownerName(bank)}`,
+              bank.exam,
+              bank.subject,
+              plural(count, "question"),
+              mistakes > 0 && `${mistakes} to review`,
+            )}
+          </p>
+        </div>
 
-      <div className="s-play">
-        <button
-          type="button"
-          className="s-btn gold big"
-          disabled={count === 0 || practising}
-          onClick={() => void practise()}
-        >
-          <Icon name="play" size={20} fill />
-          Practise
-        </button>
-        <button
-          type="button"
-          className="s-btn"
-          disabled={count === 0}
-          onClick={() => navigate(`${bankPath(id)}/exam`)}
-        >
-          <Icon name="clock" size={18} />
-          Timed exam
-        </button>
-        <button
-          type="button"
-          className="s-btn"
-          disabled={count === 0 || practising}
-          onClick={() => void practise()}
-        >
-          <Icon name="users" size={18} />
-          With friends
-        </button>
-      </div>
+        <div className="s-play tray-wide">
+          <button
+            type="button"
+            className="s-btn gold big"
+            disabled={count === 0 || practising}
+            onClick={() => void practise()}
+          >
+            <Icon name="play" size={20} fill />
+            Practise
+          </button>
+          <button
+            type="button"
+            className="s-btn"
+            disabled={count === 0}
+            onClick={() => navigate(`${bankPath(id)}/exam`)}
+          >
+            <Icon name="clock" size={18} />
+            Timed exam
+          </button>
+          <button
+            type="button"
+            className="s-btn"
+            disabled={count === 0 || practising}
+            onClick={() => void practise()}
+          >
+            <Icon name="users" size={18} />
+            With friends
+          </button>
+        </div>
+      </section>
 
       {!isOwner && (
         <button

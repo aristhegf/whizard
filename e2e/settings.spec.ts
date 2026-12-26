@@ -6,13 +6,15 @@ test.describe.configure({ timeout: 90_000 });
 
 test("a guest can change sound and animations, and they're remembered", async ({ page }) => {
   await page.goto("/games");
-  // Settings is in the side strip (and the avatar's menu).
+  // Settings is in the side strip (and the avatar's menu), and opens the full page.
   const panel = await openMenu(page);
-  await panel.getByRole("button", { name: "Settings", exact: true }).click();
+  await panel.getByRole("link", { name: "Settings", exact: true }).click();
+  await expect(page).toHaveURL(/\/settings$/);
+  await expect(page.getByRole("heading", { name: "Settings", level: 1 })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Sign in or create an account/ })).toBeVisible();
 
-  const settings = page.getByRole("dialog", { name: "Settings", exact: true });
-  const sound = settings.getByRole("switch", { name: "Sound" });
-  const still = settings.getByRole("switch", { name: "Reduce animations" });
+  const sound = page.getByRole("switch", { name: "Sound" });
+  const still = page.getByRole("switch", { name: "Reduce animations" });
   await expect(sound).toHaveAttribute("aria-checked", "true");
   await expect(still).toHaveAttribute("aria-checked", "false");
 
@@ -20,13 +22,12 @@ test("a guest can change sound and animations, and they're remembered", async ({
   await still.click();
   await expect(sound).toHaveAttribute("aria-checked", "false");
   await expect(page.locator("html")).toHaveAttribute("data-reduce-motion", "");
-  await settings.getByRole("button", { name: "Done" }).click();
-  await expect(settings).toBeHidden();
 
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-reduce-motion", "");
 
-  // The same settings open from the room's bar.
+  // In a room, the bar's Settings opens the short version over the game.
+  const settings = page.getByRole("dialog", { name: "Settings", exact: true });
   await createRoomFromMenu(page);
   await expect(page).toHaveURL(/\/r\/[A-Z0-9]{6}$/);
   await page.getByLabel("Choose a nickname").fill("Ada");
@@ -51,7 +52,7 @@ test("on a device that reduces motion, turning Reduce animations off brings them
       .getByRole("switch", { name })
       .evaluate((el) => parseFloat(getComputedStyle(el).transitionDuration));
   const panel = await openMenu(page);
-  await panel.getByRole("button", { name: "Settings", exact: true }).click();
+  await panel.getByRole("link", { name: "Settings", exact: true }).click();
   const still = page.getByRole("switch", { name: "Reduce animations" });
   // It says what the device asked for, rather than off while everything is still.
   await expect(still).toHaveAttribute("aria-checked", "true");
@@ -123,7 +124,7 @@ test("the Games page has a row for each kind of game, and the strip picks a kind
   await page.getByRole("button", { name: "Menu", exact: true }).click();
   const menu = page.getByRole("group", { name: "Menu" });
   await expect(menu.getByRole("link", { name: "Sign in" })).toBeVisible();
-  await expect(menu.getByRole("button", { name: "Settings", exact: true })).toBeVisible();
+  await expect(menu.getByRole("link", { name: "Settings", exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
 
   // The pages about Whizard are in the strip, not along the bottom of the page.
@@ -223,7 +224,7 @@ test("phones have a bar along the bottom, and the rest in the menu beside the lo
   for (const name of ["Puzzles", "Leaderboard", "Pricing", "About", "Privacy"]) {
     await expect(panel.getByRole("link", { name })).toBeVisible();
   }
-  await expect(panel.getByRole("button", { name: "Settings" })).toBeVisible();
+  await expect(panel.getByRole("link", { name: "Settings" })).toBeVisible();
   await expect(panel.getByRole("button", { name: "Create a room" })).toBeVisible();
   for (const name of ["Stats", "Dashboard", "Sign in"]) {
     await expect(panel.getByRole("link", { name })).toHaveCount(0);

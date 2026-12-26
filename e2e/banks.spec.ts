@@ -150,7 +150,7 @@ test("a free account is offered Pro instead of a new bank, and makes none", asyn
   await expect(page).toHaveURL(/\/banks$/);
 
   // Importing is the same.
-  await page.getByRole("button", { name: /Import a Word, CSV or text file/ }).click();
+  await page.getByRole("button", { name: "Import a file" }).click();
   await expect(pro).toBeVisible();
   await pro.getByRole("button", { name: "Not now" }).click();
 
