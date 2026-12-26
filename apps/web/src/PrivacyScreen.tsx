@@ -81,9 +81,10 @@ export function PrivacyScreen() {
           <h2>Tests by link</h2>
           <p>
             If you take a test from a link, Whizard stores the name you type, your answers, your
-            score and when you started and finished. The person who made the test sees all of it,
-            and can download it. It’s kept until they delete your result, the test or their account.
-            Your browser also keeps your answers for that test, so a reload doesn’t lose them.
+            score, when you started and finished, and how often and how long you left the page. The
+            person who made the test sees all of it, and can download it. It’s kept until they
+            delete your result, the test or their account. Your browser also keeps your answers for
+            that test, so a reload doesn’t lose them.
           </p>
 
           <h2>Visitor stats</h2>

@@ -1715,6 +1715,30 @@ button.s-row {
   margin-left: 0;
 }
 
+.test-away,
+.exam-away {
+  color: var(--gold);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.exam-away {
+  margin: 0;
+}
+
+/* Someone else's test, not to be passed around. */
+.exam.no-copy {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+@media print {
+  .exam.no-copy {
+    display: none;
+  }
+}
+
 .test-full p {
   margin: 0;
 }

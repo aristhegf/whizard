@@ -1,9 +1,10 @@
-import type { TestIntro, TestPaper, TestResult } from "@whizard/protocol";
+import type { TestAway, TestIntro, TestPaper, TestResult } from "@whizard/protocol";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { ApiError } from "./account";
 import { ExamView } from "./games/quiz/ExamView";
 import { play } from "./sounds";
 import {
+  awayName,
   clearPlace,
   dayTime,
   fetchTestIntro,
@@ -18,6 +19,7 @@ import {
 import { TopLayout } from "./ui/Chrome";
 import { errorText, useAction } from "./ui/common";
 import { Loading } from "./ui/Loading";
+import { addAbsence, useAway } from "./useAway";
 import { Answer, dotted, ErrorLine, Field, plural } from "./ui/Study";
 
 type Stage =
@@ -37,7 +39,11 @@ async function openingStage(id: string): Promise<Stage> {
       // What this browser kept is at least as new as the last save that got through.
       const kept = place.answers;
       const answers = kept?.length === back.paper.questions.length ? kept : back.paper.answers;
-      return { name: "paper", paper: { ...back.paper, answers } };
+      const before = place.away ?? back.paper.away;
+      // Closing the page and opening it again is leaving it, too.
+      const away = place.leftAt ? addAbsence(before, place.leftAt, Date.now()) : before;
+      savePlace(id, { ...place, answers, away, leftAt: null });
+      return { name: "paper", paper: { ...back.paper, answers, away } };
     } catch (error) {
       // The organiser removed it, so this person may start again.
       if (!(error instanceof ApiError && error.code === "attempt_not_found")) throw error;
@@ -147,7 +153,10 @@ function Intro({ test, onStart }: { test: TestIntro; onStart: (name: string) => 
                 {test.minutes === null ? "Finish" : "Start"} before {dayTime(test.closesAt)}.
               </li>
             )}
-            <li>{test.organiser} will see your name and score.</li>
+            <li>
+              Stay on this page. {test.organiser} will see your name, your score, and whether you
+              left.
+            </li>
           </ul>
         </form>
       ) : (
@@ -184,9 +193,31 @@ function Paper({
   const [left, setLeft] = useState<number | null>(() => secondsTo(paper.endsAt, ahead));
   const [sending, setSending] = useState(false);
   const [offline, setOffline] = useState(false);
-  const latest = useRef(answers);
+  const [away, setAway] = useState<TestAway>(paper.away);
+  const latest = useRef({ answers, away, leftAt: null as number | null });
   const finished = useRef(false);
   const place = { attemptId: paper.attemptId, key: paper.key };
+  /** Keeps what's new on this device at once, so nothing is lost if the page goes. */
+  const { attemptId, key } = paper;
+  const remember = useCallback(
+    (change: Partial<typeof latest.current>) => {
+      Object.assign(latest.current, change);
+      if (!finished.current) savePlace(id, { attemptId, key, ...latest.current });
+    },
+    [id, attemptId, key],
+  );
+
+  const onLeave = useCallback(() => {
+    if (latest.current.leftAt === null) remember({ leftAt: Date.now() });
+  }, [remember]);
+  const onReturn = useCallback(() => {
+    const { leftAt, away: before } = latest.current;
+    if (leftAt === null) return;
+    const total = addAbsence(before, leftAt, Date.now());
+    remember({ leftAt: null, away: total });
+    setAway(total);
+  }, [remember]);
+  useAway(onLeave, onReturn);
 
   const failed = (error: unknown): boolean => {
     if (error instanceof ApiError && error.code === "attempt_not_found") {
@@ -204,7 +235,7 @@ function Paper({
     // Keeps trying: the answers are safe here, and the clock on the server has them saved too.
     while (!finished.current) {
       try {
-        const result = await submitTest(id, place, latest.current);
+        const result = await submitTest(id, place, latest.current.answers, latest.current.away);
         finished.current = true;
         savePlace(id, place);
         play("fanfare");
@@ -239,7 +270,7 @@ function Paper({
     if (sending) return;
     const timer = setTimeout(
       () => {
-        saveTest(id, { attemptId: paper.attemptId, key: paper.key }, latest.current).then(
+        saveTest(id, { attemptId, key }, latest.current.answers, latest.current.away).then(
           (saved) => {
             setOffline(false);
             setEndsAt(saved.endsAt);
@@ -253,7 +284,7 @@ function Paper({
     );
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `failed` only sets state
-  }, [answers, attempt, sending, id, paper.attemptId, paper.key]);
+  }, [answers, away, attempt, sending, id, attemptId, key]);
 
   return (
     <ExamView
@@ -262,9 +293,8 @@ function Paper({
       answers={answers}
       onAnswer={(index, choice) => {
         const next = answers.map((a, i) => (i === index ? choice : a));
-        latest.current = next;
+        remember({ answers: next });
         setAnswers(next);
-        savePlace(id, { ...place, answers: next });
       }}
       flagged={flagged}
       onFlag={(index) =>
@@ -278,12 +308,20 @@ function Paper({
       secondsLeft={left !== null && left <= 2 * 3600 ? left : null}
       onSubmit={() => void submit()}
       busy={sending}
+      noCopy
       notice={
-        offline && (
-          <p className="s-error" role="status">
-            No connection. Your answers are kept on this device, and we’ll keep trying.
-          </p>
-        )
+        <>
+          {offline && (
+            <p className="s-error" role="status">
+              No connection. Your answers are kept on this device, and we’ll keep trying.
+            </p>
+          )}
+          {away.times > 0 && (
+            <p className="exam-away" role="status">
+              {awayName(away)}. The organiser can see this.
+            </p>
+          )}
+        </>
       }
     />
   );

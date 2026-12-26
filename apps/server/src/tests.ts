@@ -10,6 +10,7 @@ import {
   testUpdateSchema,
   type TestAnswers,
   type TestAttempt,
+  type TestAway,
   type TestCreate,
   type TestDetail,
   type TestIntro,
@@ -70,6 +71,8 @@ interface AttemptRow {
   started_at: number;
   ends_at: number | null;
   submitted_at: number | null;
+  away_times: number;
+  away_seconds: number;
 }
 
 type Counts = { started: number; finished: number };
@@ -105,6 +108,11 @@ const toSummary = (test: TestRow, counts: Counts, limit: number, now: number): T
   state: stateOf(test, counts.started, limit, now),
 });
 
+const awayOf = (row: AttemptRow): TestAway => ({
+  times: row.away_times,
+  seconds: row.away_seconds,
+});
+
 const toAttempt = (row: AttemptRow, now: number): TestAttempt => {
   const done = isDone(row, now);
   return {
@@ -113,6 +121,7 @@ const toAttempt = (row: AttemptRow, now: number): TestAttempt => {
     done,
     score: done ? row.score : null,
     answered: row.answered,
+    away: awayOf(row),
     startedAt: row.started_at,
     finishedAt: done ? (row.submitted_at ?? row.ends_at) : null,
   };
@@ -447,11 +456,13 @@ export async function testResultsCsv(context: RequestContext): Promise<Response>
       "Percent",
       "Started",
       "Finished",
+      "Times left the page",
+      "Minutes away",
       ...questions.map((q, i) => typedCell(`${i + 1}. ${q.prompt}`)),
     ].join(","),
   ];
   for (const row of await attemptsOf(context.env, test.id)) {
-    const { done, finishedAt } = toAttempt(row, now);
+    const { done, finishedAt, away } = toAttempt(row, now);
     lines.push(
       [
         typedCell(row.name),
@@ -460,6 +471,8 @@ export async function testResultsCsv(context: RequestContext): Promise<Response>
           : ["", questions.length, ""]),
         csvCell(clock.format(row.started_at)),
         finishedAt === null ? "Still answering" : csvCell(clock.format(finishedAt)),
+        away.times,
+        Math.round(away.seconds / 6) / 10,
         ...(done
           ? reviewOf(questions, row).map((item) =>
               item.correct ? "Right" : item.picked === null ? "" : "Wrong",
@@ -538,6 +551,7 @@ function paperOf(test: TestRow, attempt: AttemptRow, now: number): TestPaper {
       };
     }),
     answers: JSON.parse(attempt.answers) as TestAnswers,
+    away: awayOf(attempt),
     endsAt: attempt.ends_at,
     now,
   };
@@ -580,6 +594,8 @@ export async function startTest(context: RequestContext): Promise<Response> {
     // Without a limit, the closing time is the end, if there is one.
     ends_at: test.minutes === null ? test.closes_at : now + test.minutes * 60_000,
     submitted_at: null,
+    away_times: 0,
+    away_seconds: 0,
   };
   const limit = peopleFor(await loadPro(env.DB, test.owner_id), now);
   // Counted and added in one step, so people starting together can't go past the limit.
@@ -653,7 +669,7 @@ async function keep(
   submit: boolean,
 ): Promise<{ test: TestRow; attempt: AttemptRow }> {
   requireSameOrigin(context);
-  const { key, answers } = await readJson(context.request, testSaveSchema);
+  const { key, answers, away } = await readJson(context.request, testSaveSchema);
   const { test, attempt } = await ownAttempt(context, key);
   const now = Date.now();
   if (isDone(attempt, now)) return { test, attempt };
@@ -661,10 +677,20 @@ async function keep(
   const submittedAt = submit ? Math.min(now, attempt.ends_at ?? now) : null;
   const stored = JSON.stringify(marked.answers);
   const saved = await context.env.DB.prepare(
-    `UPDATE test_attempts SET answers = ?, answered = ?, score = ?, submitted_at = ?
+    // Time away only grows, so an older save arriving late can't take any back.
+    `UPDATE test_attempts SET answers = ?, answered = ?, score = ?, submitted_at = ?,
+            away_times = MAX(away_times, ?), away_seconds = MAX(away_seconds, ?)
       WHERE id = ? AND submitted_at IS NULL`,
   )
-    .bind(stored, marked.answered, marked.score, submittedAt, attempt.id)
+    .bind(
+      stored,
+      marked.answered,
+      marked.score,
+      submittedAt,
+      away?.times ?? 0,
+      away?.seconds ?? 0,
+      attempt.id,
+    )
     .run();
   // Submitted from another tab in the meantime: that one stands.
   if (saved.meta.changes === 0) {

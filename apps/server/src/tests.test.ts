@@ -217,6 +217,24 @@ describe("taking a test", () => {
     expect((await start(id, "Ada Obi")).res.status).toBe(201);
   });
 
+  it("keeps how often someone left the page, and never less than before", async () => {
+    const { get, make, send, start } = await setup();
+    const { id } = await make();
+    const { paper } = await start(id, "Ada");
+    const save = (away?: { times: number; seconds: number }) =>
+      send("PUT", `/${id}/attempts/${paper!.attemptId}/answers`, {
+        key: paper!.key,
+        answers: [0, null, null, null, null],
+        ...(away ? { away } : {}),
+      });
+    await save({ times: 2, seconds: 75 });
+    await save({ times: 1, seconds: 20 });
+    // A page open since before this was counted doesn't say.
+    expect((await save()).status).toBe(200);
+    const { test } = await get<{ test: TestDetail }>(`/${id}`);
+    expect(test.attempts[0]!.away).toEqual({ times: 2, seconds: 75 });
+  });
+
   it("carries on after a reload, only with the key", async () => {
     const { make, send, start } = await setup();
     const { id } = await make();
@@ -317,6 +335,7 @@ describe("results", () => {
     await send("POST", `/${id}/attempts/${paper!.attemptId}/submit`, {
       key: paper!.key,
       answers: [...right.slice(0, 4), null],
+      away: { times: 2, seconds: 90 },
     });
     await start(id, "Bola");
     const csv = await (
@@ -325,6 +344,7 @@ describe("results", () => {
     const [, ada, bola] = csv.split("\r\n");
     // A name can't become a formula in the organiser's spreadsheet.
     expect(ada).toMatch(/^"'=HYPERLINK\(""x""\)",4,5,80,/);
+    expect(ada).toContain(",2,1.5,Right");
     expect(ada!.match(/Right/g)).toHaveLength(4);
     expect(bola).toMatch(/^Bola,,5,,.*Still answering/);
 

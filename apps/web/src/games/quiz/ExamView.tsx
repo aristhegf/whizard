@@ -24,6 +24,7 @@ export function ExamView({
   busy = false,
   locked = busy,
   notice,
+  noCopy = false,
 }: {
   title: string;
   questions: readonly { prompt: string; choices: readonly string[] }[];
@@ -41,6 +42,8 @@ export function ExamView({
   locked?: boolean;
   /** A line above the question, such as that saving failed. */
   notice?: ReactNode;
+  /** The questions can't be selected, copied or printed. */
+  noCopy?: boolean;
 }) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [confirming, setConfirming] = useState(false);
@@ -90,7 +93,11 @@ export function ExamView({
   );
 
   return (
-    <div className="exam">
+    <div
+      className={noCopy ? "exam no-copy" : "exam"}
+      onCopy={noCopy ? (event) => event.preventDefault() : undefined}
+      onContextMenu={noCopy ? (event) => event.preventDefault() : undefined}
+    >
       <header className="exam-top">
         <span className="exam-bank">{title}</span>
         {secondsLeft === null ? (

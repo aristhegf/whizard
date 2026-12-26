@@ -496,6 +496,7 @@ A test (`/tests`, `apps/server/src/tests.ts`) is a set of questions with a time 
 - **The questions are copied** into the `tests` row when it's made, so later edits to a topic or bank don't change a test under way.
 - **Marking is on the server.** Each try has its own seed, which orders the questions and choices; the browser gets them with nothing to say which is right, and answers are marked at every save. A phone that dies still leaves a score, and time running out ends a try by itself (15 seconds' grace for answers in flight).
 - **Coming back.** The browser keeps the try's ID, a secret key and the answers in `localStorage`, so a reload carries on. The organiser can delete a result to let that name start again.
+- **Leaving the page.** The browser counts how often someone leaves the test (another tab, app or window, a locked screen, or closing it) for 3 seconds or more, and for how long, and sends the totals with the answers. The organiser sees them; people are told before they start. It is a hint, not proof: a browser can be made to lie, and a call looks the same as a search.
 - **Limits.** How many people may start comes from the organiser's plan (below). Their own questions, the CSV and each person's answers need Pro.
 
 `/organisations` explains tests and live quizzes to schools, churches and teams.

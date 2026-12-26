@@ -69,8 +69,20 @@ export const testStartSchema = z.object({
 /** Which choice was picked for each question, in the order this person sees them. */
 export type TestAnswers = (number | null)[];
 
+/** How often someone left the page while answering, and for how long altogether. */
+export interface TestAway {
+  times: number;
+  seconds: number;
+}
+
 export const testSaveSchema = z.object({
   key: z.string().min(1).max(64),
+  away: z
+    .object({
+      times: z.number().int().min(0).max(10_000),
+      seconds: z.number().int().min(0).max(100_000_000),
+    })
+    .optional(),
   answers: z.array(z.number().int().min(0).max(3).nullable()).max(TEST_QUESTIONS_MAX),
 });
 export const testResumeSchema = z.object({ key: z.string().min(1).max(64) });
@@ -103,6 +115,7 @@ export interface TestAttempt {
   /** Null while they're still answering. */
   score: number | null;
   answered: number;
+  away: TestAway;
   startedAt: number;
   finishedAt: number | null;
 }
@@ -153,6 +166,7 @@ export interface TestPaper {
   title: string;
   questions: { prompt: string; choices: string[] }[];
   answers: TestAnswers;
+  away: TestAway;
   /** Null when there's no limit. */
   endsAt: number | null;
   /** The server's clock, so a phone with the wrong time still counts down correctly. */

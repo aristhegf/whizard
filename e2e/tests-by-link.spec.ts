@@ -46,6 +46,18 @@ test("a test by link: someone without an account takes it, and the organiser get
   await expect(student.getByRole("heading", { level: 1 })).toHaveText(prompt!);
   await expect(answers.getByRole("button").first()).toHaveAttribute("aria-pressed", "true");
 
+  // Going to another window for a while is noticed.
+  await student.evaluate(() => {
+    document.hasFocus = () => false;
+    window.dispatchEvent(new Event("blur"));
+  });
+  await student.waitForTimeout(3200);
+  await student.evaluate(() => {
+    document.hasFocus = () => true;
+    window.dispatchEvent(new Event("focus"));
+  });
+  await expect(student.getByText(/^Left the page once, 3 s away/)).toBeVisible();
+
   await student.getByRole("button", { name: "Submit" }).click();
   await expect(student.getByText("2 questions still unanswered.")).toBeVisible();
   await student.getByRole("alertdialog").getByRole("button", { name: "Submit" }).click();
@@ -61,7 +73,7 @@ test("a test by link: someone without an account takes it, and the organiser get
 
   // The organiser sees the score, each answer, and can download everything.
   await page.reload();
-  await page.getByRole("button", { name: /Ada Obi/ }).click();
+  await page.getByRole("button", { name: /Ada Obi.*Left the page once/ }).click();
   await expect(page.getByRole("list", { name: "Answers" }).getByRole("listitem")).toHaveCount(3);
   await page.keyboard.press("Escape");
   const [download] = await Promise.all([
