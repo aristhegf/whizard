@@ -1,5 +1,5 @@
 import { findDuplicate, type StoredQuestion } from "@whizard/content";
-import { randomToken } from "@whizard/game-core";
+import { randomSeed, randomToken, seededRng, shuffled } from "@whizard/game-core";
 import {
   BANK_CHOICE_MAX,
   BANK_EXPLANATION_MAX,
@@ -8,11 +8,15 @@ import {
   BANK_REFERENCE_MAX,
   bankBulkDeleteSchema,
   bankCreateSchema,
+  bankPaperAnswersSchema,
   bankUpdateSchema,
   MAX_BANKS_PER_USER,
   MAX_QUESTIONS_PER_BANK,
   type BankBulkDelete,
   type BankCreate,
+  type BankHomework,
+  type BankPaperAnswer,
+  type BankPaperQuestion,
   type BankUpdate,
   type PlayerBank,
   type PlayerBankDetail,
@@ -21,14 +25,15 @@ import {
 import { z } from "zod";
 import { requireUser } from "./account";
 import type { Env } from "./env";
-import { HttpError, requireSameOrigin, withinLimit, type RequestContext } from "./http";
+import { HttpError, readJson, requireSameOrigin, withinLimit, type RequestContext } from "./http";
 import { plainProblems } from "./adminQuestions";
 import { isProUser } from "./payments";
 
 /**
  * A signed-in player's own question banks: private rows in `user_banks`, kept apart from the
  * shipped bank and from the admin overlay in `custom_questions`. Every lookup is scoped to the
- * owner, so somebody else's bank reads as "not found" rather than "not yours".
+ * owner, so somebody else's bank reads as "not found" rather than "not yours". The one way in for
+ * anyone else is homework: members of a study group the owner set the bank for can take it.
  */
 
 interface BankRow {
@@ -94,6 +99,49 @@ export async function ownedBank(env: Env, bankId: string, ownerId: string): Prom
     .first<BankRow>();
   if (!row) throw new HttpError(404, "not_found", "That bank doesn’t exist.");
   return row;
+}
+
+/**
+ * The study group this bank is homework for, if its owner set it for one the player is in. Only
+ * the owner's own assignments count: someone else's, made while the bank was public, ends when
+ * the owner makes it private.
+ */
+export async function bankHomework(
+  env: Env,
+  bankId: string,
+  userId: string,
+): Promise<BankHomework | null> {
+  const row = await env.DB.prepare(
+    `SELECT a.id, a.group_id
+       FROM group_bank_assignments a
+       JOIN user_banks b ON b.id = a.bank_id AND b.owner_id = a.assigned_by
+       JOIN friend_group_members m ON m.group_id = a.group_id
+      WHERE a.bank_id = ? AND m.user_id = ?
+      ORDER BY a.created_at DESC
+      LIMIT 1`,
+  )
+    .bind(bankId, userId)
+    .first<{ id: string; group_id: string }>();
+  return row && { groupId: row.group_id, assignmentId: row.id };
+}
+
+/** The bank a room's quiz settings name, if any. */
+export const bankIdOf = (settings: unknown): string | null => {
+  const id = (settings as { bankId?: unknown } | null | undefined)?.bankId;
+  return typeof id === "string" && id.length > 0 ? id : null;
+};
+
+/**
+ * Whether a room may change to these settings. Who can play a private bank is checked when the
+ * room is made, so an open room can keep its bank but only change to a public one.
+ */
+export async function canChangeBank(env: Env, from: unknown, to: unknown): Promise<boolean> {
+  const bankId = bankIdOf(to);
+  if (!bankId || bankId === bankIdOf(from)) return true;
+  const row = await env.DB.prepare("SELECT is_public FROM user_banks WHERE id = ?")
+    .bind(bankId)
+    .first<{ is_public: number }>();
+  return Boolean(row?.is_public);
 }
 
 /** Bank writes go through one per-address limit, like room creation and reports. */
@@ -285,7 +333,20 @@ export async function getBank(context: RequestContext): Promise<Response> {
 
   const isOwner = currentUserId !== null && bank.owner_id === currentUserId;
   if (!isOwner && !bank.is_public) {
-    throw new HttpError(404, "not_found", "That bank doesn’t exist.");
+    const homework = currentUserId ? await bankHomework(context.env, bank.id, currentUserId) : null;
+    if (!homework) throw new HttpError(404, "not_found", "That bank doesn’t exist.");
+    const { n } = (await context.env.DB.prepare(
+      "SELECT COUNT(*) AS n FROM user_bank_questions WHERE bank_id = ?",
+    )
+      .bind(bank.id)
+      .first<{ n: number }>())!;
+    const body: PlayerBankDetail = {
+      ...toSummary({ ...bank, question_count: n }),
+      isOwner,
+      homework,
+      questions: [],
+    };
+    return Response.json({ bank: body }, { headers: { "Cache-Control": "no-store" } });
   }
 
   const questions = (
@@ -303,6 +364,62 @@ export async function getBank(context: RequestContext): Promise<Response> {
     questions,
   };
   return Response.json({ bank: body }, { headers: { "Cache-Control": "no-store" } });
+}
+
+/** The homework bank in the address, for the signed-in member taking it, or a 404. */
+async function homeworkBankId(context: RequestContext): Promise<string> {
+  const { user } = await requireUser(context);
+  const bankId = decodeURIComponent(context.params[0] ?? "");
+  if (!(await bankHomework(context.env, bankId, user.id))) {
+    throw new HttpError(404, "not_found", "That bank doesn’t exist.");
+  }
+  return bankId;
+}
+
+/**
+ * `GET /api/banks/:id/paper`: a homework bank's questions for a timed exam. Each one's choices
+ * are shuffled here, because the stored order puts the right answer first.
+ */
+export async function getBankPaper(context: RequestContext): Promise<Response> {
+  const bankId = await homeworkBankId(context);
+  const { results } = await context.env.DB.prepare(
+    "SELECT id, prompt, choices FROM user_bank_questions WHERE bank_id = ? ORDER BY position",
+  )
+    .bind(bankId)
+    .all<Pick<QuestionRow, "id" | "prompt" | "choices">>();
+  const rng = seededRng(randomSeed());
+  const questions: BankPaperQuestion[] = results.map((row) => ({
+    id: row.id,
+    prompt: row.prompt,
+    choices: shuffled(JSON.parse(row.choices) as string[], rng),
+  }));
+  return Response.json({ questions }, { headers: { "Cache-Control": "no-store" } });
+}
+
+/**
+ * `POST /api/banks/:id/paper/answers` with `{ questionIds }`: the right answers and explanations
+ * for an exam that has been handed in. A question deleted since is left out.
+ */
+export async function getBankPaperAnswers(context: RequestContext): Promise<Response> {
+  requireSameOrigin(context);
+  const bankId = await homeworkBankId(context);
+  // A whole bank's ids can outgrow the usual body limit.
+  const { questionIds } = await readJson(context.request, bankPaperAnswersSchema, 64 * 1024);
+  const asked = new Set(questionIds);
+  const { results } = await context.env.DB.prepare(
+    "SELECT id, choices, explanation, reference FROM user_bank_questions WHERE bank_id = ?",
+  )
+    .bind(bankId)
+    .all<Pick<QuestionRow, "id" | "choices" | "explanation" | "reference">>();
+  const answers: BankPaperAnswer[] = results
+    .filter((row) => asked.has(row.id))
+    .map((row) => ({
+      id: row.id,
+      correct: (JSON.parse(row.choices) as string[])[0] ?? "",
+      explanation: row.explanation,
+      reference: row.reference,
+    }));
+  return Response.json({ answers }, { headers: { "Cache-Control": "no-store" } });
 }
 
 /** `PATCH /api/banks/:id` with any of `{ name, exam, subject, isPublic }`: rename, relabel, or toggle visibility. */

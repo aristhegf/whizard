@@ -1,14 +1,21 @@
 import { useState, useEffect, useRef, useMemo, type FormEvent } from "react";
-import type { PlayerBankDetail, PlayerBankQuestion } from "@whizard/protocol";
+import type {
+  BankPaperAnswer,
+  BankPaperQuestion,
+  PlayerBankDetail,
+  PlayerBankQuestion,
+} from "@whizard/protocol";
 import type { QuizReviewItem } from "@whizard/game-core";
 import { HorizontalAlert } from "@/components/styled-alert";
+import { fetchBankPaper, fetchBankPaperAnswers } from "../../banks";
 import { saveBankMistakes } from "../../storage";
 import { completeGroupAssignment } from "../../social";
 import { play } from "../../sounds";
 import { BottomSheet } from "../../ui/BottomSheet";
 import { TopLayout } from "../../ui/Chrome";
+import { errorText } from "../../ui/common";
 import { Icon } from "../../ui/Icon";
-import { Answer, BackButton, dotted, plural } from "../../ui/Study";
+import { Answer, BackButton, dotted, ErrorLine, plural } from "../../ui/Study";
 import { linkTo } from "../../router";
 import { MistakeMastery } from "./MistakeMastery";
 import { ReportQuestion } from "./ReportQuestion";
@@ -18,6 +25,7 @@ export interface CbtQuestion {
   originalIndex: number;
   prompt: string;
   choices: string[];
+  /** -1 in a homework exam until it's handed in: the answers aren't here before that. */
   correctChoiceIndex: number;
   explanation: string;
   reference: string | null;
@@ -60,6 +68,47 @@ export function prepareCbtQuestions(
   });
 }
 
+/** A homework exam's questions, from a paper that doesn't say which answers are right. */
+export function preparePaperQuestions(
+  paper: BankPaperQuestion[],
+  count: number,
+  randomizeOrder: boolean,
+): CbtQuestion[] {
+  // The answers come later, so which choice this marks as correct means nothing.
+  const blank = paper.map((q) => ({ ...q, explanation: "", reference: null }));
+  return prepareCbtQuestions(blank, count, randomizeOrder).map((q) => ({
+    ...q,
+    correctChoiceIndex: -1,
+  }));
+}
+
+/**
+ * Fills in a handed-in homework exam's answers. A question its tutor deleted or reworded during
+ * the exam can't be marked, so it's left out: `kept` holds the places of the ones that stay.
+ */
+export function markPaper(
+  questions: CbtQuestion[],
+  answers: BankPaperAnswer[],
+): { questions: CbtQuestion[]; kept: number[] } {
+  const byId = new Map(answers.map((a) => [a.id, a]));
+  const kept: number[] = [];
+  const marked = questions.flatMap((q, idx) => {
+    const answer = byId.get(q.id);
+    const correctChoiceIndex = answer ? q.choices.indexOf(answer.correct) : -1;
+    if (!answer || correctChoiceIndex < 0) return [];
+    kept.push(idx);
+    return [
+      {
+        ...q,
+        correctChoiceIndex,
+        explanation: answer.explanation,
+        reference: answer.reference,
+      },
+    ];
+  });
+  return { questions: marked, kept };
+}
+
 function formatTime(seconds: number): string {
   const m = Math.floor(seconds / 60);
   const s = seconds % 60;
@@ -81,7 +130,7 @@ export interface CbtExamScreenProps {
 }
 
 export function CbtExamScreen({ bank, onExit, assignmentContext }: CbtExamScreenProps) {
-  const totalAvailable = bank.questions.length;
+  const totalAvailable = bank.questionCount;
 
   // Setup options
   const [phase, setPhase] = useState<"setup" | "exam" | "results">("setup");
@@ -108,6 +157,11 @@ export function CbtExamScreen({ bank, onExit, assignmentContext }: CbtExamScreen
   const [drillingMistakes, setDrillingMistakes] = useState(false);
   const [assignmentSubmitted, setAssignmentSubmitted] = useState<string | null>(null);
 
+  // Homework's questions come when the exam starts, and their answers once it's handed in.
+  const [starting, setStarting] = useState(false);
+  const [marking, setMarking] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
   // Group assignment context resolution
   const resolvedAssignment = useMemo(() => {
     if (assignmentContext) return assignmentContext;
@@ -117,6 +171,8 @@ export function CbtExamScreen({ bank, onExit, assignmentContext }: CbtExamScreen
         const qGroup = query.get("group");
         const qAssign = query.get("assignment");
         if (qGroup && qAssign) return { groupId: qGroup, assignmentId: qAssign };
+
+        if (bank.homework) return bank.homework;
 
         const stored = sessionStorage.getItem("whizard_active_assignment");
         if (stored) {
@@ -128,12 +184,27 @@ export function CbtExamScreen({ bank, onExit, assignmentContext }: CbtExamScreen
       // ignore
     }
     return null;
-  }, [assignmentContext]);
+  }, [assignmentContext, bank.homework]);
 
   // Start Exam
-  const handleStartExam = () => {
-    if (totalAvailable === 0) return;
-    const questions = prepareCbtQuestions(bank.questions, questionCount, shuffleQuestions);
+  const handleStartExam = async () => {
+    if (totalAvailable === 0 || starting) return;
+    setError(null);
+    let questions: CbtQuestion[];
+    if (bank.homework) {
+      setStarting(true);
+      try {
+        const paper = await fetchBankPaper(bank.id);
+        questions = preparePaperQuestions(paper, questionCount, shuffleQuestions);
+      } catch (e) {
+        setError(errorText(e));
+        return;
+      } finally {
+        setStarting(false);
+      }
+    } else {
+      questions = prepareCbtQuestions(bank.questions, questionCount, shuffleQuestions);
+    }
     setExamQuestions(questions);
     setCurrentIndex(0);
     setAnswers({});
@@ -150,6 +221,8 @@ export function CbtExamScreen({ bank, onExit, assignmentContext }: CbtExamScreen
   // Timer countdown. The latest submit lives in a ref, so the interval runs once
   // per exam and still submits the answers given right up to the last second.
   const submitRef = useRef<() => void>(() => {});
+  /** The clock has run out, or the answers are on their way: they can't change any more. */
+  const locked = marking || (phase === "exam" && secondsLeft === 0);
   useEffect(() => {
     if (phase !== "exam") return;
     let left = totalTimeSeconds;
@@ -158,7 +231,6 @@ export function CbtExamScreen({ bank, onExit, assignmentContext }: CbtExamScreen
       setSecondsLeft(Math.max(0, left));
       if (left <= 0) {
         clearInterval(interval);
-        setAutoSubmitted(true);
         submitRef.current();
       } else if (left === 60) {
         play("hurry");
@@ -171,6 +243,7 @@ export function CbtExamScreen({ bank, onExit, assignmentContext }: CbtExamScreen
 
   // Handle Pick Choice: picking the chosen answer again clears it.
   const handleSelectChoice = (choiceIndex: number) => {
+    if (locked) return;
     setAnswers((prev) => ({
       ...prev,
       [currentIndex]: prev[currentIndex] === choiceIndex ? null : choiceIndex,
@@ -191,19 +264,48 @@ export function CbtExamScreen({ bank, onExit, assignmentContext }: CbtExamScreen
   };
 
   // Submit Exam
-  const handleSubmitExam = () => {
+  const handleSubmitExam = async (timeRanOut = false) => {
     // Once only: the clock and the Submit button can both get here.
-    if (phase !== "exam") return;
+    if (phase !== "exam" || marking) return;
     setShowConfirmSubmit(false);
     setMapOpen(false);
+    if (timeRanOut) setAutoSubmitted(true);
+    if (!bank.homework) {
+      finishExam(examQuestions, answers);
+      return;
+    }
+    setMarking(true);
+    setError(null);
+    try {
+      const { questions, kept } = markPaper(
+        examQuestions,
+        await fetchBankPaperAnswers(
+          bank.id,
+          examQuestions.map((q) => q.id),
+        ),
+      );
+      const keptAnswers = Object.fromEntries(kept.map((from, to) => [to, answers[from] ?? null]));
+      setExamQuestions(questions);
+      setAnswers(keptAnswers);
+      setFlagged((prev) => new Set(kept.flatMap((from, to) => (prev.has(from) ? [to] : []))));
+      finishExam(questions, keptAnswers);
+    } catch (e) {
+      setError(`${errorText(e)} Your answers are still here: press Submit to try again.`);
+    } finally {
+      setMarking(false);
+    }
+  };
+
+  /** Scores a submitted exam and shows the result. */
+  const finishExam = (questions: CbtQuestion[], picked: Record<number, number | null>) => {
     setPhase("results");
     play("fanfare");
 
     // Calculate mistakes and save
     const missedItems: string[] = [];
     let score = 0;
-    examQuestions.forEach((q, idx) => {
-      const selected = answers[idx];
+    questions.forEach((q, idx) => {
+      const selected = picked[idx];
       if (selected === q.correctChoiceIndex) {
         score++;
       } else {
@@ -222,7 +324,7 @@ export function CbtExamScreen({ bank, onExit, assignmentContext }: CbtExamScreen
         resolvedAssignment.groupId,
         resolvedAssignment.assignmentId,
         score,
-        examQuestions.length,
+        questions.length,
       );
       try {
         sessionStorage.removeItem("whizard_active_assignment");
@@ -234,7 +336,7 @@ export function CbtExamScreen({ bank, onExit, assignmentContext }: CbtExamScreen
   };
 
   useEffect(() => {
-    submitRef.current = handleSubmitExam;
+    submitRef.current = () => void handleSubmitExam(true);
   });
 
   // Calculated Results
@@ -301,7 +403,7 @@ export function CbtExamScreen({ bank, onExit, assignmentContext }: CbtExamScreen
             className="s-form"
             onSubmit={(e: FormEvent) => {
               e.preventDefault();
-              handleStartExam();
+              void handleStartExam();
             }}
           >
             <fieldset className="s-field">
@@ -370,7 +472,12 @@ export function CbtExamScreen({ bank, onExit, assignmentContext }: CbtExamScreen
               Answers stay hidden until you submit. When time runs out, it submits itself.
             </p>
 
-            <button type="submit" className="s-btn gold big block" disabled={totalAvailable === 0}>
+            <ErrorLine error={error} />
+            <button
+              type="submit"
+              className="s-btn gold big block"
+              disabled={totalAvailable === 0 || starting}
+            >
               <Icon name="play" size={20} fill />
               Start · {plural(Math.min(questionCount, totalAvailable), "question")},{" "}
               {timeLimitMinutes} min
@@ -455,15 +562,26 @@ export function CbtExamScreen({ bank, onExit, assignmentContext }: CbtExamScreen
               Practise the {missedReviewItems.length} you missed
             </button>
           ) : (
-            <button type="button" className="s-btn gold big block" onClick={handleStartExam}>
+            <button
+              type="button"
+              className="s-btn gold big block"
+              disabled={starting}
+              onClick={() => void handleStartExam()}
+            >
               <Icon name="repeat" size={20} />
               Take it again
             </button>
           )}
 
+          <ErrorLine error={error} />
           <div className="s-actions">
             {missedReviewItems.length > 0 && (
-              <button type="button" className="s-link" onClick={handleStartExam}>
+              <button
+                type="button"
+                className="s-link"
+                disabled={starting}
+                onClick={() => void handleStartExam()}
+              >
                 <Icon name="repeat" size={18} />
                 Take it again
               </button>
@@ -593,8 +711,17 @@ export function CbtExamScreen({ bank, onExit, assignmentContext }: CbtExamScreen
         >
           {formatTime(secondsLeft)}
         </p>
-        <button type="button" className="s-btn gold" onClick={() => setShowConfirmSubmit(true)}>
-          Submit
+        <button
+          type="button"
+          className="s-btn gold"
+          disabled={marking}
+          onClick={() => {
+            // With the time gone there's nothing left to change, so nothing to be sure of.
+            if (locked) void handleSubmitExam(true);
+            else setShowConfirmSubmit(true);
+          }}
+        >
+          {marking ? "Submitting…" : "Submit"}
         </button>
       </header>
 
@@ -627,6 +754,7 @@ export function CbtExamScreen({ bank, onExit, assignmentContext }: CbtExamScreen
             </span>
           </button>
 
+          <ErrorLine error={error} />
           <p className="exam-count">
             Question {currentIndex + 1} of {examQuestions.length}
           </p>
@@ -639,6 +767,7 @@ export function CbtExamScreen({ bank, onExit, assignmentContext }: CbtExamScreen
                 type="button"
                 className="exam-choice"
                 aria-pressed={currentAnswer === cIdx}
+                disabled={locked}
                 onClick={() => handleSelectChoice(cIdx)}
               >
                 <span className="letter" aria-hidden="true">
@@ -673,7 +802,8 @@ export function CbtExamScreen({ bank, onExit, assignmentContext }: CbtExamScreen
               type="button"
               className="s-btn accent"
               onClick={() => {
-                if (isLast) setShowConfirmSubmit(true);
+                if (isLast && locked) void handleSubmitExam(true);
+                else if (isLast) setShowConfirmSubmit(true);
                 else setCurrentIndex((idx) => idx + 1);
               }}
             >
@@ -721,7 +851,7 @@ export function CbtExamScreen({ bank, onExit, assignmentContext }: CbtExamScreen
         }
         confirmLabel="Submit"
         cancelLabel="Keep going"
-        onConfirm={handleSubmitExam}
+        onConfirm={() => void handleSubmitExam()}
       />
     </div>
   );
