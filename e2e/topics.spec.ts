@@ -30,7 +30,7 @@ const SHIPPED: string[] = [
 
 const ADDED_NOTE = "Added. It’s in the question editor’s topic list already.";
 const SAVED_NOTE = "Saved.";
-const PICTURE_NOTE = "Picture replaced. The colours below came from it — save to use them.";
+const PICTURE_NOTE = "Picture replaced. The colours below came from it. Save to use them.";
 const NOT_A_PICTURE = "That file isn’t a picture we can use.";
 const NOT_WEBP = "That isn’t a WebP image we can use.";
 const WRONG_SIZE = "Images must be between 32 and 2048 pixels on each side.";
@@ -337,11 +337,12 @@ test("an empty topic deletes, a topic with questions refuses", async ({ browser 
   await expect(stale).toHaveCount(1);
   await expect(stale.getByRole("button", { name: "Delete", exact: true })).toBeEnabled();
 
-  // A list that has seen the question says so instead of offering a delete at all.
+  // A list that has seen the question counts it and doesn't offer a delete at all.
   await page.reload();
   const fresh = rowFor(page, guardedId);
-  await expect(fresh.getByRole("button", { name: "Delete", exact: true })).toBeDisabled();
-  await expect(fresh.locator(".status-pill")).toHaveText("Has questions");
+  await expect(fresh.locator(".name-text > span").first()).toContainText(/· 1 question$/);
+  await expect(fresh.getByRole("button", { name: "Edit", exact: true })).toBeVisible();
+  await expect(fresh.getByRole("button", { name: "Delete", exact: true })).toHaveCount(0);
 
   await deleteQuestion(page, qid);
   await page.goto("/admin/topics");
@@ -386,7 +387,7 @@ test("a topic with no questions shows as coming soon, and counts live in the adm
     subtitle: section.querySelector(".admin-panel-head p")?.textContent ?? "",
     rows: section.querySelectorAll(".topic-row").length,
   }));
-  const match = snapshot.subtitle.match(/^([\d,]+) topics, the ones turned off included\.$/);
+  const match = snapshot.subtitle.match(/^([\d,]+) topics, including any turned off\./);
   const total = Number(match?.[1]?.replace(/,/g, ""));
   expect(Number.isNaN(total)).toBe(false);
   expect(total).toBeGreaterThanOrEqual(12);
