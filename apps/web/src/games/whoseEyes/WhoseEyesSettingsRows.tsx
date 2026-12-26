@@ -1,17 +1,16 @@
 import {
   WHOSE_EYES_ANSWER_SECONDS,
   WHOSE_EYES_MODES,
-  WHOSE_EYES_REVEALS,
   WHOSE_EYES_ROUNDS,
-  WHOSE_EYES_TOPICS,
   whoseEyesSettingsSchema,
-  whoseEyesTopicName,
   type WhoseEyesMode,
   type WhoseEyesSettings,
-  type WhoseEyesTopic,
 } from "@whizard/game-core";
-import { SettingRow, SettingSelect } from "../../ui/SettingSelect";
+import { useState } from "react";
+import { SettingRow } from "../../ui/SettingSelect";
 import { LengthRow, ModeRow, TimeRow } from "../settingRows";
+import { categoriesLabel, categoryName, useCategories } from "./categories";
+import { CategoryPicker } from "./CategoryPicker";
 
 export function parseWhoseEyesSettings(settings: unknown): WhoseEyesSettings | null {
   const parsed = whoseEyesSettingsSchema.safeParse(settings);
@@ -21,19 +20,14 @@ export function parseWhoseEyesSettings(settings: unknown): WhoseEyesSettings | n
 export const whoseEyesModeName = (mode: WhoseEyesMode) =>
   WHOSE_EYES_MODES.find((m) => m.id === mode)?.name ?? mode;
 
-/** The lobby's one line: "Classic, Nigerian Music, 10 rounds, 15s each". */
-export const whoseEyesSummary = ({
-  mode,
-  topic,
-  rounds,
-  answerSeconds,
-  reveal,
-}: WhoseEyesSettings) =>
-  `${whoseEyesModeName(mode)}, ${whoseEyesTopicName(topic)}, ${rounds} rounds, ${answerSeconds}s each${reveal === "end" ? ", faces at the end" : ""}`;
+/** The lobby's one line: "Auto, Classic, 10 rounds, 15s each". */
+export const whoseEyesSummary = ({ mode, categories, rounds, answerSeconds }: WhoseEyesSettings) =>
+  `${categoriesLabel(categories)}, ${whoseEyesModeName(mode)}, ${rounds} rounds, ${answerSeconds}s each`;
 
 /**
- * Whose Eyes?' rows in the lobby's Room Settings list: the topic and the mode (the game's own
- * choices, first), then Rounds and Time limit. Only the host can change them.
+ * Whose Eyes?' rows in the lobby's Room Settings list: the game mode, which is Auto (a mixture of
+ * every category) or Categories (a pop-up to pick them), who scores, then Rounds and Time limit.
+ * Only the host can change them.
  */
 export function WhoseEyesSettingsRows({
   settings,
@@ -44,31 +38,52 @@ export function WhoseEyesSettingsRows({
   editable: boolean;
   onChange: (settings: WhoseEyesSettings) => void;
 }) {
+  useCategories();
+  const [picking, setPicking] = useState(false);
+  const auto = settings.categories.length === 0;
   return (
     <>
-      <SettingRow icon="star" id="eyes-topic" label="Topic">
-        <SettingSelect
-          id="eyes-topic"
-          label="Topic"
-          value={settings.topic}
-          disabled={!editable}
-          options={WHOSE_EYES_TOPICS.map((t) => ({ value: t.id, label: t.name }))}
-          onChange={(next) => onChange({ ...settings, topic: next as WhoseEyesTopic })}
-        />
+      <SettingRow
+        icon="games"
+        id="game-mode"
+        label="Game Mode"
+        hint="Auto mixes every category. Categories lets you pick the ones you want."
+      >
+        <div className="eyes-mode" id="game-mode" role="group" aria-label="Game Mode">
+          <button
+            type="button"
+            aria-pressed={auto}
+            disabled={!editable}
+            onClick={() => !auto && onChange({ ...settings, categories: [] })}
+          >
+            Auto
+          </button>
+          <button
+            type="button"
+            aria-pressed={!auto}
+            aria-haspopup="dialog"
+            disabled={!editable}
+            onClick={() => setPicking(true)}
+          >
+            Categories
+          </button>
+        </div>
       </SettingRow>
+      {!auto && <p className="eyes-picked">{settings.categories.map(categoryName).join(", ")}</p>}
+      {picking && (
+        <CategoryPicker
+          picked={settings.categories}
+          onPick={(categories) => onChange({ ...settings, categories })}
+          onClose={() => setPicking(false)}
+        />
+      )}
       <ModeRow
         modes={WHOSE_EYES_MODES}
         value={settings.mode}
+        label="Scoring"
+        id="eyes-scoring"
         editable={editable}
         onChange={(mode) => onChange({ ...settings, mode })}
-      />
-      <ModeRow
-        modes={WHOSE_EYES_REVEALS}
-        value={settings.reveal}
-        label="Faces"
-        id="eyes-reveal"
-        editable={editable}
-        onChange={(reveal) => onChange({ ...settings, reveal })}
       />
       <LengthRow
         label="Rounds"

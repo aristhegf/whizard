@@ -193,6 +193,8 @@ export interface AccountUser {
   createdAt: number;
   /** Can open the admin dashboard. */
   admin: boolean;
+  /** Can add Whose Eyes? photos and read the analytics, and nothing else in the admin pages. */
+  staff: boolean;
   /** Active Whizard Pro subscriber (unlimited banks, document/CSV import, solo stats). */
   isPro?: boolean;
   /** When Pro expires, or null if lifetime/unending. */

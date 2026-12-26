@@ -30,11 +30,13 @@ export async function getAdminSettings(context: RequestContext): Promise<Respons
     db.prepare(
       "SELECT id, username, display_name, avatar FROM users WHERE is_admin = 1 ORDER BY username",
     ),
+    // Photos staff added are on the Staff page; here they'd push everything else out.
     db.prepare(
       `SELECT l.at, l.action, l.target, a.username AS admin, t.username AS target_name
          FROM admin_log l
          LEFT JOIN users a ON a.id = l.user_id
          LEFT JOIN users t ON t.id = l.target
+        WHERE a.is_admin = 1 OR l.action NOT IN ('whose-eyes:add', 'whose-eyes:photo-add')
         ORDER BY l.id DESC LIMIT ${LOG_SIZE}`,
     ),
   ]);
@@ -165,7 +167,7 @@ export async function grantAdmin(context: RequestContext): Promise<Response> {
   }
   if (target.is_admin === 1) throw new HttpError(400, "already_admin", "They’re already an admin.");
   await db.batch([
-    db.prepare("UPDATE users SET is_admin = 1 WHERE id = ?").bind(target.id),
+    db.prepare("UPDATE users SET is_admin = 1, is_staff = 0 WHERE id = ?").bind(target.id),
     logAdmin(db, user.id, "admin:grant", target.id),
   ]);
   return Response.json({ ok: true });
@@ -181,7 +183,7 @@ export async function revokeAdmin(context: RequestContext): Promise<Response> {
   }
   const db = context.env.DB;
   await db.batch([
-    db.prepare("UPDATE users SET is_admin = 0 WHERE id = ?").bind(id),
+    db.prepare("UPDATE users SET is_admin = 0, is_staff = 0 WHERE id = ?").bind(id),
     logAdmin(db, user.id, "admin:revoke", id),
   ]);
   return Response.json({ ok: true });

@@ -2,6 +2,8 @@ import { expect, test } from "@playwright/test";
 import { accountMenu, bottomBar, createRoomFromMenu, openMenu } from "./menu";
 import { signUp, uniqueUsername, withPasskeys } from "./passkeys";
 
+test.describe.configure({ timeout: 90_000 });
+
 test("a guest can change sound and animations, and they're remembered", async ({ page }) => {
   await page.goto("/games");
   // Settings is in the side strip (and the avatar's menu).

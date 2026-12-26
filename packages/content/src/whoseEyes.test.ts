@@ -74,14 +74,14 @@ describe("whose eyes people", () => {
   });
 
   it("draws one topic's people, all different, the same for the same seed", () => {
-    const drawn = drawWhoseEyes("nollywood", 10, 42);
+    const drawn = drawWhoseEyes(["nollywood"], 10, 42);
     expect(drawn).toHaveLength(10);
     expect(new Set(drawn.map((p) => p.id)).size).toBe(10);
     expect(drawn.every((p) => p.topic === "nollywood")).toBe(true);
-    expect(drawWhoseEyes("nollywood", 10, 42)).toEqual(drawn);
-    expect(drawContent({ kind: "whose-eyes-people", topic: "nollywood", count: 10 }, 42)).toEqual(
-      drawn,
-    );
+    expect(drawWhoseEyes(["nollywood"], 10, 42)).toEqual(drawn);
+    expect(
+      drawContent({ kind: "whose-eyes-people", categories: ["nollywood"], count: 10 }, 42),
+    ).toEqual(drawn);
   });
 
   it("puts people the players haven't seen first", () => {
@@ -89,7 +89,20 @@ describe("whose eyes people", () => {
     const seen = new Map(
       pool.slice(0, pool.length - 5).map((p) => [p.id, { players: 1, lastSeenAt: 1 }]),
     );
-    const drawn = drawWhoseEyes("football", 5, 7, { seen });
+    const drawn = drawWhoseEyes(["football"], 5, 7, { seen });
     expect(drawn.every((p) => !seen.has(p.id))).toBe(true);
+  });
+
+  it("mixes every category on Auto, and only the picked ones otherwise", () => {
+    const topics = (categories: string[]) =>
+      new Set([1, 2, 3].flatMap((seed) => drawWhoseEyes(categories, 15, seed).map((p) => p.topic)));
+    expect(topics([])).toEqual(new Set(WHOSE_EYES_TOPICS.map((t) => t.id)));
+    expect(topics(["football", "nollywood"])).toEqual(new Set(["football", "nollywood"]));
+  });
+
+  it("never shows someone who is in two categories twice", () => {
+    const [someone] = WHOSE_EYES_PEOPLE;
+    const twin = { ...someone!, id: "whose-eyes-up-twin", topic: "gospel" };
+    expect(drawWhoseEyes([], 15, 1, {}, [someone!, twin])).toHaveLength(1);
   });
 });

@@ -1,0 +1,84 @@
+import { execFileSync } from "node:child_process";
+import { expect, test, type Browser, type Page } from "@playwright/test";
+import { signUp, uniqueUsername, withPasskeys } from "./passkeys";
+
+test.describe.configure({ timeout: 120_000 });
+
+async function signedUp(browser: Browser): Promise<{ page: Page; username: string }> {
+  const page = await (await browser.newContext()).newPage();
+  await withPasskeys(page);
+  const username = uniqueUsername();
+  await signUp(page, username);
+  return { page, username };
+}
+
+test("staff can add Whose Eyes? photos and read analytics, and an admin sees what they added", async ({
+  browser,
+}) => {
+  const admin = await signedUp(browser);
+  execFileSync("node", ["scripts/set-admin.mjs", admin.username, "grant"], {
+    cwd: "apps/server",
+    env: { ...process.env, STATS_LOCAL: "1" },
+    stdio: "ignore",
+  });
+  const staff = await signedUp(browser);
+
+  await admin.page.goto("/admin/staff");
+  await admin.page.getByLabel("Add someone to the staff").fill(staff.username);
+  await admin.page.getByRole("button", { name: "Add to staff" }).click();
+  const activity = admin.page.locator(".staff-activity", { hasText: `@${staff.username}` });
+  await expect(activity.getByText("No photos added yet.")).toBeVisible();
+
+  // Two pages and no more, whatever address they type.
+  const page = staff.page;
+  await page.goto("/admin/users");
+  await expect(page.getByRole("heading", { name: "Add A Famous Person" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Admin" }).getByRole("link")).toHaveText([
+    "Whose Eyes?",
+    "Analytics",
+  ]);
+  expect((await page.request.get("/api/admin/users")).status()).toBe(403);
+
+  // They can add a photo, but not take one out.
+  await page.getByRole("button", { name: "Football ·" }).click();
+  await page.getByRole("button", { name: "Add photos of Mohamed Salah" }).click();
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles("apps/web/public/art/whose-eyes/504e343b858419c1.webp");
+  await expect(page.locator(".eyes-crop-frame")).not.toHaveAttribute("data-eyes", "looking", {
+    timeout: 30_000,
+  });
+  await page.getByRole("button", { name: "Add photo", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("Photo added");
+  await expect(page.getByRole("list", { name: "Mohamed Salah’s photos" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Remove/ })).toHaveCount(0);
+
+  // They can make a category too, but not delete it.
+  const category = `Test ${staff.username.slice(-6)}`;
+  await page.getByRole("button", { name: "New person" }).click();
+  await page.getByRole("button", { name: "New category" }).click();
+  await page.getByLabel("New category’s name").fill(category);
+  await page.getByRole("button", { name: "Create" }).click();
+  await expect(page.getByRole("button", { name: `${category} · 0` })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(page.getByText("No one here yet.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Delete category" })).toHaveCount(0);
+  await admin.page.goto("/admin/whose-eyes");
+  await admin.page.getByRole("button", { name: `${category} · 0` }).click();
+  await admin.page.getByRole("button", { name: "Delete category" }).click();
+  await expect(admin.page.getByRole("button", { name: `${category} · 0` })).toHaveCount(0);
+
+  await page.getByRole("link", { name: "Analytics", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Visitors Over Time" })).toBeVisible();
+
+  await admin.page.goto("/admin/staff");
+  await expect(activity.locator(".admin-kpi", { hasText: "Today" }).locator("dd")).toHaveText("1");
+  await expect(activity.getByRole("listitem").filter({ hasText: "Mohamed Salah" })).toHaveCount(1);
+
+  await admin.page.getByRole("button", { name: `Remove @${staff.username} from staff` }).click();
+  await expect(activity.getByText("no longer on the staff")).toBeVisible();
+  await page.goto("/admin");
+  await expect(page.getByText("This page is for Whizard admins.")).toBeVisible();
+});

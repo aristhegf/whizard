@@ -1975,6 +1975,67 @@
   overflow-y: auto;
 }
 
+.eyes-new-category {
+  display: grid;
+  gap: 10px;
+}
+
+.eyes-empty {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+
+/* Staff ------------------------------------------------------------------------------------- */
+
+.staff-activity {
+  display: grid;
+  gap: 20px;
+}
+
+.staff-activity h3 {
+  margin: 0 0 12px;
+  font-size: 1rem;
+}
+
+.staff-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 16px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.staff-photos li {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.staff-photos strong {
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+
+.staff-photos img,
+.staff-photo-gone {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  margin-bottom: 6px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.staff-photo-gone {
+  display: grid;
+  place-items: center;
+  border: 1.5px dashed var(--line);
+}
+
 /* Games and payments ------------------------------------------------------------------------ */
 
 .game-admin-list,

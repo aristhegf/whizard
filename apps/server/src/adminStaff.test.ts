@@ -1,0 +1,167 @@
+import type { AdminSettings, AdminStaff } from "@whizard/protocol";
+import { describe, expect, it, vi } from "vitest";
+import { photoCounts } from "./adminStaff";
+import type { Env } from "./env";
+import { createSession } from "./sessions";
+import { addUser, testDb } from "./testDb";
+
+// The Worker's Durable Object base isn't Node's to load; the routes under test never touch one.
+vi.mock("cloudflare:workers", () => ({ DurableObject: class {} }));
+const app = (await import("./index")).default;
+
+/** Every admin endpoint in the Worker's route table, as a method and a path to call. */
+async function adminRoutes(): Promise<[string, string][]> {
+  // Read from the source: the Worker's entry file can only export handlers.
+  const fsModule = "node:fs";
+  const fs = (await import(fsModule)) as { readFileSync(path: URL, encoding: "utf8"): string };
+  const url = new URL("index.ts", (import.meta as ImportMeta & { url: string }).url);
+  const table = fs.readFileSync(url, "utf8");
+  return [...table.matchAll(/\["([A-Z]+)", \/\^\\\/api\\\/admin\\\/(.+?)\$\/,/g)].map((m) => [
+    m[1]!,
+    m[2]!.replace(/\([^)]*\)/g, "1").replaceAll("\\/", "/"),
+  ]);
+}
+
+const ctx = {
+  waitUntil: () => {},
+  passThroughOnException: () => {},
+} as unknown as ExecutionContext;
+
+const JPEG = btoa(String.fromCharCode(0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4));
+const PICTURES = { eyes: JPEG, photo: JPEG };
+const STARTER = "whose-eyes-music-tiwa-savage";
+
+async function setUp() {
+  const env = { DB: await testDb() } as unknown as Env;
+  for (const id of ["boss", "helper", "player"]) await addUser(env.DB, id);
+  await env.DB.prepare("UPDATE users SET is_admin = 1 WHERE id = 'boss'").run();
+  const as = async (id: string) => {
+    const cookie = (await createSession(env, id, Date.now())).split(";")[0]!;
+    return (method: string, path: string, body?: unknown) =>
+      app.fetch(
+        new Request(`http://localhost/api/admin/${path}`, {
+          method,
+          headers: {
+            Cookie: cookie,
+            Origin: "http://localhost",
+            "Content-Type": "application/json",
+          },
+          ...(body !== undefined && { body: JSON.stringify(body) }),
+        }),
+        env,
+        ctx,
+      );
+  };
+  const boss = await as("boss");
+  const helper = await as("helper");
+  const player = await as("player");
+  expect((await boss("POST", "staff", { username: "helper" })).status).toBe(200);
+  const staff = async () => (await (await boss("GET", "staff")).json()) as AdminStaff;
+  return { env, boss, helper, player, staff };
+}
+
+const person = (name: string, also: string[] = []) => ({
+  topic: "nollywood",
+  name,
+  also,
+  ...PICTURES,
+});
+
+describe("staff", () => {
+  it("lets staff into exactly five admin endpoints, and players into none", async () => {
+    const { helper, player } = await setUp();
+    const open: string[] = [];
+    const routes = await adminRoutes();
+    expect(routes.length).toBeGreaterThan(35);
+    for (const [method, path] of routes) {
+      const body = method === "GET" || method === "DELETE" ? undefined : {};
+      expect((await player(method, path, body)).status, `${method} ${path}`).toBe(403);
+      if ((await helper(method, path, body)).status !== 403) open.push(`${method} ${path}`);
+    }
+    expect(open.sort()).toEqual([
+      "GET analytics",
+      "GET whose-eyes",
+      "POST whose-eyes",
+      "POST whose-eyes/1/photos",
+      "POST whose-eyes/categories",
+    ]);
+  });
+
+  it("lets staff add people and photos, but not change anyone's names", async () => {
+    const { env, helper } = await setUp();
+    expect((await helper("POST", "whose-eyes", person("Ada Test-Star"))).status).toBe(201);
+    expect((await helper("POST", `whose-eyes/${STARTER}/photos`, PICTURES)).status).toBe(201);
+    // Adding by a name already in gives them the photo, and leaves their names alone.
+    const again = await helper("POST", "whose-eyes", person("Ada Test-Star", ["Zzyzx"]));
+    expect(((await again.json()) as { added: string }).added).toBe("photo");
+    const row = await env.DB.prepare("SELECT answers FROM whose_eyes_people").first("answers");
+    expect(JSON.parse(row as string)).toEqual(["Ada Test-Star"]);
+  });
+
+  it("shows admins what each member of staff added, even after it's taken out", async () => {
+    const { boss, helper, staff } = await setUp();
+    const added = (await (await helper("POST", "whose-eyes", person("Ada Test-Star"))).json()) as {
+      person: { id: string };
+    };
+    await helper("POST", `whose-eyes/${added.person.id}/photos`, PICTURES);
+    await helper("POST", `whose-eyes/${STARTER}/photos`, PICTURES);
+    // An admin's own photos aren't staff activity.
+    await boss("POST", `whose-eyes/${STARTER}/photos`, PICTURES);
+
+    const first = (await staff()).staff;
+    expect(first).toHaveLength(1);
+    let member = first[0];
+    expect(member).toMatchObject({ username: "helper", active: true });
+    expect(member!.photos).toMatchObject({ today: { value: 3 }, total: 3 });
+    expect(member!.latest.map((p) => [p.person, p.newPerson])).toEqual([
+      ["Tiwa Savage", false],
+      ["Ada Test-Star", false],
+      ["Ada Test-Star", true],
+    ]);
+    expect(member!.latest.every((p) => p.photo?.startsWith("/api/whose-eyes/pictures/"))).toBe(
+      true,
+    );
+
+    await boss("DELETE", `whose-eyes/${added.person.id}`);
+    member = (await staff()).staff[0];
+    expect(member!.photos.total).toBe(3);
+    expect(member!.latest[2]).toMatchObject({ person: null, photo: null });
+
+    // The admins' own record isn't filled up with staff photos.
+    const settings = (await (await boss("GET", "settings")).json()) as AdminSettings;
+    expect(settings.log.map((l) => `${l.admin} ${l.action}`)).toEqual([
+      "boss whose-eyes:delete",
+      "boss whose-eyes:photo-add",
+      "boss staff:grant",
+    ]);
+  });
+
+  it("shuts someone out as soon as they're off the staff, and keeps their history", async () => {
+    const { boss, helper, staff } = await setUp();
+    await helper("POST", `whose-eyes/${STARTER}/photos`, PICTURES);
+    expect((await boss("DELETE", "staff/helper")).status).toBe(200);
+    expect((await helper("GET", "whose-eyes")).status).toBe(403);
+    expect((await helper("GET", "analytics")).status).toBe(403);
+    expect((await staff()).staff[0]).toMatchObject({ active: false, photos: { total: 1 } });
+  });
+
+  it("refuses unknown accounts, admins and people already on it", async () => {
+    const { boss } = await setUp();
+    expect((await boss("POST", "staff", { username: "nobody_here" })).status).toBe(404);
+    expect((await boss("POST", "staff", { username: "boss" })).status).toBe(400);
+    expect((await boss("POST", "staff", { username: "helper" })).status).toBe(400);
+  });
+});
+
+describe("photoCounts", () => {
+  it("counts days, weeks from Monday and calendar months", () => {
+    // Friday 1 January 2027: the week and "last month" both reach back into December.
+    const days = ["2027-01-01", "2027-01-01", "2026-12-31", "2026-12-28", "2026-12-27"];
+    const counts = photoCounts([...days, "2026-12-01", "2026-11-30"], "2027-01-01");
+    expect(counts.today).toEqual({ value: 2, previous: 1 });
+    expect(counts.week).toEqual({ value: 4, previous: 1 });
+    expect(counts.month).toEqual({ value: 2, previous: 4 });
+    expect(counts.perDay).toHaveLength(30);
+    expect(counts.perDay.at(-1)).toEqual({ day: "2027-01-01", count: 2 });
+  });
+});

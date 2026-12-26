@@ -1,14 +1,15 @@
 import type { AdminAnalytics } from "@whizard/protocol";
-import { parseRange, requireAdmin } from "./admin";
+import { parseRange, requireStaff } from "./admin";
 import { dayOf } from "./analytics";
 import type { RequestContext } from "./http";
 import { buildStats, rangeDays } from "./stats";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** `GET /api/admin/analytics?range=7|30|90`: the visitor numbers, with the period before. */
+/** `GET /api/admin/analytics?range=7|30|90`: the visitor numbers, with the period before.
+ * Totals only, with nothing about who anyone is, so staff can read them too. */
 export async function getAdminAnalytics(context: RequestContext): Promise<Response> {
-  await requireAdmin(context);
+  await requireStaff(context);
   const { env, url } = context;
   const db = env.DB;
   const now = Date.now();

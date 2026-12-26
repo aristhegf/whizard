@@ -158,6 +158,7 @@ import { QuizScreen } from "./games/quiz/QuizScreen";
 import { QuizSettingsRows, parseQuizSettings } from "./games/quiz/QuizSettingsPanel";
 import { TopicOptions } from "./games/quiz/TopicPicker";
 import { ReactionScreen } from "./games/reaction/ReactionScreen";
+import { useCategories } from "./games/whoseEyes/categories";
 import { WhoseEyesScreen } from "./games/whoseEyes/WhoseEyesScreen";
 import {
   WhoseEyesSettingsRows,
@@ -975,6 +976,8 @@ function Lobby({
   const bluff = gameId === "bluff-master" ? parseBluffSettings(room.game.settings) : null;
   const higherLower =
     gameId === "higher-lower" ? parseHigherLowerSettings(room.game.settings) : null;
+  // The settings line names categories, so it follows the live list.
+  useCategories();
   const whoseEyes = gameId === "whose-eyes" ? parseWhoseEyesSettings(room.game.settings) : null;
   const mindReader = gameId === "mind-reader" ? parseMindReaderSettings(room.game.settings) : null;
   const wordChain = gameId === "word-chain" ? parseWordChainSettings(room.game.settings) : null;

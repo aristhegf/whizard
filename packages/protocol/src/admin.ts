@@ -81,6 +81,7 @@ export interface AdminUser {
   avatar: string | null;
   createdAt: number;
   admin: boolean;
+  staff: boolean;
   suspended: boolean;
   isPro?: boolean;
   proUntil?: number | null;
@@ -110,6 +111,45 @@ export interface AdminUsers {
 
 export const USER_ACTIONS = ["suspend", "unsuspend", "delete"] as const;
 export type UserAction = (typeof USER_ACTIONS)[number];
+
+// Staff ---------------------------------------------------------------------------------------
+
+/** A Whose Eyes? photo a member of staff added. */
+export interface StaffPhoto {
+  at: number;
+  /** Who it's of, or null once they've been taken out of the game. */
+  person: string | null;
+  /** They weren't in the game before this photo. */
+  newPerson: boolean;
+  /** The pictures' URLs, or null once the photo has been taken out. */
+  eyes: string | null;
+  photo: string | null;
+}
+
+export interface StaffMember {
+  id: string;
+  username: string;
+  displayName: string;
+  avatar: string | null;
+  /** False once they're off the staff; what they added is still shown. */
+  active: boolean;
+  suspended: boolean;
+  /** Photos added, on the days of the admin looking. Weeks start on Monday. */
+  photos: {
+    today: Compared;
+    week: Compared;
+    month: Compared;
+    total: number;
+    /** The last 30 days, oldest first. */
+    perDay: { day: string; count: number }[];
+  };
+  /** The latest photos they added, newest first. */
+  latest: StaffPhoto[];
+}
+
+export interface AdminStaff {
+  staff: StaffMember[];
+}
 
 // Rooms ---------------------------------------------------------------------------------------
 

@@ -7,6 +7,7 @@ import type {
   AdminPayments,
   PaymentMethod,
   AdminSettings,
+  AdminStaff,
   NameAction,
   SiteSettings,
   AdminOverview,
@@ -256,6 +257,14 @@ export const endPro = (userId: string) =>
   adminPost(`pro/${encodeURIComponent(userId)}`, undefined, "DELETE");
 export const updateSettings = (update: Partial<SiteSettings>) =>
   adminPost("settings", update, "PATCH");
+/** The staff and the photos they added, counted by this device's days. */
+export const fetchAdminStaff = () =>
+  adminGet<AdminStaff>(
+    `staff?tz=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}`,
+  );
+export const addStaff = (username: string) => adminPost("staff", { username });
+export const removeStaff = (id: string) =>
+  adminPost(`staff/${encodeURIComponent(id)}`, undefined, "DELETE");
 export const grantAdmin = (username: string) => adminPost("admins", { username });
 export const revokeAdmin = (id: string) =>
   adminPost(`admins/${encodeURIComponent(id)}`, undefined, "DELETE");
@@ -353,6 +362,30 @@ export interface AdminWhoseEyesPerson {
   photos: WhoseEyesExtraPhoto[];
 }
 
+/** A Whose Eyes? category: one that ships with the game, or one added since (`custom`). */
+export interface WhoseEyesCategory {
+  id: string;
+  name: string;
+  custom: boolean;
+}
+
+/** A category as a host picks it. */
+export interface WhoseEyesCategoryInfo {
+  id: string;
+  name: string;
+}
+
+export async function fetchWhoseEyesCategories(): Promise<WhoseEyesCategoryInfo[]> {
+  const response = await fetch("/api/whose-eyes/categories");
+  if (!response.ok) throw new Error(`Couldn’t load the categories (${response.status})`);
+  return ((await response.json()) as { categories: WhoseEyesCategoryInfo[] }).categories;
+}
+
+export const addWhoseEyesCategory = (name: string) =>
+  adminPost<WhoseEyesCategory>("whose-eyes/categories", { name });
+export const deleteWhoseEyesCategory = (id: string) =>
+  adminPost<void>(`whose-eyes/categories/${encodeURIComponent(id)}`, undefined, "DELETE");
+
 export interface WhoseEyesUpload {
   topic: string;
   name: string;
@@ -363,9 +396,7 @@ export interface WhoseEyesUpload {
 }
 
 export const fetchAdminWhoseEyes = () =>
-  adminGet<{ topics: { id: string; name: string }[]; people: AdminWhoseEyesPerson[] }>(
-    "whose-eyes",
-  );
+  adminGet<{ topics: WhoseEyesCategory[]; people: AdminWhoseEyesPerson[] }>("whose-eyes");
 
 /**
  * Adds someone new, or, when the name is someone already in the topic, adds the photo to them

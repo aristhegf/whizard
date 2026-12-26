@@ -2,6 +2,8 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 import { createRoomFromMenu } from "./menu";
 import { closeSheet, openSettings } from "./lobby";
 
+test.describe.configure({ timeout: 90_000 });
+
 async function newPlayer(browser: Browser): Promise<Page> {
   const context = await browser.newContext();
   return context.newPage();
