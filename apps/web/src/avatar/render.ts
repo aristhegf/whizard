@@ -34,7 +34,7 @@ const FRAME = 0.85;
 
 const images = new Map<string, Promise<HTMLImageElement | null>>();
 
-function loadPart(src: string): Promise<HTMLImageElement | null> {
+export function loadPart(src: string): Promise<HTMLImageElement | null> {
   let image = images.get(src);
   if (!image) {
     image = new Promise((resolve) => {
@@ -56,7 +56,7 @@ function loadPart(src: string): Promise<HTMLImageElement | null> {
 
 const tables = new Map<string, Uint8ClampedArray>();
 
-function tint(
+export function tint(
   ctx: CanvasRenderingContext2D,
   px: number,
   colour: string,

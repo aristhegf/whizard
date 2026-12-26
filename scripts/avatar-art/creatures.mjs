@@ -6,6 +6,9 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 import { CREATURE_PARTS } from "./creatures.js";
+import { MOOD_PARTS } from "./moods.js";
+
+const PARTS = [...CREATURE_PARTS, ...MOOD_PARTS];
 
 const HERE = fileURLToPath(new URL(".", import.meta.url));
 const OUT = fileURLToPath(new URL("../../apps/web/public/art/creature-parts/", import.meta.url));
@@ -23,13 +26,14 @@ await new Promise((resolve) => server.once("listening", resolve));
 const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader"] });
 const page = await browser.newPage();
 await page.goto(`http://127.0.0.1:${server.address().port}/`);
-for (const [i, { out }] of CREATURE_PARTS.entries()) {
+for (const [i, { out }] of PARTS.entries()) {
   if (names.length > 0 && !names.some((n) => out.startsWith(n))) continue;
   await mkdir(OUT + out, { recursive: true });
   const files = await page.evaluate(
     async ({ i, quality }) => {
       const { CREATURE_PARTS, shootPart } = await import("/creatures.js");
-      const canvases = shootPart(CREATURE_PARTS[i], quality);
+      const { MOOD_PARTS } = await import("/moods.js");
+      const canvases = shootPart([...CREATURE_PARTS, ...MOOD_PARTS][i], quality);
       return Promise.all(
         Object.entries(canvases).map(async ([name, canvas]) => {
           const blob = await canvas.convertToBlob({ type: "image/webp", quality: 0.86 });

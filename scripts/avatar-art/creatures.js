@@ -15,7 +15,7 @@ export const PIXELS = 768;
  * Head shapes, and what sits where on each: half its width (`HW`), the eyes, how far what's on top
  * (`TOPY`) and at the sides (`SIDE`) moves, and how far hats move.
  */
-const SHAPES = {
+export const SHAPES = {
   wide: `const float HW=334., TOPY=-6., SIDE=20., HATY=2.; const vec3 EYE=vec3(124.,446.,0.);
 float headD(vec3 p){ return puff(p-vec3(0,470,0),vec3(334,246,244),2.35); }`,
   round: `const float HW=284., TOPY=12., SIDE=-30., HATY=6.; const vec3 EYE=vec3(108.,452.,0.);
@@ -83,6 +83,9 @@ vec4 bodyDecal(vec3 p){ float h=headD(p); p.y-=TOPY; vec3 s=vec3(abs(p.x),p.yz);
   return vec4(1.,.55,.66,e*.85*step(0.,p.z)*smoothstep(4.,20.,h)); }
 `;
 
+/** The creature with no body, for the emojis. */
+export const HEAD_ONLY = BODY.replace("smin(headD(p),torso(p),12.)", "headD(p)");
+
 // What a part can change: nothing, unless it says otherwise.
 const DEFAULTS = {
   part: "vec2 part(vec3 p){ return vec2(1e4,0); }",
@@ -109,6 +112,7 @@ Look look(float m,vec3 q){
   if(m<1.5) k.tint=true;
   else if(m<2.5){ k.tint=true; k.c=GREY*.42; }
   else if(m<3.5){ k.tint=true; k.c=GREY*1.7; }
+  else if(m<4.5){ k.tint=true; k.c=GREY*.06; }
   else if(m<10.5){ k.c=lin(vec3(1.,.70,.10)); k.metal=true; }
   else if(m<11.5){ k.c=lin(vec3(1.,.985,.96)); k.gloss=.3; k.pw=60.; }
   else if(m<12.5){ k.c=lin(vec3(.13,.11,.18)); k.gloss=.5; k.pw=60.; }
@@ -121,6 +125,10 @@ Look look(float m,vec3 q){
   else if(m<19.5){ k.c=lin(vec3(.93,.16,.62)); k.gloss=.9; k.pw=90.; }
   else if(m<21.5){ // eyes: 20 with an iris in the player's colour, 21 all dark
     k.gloss=.36; k.pw=160.; vec2 g;
+#ifdef GAZE
+    // Emojis: a dark pupil of this size, looking the same way in both eyes.
+    if(m<20.5){ g=vec2(q.x-side*EYE.x,q.y-EYE.y)-GAZE; k.c=lin(vec3(1.,.985,.97)); if(length(g)<PUPIL) k.c=lin(vec3(.07,.02,.09)); g*=40./PUPIL; } else
+#endif
     if(m<20.5){ g=vec2((q.x-side*(EYE.x+1.))*1.1,q.y-EYE.y-2.); float r=length(g);
       k.c=lin(vec3(1.,.985,.97));
       if(r<49.){ k.tint=true; k.c=GREY*mix(.35,1.5,smoothstep(-40.,40.,g.y))*(r>44.?.35:1.); }
@@ -187,7 +195,7 @@ const part = (body, setup = "") =>
   `${setup}\nvec2 part(vec3 p){ vec3 s=vec3(abs(p.x),p.yz); ${body} }`;
 
 // Eyes are lenses lying on the head.
-const EYE_FRAME = `vec3 onEye(vec3 p){ vec3 e=vec3(abs(p.x),p.yz)-gEye; return vec3(dot(e,gX),dot(e,gY),dot(e,gN)); }`;
+export const EYE_FRAME = `vec3 onEye(vec3 p){ vec3 e=vec3(abs(p.x),p.yz)-gEye; return vec3(dot(e,gX),dot(e,gY),dot(e,gN)); }`;
 const EYEBALL = `${EYE_FRAME} float ball(vec3 p){ return ell(onEye(p),vec3(61,67,28)); }`;
 const BUTTON = `${EYE_FRAME} float button(vec3 p){ return ell(onEye(p),vec3(43,56,17)); }`;
 const JOY = `float joy(vec3 p){ vec2 w=vec2(abs(abs(p.x)-EYE.x),p.y-EYE.y-8.); float l=abs(length(w-vec2(0,20))-46.); if(w.y>4.) l=length(vec2(w.x-44.,w.y-4.)); return p.z>0.?length(vec2(l,headD(p)-1.))-9.:1e3; }`;
@@ -223,18 +231,18 @@ const brows = {
  * An open mouth: `shape` is its outline on the face (less than 0 inside), `teeth` the outline of
  * its teeth, `tongue` where the tongue's middle is.
  */
-const openMouth = (shape, { teeth, tongue } = {}) => `
+export const openMouth = (shape, { teeth, tongue } = {}) => `
 float shape(vec2 p){ ${shape} }
 vec2 cut(vec3 p,vec2 b){ if(p.z<0.) return b; float h=headD(p), m=shape(p.xy+vec2(0,MY)), c=max(m,-(h+64.)); return vec2(smax(b.x,-c,9.),(m<3.&&h<-4.)?16.:b.y); }
 vec2 part(vec3 p){ if(p.z<0.) return vec2(1e4,0); float h=headD(p); p.y+=MY; float m=shape(p.xy); vec2 r=vec2(1e4,0);
   ${tongue ? `r=pick(r,vec2(smax(ell(vec3(p.xy-vec2(${tongue}),h+56.),vec3(66,46,50)),max(m+3.,h+20.),8.),17));` : ""}
   ${teeth ? `r=pick(r,vec2(smax(abs(h+17.)-9.,max(m+1.,${teeth}),6.),11));` : ""}
   return r; }`;
-const smileShape = (half, depth, curve = ".0021") =>
+export const smileShape = (half, depth, curve = ".0021") =>
   `float u=p.x/${half}, bot=596.+${depth}*sqrt(max(0.,1.-u*u))-20.*u*u, top=598.-p.x*p.x*${curve}; return max(max(top-p.y,(p.y-bot)*.75),abs(p.x)-${half});`;
 const TOP = "(598.-p.x*p.x*.0021)";
 /** A closed mouth: a groove along `line`, the distance to it on the face. */
-const shutMouth = (line, extra = "return vec2(1e4,0);") => `
+export const shutMouth = (line, extra = "return vec2(1e4,0);") => `
 float line(vec2 p){ float ax=abs(p.x); ${line} }
 vec2 cut(vec3 p,vec2 b){ if(p.z<0.) return b; float h=headD(p), l=line(p.xy+vec2(0,MY)); return vec2(smax(b.x,-(length(vec2(l,h*.7))-7.),5.),(l<7.5&&h<1.&&h>-20.)?16.:b.y); }
 vec2 part(vec3 p){ if(p.z<0.) return vec2(1e4,0); float h=headD(p); p.y+=MY; ${extra} }`;
@@ -279,7 +287,7 @@ const mouths = {
 
 const decal = (body) =>
   `vec4 decal(vec3 p){ vec3 s=vec3(abs(p.x),p.yz); if(p.z<0.) return vec4(0); ${body} }`;
-const STAR = `float star(vec2 v,float r,float turn){ float a=atan(v.x,-v.y)+turn,k=3.14159/5.,m=mod(a+k,2.*k)-k; vec2 w=length(v)*vec2(cos(m),abs(sin(m))); vec2 A=vec2(r,0),B=r*.48*vec2(cos(k),sin(k)); return dot(w-A,normalize(vec2(B.y-A.y,A.x-B.x))); }`;
+export const STAR = `float star(vec2 v,float r,float turn){ float a=atan(v.x,-v.y)+turn,k=3.14159/5.,m=mod(a+k,2.*k)-k; vec2 w=length(v)*vec2(cos(m),abs(sin(m))); vec2 A=vec2(r,0),B=r*.48*vec2(cos(k),sin(k)); return dot(w-A,normalize(vec2(B.y-A.y,A.x-B.x))); }`;
 const cheeks = {
   blush: decal(
     "float b=smoothstep(1.,.62,length((s.xy-vec2(HW*.67,526))/vec2(41,33))); return vec4(1.,.30,.62,b*.82);",
@@ -324,7 +332,7 @@ const FRONT = "float SLOPE=gN.x/gN.z, LENS=gEye.z+EYE.x*0.+(EYE.x-60.)*SLOPE+24.
 const FRAME = `${FRONT} vec3 q=vec3(s.x-EYE.x,p.y-EYE.y,p.z-LENS+(s.x-60.)*SLOPE);`;
 const BRIDGE = (mat) =>
   `float bw=max(EYE.x-86.,20.); vec3 bb=vec3(s.x,p.y-EYE.y+8.,p.z-LENS-14.); if(bb.y<4.) r=pick(r,vec2(length(vec2(length(bb.xy)-bw,bb.z))-7.,${mat}));`;
-const glasses = {
+export const glasses = {
   round: part(
     `vec2 r; ${FRAME} r=vec2(torusZ(q,86.,8.)*.9,10); ${BRIDGE("10")} ${arms("10")} return r;`,
   ),
@@ -490,12 +498,12 @@ const OUTFITS_UP = 72;
 
 // The files to make ------------------------------------------------------------------------------
 /** `cast` is how strong its shadows are. */
-const program = (shape, kind, glsl, tucked = false, cast = "1.") =>
+export const program = (shape, kind, glsl, tucked = false, cast = "1.", body = BODY) =>
   [
     COMMON,
     `const bool TUCKED=${tucked}; const float CAST=${cast}; const float MY=${MOUTHS_UP}., UP=-${OUTFITS_UP}.;`,
     `#define KIND ${KINDS[kind]}`,
-    BODY.replace("HEAD_SHAPE", SHAPES[shape]),
+    body.replace("HEAD_SHAPE", SHAPES[shape]),
     glsl,
     ...Object.entries(DEFAULTS)
       .filter(([name]) => !glsl.includes(` ${name}(vec3 p`))
@@ -521,9 +529,9 @@ export const CREATURE_PARTS = Object.keys(SHAPES).flatMap((shape) => {
       area,
       files: filesOf(id),
     }));
-  const kind = (id, tucked) => ({
-    out: `${shape}/kind/${id}${tucked ? "-tucked" : ""}`,
-    glsl: program(shape, id, "", tucked),
+  const kind = (id, tucked, head = false) => ({
+    out: `${shape}/${head ? "head" : "kind"}/${id}${tucked ? "-tucked" : ""}`,
+    glsl: program(shape, id, "", tucked, "1.", head ? HEAD_ONLY : BODY),
     pass: 0,
     files: COLOURED,
   });
@@ -533,6 +541,8 @@ export const CREATURE_PARTS = Object.keys(SHAPES).flatMap((shape) => {
   return [
     ...Object.keys(KINDS).map((id) => kind(id, false)),
     ...TUCKS.map((id) => kind(id, true)),
+    ...Object.keys(KINDS).map((id) => kind(id, false, true)),
+    ...TUCKS.map((id) => kind(id, true, true)),
     ...all("pattern", patterns, undefined, () => PLAIN),
     ...all("cheeks", cheeks, FACE, () => PLAIN),
     ...all("mouth", mouths, FACE, () => PLAIN),
