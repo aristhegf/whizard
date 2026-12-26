@@ -510,12 +510,6 @@ button.s-row {
   margin-top: 6px;
 }
 
-.dash-pro {
-  color: var(--gold);
-  font-weight: 600;
-  text-decoration: none;
-}
-
 /* Inline numbers: Right, Wrong, Skipped; Banks, Questions… */
 .s-stats {
   display: flex;
@@ -1429,157 +1423,154 @@ button.s-row {
   }
 }
 
-/* The dashboard (DashboardPage): the player's own corner -------------------------------------- */
+/* The Study dashboard (DashboardPage) --------------------------------------------------------- */
 
 .dash {
-  gap: 22px;
+  gap: 32px;
 }
 
-.dash-hero {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.dash-who {
-  display: grid;
-  gap: 4px;
-  min-width: 0;
-}
-
-.dash-who .study-title {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.dash-who .study-meta {
-  margin: 0;
+.dash > .study-title {
+  margin-bottom: -14px;
 }
 
 .dash-section {
   display: grid;
+  /* Wide rows (the topics) slide inside the column rather than stretching it. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
 
-.dash-record dd {
+.dash-head {
   display: flex;
   align-items: center;
-  gap: 4px;
+  justify-content: space-between;
+  gap: 12px;
 }
 
-.dash-streak .flame {
-  align-self: center;
-  color: #ff8a2a;
-}
-
-/* The games played most: a short row that slides on a phone. */
-.dash-games {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(96px, 1fr);
-  gap: 10px;
+.dash-h2 {
   margin: 0;
-  padding: 0 0 4px;
+  font-family: var(--display);
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+/* What to do next: the room screen's solid purple tray, with the quiz's picture leaning on it. */
+.dash-next {
+  --tray: #5a2be0;
+  --tray-tile: #4319b8;
+  --tray-shade: #2a0a63;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px 12px;
+  padding: 20px;
+  border-radius: 28px;
+  background: var(--tray);
+  box-shadow: 0 7px 0 var(--tray-shade);
+}
+
+.dash-next-text {
+  min-width: 0;
+}
+
+.dash-next h2 {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--display);
+  font-size: clamp(1.5rem, 6vw, 2rem);
+  font-weight: 800;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.dash-next p {
+  margin: 6px 0 0;
+  color: #e4daff;
+}
+
+.dash-next-actions {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 8px;
+}
+
+.dash-next-actions > * {
+  flex: 1;
+  padding-inline: 12px;
+}
+
+.dash-next .s-btn:not(.gold) {
+  background: var(--tray-tile);
+}
+
+.dash-next-art {
+  width: clamp(84px, 24vw, 120px);
+  height: auto;
+  transform: rotate(6deg);
+}
+
+/* The topics slide sideways, off the edge of a phone's screen, so it's plain there are more. */
+.dash-topics {
+  display: flex;
+  gap: 10px;
+  margin: 0 -14px;
+  padding: 0 14px;
   list-style: none;
   overflow-x: auto;
   scrollbar-width: none;
 }
 
-.dash-game {
+.dash-topics > li {
+  flex: none;
+}
+
+.dash-topic {
   display: grid;
-  justify-items: center;
-  gap: 4px;
-  width: 100%;
-  padding: 12px 6px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--panel);
+  gap: 8px;
+  width: 124px;
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--text);
-  font: inherit;
-  text-align: center;
-  text-decoration: none;
+  font: 600 0.92rem/1.2 var(--body);
+  text-align: left;
   cursor: pointer;
 }
 
-.dash-game img {
-  width: 56px;
-  height: 56px;
+.dash-topic-art {
+  display: block;
+  height: 92px;
+  overflow: hidden;
+  border-radius: 16px;
+}
+
+.dash-topic-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 10px;
   object-fit: contain;
 }
 
-.dash-game-name {
-  font-weight: 800;
-  font-size: 0.85rem;
-  line-height: 1.15;
-}
-
-.dash-fav {
-  position: relative;
-}
-
-.dash-unfav {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
+.dash-topic-art.is-cover img {
   padding: 0;
-  border: 0;
-  border-radius: 999px;
-  background: rgb(0 0 0 / 35%);
-  color: #ff5c8a;
-  cursor: pointer;
+  object-fit: cover;
 }
 
-.dash-unfav:hover {
-  background: rgb(0 0 0 / 55%);
-}
-
-.dash-empty {
-  margin: 0;
+.dash-go {
+  flex: none;
+  margin-left: auto;
   color: var(--muted);
 }
 
-.dash-game-sub {
-  color: var(--muted);
-  font-size: 0.75rem;
-}
-
-.dash-friends {
-  display: flex;
-  gap: 14px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.dash-friends a {
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  width: 64px;
-  color: var(--muted);
-  font-size: 0.75rem;
-  text-decoration: none;
-}
-
-.dash-friends span {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* The tools: two across on a computer, one on a phone; Pro ones locked on the free plan. */
+/* Making a bank: two across on a computer, one on a phone; locked on the free plan. */
 .dash-tools {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 10px;
+  gap: 3px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1592,9 +1583,9 @@ button.s-row {
   width: 100%;
   height: 100%;
   padding: 14px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--panel);
+  border: 0;
+  border-radius: 12px;
+  background: var(--night);
   color: var(--text);
   font: inherit;
   text-align: left;
@@ -1603,9 +1594,8 @@ button.s-row {
 }
 
 @media (hover: hover) {
-  .dash-tool:hover,
-  .dash-game:hover {
-    border-color: var(--line-strong);
+  .dash-tool:hover {
+    background: var(--night-tile);
   }
 }
 
@@ -1628,7 +1618,7 @@ button.s-row {
 }
 
 .dash-tool-title {
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .dash-tool-sub {

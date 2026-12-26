@@ -50,28 +50,26 @@ test("a guest who presses a heart is asked to sign in", async ({ page }) => {
   await expect(page).toHaveURL(/\/account$/);
 });
 
-test("the Dashboard shows the player's favourites, playable and removable", async ({ page }) => {
+test("the Games page opens with the player's favourites, playable and removable", async ({
+  page,
+}) => {
   await withPasskeys(page);
   await signUp(page, uniqueUsername());
 
-  await page.goto("/dashboard");
-  await expect(page.getByText("Tap the heart on any game to keep it here.")).toBeVisible();
-
   await page.goto("/games");
+  const row = page.getByRole("list", { name: "Favourite games" });
+  await expect(page.getByRole("button", { name: "Play Bible quiz" })).toBeVisible();
+  await expect(row).toHaveCount(0);
   await page.getByRole("button", { name: "Add Sudoku to favourites" }).first().click();
   await page.getByRole("button", { name: "Add Bible to favourites" }).first().click();
-  await expect(
-    page.getByRole("button", { name: "Remove Bible from favourites" }).first(),
-  ).toBeVisible();
 
-  await page.goto("/dashboard");
-  const row = page.getByRole("list", { name: "Your favourite games" });
   // Newest first.
-  await expect(row.getByRole("button", { name: /^Play / })).toHaveText([/Bible/, /Sudoku/]);
+  await expect(row.getByRole("button", { name: /^Remove / })).toHaveCount(2);
+  await expect(row.getByRole("listitem")).toContainText(["Bible", "Sudoku"]);
 
   await row.getByRole("button", { name: "Remove Sudoku from favourites" }).click();
-  await expect(row.getByRole("button", { name: "Play Sudoku" })).toHaveCount(0);
+  await expect(row.getByRole("listitem")).toHaveCount(1);
 
-  await row.getByRole("button", { name: "Play Bible" }).click();
+  await row.getByRole("button", { name: "Play Bible quiz" }).click();
   await expect(page).toHaveURL(/\/r\//);
 });

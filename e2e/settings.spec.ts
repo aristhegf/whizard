@@ -240,7 +240,7 @@ test("phones have a bar along the bottom, and the rest in the menu beside the lo
   await expect(page).toHaveURL(/\/account\?next=\/dashboard$/);
 });
 
-test("the dashboard: the player's record, friends and tools, Pro ones locked on the free plan", async ({
+test("the study dashboard: what to do next, making banks locked on the free plan, topics open", async ({
   page,
 }) => {
   await withPasskeys(page);
@@ -250,9 +250,9 @@ test("the dashboard: the player's record, friends and tools, Pro ones locked on 
   await expect(bar.getByRole("button", { name: "Me" }).locator("img.avatar")).toBeVisible();
   await bar.getByRole("link", { name: "Dashboard" }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ada");
-  await expect(page.getByText("Day streak")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Friends" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Study dashboard");
+  // Nothing made yet: the next thing to do is a quiz topic.
+  await expect(page.getByRole("link", { name: "Pick a topic" })).toBeVisible();
 
   // Free plan: creating a custom quiz asks to subscribe, and goes nowhere else.
   await page.getByRole("button", { name: /Create a custom quiz/ }).click();
@@ -270,8 +270,11 @@ test("the dashboard: the player's record, friends and tools, Pro ones locked on 
 
   // What's free stays open.
   await page.goto("/dashboard");
-  await page.getByRole("link", { name: /Quiz topics/ }).click();
+  await page.getByRole("link", { name: "All topics" }).click();
   await expect(page).toHaveURL(/\/games\?kind=quiz$/);
+  await page.goto("/dashboard");
+  await page.getByRole("button", { name: "Play Bible quiz" }).click();
+  await expect(page).toHaveURL(/\/r\//);
 });
 
 test("signed-in players find their profile and friends in the menu", async ({ page }) => {

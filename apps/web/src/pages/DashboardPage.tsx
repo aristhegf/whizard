@@ -1,41 +1,35 @@
 import { useEffect, useState, type ReactNode } from "react";
-import type { MatchRecord, PlayerBank, PlayerStats } from "@whizard/protocol";
-import { fetchMatches, fetchStats, useAccount } from "../account";
+import type { PlayerBank } from "@whizard/protocol";
+import { useAccount } from "../account";
 import { createRoom } from "../api";
 import { fetchBanks } from "../banks";
-import { CATALOG, isPlayable } from "../catalog";
-import { useFavourites } from "../favourites";
-import { gameInfo } from "../matchInfo";
-import { linkTo, navigate, playerPath, roomPath } from "../router";
-import { fetchFriends } from "../social";
-import { getAllBankMistakes } from "../storage";
+import { linkTo, navigate, roomPath } from "../router";
+import { getBankMistakes } from "../storage";
 import { isComingSoon } from "../topicTiles";
-import { artSrc, useTopics } from "../topics";
-import { Avatar } from "../ui/Avatar";
+import { artSrc, topicCover, useTopics, type TopicInfo } from "../topics";
 import { createFailed, startRoom, TopLayout } from "../ui/Chrome";
-import { useLoaded } from "../ui/common";
+import { errorText, useLoaded } from "../ui/common";
 import { Icon, type IconName } from "../ui/Icon";
 import { Loading } from "../ui/Loading";
 import { ProDialog } from "../ui/ProGate";
-import { dotted, roomCount } from "../ui/Study";
+import { dotted, ErrorLine, plural, roomCount } from "../ui/Study";
 import { useToast } from "../ui/toast";
 
+const bankPath = (id: string) => `/banks/${encodeURIComponent(id)}`;
+
+/** Your banks the dashboard lists before "All banks". */
+const BANKS_SHOWN = 4;
+
 /**
- * `/dashboard`: the player's own corner of Whizard, the first tab of a phone's bottom bar. Who
- * they are and their plan, their streak and record, the games they play most, their friends,
- * their question banks and what's left to review, and the tools: Pro ones (creating a custom quiz,
- * uploading a question paper) locked for a free player, with a prompt to subscribe. Signed out,
- * it sends them to sign in first, and back here after.
+ * `/dashboard`, the Study dashboard: only studying. First the one thing to do next, on a purple
+ * tray; then your question banks and the two ways to make one (Pro, locked on the free plan with
+ * a prompt to subscribe); then what's ready-made: the quiz topics and the community's banks. The
+ * player's record, games and friends are on their profile, and favourite games on the Games page.
+ * Signed out, it sends them to sign in first, and back here after.
  */
 export function DashboardPage() {
   const account = useAccount();
   const user = account.status === "ready" ? account.user : null;
-  const toast = useToast();
-
-  const [banks, setBanks] = useState<PlayerBank[] | null>(null);
-  const [matches, setMatches] = useState<MatchRecord[] | null>(null);
-  const [practicingId, setPracticingId] = useState<string | null>(null);
-  const statsLoad = useLoaded(fetchStats);
 
   // Signed out: straight to signing in, and back here after.
   useEffect(() => {
@@ -43,407 +37,213 @@ export function DashboardPage() {
       navigate("/account?next=/dashboard", { replace: true });
   }, [account.status, user]);
 
-  useEffect(() => {
-    if (!user) return;
+  return (
+    <TopLayout active="dashboard" className="study-page dash-page" column>
+      {user ? <Study isPro={Boolean(user.isPro)} /> : <Loading />}
+    </TopLayout>
+  );
+}
 
-    let active = true;
-    void Promise.allSettled([fetchBanks(), fetchMatches()]).then(([banksRes, matchesRes]) => {
-      if (!active) return;
-      setBanks(banksRes.status === "fulfilled" ? banksRes.value : []);
-      setMatches(matchesRes.status === "fulfilled" ? matchesRes.value.matches : []);
-    });
+function Study({ isPro }: { isPro: boolean }) {
+  const { data, error } = useLoaded(fetchBanks);
+  if (!data && !error) return <Loading />;
+  const banks = data ?? [];
+  return (
+    <div className="study dash">
+      <h1 className="study-title">Study dashboard</h1>
 
-    return () => {
-      active = false;
-    };
-  }, [user]);
+      {/* Without the banks there's no telling what comes next, so the tray waits for them. */}
+      {data && <NextUp bank={nextBank(banks)} />}
 
-  const loading = account.status === "loading" || (Boolean(user) && banks === null);
+      <section className="dash-section" aria-labelledby="banks-title">
+        <div className="dash-head">
+          <h2 className="dash-h2" id="banks-title">
+            Your question banks
+          </h2>
+          {banks.length > 0 && (
+            <a className="s-link" {...linkTo("/banks")}>
+              {banks.length > BANKS_SHOWN ? `All ${banks.length}` : "All banks"}
+            </a>
+          )}
+        </div>
+        <ErrorLine error={error} />
+        {banks.length > 0 && (
+          <ul className="s-list" aria-label="Your question banks">
+            {banks.slice(0, BANKS_SHOWN).map((bank) => (
+              <BankRow key={bank.id} bank={bank} />
+            ))}
+          </ul>
+        )}
+        {data && banks.length === 0 && (
+          <p className="study-note">Your own questions, to practise alone or play with friends.</p>
+        )}
+        <Tools isPro={isPro} />
+      </section>
 
-  if (loading) {
-    return (
-      <TopLayout active="dashboard" className="study-page" column>
-        <Loading />
-      </TopLayout>
-    );
-  }
+      <section className="dash-section" aria-labelledby="ready-title">
+        <div className="dash-head">
+          <h2 className="dash-h2" id="ready-title">
+            Ready-made quizzes
+          </h2>
+          <a className="s-link" {...linkTo("/games?kind=quiz")}>
+            All topics
+          </a>
+        </div>
+        <Topics />
+        <a className="s-row" {...linkTo("/banks?tab=community")}>
+          <Icon name="globe" size={22} stroke={2.2} />
+          <span className="s-row-main">
+            <span className="s-row-name">Community question banks</span>
+            <span className="s-row-sub">Practise what others have shared</span>
+          </span>
+          <Icon name="chevronRight" size={20} stroke={2.2} className="dash-go" />
+        </a>
+      </section>
+    </div>
+  );
+}
 
-  if (!user) {
-    return (
-      <TopLayout active="dashboard" className="study-page" column>
-        <Loading />
-      </TopLayout>
-    );
-  }
+/**
+ * The bank to practise next: the one with the most missed questions, or else the one changed
+ * last. An empty bank can't be practised.
+ */
+function nextBank(banks: PlayerBank[]): PlayerBank | null {
+  const missed = (bank: PlayerBank) => getBankMistakes(bank.id).length;
+  return (
+    banks
+      .filter((bank) => bank.questionCount > 0)
+      .sort((a, b) => missed(b) - missed(a) || b.updatedAt - a.updatedAt)[0] ?? null
+  );
+}
 
-  const allMistakes = getAllBankMistakes();
-  const stats = statsLoad.data?.stats ?? null;
-  const bankList = banks ?? [];
-  const mistakesIn = (bank: PlayerBank) => allMistakes[bank.id]?.length ?? 0;
-  const totalMistakes = bankList.reduce((sum, b) => sum + mistakesIn(b), 0);
-  const totalQuestions = bankList.reduce((sum, b) => sum + b.questionCount, 0);
-  const soloMatches = (matches ?? []).filter((m) => m.players.length === 1);
-  const weakBanks = bankList.filter((b) => mistakesIn(b) > 0);
+/** The one thing to do next, with the page's only gold button. */
+function NextUp({ bank }: { bank: PlayerBank | null }) {
+  const toast = useToast();
+  const [opening, setOpening] = useState(false);
 
-  const handlePractice = async (bank: PlayerBank) => {
-    if (practicingId || bank.questionCount === 0) return;
-    setPracticingId(bank.id);
+  const practise = async (chosen: PlayerBank) => {
+    if (opening) return;
+    setOpening(true);
     try {
       const code = await createRoom(
         {
-          bankId: bank.id,
-          bankName: bank.name,
+          bankId: chosen.id,
+          bankName: chosen.name,
           category: "general-knowledge",
           difficulty: "easy",
-          count: roomCount(bank.questionCount),
+          count: roomCount(chosen.questionCount),
         },
         "quiz",
       );
       navigate(roomPath(code));
     } catch (e) {
-      setPracticingId(null);
-      toast.show({
-        title: e instanceof Error ? e.message : "Couldn't launch practice room.",
-        status: "error",
-      });
+      setOpening(false);
+      toast.show({ title: errorText(e), status: "error" });
     }
   };
 
-  const plan = user.isPro
-    ? user.proUntil
-      ? `Pro until ${new Date(user.proUntil).toLocaleDateString(undefined, { day: "numeric", month: "short" })}`
-      : "Pro"
-    : "Free plan";
-
+  const missed = bank ? getBankMistakes(bank.id).length : 0;
   return (
-    <TopLayout active="dashboard" className="study-page dash-page" column>
-      <div className="study dash">
-        <header className="dash-hero">
-          <Avatar id={user.avatar} name={user.username} size={64} />
-          <div className="dash-who">
-            <h1 className="study-title">{user.displayName}</h1>
-            <p className="study-meta">
-              @{user.username} ·{" "}
-              {user.isPro ? (
-                <span className="s-pro">
-                  <Icon name="crown" size={14} fill /> {plan}
-                </span>
-              ) : (
-                <>
-                  {plan} ·{" "}
-                  <a className="dash-pro" {...linkTo("/pricing")}>
-                    Go Pro
-                  </a>
-                </>
-              )}
-            </p>
-          </div>
-        </header>
-
-        <Record stats={stats} mistakes={totalMistakes} />
-
-        <FavouriteGames />
-
-        <TopGames stats={stats} />
-
-        <FriendsRow />
-
-        <section className="dash-section" aria-labelledby="tools-title">
-          <h2 className="study-h2" id="tools-title">
-            Make and practise
-          </h2>
-          <Tools isPro={Boolean(user.isPro)} />
-        </section>
-
-        {weakBanks.length > 0 && (
-          <section className="dash-section" aria-labelledby="review-title">
-            <h2 className="study-h2" id="review-title">
-              To review
-            </h2>
-            <ul className="s-list">
-              {weakBanks.map((b) => (
-                <li key={b.id} className="s-row">
-                  <a
-                    className="s-row-main"
-                    style={{ textDecoration: "none" }}
-                    {...linkTo(`/banks/${encodeURIComponent(b.id)}`)}
-                  >
-                    <span className="s-row-name">{b.name}</span>
-                    <span className="s-row-sub">{mistakesIn(b)} missed</span>
-                  </a>
-                  <button
-                    type="button"
-                    className="s-btn small s-row-end"
-                    disabled={practicingId === b.id}
-                    onClick={() => void handlePractice(b)}
-                  >
-                    Practise
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        <section className="dash-section" aria-labelledby="banks-title">
-          <div className="study-section-head" style={{ marginTop: 0 }}>
-            <h2 className="study-h2" id="banks-title">
-              Your question banks
-            </h2>
-            {bankList.length > 0 && (
-              <a className="s-link" {...linkTo("/banks")}>
-                All banks
-              </a>
-            )}
-          </div>
-          <p className="study-meta">
-            {bankList.length} {bankList.length === 1 ? "bank" : "banks"} ·{" "}
-            {totalQuestions.toLocaleString()} questions · {soloMatches.length} solo rounds
-          </p>
-          {bankList.length === 0 ? (
-            <p className="s-empty">No banks yet.</p>
-          ) : (
-            <ul className="s-list">
-              {bankList.slice(0, 6).map((bank) => (
-                <li key={bank.id}>
-                  <a className="s-row" {...linkTo(`/banks/${encodeURIComponent(bank.id)}`)}>
-                    <span className="s-row-main">
-                      <span className="s-row-name">{bank.name}</span>
-                      <span className="s-row-sub">
-                        {dotted(bank.exam, bank.subject) || "Your bank"}
-                      </span>
-                    </span>
-                    <span className="s-row-count">
-                      {bank.questionCount}
-                      <span className="sr-only">
-                        {" "}
-                        {bank.questionCount === 1 ? "question" : "questions"}
-                      </span>
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      </div>
-    </TopLayout>
-  );
-}
-
-/** The player's record: their streak first, then games, wins and what's left to review. */
-function Record({ stats, mistakes }: { stats: PlayerStats | null; mistakes: number }) {
-  const streak = stats?.streak ?? { current: 0, best: 0 };
-  return (
-    <dl className="s-stats four dash-record" aria-busy={!stats}>
-      <div className="s-stat dash-streak">
-        <dt>Day streak · best {streak.best}</dt>
-        <dd>
-          {streak.current}
-          {streak.current > 0 && <Icon name="flame" size={22} fill className="flame" />}
-        </dd>
-      </div>
-      <div className="s-stat">
-        <dt>Games</dt>
-        <dd>{stats?.played ?? "–"}</dd>
-      </div>
-      <div className="s-stat">
-        <dt>Wins</dt>
-        <dd>{stats?.wins ?? "–"}</dd>
-      </div>
-      <div className={`s-stat${mistakes > 0 ? " wrong" : ""}`}>
-        <dt>To review</dt>
-        <dd>{mistakes}</dd>
-      </div>
-    </dl>
-  );
-}
-
-/** One favourite as the Dashboard shows it: a catalogue game or a quiz topic, ready to play. */
-interface Favourite {
-  id: string;
-  name: string;
-  art: string;
-  kind: string;
-  href: string | null;
-  play: () => Promise<void>;
-}
-
-/**
- * The games and quiz topics the player hearted on the Games page, newest first, each a tap from a
- * new room, with the heart to take it off. Ones that are no longer playable are left out.
- */
-function FavouriteGames() {
-  const toast = useToast();
-  const { ids, loading, toggle } = useFavourites();
-  const topics = useTopics("public");
-  const favourites: Favourite[] = [];
-  for (const id of ids) {
-    if (id.startsWith("quiz:")) {
-      const topic = topics.topics.find((t) => t.id === id.slice(5));
-      if (!topic || isComingSoon(topic, topics.loading)) continue;
-      favourites.push({
-        id,
-        name: topic.name,
-        art: artSrc(topic),
-        kind: "Quiz",
-        href: null,
-        play: () => startRoom({ category: topic.id }),
-      });
-    } else {
-      const game = CATALOG.find((c) => c.id === id);
-      if (!game || !isPlayable(game)) continue;
-      favourites.push({
-        id,
-        name: game.name,
-        art: game.art,
-        kind: "Game",
-        href: game.href,
-        play: () => startRoom(undefined, game.starts),
-      });
-    }
-  }
-  const busy = loading || (topics.loading && ids.some((id) => id.startsWith("quiz:")));
-  return (
-    <section className="dash-section" aria-labelledby="favourites-title">
-      <h2 className="study-h2" id="favourites-title">
-        Your favourites
-      </h2>
-      {!busy && favourites.length === 0 ? (
-        <p className="dash-empty">
-          Tap the heart on any game to keep it here. <a {...linkTo("/games")}>Find games</a>
+    <section className="dash-next" aria-labelledby="next-title">
+      <div className="dash-next-text">
+        <h2 id="next-title">{bank ? bank.name : "Start with a quiz"}</h2>
+        <p>
+          {!bank
+            ? "Pick a topic and see how much you know."
+            : missed > 0
+              ? `${plural(missed, "missed question")} to review`
+              : dotted(bank.exam, bank.subject, plural(bank.questionCount, "question"))}
         </p>
-      ) : (
-        <ul className="dash-games" aria-busy={busy} aria-label="Your favourite games">
-          {favourites.map((f) => {
-            const body = (
-              <>
-                <img src={f.art} alt="" width={56} height={56} loading="lazy" />
-                <span className="dash-game-name">{f.name}</span>
-                <span className="dash-game-sub">{f.kind}</span>
-              </>
-            );
-            return (
-              <li key={f.id} className="dash-fav">
-                {f.href ? (
-                  <a className="dash-game" {...linkTo(f.href)} aria-label={`Play ${f.name}`}>
-                    {body}
-                  </a>
-                ) : (
-                  <button
-                    type="button"
-                    className="dash-game"
-                    aria-label={`Play ${f.name}`}
-                    onClick={() =>
-                      void f
-                        .play()
-                        .catch((error: unknown) =>
-                          toast.show({ title: createFailed(error), status: "error" }),
-                        )
-                    }
-                  >
-                    {body}
-                  </button>
-                )}
-                <button
-                  type="button"
-                  className="dash-unfav"
-                  aria-label={`Remove ${f.name} from favourites`}
-                  onClick={() =>
-                    void toggle(f.id).catch(() =>
-                      toast.show({ title: "Couldn't remove that just now.", status: "error" }),
-                    )
-                  }
-                >
-                  <Icon name="heart" size={14} stroke={2.4} fill />
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+      </div>
+      <img className="dash-next-art" src="/art/games/quiz.webp" alt="" width={120} height={120} />
+      <div className="dash-next-actions">
+        {bank ? (
+          <>
+            <button
+              type="button"
+              className="s-btn gold big"
+              disabled={opening}
+              onClick={() => void practise(bank)}
+            >
+              <Icon name="play" size={20} fill />
+              Practise
+            </button>
+            <a className="s-btn big" {...linkTo(`${bankPath(bank.id)}/exam`)}>
+              Timed exam
+            </a>
+          </>
+        ) : (
+          <a className="s-btn gold big" {...linkTo("/games?kind=quiz")}>
+            Pick a topic
+          </a>
+        )}
+      </div>
     </section>
   );
 }
 
-/** The games the player plays most, each a tap from a new room. */
-function TopGames({ stats }: { stats: PlayerStats | null }) {
-  const toast = useToast();
-  const games = (stats?.games ?? []).slice(0, 6);
-  if (stats && games.length === 0) return null;
+function BankRow({ bank }: { bank: PlayerBank }) {
+  const missed = getBankMistakes(bank.id).length;
+  const sub = dotted(
+    plural(bank.questionCount, "question"),
+    bank.exam,
+    bank.subject,
+    missed > 0 && `${missed} to review`,
+  );
   return (
-    <section className="dash-section" aria-labelledby="top-games-title">
-      <h2 className="study-h2" id="top-games-title">
-        Your games
-      </h2>
-      <ul className="dash-games" aria-busy={!stats}>
-        {games.map((g) => {
-          const info = gameInfo(g.game);
-          const entry = CATALOG.find((c) => c.id === g.game);
-          const body = (
-            <>
-              <img src={info.art} alt="" width={56} height={56} loading="lazy" />
-              <span className="dash-game-name">{info.name}</span>
-              <span className="dash-game-sub">
-                {g.played} {g.played === 1 ? "game" : "games"}
-              </span>
-            </>
-          );
+    <li>
+      <a className="s-row" {...linkTo(bankPath(bank.id))}>
+        <span className="s-row-main">
+          <span className="s-row-name">{bank.name}</span>
+          <span className="s-row-sub">{sub}</span>
+        </span>
+        <Icon name="chevronRight" size={20} stroke={2.2} className="dash-go" />
+      </a>
+    </li>
+  );
+}
+
+/** The quiz's topics as pictures in a row that slides; each starts a quiz on it. */
+function Topics() {
+  const toast = useToast();
+  const { topics, loading } = useTopics("public");
+  const [opening, setOpening] = useState<string | null>(null);
+  const start = (topic: TopicInfo) => {
+    setOpening(topic.id);
+    startRoom({ category: topic.id }).catch((error: unknown) => {
+      setOpening(null);
+      toast.show({ title: createFailed(error), status: "error" });
+    });
+  };
+  return (
+    <ul className="dash-topics" aria-label="Quiz topics">
+      {topics
+        .filter((topic) => !isComingSoon(topic, loading))
+        .map((topic) => {
+          const cover = topicCover(topic);
           return (
-            <li key={g.game}>
-              {entry?.href ? (
-                <a className="dash-game" {...linkTo(entry.href)} aria-label={`Play ${info.name}`}>
-                  {body}
-                </a>
-              ) : (
-                <button
-                  type="button"
-                  className="dash-game"
-                  aria-label={`Play ${info.name}`}
-                  onClick={() =>
-                    void startRoom(undefined, entry?.starts).catch((error: unknown) =>
-                      toast.show({ title: createFailed(error), status: "error" }),
-                    )
-                  }
+            <li key={topic.id}>
+              <button
+                type="button"
+                className="dash-topic"
+                aria-label={`Play ${topic.name} quiz`}
+                disabled={opening !== null}
+                onClick={() => start(topic)}
+              >
+                <span
+                  className={cover ? "dash-topic-art is-cover" : "dash-topic-art"}
+                  style={{
+                    background: `linear-gradient(160deg, ${topic.colors[0]}, ${topic.colors[1]})`,
+                  }}
                 >
-                  {body}
-                </button>
-              )}
+                  <img src={cover ?? artSrc(topic)} alt="" loading="lazy" />
+                </span>
+                {opening === topic.id ? "Opening…" : topic.name}
+              </button>
             </li>
           );
         })}
-      </ul>
-    </section>
-  );
-}
-
-/** Friends: a few faces and the way to all of them. */
-function FriendsRow() {
-  const { data } = useLoaded(fetchFriends);
-  const friends = data?.friends ?? [];
-  return (
-    <section className="dash-section" aria-labelledby="dash-friends-title">
-      <div className="study-section-head" style={{ marginTop: 0 }}>
-        <h2 className="study-h2" id="dash-friends-title">
-          Friends
-        </h2>
-        <a className="s-link" {...linkTo("/friends")}>
-          {friends.length === 0 ? "Add friends" : `All ${friends.length}`}
-        </a>
-      </div>
-      {friends.length > 0 && (
-        <ul className="dash-friends">
-          {friends.slice(0, 8).map((f) => (
-            <li key={f.username}>
-              <a {...linkTo(playerPath(f.username))}>
-                <Avatar id={f.avatar} name={f.username} size={48} />
-                <span>{f.displayName}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
+    </ul>
   );
 }
 
@@ -452,44 +252,32 @@ interface Tool {
   sub: string;
   icon: IconName;
   href: string;
-  /** For Pro: what the subscribe prompt says it does. */
-  pro?: string;
+  /** What the subscribe prompt says it does. */
+  pro: string;
 }
 
 const TOOLS: Tool[] = [
   {
     title: "Create a custom quiz",
-    sub: "Your own questions, for practice or a room",
+    sub: "Type in your own questions",
     icon: "plus",
     href: "/banks?new=1",
     pro: "Pro lets you create your own custom quizzes, with your own questions, to practise alone or play with friends.",
   },
   {
     title: "Upload a question paper",
-    sub: "Word, CSV or text, straight into a quiz",
+    sub: "From Word, CSV or text",
     icon: "upload",
     href: "/banks?new=1&import=1",
     pro: "Pro reads your question papers (Word, CSV or text files) straight into a quiz you can practise or play with friends.",
   },
-  {
-    title: "Community question banks",
-    sub: "Practise what others have shared",
-    icon: "globe",
-    href: "/banks?tab=community",
-  },
-  {
-    title: "Quiz topics",
-    sub: "Bible, History, Music and more",
-    icon: "help",
-    href: "/games?kind=quiz",
-  },
 ];
 
-/** What the player can make and practise; the Pro tools are locked on the free plan. */
+/** The two ways to make a bank, both Pro: locked on the free plan. */
 function Tools({ isPro }: { isPro: boolean }) {
   const [locked, setLocked] = useState<Tool | null>(null);
   const card = (tool: Tool, inside: ReactNode) =>
-    tool.pro && !isPro ? (
+    !isPro ? (
       <button type="button" className="dash-tool is-locked" onClick={() => setLocked(tool)}>
         {inside}
       </button>
@@ -513,12 +301,10 @@ function Tools({ isPro }: { isPro: boolean }) {
                   <span className="dash-tool-title">{tool.title}</span>
                   <span className="dash-tool-sub">{tool.sub}</span>
                 </span>
-                {tool.pro && (
-                  <span className="s-pro dash-tool-pro">
-                    <Icon name={isPro ? "crown" : "lock"} size={13} fill={isPro} />
-                    Pro
-                  </span>
-                )}
+                <span className="s-pro dash-tool-pro">
+                  <Icon name={isPro ? "crown" : "lock"} size={13} fill={isPro} />
+                  Pro
+                </span>
               </>,
             )}
           </li>
