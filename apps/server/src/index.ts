@@ -66,6 +66,7 @@ import {
 } from "./http";
 import { cleanUp, getMatches, getStats } from "./matches";
 import { moveCode, moveIn, moveSignIn } from "./move";
+import { loadPro, peopleFor } from "./pro";
 import { getProfile } from "./profiles";
 import {
   addPasskeyOptions,
@@ -269,9 +270,13 @@ async function createRoom({ env, request, ctx }: RequestContext): Promise<Respon
       }
     }
   }
+  // As many people as the host's plan covers. Their own room must open even if this can't be read.
+  const host = await currentSession(request, env, Date.now()).catch(() => null);
+  const pro = host && (await loadPro(env.DB, host.user.id).catch(() => null));
+  const people = peopleFor(pro, Date.now());
   for (let attempt = 0; attempt < CREATE_ATTEMPTS; attempt++) {
     const code = generateRoomCode();
-    if (await env.ROOMS.getByName(code).create(code, settings, game, isPublic)) {
+    if (await env.ROOMS.getByName(code).create(code, settings, game, isPublic, people)) {
       // The deploy's smoke test makes a room each time; it isn't a real one.
       if (!request.headers.has("X-Whizard-Smoke-Test")) {
         const topic = (settings as { category?: unknown } | undefined)?.category;

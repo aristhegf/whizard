@@ -300,6 +300,9 @@ const ordinal = (n: number) => {
   return `${n}${["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
 };
 
+/** The longest a board gets during a game. */
+const MAX_ROWS = 30;
+
 /**
  * The scores on tablets and computers: every game's leaderboard. On a computer it sits beside
  * the play area (see `Staged`), level with it. Change it here and every game changes.
@@ -323,13 +326,18 @@ export function PlayBoard({
   always?: boolean;
 }) {
   if (rows.length === 0) return null;
+  // In a hall of hundreds, the leaders and you: the results have everyone.
+  const shown =
+    rows.length > MAX_ROWS
+      ? rows.filter((r, i) => i < MAX_ROWS - 1 || r.playerId === playerId)
+      : rows;
   return (
     <aside className={`panel live-board${always ? " always" : ""}`} aria-label={label}>
       <h2 className="live-title">
         {title ?? `${rows.length} ${rows.length === 1 ? "player" : "players"}`}
       </h2>
       <ol>
-        {rows.map((r) => {
+        {shown.map((r) => {
           const mine = r.playerId === playerId;
           // No medal for someone who left, or who has nothing to show for it.
           const medal = medals && r.rank <= 3 && !r.gone;

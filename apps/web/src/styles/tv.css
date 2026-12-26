@@ -213,6 +213,14 @@
   font-size: 1.05rem;
 }
 
+.tv-more {
+  align-self: center;
+  margin: 0;
+  color: var(--muted);
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
 .tv-crowd .is-away {
   opacity: 0.45;
 }
@@ -775,6 +783,10 @@
 
   .tv-results:has(.is-split) {
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+
+  .tv-results > .tv-more {
+    grid-column: 2;
   }
 }
 

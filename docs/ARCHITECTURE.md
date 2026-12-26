@@ -274,7 +274,7 @@ stateDiagram-v2
 - **Toasts** tell everyone in the room who joined, who left the game, who left the room, and who the host is now.
 - **Cleanup** runs from a Durable Object alarm. A room is deleted 30 minutes after the last player disconnects, or straight away when the last player in it leaves.
 - **Room settings** belong to the host: the most players the room takes (2 to 20) and whether late joiners can enter a running game.
-- **Limits:** up to 20 players per room, nicknames up to 20 characters (emoji welcome), unique within the room. Each player picks an avatar from a built-in set, or makes their own (see Avatars).
+- **Limits:** up to 20 players per room, or as many as the host's Pro covers (see [Big rooms](#big-rooms)); nicknames up to 20 characters (emoji welcome), unique within the room. Each player picks an avatar from a built-in set, or makes their own (see Avatars).
 - **Rooms can be opened with a game already set up**, such as a topic picked on the Quiz Topics page, or Word Rush or Spot It from their cards on the Games page. In the lobby the host can switch to another game, which starts from that game's settings.
 
 ## Real-time protocol
@@ -503,9 +503,18 @@ A test (`/tests`, `apps/server/src/tests.ts`) is a set of questions with a time 
 
 ### Pro and sizes
 
-`packages/protocol/src/plans.ts` has the prices. Free covers 20 people in a test; Pro covers 50, and every further 50 (or part) costs one more monthly price. `pro_memberships.people` keeps the size. Changing size keeps the worth of the time left. Live rooms stop at 20 on every plan for now.
+`packages/protocol/src/plans.ts` has the prices. Free covers 20 people in a test; Pro covers 50, and every further 50 (or part) costs one more monthly price. `pro_memberships.people` keeps the size. Changing size keeps the worth of the time left. The same size covers live rooms, up to 200 (`MAX_ROOM_PEOPLE`, the largest tested).
 
 One payment gives one month and doesn't renew. Bachs sends its webhook more than once, so a payment is known by its checkout ID and counts once. Without `BACHS_WEBHOOK_SECRET` (a Worker secret) the webhook answers 503 and no payment is credited.
+
+### Big rooms
+
+A room holds 20 people (`MAX_PLAYERS`) unless a host has Pro. Its `limit` is set when it's made and looked up again when the host connects or the role is handed over (`fitPlan`), and it only goes up, so a room never shrinks under the people in it.
+
+- **Which games.** Games where everyone plays at their own pace set `crowd` (Quiz, Word Rush, Emoji Decoder and Spot It, but not their Elimination). Any other game takes its first `maxPlayers`; the rest of the room watches, and the lobby tells the host so.
+- **Who hears what.** Up to 20 people, every change goes to everyone at once. Above that, sending every score to everyone on every tap would be tens of thousands of messages a question. So a move or an arrival reaches at once only the players whose own screen it changes (`screensChanged`, from the game's `movedOn`), and everyone gets the new scores together up to 2 seconds later (`flush`). The list of who's in the room goes out only when it has changed, and at most every 10 seconds during a game.
+- **On screen.** The lobby, the boards during a game and the television show the first few and count the rest. The results list everyone.
+- **Joining together.** A whole school can share one address, so `JOIN_LIMIT` allows 1,000 connections a minute from one.
 
 ### Notifications
 

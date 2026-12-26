@@ -8,7 +8,10 @@ import {
   joinRoom,
   DISCONNECTED_PLAYER_TTL_MS,
   leaveRoom,
+  MAX_PLAYERS,
+  MAX_ROOM_PEOPLE,
   nextDeadline,
+  raiseLimit,
   settle,
   toSnapshot,
   type RoomState,
@@ -18,6 +21,8 @@ import {
   chooseGame,
   configureGame,
   gameViewFor,
+  mostPlayers,
+  screensChanged,
   markRecorded,
   quitGame,
   rejoinGame,
@@ -455,5 +460,48 @@ describe("coming back to a running game", () => {
     const back = joinAs(gone, "Tolu", "g2", "fresh");
     expect(back.player.id).toBe("p2");
     expect(viewOf(back.state, "p1").standings.find((s) => s.playerId === "p2")?.left).toBe(false);
+  });
+});
+
+describe("big rooms", () => {
+  function hall(people: number) {
+    let state = raiseLimit(createRoomState("ABCDEF", T0), people);
+    const connected = new Set<string>();
+    for (let i = 1; i <= people; i++) {
+      const result = joinRoom(state, { nickname: `Guest ${i}` }, connected, T0, () => ({
+        id: `p${i}`,
+        sessionToken: `t${i}`,
+      }));
+      if (!result.ok) throw new Error(result.error);
+      state = result.state;
+      connected.add(`p${i}`);
+    }
+    return { state, connected };
+  }
+  const settings = { ...DEFAULT_QUIZ_SETTINGS, variant: "classic" as const, count: 5 as const };
+  const answer = { type: "answer", index: 0, choice: 1, clientElapsedMs: 500 };
+
+  it("lets everyone play a quiz, but only a few an Elimination", () => {
+    expect(mostPlayers({ id: "quiz", settings })).toBe(MAX_ROOM_PEOPLE);
+    expect(mostPlayers({ id: "quiz", settings: { ...settings, variant: "elimination" } })).toBe(
+      MAX_PLAYERS,
+    );
+    expect(mostPlayers({ id: "impostor", settings: {} })).toBe(12);
+    const { state, connected } = hall(60);
+    const configured = ok(configureGame(state, "p1", settings));
+    const started = ok(startGame(configured, "p1", connected, T0, 1, bank));
+    expect(started.session!.roster).toHaveLength(60);
+  });
+
+  it("knows whose own screen a move changes", () => {
+    const { state, connected } = hall(30);
+    const configured = ok(configureGame(state, "p1", settings));
+    const started = ok(startGame(configured, "p1", connected, T0, 1, bank));
+    expect(screensChanged(configured, started)).toBeNull();
+    const now = T0 + COUNTDOWN_MS + 1000;
+    expect(screensChanged(started, tickGame(started, now))).toEqual([]);
+    const answered = ok(applyGameAction(started, "p7", answer, now));
+    expect(screensChanged(started, answered)).toEqual(["p7"]);
+    expect(screensChanged(answered, ok(returnToLobby(answered, "p1")))).toBeNull();
   });
 });

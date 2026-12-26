@@ -1,12 +1,17 @@
 // Grants or revokes Pro membership for an account.
 //
-//   node scripts/set-pro.mjs <username> grant|revoke
+//   node scripts/set-pro.mjs <username> grant|revoke [people]
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-const [username = "", action = "grant"] = process.argv.slice(2);
-if (!/^[a-z][a-z0-9_]{2,19}$/.test(username) || !["grant", "revoke"].includes(action)) {
-  console.error("Usage: set-pro.mjs <username> grant|revoke");
+const [username = "", action = "grant", size = "50"] = process.argv.slice(2);
+const people = Number(size);
+if (
+  !/^[a-z][a-z0-9_]{2,19}$/.test(username) ||
+  !["grant", "revoke"].includes(action) ||
+  !(people > 0)
+) {
+  console.error("Usage: set-pro.mjs <username> grant|revoke [people]");
   process.exit(1);
 }
 const where =
@@ -49,7 +54,7 @@ const userId = found[0].id;
 const now = Date.now();
 if (action === "grant") {
   run(
-    `INSERT INTO pro_memberships (user_id, since, until, source, updated_at) VALUES ('${userId}', ${now}, NULL, 'free', ${now}) ON CONFLICT (user_id) DO UPDATE SET until = NULL, source = 'free', updated_at = ${now}`,
+    `INSERT INTO pro_memberships (user_id, since, until, source, updated_at, people) VALUES ('${userId}', ${now}, NULL, 'free', ${now}, ${people}) ON CONFLICT (user_id) DO UPDATE SET until = NULL, source = 'free', updated_at = ${now}, people = ${people}`,
   );
 } else {
   run(`DELETE FROM pro_memberships WHERE user_id = '${userId}'`);

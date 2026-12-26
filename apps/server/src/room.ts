@@ -21,6 +21,9 @@ import {
   markHandled,
   markRecorded,
   MAX_PLAYERS,
+  raiseLimit,
+  roomCapacity,
+  screensChanged,
   normalizeNickname,
   phaseOf,
   quitGame,
@@ -89,6 +92,7 @@ import {
 import { forgetRoomOf, liveRoomOf, removeLiveRoom, saveLiveRoom, saveRoomOf } from "./liveRooms";
 import { recordMatch } from "./matches";
 import { blockedWords, NAME_BLOCKED_MESSAGE, recordName, refusedName } from "./moderation";
+import { loadPro, peopleFor } from "./pro";
 import { retiredQuestions } from "./reports";
 import { loadSeen, recordSeen, viewerKey } from "./seen";
 import { siteSettings } from "./settings";
@@ -197,6 +201,14 @@ export class Room extends DurableObject<Env> {
   private readonly lastReaction = new Map<string, number>();
   /** When each player last sent chat messages, so nobody can flood the room. */
   private readonly recentChat = new Map<string, number[]>();
+  /** In a big room: the next time everyone is told what has changed. */
+  private flushing: ReturnType<typeof setTimeout> | undefined;
+  /** The same for news of the room itself, held back while a game is on. */
+  private newsWaiting: ReturnType<typeof setTimeout> | undefined;
+  /** The room message everyone last got, and when: in a big room it's only sent again if it's new. */
+  private told: { room: string; at: number } | undefined;
+  /** The state the players' game screens were last brought up to. */
+  private shown: RoomState | null = null;
   /** The chat as it was last written, so it's only written again when it changes. */
   private savedChat: RoomState["chat"];
 
@@ -209,9 +221,10 @@ export class Room extends DurableObject<Env> {
     gameSettings?: unknown,
     gameId: GameId = "quiz",
     isPublic = false,
+    people = MAX_PLAYERS,
   ): Promise<boolean> {
     if (await this.load()) return false;
-    const base = createRoomState(code, Date.now());
+    const base = raiseLimit(createRoomState(code, Date.now()), people);
     const state: RoomState = {
       ...base,
       game: defaultGameConfig(gameId),
@@ -242,14 +255,13 @@ export class Room extends DurableObject<Env> {
   } | null> {
     const state = await this.current(Date.now());
     if (!state) return null;
-    const settings = roomSettings(state);
     const connected = this.connectedIds();
     return {
       phase: phaseOf(state),
       players: state.players.length,
       online: connected.size,
       full:
-        state.players.length >= Math.min(settings.maxPlayers, MAX_PLAYERS) &&
+        state.players.length >= roomCapacity(state) &&
         state.players.every((p) => connected.has(p.id)),
       here:
         userId !== undefined &&
@@ -362,6 +374,7 @@ export class Room extends DurableObject<Env> {
             ? result
             : { ...result, message: "They’re not in the room right now." };
         });
+        await this.fitPlan();
         return;
       case "combineScores":
         await this.handleGame(ws, message.msgId, (state, playerId) => {
@@ -435,8 +448,11 @@ export class Room extends DurableObject<Env> {
         if ((await this.load())?.session?.gameId === "word-chain") {
           setWordChainDictionary(await loadEnglishWords());
         }
-        await this.handleGame(ws, message.msgId, (state, playerId, now) =>
-          applyGameAction(state, playerId, message.action, now),
+        await this.handleGame(
+          ws,
+          message.msgId,
+          (state, playerId, now) => applyGameAction(state, playerId, message.action, now),
+          true,
         );
         return;
       case "backToLobby":
@@ -605,7 +621,7 @@ export class Room extends DurableObject<Env> {
       return;
     }
 
-    await this.commit(settle(state, connected, now));
+    await this.commit(settle(state, connected, now), { gently: true });
   }
 
   private async handleJoin(ws: WebSocket, message: Extract<ClientMessage, { type: "join" }>) {
@@ -700,9 +716,11 @@ export class Room extends DurableObject<Env> {
     }
     ws.serializeAttachment({ playerId: result.player.id, account } satisfies SocketAttachment);
     this.lastHeard.set(result.player.id, Date.now());
-    await this.commit(result.state, { ws, player: result.player });
-    if (account)
+    await this.commit(result.state, { joined: { ws, player: result.player }, gently: true });
+    if (account) {
       await this.noteAccount(() => saveRoomOf(this.env, account.userId, result.state.code));
+      if (result.state.hostId === result.player.id) await this.fitPlan();
+    }
     if (!result.rejoined) {
       // The second person in is what makes it a shared room rather than a solo one.
       const shared = result.state.players.length === 2;
@@ -715,6 +733,25 @@ export class Room extends DurableObject<Env> {
         detail: result.state.code,
       });
     }
+  }
+
+  /** Opens the room up to as many people as the host's plan covers, if that's more than now. */
+  private async fitPlan() {
+    const before = await this.load();
+    const host = before?.players.find((p) => p.id === before.hostId);
+    if (!host?.account) return;
+    let people: number;
+    try {
+      people = peopleFor(await loadPro(this.env.DB, host.account.userId), Date.now());
+    } catch (error) {
+      console.error("Couldn’t look up the host’s plan", error);
+      return;
+    }
+    // Read again: the room may have moved on during the look-up.
+    const state = await this.current(Date.now());
+    if (!state || state.hostId !== host.id) return;
+    const raised = raiseLimit(state, people);
+    if (raised !== state) await this.commit(raised);
   }
 
   /** Finding a way back from another device is a nice-to-have: it must never break the room. */
@@ -923,7 +960,7 @@ export class Room extends DurableObject<Env> {
       await this.remove(next);
       return;
     }
-    await this.commit(next);
+    await this.commit(next, { gently: true });
   }
 
   private async handleDisconnect(ws: WebSocket) {
@@ -943,7 +980,9 @@ export class Room extends DurableObject<Env> {
     }
     if (!playerId || !state) return;
     ws.serializeAttachment(null);
-    await this.commit(markDisconnected(state, playerId, this.connectedIds(), now));
+    await this.commit(markDisconnected(state, playerId, this.connectedIds(), now), {
+      gently: true,
+    });
   }
 
   /**
@@ -1102,6 +1141,7 @@ export class Room extends DurableObject<Env> {
     ws: WebSocket,
     id: string | undefined,
     apply: (state: RoomState, playerId: string, now: number) => GameResult,
+    gently = false,
   ): Promise<boolean> {
     const playerId = attachmentOf(ws)?.playerId;
     const now = Date.now();
@@ -1116,7 +1156,7 @@ export class Room extends DurableObject<Env> {
       sendError(ws, result.error, result.message ?? GAME_ERROR_MESSAGES[result.error]);
       return false;
     }
-    await this.commit(markHandled(result.state, playerId, id));
+    await this.commit(markHandled(result.state, playerId, id), { gently });
     return true;
   }
 
@@ -1124,36 +1164,49 @@ export class Room extends DurableObject<Env> {
    * Saves the state, reschedules the alarm, then sends everyone the room snapshot and their
    * own view of the game. A newly joined player gets their welcome first. A game that has just
    * finished is saved to match history once everyone has their results.
+   *
+   * A room of hundreds would send hundreds of messages to each of them for every tap. So there, a
+   * change made `gently` (a move, someone coming or going) reaches at once only the players whose
+   * own screen it changes; the rest get the new scores together, a moment later (`flush`).
    */
-  private async commit(next: RoomState, joined?: { ws: WebSocket; player: Player }) {
+  private async commit(
+    next: RoomState,
+    {
+      joined,
+      gently = false,
+    }: { joined?: { ws: WebSocket; player: Player }; gently?: boolean } = {},
+  ) {
     const result = unrecordedResult(next);
     const state = result ? recordNightScores(markRecorded(next), result.summary) : next;
     await this.save(state);
     this.settleClaims(state, Date.now());
-    const snapshot = this.snapshot(state);
     if (joined) {
       send(joined.ws, {
         type: "welcome",
         playerId: joined.player.id,
         sessionToken: joined.player.sessionToken,
-        room: snapshot,
+        room: this.snapshot(state),
         serverTime: Date.now(),
       });
     }
 
-    const roomMessage = encode({ type: "room", room: withoutChat(snapshot) });
-    for (const ws of this.ctx.getWebSockets()) {
-      const playerId = attachmentOf(ws)?.playerId;
-      if (!playerId || ws.readyState !== OPEN) continue;
-      if (ws !== joined?.ws) ws.send(roomMessage);
-      if (state.session) send(ws, { type: "game", view: gameViewFor(state, playerId) });
+    const changed =
+      gently && state.players.length > MAX_PLAYERS ? screensChanged(this.shown, state) : null;
+    if (changed === null) {
+      await this.tellEveryone(state, joined?.ws);
+    } else {
+      const now = new Set(changed);
+      if (joined) now.add(joined.player.id);
+      if (state.session && now.size > 0) {
+        for (const ws of this.ctx.getWebSockets()) {
+          const playerId = attachmentOf(ws)?.playerId;
+          if (!playerId || !now.has(playerId) || ws.readyState !== OPEN) continue;
+          send(ws, { type: "game", view: gameViewFor(state, playerId) });
+        }
+      }
+      this.shown = state;
+      this.flushing ??= setTimeout(() => void this.flush(), flushAfter(state.players.length));
     }
-    const screens = this.screens();
-    if (screens.length > 0) {
-      const screen = encode(screenMessage(state, snapshot));
-      for (const ws of screens) ws.send(screen);
-    }
-    await this.list(state);
 
     if (result) {
       const { summary } = result;
@@ -1180,6 +1233,53 @@ export class Room extends DurableObject<Env> {
         console.error("Couldn’t record match", error);
       }
     }
+  }
+
+  private stopTimers() {
+    if (this.flushing !== undefined) clearTimeout(this.flushing);
+    if (this.newsWaiting !== undefined) clearTimeout(this.newsWaiting);
+    this.flushing = undefined;
+    this.newsWaiting = undefined;
+  }
+
+  /** In a big room: tells everyone what has changed since they last heard. */
+  private async flush() {
+    const state = await this.load();
+    if (state) await this.tellEveryone(state, undefined, true);
+  }
+
+  /**
+   * Sends every player the room and their own view of the game, and the televisions theirs.
+   * `onlyNews` leaves out the room if it's as they last heard: it lists everyone in it, so it's
+   * long. While a game is on, phones dropping in and out change it all the time and nobody is
+   * looking at it, so then it waits.
+   */
+  private async tellEveryone(state: RoomState, except?: WebSocket, onlyNews = false) {
+    this.stopTimers();
+    const now = Date.now();
+    const snapshot = this.snapshot(state);
+    const roomMessage = encode({ type: "room", room: withoutChat(snapshot) });
+    const news = !onlyNews || roomMessage !== this.told?.room;
+    const wait =
+      news && onlyNews && this.told && phaseOf(state) === "playing"
+        ? this.told.at + ROOM_NEWS_PLAYING_MS - now
+        : 0;
+    const sendRoom = news && wait <= 0;
+    for (const ws of this.ctx.getWebSockets()) {
+      const playerId = attachmentOf(ws)?.playerId;
+      if (!playerId || ws.readyState !== OPEN) continue;
+      if (sendRoom && ws !== except) ws.send(roomMessage);
+      if (state.session) send(ws, { type: "game", view: gameViewFor(state, playerId) });
+    }
+    if (sendRoom) this.told = { room: roomMessage, at: now };
+    else if (wait > 0) this.newsWaiting = setTimeout(() => void this.flush(), wait);
+    this.shown = state;
+    const screens = this.screens();
+    if (screens.length > 0) {
+      const screen = encode(screenMessage(state, snapshot));
+      for (const ws of screens) ws.send(screen);
+    }
+    await this.list(state);
   }
 
   /** `Close room` on the admin Rooms page: everyone is sent away and the room is deleted. */
@@ -1219,6 +1319,9 @@ export class Room extends DurableObject<Env> {
     }
     for (const { ws } of this.claims()) this.rejectMissingRoom(ws);
     this.cached = null;
+    this.stopTimers();
+    this.told = undefined;
+    this.shown = null;
     this.savedChat = undefined;
     this.listed = undefined;
     await this.ctx.storage.deleteAlarm();
@@ -1316,6 +1419,12 @@ export class Room extends DurableObject<Env> {
     ws.close(CloseCode.RoomNotFound, "Room not found");
   }
 }
+
+/** While a game is on in a big room, news of the room itself goes out at most this often. */
+const ROOM_NEWS_PLAYING_MS = 10_000;
+
+/** How long a big room gathers changes before telling everyone: half a second for 50 people. */
+const flushAfter = (people: number) => Math.min(people * 10, 2000);
 
 /** The room, with what's known only from its connections. */
 type FullSnapshot = RoomSnapshot & {

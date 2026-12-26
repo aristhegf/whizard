@@ -149,6 +149,7 @@ describe("parseServerMessage", () => {
         phase: "lobby",
         game: { id: "quiz", settings: { count: 10 } },
         settings: { maxPlayers: 20, lateJoin: false, isPublic: false },
+        limit: 20,
         sittingOut: [],
         playlist: [],
         nightScores: [],

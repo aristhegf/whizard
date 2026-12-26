@@ -7,6 +7,8 @@ import {
   photoPicture,
   LEVEL_NAMES,
   MAX_PLAYERS,
+  mostPlayers,
+  type GameId,
   mostLikelyToGame,
   wouldYouRatherGame,
   drawAndGuessGame,
@@ -55,6 +57,7 @@ import {
 } from "@/components/motion/action-swap-cascade";
 import { AnimatedBadge } from "@/components/motion/animated-badge";
 import { Tooltip } from "@/components/motion/tooltip";
+import { BIG_ROOM_GAMES } from "./bigRooms";
 import { useAccount } from "./account";
 import { PingFriendsDialog } from "./FriendsScreen";
 import { ProfileDialog } from "./ProfileDialog";
@@ -541,18 +544,22 @@ function useRoomToasts(state: RoomClientState, notices: GameNotices) {
     };
     // Everyone hears about a screen, so nobody watches a room unseen.
     if (room.screens > before.screens) say("A TV", "is showing this room", "info");
+    // In a big room someone is always coming or going, and the player count says enough.
+    const comingAndGoing = (nickname: string, what: string, status: "info" | "neutral") => {
+      if (players.size <= MAX_PLAYERS) say(nickname, what, status);
+    };
     for (const [id, nickname] of players) {
-      if (!before.players.has(id)) say(nickname, "joined", "info");
+      if (!before.players.has(id)) comingAndGoing(nickname, "joined", "info");
     }
     for (const [id, nickname] of before.players) {
-      if (!players.has(id)) say(nickname, "left the room", "neutral");
+      if (!players.has(id)) comingAndGoing(nickname, "left the room", "neutral");
     }
     // Quitting a game keeps you in the room: the others hear you've left the game, and when
     // you go back in.
     for (const id of sittingOut) {
       const nickname = players.get(id);
       if (id !== playerId && nickname && !before.sittingOut.has(id)) {
-        say(nickname, "left the game", "neutral");
+        comingAndGoing(nickname, "left the game", "neutral");
       }
     }
     // Only mid-game: a new game clears the list for everyone.
@@ -560,7 +567,7 @@ function useRoomToasts(state: RoomClientState, notices: GameNotices) {
     for (const id of stillPlaying ? before.sittingOut : []) {
       const nickname = players.get(id);
       if (id !== playerId && nickname && !sittingOut.has(id)) {
-        say(nickname, "is back in the game", "info");
+        comingAndGoing(nickname, "is back in the game", "info");
       }
     }
     // A game that stops part-way through was ended by the host: one that runs its course
@@ -769,7 +776,9 @@ function JoinScreen({
 
 // Lobby ----------------------------------------------------------------------------------------
 
-const CAPACITY_OPTIONS = [2, 4, 6, 8, 10, 12, 16, 20].filter((n) => n <= MAX_PLAYERS);
+const CAPACITY_OPTIONS = [2, 4, 6, 8, 10, 12, 16, 20, 50, 100, 150, 200];
+/** Faces drawn in the lobby of a big room; the rest are counted. */
+const LOBBY_FACES = 40;
 /** Wide enough for the three-column lobby; narrower screens use sheets for the side panels. */
 /**
  * The lobby is drawn for a phone of 390 by 780, or a screen of 1440 by 900, and scaled as a whole
@@ -1345,7 +1354,7 @@ function Lobby({
           label="Max Players"
           value={String(room.settings.maxPlayers)}
           disabled={!isHost}
-          options={CAPACITY_OPTIONS.map((n) => ({
+          options={CAPACITY_OPTIONS.filter((n) => n <= room.limit).map((n) => ({
             value: String(n),
             label: String(n),
             disabled: n < room.players.length,
@@ -1353,6 +1362,14 @@ function Lobby({
           onChange={(value) => client.configureRoom({ maxPlayers: Number(value) })}
         />
       </SettingRow>
+      {isHost && room.limit <= MAX_PLAYERS && (
+        <p className="setting-pro">
+          More than {MAX_PLAYERS} people?{" "}
+          <a href="/pricing" target="_blank" rel="noreferrer">
+            See Pro
+          </a>
+        </p>
+      )}
       <div className="setting-row toggle-row">
         <Icon name="clock" size={20} />
         <span className="setting-label">
@@ -1388,6 +1405,12 @@ function Lobby({
   );
 
   const slots = Math.min(room.settings.maxPlayers, Math.max(LOBBY_SLOTS, room.players.length));
+  // You and the host are always among the faces drawn.
+  const drawn =
+    room.players.length > LOBBY_FACES
+      ? room.players.filter((p, i) => i < LOBBY_FACES || p.id === playerId || p.id === room.hostId)
+      : room.players;
+  const most = mostPlayers({ id: room.game.id as GameId, settings: room.game.settings });
   const players = (
     <section className="lobby-players" aria-label="Players in the room">
       <div className="lobby-count">
@@ -1396,7 +1419,7 @@ function Lobby({
         </span>
       </div>
       <ul className="player-list" aria-label="Players">
-        {room.players.map((player) => {
+        {drawn.map((player) => {
           const mine = player.id === playerId;
           const face = <Avatar id={player.avatar} name={player.nickname} size={wide ? 84 : 60} />;
           return (
@@ -1434,6 +1457,12 @@ function Lobby({
             </li>
           );
         })}
+        {drawn.length < room.players.length && (
+          <li className="player rest">
+            <span className="rest-count">+{room.players.length - drawn.length}</span>
+            <span className="player-name">more</span>
+          </li>
+        )}
         {Array.from({ length: slots - room.players.length }, (_, i) => (
           <li key={`waiting-${i}`} className="player waiting" aria-hidden="true">
             <span className="slot-ring">
@@ -1448,6 +1477,12 @@ function Lobby({
 
   const dock = (
     <div className="lobby-dock">
+      {isHost && connected.length > most && room.phase !== "playing" && (
+        <p className="muted center need-more" role="status">
+          {elimination ? "Elimination" : game?.name} takes {most} people. The first {most} play and
+          the rest watch. {BIG_ROOM_GAMES}
+        </p>
+      )}
       {sittingOut && room.phase === "playing" ? (
         <div className="sitting-out">
           <p className="muted center" role="status">

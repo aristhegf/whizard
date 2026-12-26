@@ -344,7 +344,7 @@ describe("results", () => {
     const [, ada, bola] = csv.split("\r\n");
     // A name can't become a formula in the organiser's spreadsheet.
     expect(ada).toMatch(/^"'=HYPERLINK\(""x""\)",4,5,80,/);
-    expect(ada).toContain(",2,1.5,Right");
+    expect(ada).toMatch(/,2,1\.5,,?Right/);
     expect(ada!.match(/Right/g)).toHaveLength(4);
     expect(bola).toMatch(/^Bola,,5,,.*Still answering/);
 

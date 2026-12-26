@@ -243,6 +243,23 @@
   width: calc(var(--face) + 28px);
 }
 
+.rest-count {
+  display: grid;
+  place-items: center;
+  width: var(--face);
+  height: var(--face);
+  border-radius: 50%;
+  background: rgb(160 120 255 / 18%);
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.setting-pro {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--t-small);
+}
+
 .host-choices {
   display: grid;
   gap: 8px;
