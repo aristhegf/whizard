@@ -1,0 +1,250 @@
+/* The leaderboard page, in the room screen's look: the leaning title, then the top three on solid
+   blocks that stand on a purple tray, which holds everyone else and runs to the foot of the
+   screen. Solid colour and thick bottom edges, not outlines. */
+
+.leaderboard-page {
+  --tray: #5a2be0;
+  --tray-tile: #4319b8;
+  --tray-shade: #2a0a63;
+  --gold-shade: #8a3a0c;
+
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding-bottom: 0;
+}
+
+/* A phone's bottom bar takes its height off the screen (see base.css). */
+html[data-rail="phone"] .leaderboard-page {
+  min-height: calc(100dvh - 64px - env(safe-area-inset-bottom));
+}
+
+.leaderboard {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.leaderboard-head {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding-top: 24px;
+  text-align: center;
+}
+
+.leaderboard-title {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(2.6rem, 7vw, 4.4rem);
+  line-height: 1;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+  text-shadow: 0 4px 0 var(--tray-shade);
+  transform: rotate(-3deg) skewX(-7deg);
+}
+
+.leaderboard-title .gold {
+  color: var(--gold);
+  text-shadow: 0 4px 0 var(--gold-shade);
+}
+
+.leaderboard-sub {
+  margin: 0;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.leaderboard-note {
+  width: min(100%, 440px);
+  margin: 48px auto;
+  text-align: center;
+}
+
+.leaderboard-empty {
+  display: grid;
+  justify-items: center;
+  gap: 22px;
+  font-size: 1.1rem;
+}
+
+/* The top three */
+
+.lb-podium {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 10px;
+  width: min(100%, 620px);
+  margin: auto auto 0;
+  padding: 28px 0 0;
+  list-style: none;
+}
+
+.lb-place {
+  display: grid;
+  grid-row: 1;
+  justify-items: center;
+  min-width: 0;
+  text-align: center;
+}
+
+.lb-place-1 {
+  --block: var(--gold);
+  --block-edge: var(--gold-deep);
+  --height: 148px;
+  grid-column: 2;
+}
+
+.lb-place-2 {
+  --block: #c9baff;
+  --block-edge: #a48cff;
+  --height: 112px;
+  grid-column: 1;
+}
+
+.lb-place-3 {
+  --block: #a990ff;
+  --block-edge: #8466f0;
+  --height: 86px;
+  grid-column: 3;
+}
+
+.lb-crown {
+  margin-bottom: -8px;
+  color: var(--gold);
+  transform: rotate(-5deg);
+}
+
+.lb-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  font-weight: 700;
+}
+
+.lb-name-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lb-you {
+  flex: none;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #2a1600;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.lb-place .lb-name {
+  margin: 10px 0 8px;
+  font-size: 1.05rem;
+}
+
+.lb-block {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  width: 100%;
+  height: var(--height);
+  border-radius: 18px 18px 0 0;
+  background: var(--block);
+  box-shadow: inset 0 -8px 0 var(--block-edge);
+  color: #1d0a4a;
+}
+
+.lb-block-rank {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 2.4rem;
+  line-height: 1;
+}
+
+.lb-place-1 .lb-block-rank {
+  font-size: 3.6rem;
+}
+
+.lb-block-wins {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Everyone else, on the tray, which goes past the page's margins to the edges of a phone. */
+
+.lb-tray {
+  flex: 1 0 auto;
+  margin-inline: calc(-1 * var(--gutter));
+  padding: 22px var(--gutter) calc(28px + env(safe-area-inset-bottom));
+  border-radius: 34px 34px 0 0;
+  background: var(--tray);
+}
+
+.lb-tray-note {
+  margin: 0;
+  font-weight: 600;
+  text-align: center;
+}
+
+.lb-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lb-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+  padding: 0 14px;
+  border-radius: 16px;
+  font-size: 1.05rem;
+  break-inside: avoid;
+}
+
+.lb-row .lb-name {
+  flex: 1;
+}
+
+.lb-rank {
+  flex: none;
+  width: 1.9rem;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.35rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.lb-wins {
+  flex: none;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.lb-row.is-me {
+  background: var(--tray-tile);
+}
+
+@media (min-width: 900px) {
+  .lb-podium {
+    gap: 14px;
+  }
+
+  .lb-tray {
+    padding: 32px 40px 40px;
+  }
+
+  .lb-rows {
+    columns: 2;
+    column-gap: 48px;
+  }
+}

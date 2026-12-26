@@ -108,6 +108,7 @@ export function MenuButton() {
 export type PanelSection =
   | "games"
   | "stats"
+  | "leaderboard"
   | "pricing"
   | "about"
   | "privacy"
@@ -218,7 +219,7 @@ export function SidePanel({
       <hr />
       {link("/daily", "bolt", "Daily Challenge", active === "daily")}
       {link("/rooms", "users", "Open Rooms", active === "rooms")}
-      {link("/stats#top-players-title", "trophy", "Leaderboard")}
+      {link("/leaderboard", "trophy", "Leaderboard", active === "leaderboard")}
       {link("/pricing", "wallet", "Pricing", active === "pricing")}
       {user && (
         <>
@@ -239,7 +240,7 @@ export function SidePanel({
       <hr />
       {link("/daily", "bolt", "Daily Challenge", active === "daily")}
       {link("/rooms", "users", "Open Rooms", active === "rooms")}
-      {link("/stats#top-players-title", "trophy", "Leaderboard")}
+      {link("/leaderboard", "trophy", "Leaderboard", active === "leaderboard")}
       {link("/stats", "chart", "Stats", active === "stats")}
       {link("/pricing", "wallet", "Pricing", active === "pricing")}
       <hr />

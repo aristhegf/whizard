@@ -33,3 +33,8 @@ export function countryShares(countries: StatsEntry[], total: number, top = 4): 
   }
   return rows.map((r, i) => ({ code: r.code, percent: percents[i]! }));
 }
+
+/** "1 win", "12 wins". */
+export function winsLabel(wins: number): string {
+  return `${wins.toLocaleString("en-US")} ${wins === 1 ? "win" : "wins"}`;
+}

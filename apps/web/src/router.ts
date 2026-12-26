@@ -22,6 +22,7 @@ export type Route =
   | { name: "group"; id: string }
   | { name: "privacy" }
   | { name: "stats" }
+  | { name: "leaderboard" }
   | { name: "pricing" }
   | { name: "about" }
   | { name: "dashboard" }
@@ -68,6 +69,7 @@ export function useRoute(): Route {
   if (group) return { name: "group", id: decodeURIComponent(group[1] ?? "") };
   if (/^\/privacy\/?$/.test(path)) return { name: "privacy" };
   if (/^\/stats\/?$/.test(path)) return { name: "stats" };
+  if (/^\/leaderboard\/?$/.test(path)) return { name: "leaderboard" };
   if (/^\/pricing\/?$/.test(path)) return { name: "pricing" };
   if (/^\/about\/?$/.test(path)) return { name: "about" };
   if (/^\/dashboard\/?$/.test(path)) return { name: "dashboard" };

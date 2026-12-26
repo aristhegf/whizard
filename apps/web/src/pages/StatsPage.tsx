@@ -16,14 +16,14 @@ import { CreateRoomButton, TopLayout } from "../ui/Chrome";
 import { useLoaded } from "../ui/common";
 import { Loading } from "../ui/Loading";
 import { Icon, type IconName } from "../ui/Icon";
-import { countryShares } from "./communityStats";
+import { countryShares, winsLabel } from "./communityStats";
 import { WORLD_PINS } from "./worldPins";
 
 const n = (value: number) => value.toLocaleString("en-US");
 
 /** How many rows a list shows before "View all". */
 const SHORT_LIST = 5;
-/** Top Players: the podium, then this many more beside it before "View full leaderboard". */
+/** Top Players: the podium, then down to this place beside it. The rest are on /leaderboard. */
 const PODIUM = 3;
 const LEADERBOARD_SHORT = 8;
 
@@ -466,9 +466,8 @@ function CurrentlyPopular({ entries }: { entries: TrendingEntry[] | undefined })
 }
 
 function TopPlayers({ leaders }: { leaders: LeaderboardEntry[] | undefined }) {
-  const [full, setFull] = useState(false);
   const podium = leaders?.slice(0, PODIUM) ?? [];
-  const rest = leaders?.slice(PODIUM, full ? undefined : LEADERBOARD_SHORT) ?? [];
+  const rest = leaders?.slice(PODIUM, LEADERBOARD_SHORT) ?? [];
   // The podium reads 2, 1, 3 from left to right.
   const podiumOrder = [podium[1], podium[0], podium[2]]
     .map((leader, i) => leader && { leader, place: [2, 1, 3][i]! })
@@ -484,13 +483,9 @@ function TopPlayers({ leaders }: { leaders: LeaderboardEntry[] | undefined }) {
           </h2>
           <p className="muted small">Most wins in games with friends</p>
         </div>
-        {leaders && leaders.length > LEADERBOARD_SHORT && (
-          <button className="view-all" aria-expanded={full} onClick={() => setFull(!full)}>
-            <ActionSwapCascadeText value={full ? "less" : "all"}>
-              {full ? "Show less" : "View full leaderboard"}
-            </ActionSwapCascadeText>
-          </button>
-        )}
+        <a className="view-all" {...linkTo("/leaderboard")}>
+          View full leaderboard
+        </a>
       </header>
 
       {leaders === undefined ? (
@@ -531,10 +526,6 @@ function TopPlayers({ leaders }: { leaders: LeaderboardEntry[] | undefined }) {
       )}
     </section>
   );
-}
-
-function winsLabel(wins: number): string {
-  return `${n(wins)} ${wins === 1 ? "win" : "wins"}`;
 }
 
 function PanelLoading() {

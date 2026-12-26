@@ -67,10 +67,10 @@ export function PrivacyScreen() {
             </li>
             <li>
               Your name, avatar and number of wins are shown on the{" "}
-              <a className="btn-link" {...linkTo("/stats")}>
-                stats page
+              <a className="btn-link" {...linkTo("/leaderboard")}>
+                public leaderboard
               </a>{" "}
-              leaderboard when you win games with friends.
+              when you win games with friends.
             </li>
           </ul>
           <p>
