@@ -89,7 +89,7 @@ export function Topics() {
 
   return (
     <div className="admin-grid">
-      <section className="admin-panel span-4" aria-labelledby="topic-form-title">
+      <section className="admin-panel on-tray span-4" aria-labelledby="topic-form-title">
         <PanelHead
           id="topic-form-title"
           title={editing ? "Edit topic" : "Add a topic"}

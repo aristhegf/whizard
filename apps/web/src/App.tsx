@@ -103,13 +103,9 @@ export function App() {
   }, [page]);
   return (
     <>
-      {/* The admin pages are for work: a plain background, nothing moving behind them. */}
-      {route.name !== "admin" && (
-        <>
-          <Backdrop />
-          <RingFieldBackdrop />
-        </>
-      )}
+      <Backdrop />
+      {/* Nothing moves behind the admin pages' tables. */}
+      {route.name !== "admin" && <RingFieldBackdrop />}
       {!inRoom && route.name !== "takeTest" && <Announcement />}
       <GoogleResult />
       <main>

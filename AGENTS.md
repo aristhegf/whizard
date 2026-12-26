@@ -63,7 +63,7 @@ pnpm build           # production build (vite + Cloudflare plugin)
 
 **Page look (2026-12-26):** every page outside a room shares the room screen's look (`apps/web/src/styles/site.css`, scoped to `.site-page`): one solid purple `.tray` for the page's main thing with the one gold button, flat night tiles for everything else, and no outlined boxes. Question banks show as `BankRow` (`apps/web/src/ui/Study.tsx`) everywhere.
 
-**Admin look (`/admin`, 2026-12-26):** a plain workspace, not a game page (`apps/web/src/styles/admin.css`, all under `.admin`): one flat near-black background with nothing moving behind it, flat panels with no outlines or glows, sentence-case headings without icons, headline numbers on one strip (`KpiTiles`), status as plain words with a dot, and one gold button for what a panel is for. The menu is grouped, and folds behind a Menu button below 1100px.
+**Admin look (`/admin`, 2026-12-26):** the site's own look, laid out for work (`apps/web/src/styles/admin.css`, all under `.admin`): the night backdrop without the moving rings, Bricolage headings in sentence case, the purple tray for the headline numbers (`KpiTiles`) or a page's main form (`.on-tray`), night tiles for the rest, long lists as rows of tiles whose columns line up, pill buttons with one gold, and no outlines or glows. The menu is always spelled out, grouped, and folds behind a Menu button below 1100px. Use the site's colour tokens, never new greys.
 
 **Tests by link (`/tests`, `/t/:id`) and `/organisations`:** see "Tests by link" and "Pro and sizes" in `docs/ARCHITECTURE.md`. The exam screen (`ExamView`) is shared with a bank's timed exam.
 

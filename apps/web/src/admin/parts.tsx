@@ -53,7 +53,7 @@ function ChangeText({ change }: { change: Change }) {
   );
 }
 
-/** The page's headline numbers, side by side on one strip. */
+/** The page's headline numbers, side by side on the purple tray. */
 export function KpiTiles({ tiles }: { tiles: KpiTile[] }) {
   return (
     <dl className="admin-kpis">

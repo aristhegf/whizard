@@ -1,26 +1,24 @@
 /* Admin pages ---------------------------------------------------------------------------------
-   A plain place to work, not a game: one flat dark background, flat panels, one gold button for
-   what a page is for, and no outlines, glows or moving backdrop. Rows line up in columns. The
-   shared buttons and fields are made smaller and flatter here, under `.admin`. */
+   The site's own look (site.css), laid out for work: the night backdrop, Bricolage headings, the
+   solid purple tray for a page's main thing, night tiles for the rest, and pill buttons with one
+   gold. Long lists are rows of tiles whose columns line up. Everything is under `.admin`. */
 
 .admin {
-  --a-bg: #121118;
-  --a-panel: #1b1a23;
-  --a-tile: #282733;
-  --a-lift: #343341;
-  --a-pick: #474556;
-  --a-line: #2b2a36;
-  --a-text: #f3f2f7;
-  --a-muted: #a9a7b8;
-  --a-bar: #9385e0;
-  --a-good: #58d6a0;
-  --a-bad: #ff8d9b;
+  --a-panel: var(--night);
+  --a-tile: var(--night-tile);
+  --a-lift: var(--night-lift);
+  --a-pick: var(--accent);
+  --a-line: rgb(140 128 255 / 16%);
+  --a-text: #fff;
+  --a-muted: var(--muted);
+  --a-bar: var(--accent);
+  --a-good: #4fe0a4;
+  --a-bad: #ff8494;
   --a-gap: 16px;
 
   display: grid;
-  grid-template-columns: 208px minmax(0, 1fr);
+  grid-template-columns: 216px minmax(0, 1fr);
   min-height: 100dvh;
-  background: var(--a-bg);
   color: var(--a-text);
   font-size: 0.9rem;
 }
@@ -31,13 +29,13 @@
   color: var(--muted);
 }
 
-/* Shared controls, for work: smaller, flat, square-shouldered. */
+/* The site's pill buttons and solid fields, a size down. */
 .admin .btn {
   min-height: 40px;
   padding: 0 16px;
   gap: 8px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 999px;
   background: var(--a-tile);
   box-shadow: none;
   color: var(--a-text);
@@ -54,7 +52,8 @@
 
 .admin .btn-primary {
   background: var(--gold);
-  color: #221a00;
+  color: #1b1340;
+  font-weight: 700;
 }
 
 .admin .btn-danger {
@@ -62,7 +61,7 @@
 }
 
 .admin .btn:active:not(:disabled) {
-  transform: none;
+  transform: scale(0.97);
 }
 
 @media (hover: hover) {
@@ -71,7 +70,7 @@
   }
 
   .admin .btn-primary:hover:not(:disabled) {
-    background: #ffe06e;
+    background: #ffe066;
   }
 }
 
@@ -99,9 +98,9 @@
 .admin textarea {
   width: 100%;
   min-height: 40px;
-  padding: 8px 12px;
+  padding: 8px 14px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 12px;
   background-color: var(--a-tile);
   color: var(--a-text);
   font: inherit;
@@ -135,7 +134,7 @@
 }
 
 .admin .check input {
-  border-color: var(--a-pick);
+  border-color: var(--a-lift);
   background-color: var(--a-tile);
 }
 
@@ -145,11 +144,11 @@
 }
 
 .admin .check input::after {
-  border-color: #221a00;
+  border-color: #1b1340;
 }
 
 .admin :is(input, textarea)::placeholder {
-  color: #8d8ba0;
+  color: #9c97cf;
 }
 
 .admin :is(input, textarea):disabled {
@@ -179,7 +178,8 @@
   gap: 12px;
   height: 100dvh;
   padding: 14px 10px 10px;
-  background: var(--a-panel);
+  border-right: 1px solid var(--line);
+  background: var(--bg-deep);
   overflow-y: auto;
   scrollbar-width: none;
 }
@@ -190,14 +190,15 @@
   gap: 8px;
   padding: 0 8px;
   color: inherit;
-  font-weight: 700;
+  font-family: var(--display);
+  font-size: 1.15rem;
+  font-weight: 800;
   text-decoration: none;
 }
 
 .admin-brand .logo-mark {
-  width: 28px;
-  height: 28px;
-  filter: none;
+  width: 34px;
+  height: 34px;
 }
 
 .admin .admin-menu-button {
@@ -233,9 +234,10 @@
   gap: 10px;
   min-height: 31px;
   padding: 0 8px;
-  border-radius: 6px;
-  color: #d3d1de;
-  font-weight: 500;
+  border-radius: 10px;
+  color: var(--a-muted);
+  font-size: 0.87rem;
+  font-weight: 600;
   text-decoration: none;
 }
 
@@ -245,16 +247,17 @@
 }
 
 .admin-nav-link:hover {
+  background: rgb(255 255 255 / 7%);
   color: #fff;
 }
 
 .admin-nav-link[aria-current="page"] {
-  background: var(--a-tile);
+  background: rgb(139 61 255 / 24%);
   color: #fff;
 }
 
 .admin-nav-link[aria-current="page"] svg {
-  color: var(--gold);
+  color: var(--accent-soft);
 }
 
 .admin-nav-count {
@@ -306,10 +309,10 @@
 
 .admin-head h1 {
   margin: 0;
-  font-family: var(--body);
-  font-size: 1.4rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-family: var(--display);
+  font-size: clamp(1.8rem, 3vw, 2.3rem);
+  font-weight: 800;
+  line-height: 1.1;
 }
 
 /* Twelve columns with one gap, so every panel edge lines up. */
@@ -345,8 +348,97 @@
   align-content: start;
   gap: 14px;
   min-width: 0;
-  padding: 18px 20px;
-  border-radius: 10px;
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--a-panel);
+}
+
+/* The purple tray: the headline numbers, or the page's main form with its fields white. */
+.admin-kpis,
+.admin-panel.on-tray {
+  --a-panel: var(--tray);
+  --a-tile: var(--tray-tile);
+  --a-lift: #37129c;
+  --a-muted: #e4daff;
+  --a-good: #8ff5c8;
+  --a-bad: #ffc2ca;
+
+  background: var(--tray);
+  box-shadow: 0 7px 0 var(--tray-shade);
+}
+
+.admin .on-tray :is(input:not([type="checkbox"], [type="color"], .sr-only), select, textarea) {
+  background-color: #fff;
+  color: #1b1340;
+}
+
+.admin .on-tray select {
+  background-image:
+    linear-gradient(45deg, transparent 50%, #1b1340 50%),
+    linear-gradient(135deg, #1b1340 50%, transparent 50%);
+}
+
+.admin .on-tray select option {
+  background: #fff;
+}
+
+.admin .on-tray :is(input, textarea)::placeholder {
+  color: #6f6896;
+}
+
+/* A long list sits on the page itself, each row its own tile, as on the profile. */
+.admin-panel:has(
+  :is(
+    .user-list,
+    .room-list,
+    .topic-list,
+    .payment-list,
+    .eyes-admin-list,
+    .content-list,
+    .report-list,
+    .name-list,
+    .game-admin-list,
+    .topic-admin-grid
+  )
+) {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.admin
+  :is(
+    .user-list,
+    .room-list,
+    .topic-list,
+    .payment-list,
+    .eyes-admin-list,
+    .content-list,
+    .report-list,
+    .name-list,
+    .game-admin-list,
+    .topic-admin-grid
+  ) {
+  display: grid;
+  gap: 4px;
+}
+
+.admin
+  :is(
+    .user-list,
+    .room-list,
+    .topic-list,
+    .payment-list,
+    .eyes-admin-list,
+    .content-list,
+    .report-list,
+    .name-list,
+    .game-admin-list,
+    .topic-admin-grid
+  )
+  > li {
+  padding: 11px 16px;
+  border-radius: 16px;
   background: var(--a-panel);
 }
 
@@ -370,14 +462,14 @@
 
 .admin-panel :is(h2, h3) {
   margin: 0;
-  font-family: var(--body);
-  font-size: 1rem;
-  font-weight: 650;
-  line-height: 1.35;
+  font-family: var(--display);
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1.25;
 }
 
 .admin-panel h3 {
-  font-size: 0.9rem;
+  font-size: 1rem;
 }
 
 .admin-panel-head p,
@@ -393,22 +485,22 @@
   font-size: 0.85rem;
 }
 
-/* The headline numbers: one strip, a hairline between each. */
+/* The headline numbers, each on its own tile of the tray, as on the profile. */
 .admin-kpis {
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 1px;
-  margin: 0;
-  border-radius: 10px;
-  background: var(--a-line);
-  overflow: hidden;
+  gap: 4px;
+  margin: 0 0 7px;
+  padding: 16px;
+  border-radius: 28px;
 }
 
 .admin-kpi {
   min-width: 0;
-  padding: 14px 20px;
-  background: var(--a-panel);
+  padding: 13px 16px;
+  border-radius: 14px;
+  background: var(--a-tile);
 }
 
 .admin-kpi dt,
@@ -419,10 +511,10 @@
 
 .admin-kpi dd {
   margin: 2px 0 0;
-  font-size: 1.6rem;
-  font-weight: 650;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
+  font-family: var(--display);
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }
 
@@ -445,17 +537,17 @@
 .admin-switch {
   display: inline-flex;
   flex: none;
-  padding: 3px;
-  border-radius: 8px;
+  padding: 4px;
+  border-radius: 999px;
   background: var(--a-tile);
 }
 
 .admin-switch button,
 .admin-tabs button {
-  min-height: 30px;
-  padding: 0 12px;
+  min-height: 32px;
+  padding: 0 14px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 999px;
   background: none;
   color: var(--a-muted);
   font: inherit;
@@ -488,7 +580,7 @@
 }
 
 .admin-tabs button[aria-pressed="true"] {
-  background: var(--a-tile);
+  background: var(--a-pick);
   color: #fff;
 }
 
@@ -567,8 +659,8 @@
   position: absolute;
   display: grid;
   padding: 6px 10px;
-  border-radius: 6px;
-  background: var(--a-pick);
+  border-radius: 12px;
+  background: var(--a-lift);
   font-size: 0.8rem;
   white-space: nowrap;
   transform: translate(-50%, calc(-100% - 12px));
@@ -576,13 +668,13 @@
 }
 
 .chart-tip span {
-  color: #d3d1de;
+  color: var(--a-muted);
 }
 
 .admin-bar {
   display: block;
-  height: 6px;
-  border-radius: 3px;
+  height: 8px;
+  border-radius: 4px;
   background: var(--a-tile);
   overflow: hidden;
 }
@@ -605,18 +697,9 @@
 
 /* A hairline between rows, none at either end. */
 .activity-list > li + li,
-.report-list > li + li,
-.user-list > li + li,
-.room-list > li + li,
 .question-lines > li + li,
-.content-list > li + li,
-.name-list > li + li,
 .switch-list > li + li,
-.log-list > li + li,
-.game-admin-list > li + li,
-.payment-list > li + li,
-.topic-list > li + li,
-.eyes-admin-list > li + li {
+.log-list > li + li {
   border-top: 1px solid var(--a-line);
 }
 
@@ -710,8 +793,9 @@
 }
 
 .stat-box-value {
-  font-size: 1.3rem;
-  font-weight: 650;
+  font-family: var(--display);
+  font-size: 1.4rem;
+  font-weight: 800;
   line-height: 1.25;
   font-variant-numeric: tabular-nums;
 }
@@ -765,7 +849,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #6d6b7f;
+  background: #7d78b8;
 }
 
 .status-pill.status-kept::before {
@@ -789,8 +873,8 @@
 }
 
 .reason-chip {
-  padding: 1px 8px;
-  border-radius: 5px;
+  padding: 3px 11px;
+  border-radius: 999px;
   background: var(--a-tile);
   color: var(--a-text);
   font-size: 0.82rem;
@@ -896,6 +980,7 @@
 }
 
 .user-head {
+  padding: 0 16px;
   color: var(--a-muted);
   font-size: 0.8rem;
 }
@@ -978,7 +1063,7 @@
 }
 
 .room-nicknames .host {
-  box-shadow: inset 2px 0 0 var(--gold);
+  color: var(--gold);
 }
 
 /* Questions ---------------------------------------------------------------------------------- */
@@ -1043,9 +1128,9 @@
 
 .coverage-cell {
   display: block;
-  padding: 5px 0;
-  border-radius: 5px;
-  background: linear-gradient(90deg, #4a4377 var(--fill), var(--a-tile) var(--fill));
+  padding: 6px 0;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #5a34b8 var(--fill), var(--a-tile) var(--fill));
   color: #fff;
   text-decoration: none;
 }
@@ -1082,6 +1167,7 @@
 
 .content-row {
   grid-template-columns: 24px minmax(0, 1fr) 90px 150px;
+  padding: 0;
 }
 
 :is(.question-line, .content-row):hover strong {
@@ -1278,7 +1364,7 @@
   padding: 0;
   border: 0;
   border-radius: 11px;
-  background: var(--a-pick);
+  background: var(--a-lift);
   cursor: pointer;
   transition: background 0.15s ease;
 }
@@ -1302,7 +1388,7 @@
 }
 
 .toggle.on {
-  background: #1f9d68;
+  background: #12a86f;
 }
 
 .toggle.on span {
@@ -1386,12 +1472,14 @@
 
 /* Inside a panel the numbers need no strip of their own. */
 .staff-activity .admin-kpis {
+  --a-tile: var(--night-tile);
+  --a-muted: var(--muted);
+
+  margin: 0;
+  padding: 0;
   border-radius: 0;
   background: none;
-}
-
-.staff-activity .admin-kpi {
-  padding: 0;
+  box-shadow: none;
 }
 
 .staff-photos {
@@ -1458,7 +1546,7 @@
 .topic-admin-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px 36px;
+  gap: 4px;
 }
 
 .topic-admin,
@@ -1518,7 +1606,7 @@
   max-height: calc(100dvh - 36px);
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: var(--a-pick) transparent;
+  scrollbar-color: var(--tray-tile) transparent;
 }
 
 /* The button that adds the photo is always in reach, under a tall one too. */
@@ -1548,7 +1636,7 @@
 .eyes-admin-row > img {
   width: 112px;
   height: 34px;
-  border-radius: 5px;
+  border-radius: 8px;
   object-fit: cover;
   background: var(--a-tile);
 }
@@ -1593,16 +1681,16 @@
 .eyes-person-name::after {
   content: "";
   position: absolute;
-  inset: 0 -10px;
-  border-radius: 8px;
+  inset: 0;
+  border-radius: 16px;
 }
 
 .eyes-admin-row:hover .eyes-person-name::after {
   background: rgb(255 255 255 / 4%);
 }
 
-.eyes-admin-row.chosen .eyes-person-name::after {
-  background: rgb(255 212 63 / 10%);
+.admin .eyes-admin-list > .eyes-admin-row.chosen {
+  background: #3d2391;
 }
 
 .eyes-photo-count {
@@ -1668,7 +1756,7 @@
   align-items: center;
   gap: 14px;
   padding: 14px 16px;
-  border-radius: 8px;
+  border-radius: 14px;
   background: var(--a-tile);
   cursor: pointer;
 }
@@ -1807,6 +1895,8 @@
 
   .admin-side {
     z-index: 5;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
     gap: 0;
     height: auto;
     max-height: 100dvh;
@@ -2024,8 +2114,13 @@
     line-height: 1.15;
   }
 
+  .admin-kpis {
+    padding: 12px;
+    border-radius: 24px;
+  }
+
   .admin-kpi {
-    padding: 12px 16px;
+    padding: 11px 13px;
   }
 
   .admin-kpi:last-child:nth-child(odd),
