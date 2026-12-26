@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 import { loadAccount } from "./account";
 import { App } from "./App";
 import { usePrefersStill } from "./display";
-import { leaveOldAddress } from "./moving";
+import { leaveLater, leaveOldAddress } from "./moving";
 import { ConfirmProvider } from "./ui/ConfirmDialog";
 import { ToastProvider } from "./ui/toast";
 import "./styles.css";
@@ -17,6 +17,7 @@ function Motion({ children }: { children: ReactNode }) {
 }
 
 if (!(await leaveOldAddress())) {
+  leaveLater();
   void loadAccount();
   createRoot(document.getElementById("root")!).render(
     <StrictMode>

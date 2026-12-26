@@ -7,6 +7,10 @@ import { OLD_PUSH_KEY } from "./storage";
 
 const REACH_TIMEOUT_MS = 4000;
 const STAY_KEY = "whizard:stay";
+/** After failing to reach the new address, how long a tab goes before asking again. */
+const STAY_MS = 5 * 60_000;
+/** Pages that lose nothing by being swapped for the same one at the new address. */
+const BROWSING = new Set(["/", "/games", "/leaderboard", "/stats", "/dashboard", "/about"]);
 
 export type Address = "site" | "www" | "old" | "other";
 
@@ -47,7 +51,7 @@ function isInstalledApp(): boolean {
 /** Some school and office networks block newer addresses; people there stay where they are. */
 async function newAddressWorks(): Promise<boolean> {
   try {
-    if (sessionStorage.getItem(STAY_KEY)) return false;
+    if (Date.now() - Number(sessionStorage.getItem(STAY_KEY)) < STAY_MS) return false;
   } catch {
     // Storage blocked: ask each time.
   }
@@ -59,8 +63,8 @@ async function newAddressWorks(): Promise<boolean> {
     return ((await response.json()) as { ok?: unknown }).ok === true;
   } catch {
     try {
-      // Not again in this tab, so a network that never answers doesn't slow every page.
-      sessionStorage.setItem(STAY_KEY, "1");
+      // Not again for a while, so a network that never answers doesn't slow every page.
+      sessionStorage.setItem(STAY_KEY, String(Date.now()));
     } catch {
       // As above.
     }
@@ -127,4 +131,18 @@ export async function leaveOldAddress(): Promise<boolean> {
   });
   await moveOver(here);
   return true;
+}
+
+/**
+ * For a tab that stayed on the old address: tries again when the player comes back to it, since
+ * phones keep tabs open for weeks without loading them anew. Never in the middle of anything.
+ */
+export function leaveLater(): void {
+  if (addressOf(location.origin) !== "old") return;
+  let leaving = false;
+  document.addEventListener("visibilitychange", () => {
+    if (leaving || document.hidden || !BROWSING.has(location.pathname)) return;
+    leaving = true;
+    void leaveOldAddress().then((left) => (leaving = left));
+  });
 }
