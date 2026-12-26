@@ -30,6 +30,7 @@ export type Section =
   | "pricing"
   | "about"
   | "stats"
+  | "leaderboard"
   | "dashboard"
   | "daily"
   | "rooms"

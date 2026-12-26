@@ -227,6 +227,9 @@
 }
 
 .view-all {
+  display: inline-flex;
+  text-decoration: none;
+  align-items: center;
   flex: none;
   min-height: 36px;
   padding: 0 14px;
@@ -542,6 +545,7 @@
 
 .top-players-body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 22px;
 }
 
@@ -677,6 +681,7 @@
   margin: 0;
   padding: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
   align-content: start;
 }
