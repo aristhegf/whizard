@@ -366,6 +366,30 @@ export function haptic(pattern: number | number[] = 12): void {
   }
 }
 
+/**
+ * A zip's teeth going past: one crisp click for each, up to a few at once, so a quick slide purrs
+ * and a slow one ticks. `at` (0 to 1) is how far along the zip is; the pitch follows it.
+ */
+export function zip(teeth: number, at: number): void {
+  if (teeth <= 0) return;
+  haptic(5);
+  if (muted || !context || !sfxBus || context.state !== "running") return;
+  const start = context.currentTime + 0.004;
+  for (let i = 0; i < Math.min(teeth, 5); i++) {
+    const t = start + i * 0.011;
+    noiseBurst(context, sfxBus, t, 0.17, 3000 + at * 1400);
+    const freq = 1500 - at * 700;
+    tone(context, sfxBus, {
+      freq,
+      to: freq * 0.6,
+      at: t,
+      length: 0.018,
+      type: "triangle",
+      gain: 0.09,
+    });
+  }
+}
+
 export function play(sound: Sound): void {
   const pulse = HAPTICS[sound];
   if (pulse) haptic(pulse);

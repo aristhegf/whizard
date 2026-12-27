@@ -1874,10 +1874,17 @@
   font-size: 0.85rem;
 }
 
+/* The photo, and the slider that sizes the eyes box, as tall as it. */
+.eyes-crop {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
 .eyes-crop-frame {
   position: relative;
   /* Its width and shape come from the photo (inline): never stretched, never too tall. */
-  margin-inline: auto;
+  flex: none;
   overflow: hidden;
   border-radius: 8px;
   cursor: grab;
@@ -1918,11 +1925,69 @@
     height 240ms ease-out;
 }
 
+/* Drag it to resize the dashed photo. */
+.eyes-crop-corner {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 50%);
+}
+
+/* A zip: teeth down the middle, and a gold pull to take hold of. */
+.zip-slider {
+  flex: none;
+  width: 44px;
+  /* Room for the pull at either end, so it lines up with the photo's top and bottom. */
+  padding-block: 18px;
+  border-radius: 22px;
+  background: rgb(10 4 30 / 28%);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.zip-slider:active {
+  cursor: grabbing;
+}
+
+.zip-slider:focus-visible {
+  outline: 3px solid #ffb52c;
+  outline-offset: 3px;
+}
+
+.zip-track {
+  position: relative;
+  width: 16px;
+  height: 100%;
+  margin-inline: auto;
+  background: repeating-linear-gradient(rgb(255 255 255 / 55%) 0 2px, transparent 2px 6px);
+}
+
+.zip-pull {
+  position: absolute;
+  left: 50%;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background:
+    linear-gradient(#1a0f3d 0 0) center 13px / 14px 2px no-repeat,
+    linear-gradient(#1a0f3d 0 0) center 21px / 14px 2px no-repeat,
+    #ffd43f;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 45%);
+  transform: translate(-50%, -50%);
+}
+
 /* Everything outside the eyes is dimmed, so the strip reads as players will see it. */
 .eyes-crop-box {
   position: absolute;
-  border: 2px solid #ffb52c;
-  border-radius: 6px;
+  /* Around the box, not in it, so a tiny one still shows what's inside. */
+  outline: 2px solid #ffb52c;
+  border-radius: 3px;
   background-repeat: no-repeat;
   pointer-events: none;
   transition:
@@ -1939,12 +2004,12 @@
 
 @keyframes eyes-looking {
   to {
-    border-color: rgb(255 181 44 / 35%);
+    outline-color: rgb(255 181 44 / 35%);
   }
 }
 
 /* Once the admin has hold of it, the box follows the pointer without lag. */
-.eyes-crop-frame:active :is(.eyes-crop-box, .eyes-crop-photo) {
+.eyes-crop:active :is(.eyes-crop-box, .eyes-crop-photo) {
   transition: none;
 }
 

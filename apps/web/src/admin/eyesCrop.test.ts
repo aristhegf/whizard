@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
   EYES_ASPECT,
-  MIN_EYES_WIDTH,
   PHOTO_ASPECT,
   EYES_SPAN,
   clampBox,
   eyesBoxAt,
   eyesBoxFromEyes,
+  eyesSize,
+  eyesWidthAt,
+  maxEyesWidth,
+  minEyesWidth,
   MIN_PHOTO_WIDTH,
   photoBoxAt,
   initialEyesBox,
@@ -35,8 +38,33 @@ describe("eyes crop", () => {
     expect(inside(box, 1000, 800)).toBe(true);
   });
 
+  it("goes as small on screen for a small photo as for a big one", () => {
+    // 265 pixels across is a photo that once couldn't go below nearly half its width.
+    for (const [w, h] of [
+      [265, 471],
+      [1000, 1250],
+      [4000, 3000],
+    ] as const) {
+      expect(eyesBoxAt(w / 2, h / 2, 0, w, h).width / w).toBeLessThan(0.04);
+    }
+  });
+
+  it("turns widths into slider positions and back, smallest at 0 and biggest at 1", () => {
+    for (const [w, h] of [
+      [265, 471],
+      [1000, 1250],
+      [1600, 200],
+    ] as const) {
+      expect(eyesSize(minEyesWidth(w, h), w, h)).toBe(0);
+      expect(eyesSize(maxEyesWidth(w, h), w, h)).toBe(1);
+      for (const size of [0, 0.25, 0.5, 1]) {
+        expect(eyesSize(eyesWidthAt(size, w, h), w, h)).toBeCloseTo(size);
+      }
+    }
+  });
+
   it("never makes the strip smaller than the minimum or bigger than the picture", () => {
-    expect(eyesBoxAt(500, 500, 10, 1000, 1000).width).toBe(MIN_EYES_WIDTH);
+    expect(eyesBoxAt(500, 500, 10, 1000, 1000).width).toBe(minEyesWidth(1000, 1000));
     const wide = eyesBoxAt(500, 100, 5000, 1000, 200);
     expect(wide.width).toBeCloseTo(200 * EYES_ASPECT);
     expect(inside(wide, 1000, 200)).toBe(true);
