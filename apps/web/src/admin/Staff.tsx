@@ -1,12 +1,21 @@
-import type {
-  StaffAction,
-  StaffInvite,
-  StaffInviteSent,
-  StaffMember,
-  StaffPhoto,
+import {
+  STAFF_PERMISSIONS,
+  type StaffAction,
+  type StaffInvite,
+  type StaffInviteSent,
+  type StaffMember,
+  type StaffPermission,
+  type StaffPhoto,
 } from "@whizard/protocol";
 import { useState } from "react";
-import { addStaff, cancelStaffInvite, fetchAdminStaff, inviteStaff, removeStaff } from "../api";
+import {
+  addStaff,
+  cancelStaffInvite,
+  fetchAdminStaff,
+  inviteStaff,
+  removeStaff,
+  setStaffPermissions,
+} from "../api";
 import { formatNumber, timeAgo } from "../format";
 import { useAction } from "../ui/common";
 import { Avatar } from "../ui/Avatar";
@@ -60,12 +69,12 @@ function Members({ members, onChange }: { members: StaffMember[]; onChange: () =
       <PanelHead
         id="staff-title"
         title="Staff"
-        subtitle="Everyone here has the same role: Whose Eyes? only. They can add photos and categories, and look at the analytics. Nothing else."
+        subtitle="Tick what each person can do. They see nothing else, and changes count straight away."
       />
       {members.length > 0 && (
         <ul className="user-list admins-list">
           {members.map((m) => (
-            <li key={m.id} className="admin-row">
+            <li key={m.id} className="admin-row staff-member">
               <Avatar id={m.avatar} name={m.username} size={32} />
               <span className="user-name">
                 <strong>{m.displayName}</strong>
@@ -73,7 +82,6 @@ function Members({ members, onChange }: { members: StaffMember[]; onChange: () =
                   @{m.username}
                   {m.suspended && " · suspended"}
                 </span>
-                <span className="status-pill status-pro">Whose Eyes? only</span>
               </span>
               <button
                 className="btn btn-small"
@@ -83,6 +91,7 @@ function Members({ members, onChange }: { members: StaffMember[]; onChange: () =
               >
                 Remove
               </button>
+              <Permissions member={m} onChange={onChange} />
             </li>
           ))}
         </ul>
@@ -105,7 +114,8 @@ function Members({ members, onChange }: { members: StaffMember[]; onChange: () =
             required
           />
           <span className="form-hint">
-            They’re on the staff straight away, and work at {window.location.host}/admin.
+            They start with adding photos, creating categories and seeing the analytics, at{" "}
+            {window.location.host}/admin.
           </span>
         </label>
         <button className="btn btn-small btn-primary" disabled={busy || !username.trim()}>
@@ -118,6 +128,66 @@ function Members({ members, onChange }: { members: StaffMember[]; onChange: () =
         </p>
       )}
     </section>
+  );
+}
+
+/** The permissions as an admin reads them, under the part of Whizard they're for. */
+const PERMISSIONS: { part: string; choices: Partial<Record<StaffPermission, string>> }[] = [
+  {
+    part: "Whose Eyes?",
+    choices: {
+      "whose-eyes:photos": "Add photos and people",
+      "whose-eyes:categories": "Create categories",
+      "whose-eyes:rename": "Rename categories",
+      "whose-eyes:names": "Change people’s other names",
+      "whose-eyes:remove": "Remove photos, people and empty categories",
+    },
+  },
+  { part: "Whizard", choices: { analytics: "See the analytics" } },
+];
+
+/** What one person may do, ticked on or off; each tick is saved as it's made. */
+function Permissions({ member, onChange }: { member: StaffMember; onChange: () => void }) {
+  // Shown at once; the server's answer comes back with the next load.
+  const [can, setCan] = useState(member.can);
+  const action = useAction();
+  const toggle = (permission: StaffPermission, on: boolean) => {
+    const before = can;
+    const next = STAFF_PERMISSIONS.filter((p) => (p === permission ? on : can.includes(p)));
+    setCan(next);
+    void action.run(async () => {
+      try {
+        await setStaffPermissions(member.id, next);
+      } catch (cause) {
+        setCan(before);
+        throw cause;
+      }
+      onChange();
+    });
+  };
+  return (
+    <div className="staff-can">
+      {PERMISSIONS.map(({ part, choices }) => (
+        <fieldset key={part} disabled={action.busy}>
+          <legend>{part}</legend>
+          {STAFF_PERMISSIONS.filter((p) => p in choices).map((p) => (
+            <label key={p} className="check">
+              <input
+                type="checkbox"
+                checked={can.includes(p)}
+                onChange={(e) => toggle(p, e.target.checked)}
+              />
+              <span>{choices[p]}</span>
+            </label>
+          ))}
+        </fieldset>
+      ))}
+      {action.error && (
+        <p className="error small" role="alert">
+          {action.error}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -235,6 +305,12 @@ function inWords({ what, name }: StaffAction): string {
   if (what === "joined") return "Joined the staff";
   if (what === "left") return "Left the staff";
   if (what === "category") return `Created the category ${name}`;
+  if (what === "rename") return `Renamed the category ${name}`;
+  if (what === "remove-category") return `Deleted the category ${name}`;
+  if (what === "names")
+    return `Changed the names that count for ${name ?? "someone since removed"}`;
+  if (what === "remove-photo") return "Removed a photo";
+  if (what === "remove-person") return "Removed someone from the game";
   if (what === "person") return `Added ${name ?? "someone since removed"} to the game`;
   return `Added a photo of ${name ?? "someone since removed"}`;
 }

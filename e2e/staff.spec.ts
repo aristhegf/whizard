@@ -73,6 +73,28 @@ test("staff can add Whose Eyes? photos and read analytics, and an admin sees wha
   await admin.page.getByRole("button", { name: "Delete category" }).click();
   await expect(admin.page.getByRole("button", { name: `${category} · 0` })).toHaveCount(0);
 
+  // Renaming comes with its tick box.
+  await expect(page.getByRole("button", { name: /^Rename/ })).toHaveCount(0);
+  await admin.page.goto("/admin/staff");
+  const row = admin.page.locator(".staff-member", { hasText: `@${staff.username}` });
+  await row.getByLabel("Rename categories").check();
+  await expect(row.getByLabel("Rename categories")).toBeEnabled();
+  await page.reload();
+  await page.getByRole("button", { name: "New category" }).click();
+  await page.getByLabel("New category’s name").fill(category);
+  await page.getByRole("button", { name: "Create" }).click();
+  await page.getByRole("button", { name: `Rename ${category}` }).click();
+  await page.getByLabel("Category’s name", { exact: true }).fill(`${category} B`);
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("button", { name: `${category} B · 0` })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Delete category" })).toHaveCount(0);
+  await row.getByLabel("Remove photos, people and empty categories").check();
+  await expect(row.getByLabel("Rename categories")).toBeEnabled();
+  await page.reload();
+  await page.getByRole("button", { name: `${category} B · 0` }).click();
+  await page.getByRole("button", { name: "Delete category" }).click();
+  await expect(page.getByRole("button", { name: `${category} B · 0` })).toHaveCount(0);
+
   await page.getByRole("button", { name: "Menu" }).click();
   await page.getByRole("link", { name: "Analytics", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Visitors over time" })).toBeVisible();
@@ -83,7 +105,7 @@ test("staff can add Whose Eyes? photos and read analytics, and an admin sees wha
     activity.getByRole("list", { name: /^Latest photos/ }).getByText("Mohamed Salah"),
   ).toBeVisible();
   await expect(activity.getByText("Added a photo of Mohamed Salah")).toBeVisible();
-  await expect(activity.getByText(`Created the category ${category}`)).toBeVisible();
+  await expect(activity.getByText(`Created the category ${category}`).first()).toBeVisible();
 
   await admin.page.getByRole("button", { name: `Remove @${staff.username} from staff` }).click();
   await expect(activity.getByText("no longer on the staff")).toBeVisible();

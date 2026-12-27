@@ -1,5 +1,6 @@
 import { WHOSE_EYES_PEOPLE } from "@whizard/content";
 import {
+  STAFF_PERMISSIONS,
   normalizeUsername,
   type AdminStaff,
   type StaffAction,
@@ -11,7 +12,7 @@ import { z } from "zod";
 import { logAdmin, requireAdmin } from "./admin";
 import { dayOf } from "./analytics";
 import { HttpError, readJson, requireSameOrigin, type RequestContext } from "./http";
-import { asAvatar } from "./sessions";
+import { asAvatar, permissionsOf, type UserRow } from "./sessions";
 import { PICTURE_PATH } from "./whoseEyes";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -29,6 +30,11 @@ const WHAT: Record<string, StaffAction["what"]> = {
   "whose-eyes:add": "person",
   "whose-eyes:photo-add": "photo",
   "whose-eyes:category-add": "category",
+  "whose-eyes:category-rename": "rename",
+  "whose-eyes:category-delete": "remove-category",
+  "whose-eyes:names": "names",
+  "whose-eyes:photo-delete": "remove-photo",
+  "whose-eyes:delete": "remove-person",
   "staff:grant": "joined",
   "staff:join": "joined",
   "staff:revoke": "left",
@@ -95,7 +101,7 @@ export async function getAdminStaff(context: RequestContext): Promise<Response> 
     Record<string, unknown>
   >([
     db.prepare(
-      `SELECT id, username, display_name, avatar, is_staff, suspended_at FROM users
+      `SELECT * FROM users
         WHERE is_admin = 0
           AND (is_staff = 1 OR id IN (SELECT user_id FROM admin_log WHERE action IN ${ADDED}))
         ORDER BY is_staff DESC, username`,
@@ -132,10 +138,11 @@ export async function getAdminStaff(context: RequestContext): Promise<Response> 
                  FROM (SELECT id, at, action, target,
                               CASE WHEN action LIKE 'staff:%' THEN target ELSE user_id END AS member
                          FROM admin_log
-                        WHERE action IN ('whose-eyes:add', 'whose-eyes:photo-add',
-                                         'whose-eyes:category-add', 'staff:grant', 'staff:join',
-                                         'staff:revoke'))) l
-         LEFT JOIN whose_eyes_people p ON l.action = 'whose-eyes:add' AND p.id = l.target
+                        WHERE action IN (${Object.keys(WHAT)
+                          .map((a) => `'${a}'`)
+                          .join(", ")}))) l
+         LEFT JOIN whose_eyes_people p
+                ON l.action IN ('whose-eyes:add', 'whose-eyes:names') AND p.id = l.target
          LEFT JOIN whose_eyes_people owner
                 ON l.action = 'whose-eyes:photo-add'
                AND l.target LIKE 'whose-eyes-up-%'
@@ -192,30 +199,22 @@ export async function getAdminStaff(context: RequestContext): Promise<Response> 
     if (!what) continue;
     const starter = WHOSE_EYES_PEOPLE.find((p) => p.id === r.target.split("/")[0]);
     const name =
-      what === "category"
+      what === "category" || what === "rename" || what === "remove-category"
         ? r.target
-        : what === "photo" || what === "person"
+        : what === "photo" || what === "person" || what === "names"
           ? (r.name ?? r.owner ?? starter?.name ?? null)
           : null;
     actionsBy.set(r.member, [...(actionsBy.get(r.member) ?? []), { at: r.at, what, name }]);
   }
 
   const today = localDay(now);
-  const staff = (
-    (people?.results ?? []) as {
-      id: string;
-      username: string;
-      display_name: string;
-      avatar: string | null;
-      is_staff: number;
-      suspended_at: number | null;
-    }[]
-  ).map((u): StaffMember => ({
+  const staff = ((people?.results ?? []) as unknown as UserRow[]).map((u): StaffMember => ({
     id: u.id,
     username: u.username,
     displayName: u.display_name,
     avatar: asAvatar(u.avatar),
     active: u.is_staff === 1,
+    can: permissionsOf(u),
     suspended: u.suspended_at !== null,
     photos: { ...photoCounts(daysBy.get(u.id) ?? [], today), total: total.get(u.id) ?? 0 },
     latest: photosBy.get(u.id) ?? [],
@@ -247,9 +246,27 @@ export async function addStaff(context: RequestContext): Promise<Response> {
   }
   if (target.is_staff === 1) throw new HttpError(400, "already_staff", "They’re already on staff.");
   await db.batch([
-    db.prepare("UPDATE users SET is_staff = 1 WHERE id = ?").bind(target.id),
+    db.prepare("UPDATE users SET is_staff = 1, staff_can = NULL WHERE id = ?").bind(target.id),
     logAdmin(db, user.id, "staff:grant", target.id),
   ]);
+  return Response.json({ ok: true });
+}
+
+const permissionsSchema = z.object({ can: z.array(z.enum(STAFF_PERMISSIONS)) });
+
+/** `PATCH /api/admin/staff/:id` with `{ can }`: what they may do, from their next request on. */
+export async function setStaffPermissions(context: RequestContext): Promise<Response> {
+  requireSameOrigin(context);
+  const { user } = await requireAdmin(context);
+  const { can } = await readJson(context.request, permissionsSchema);
+  const id = decodeURIComponent(context.params[0] ?? "");
+  const db = context.env.DB;
+  const { meta } = await db
+    .prepare("UPDATE users SET staff_can = ? WHERE id = ? AND is_staff = 1")
+    .bind(JSON.stringify([...new Set(can)]), id)
+    .run();
+  if (!meta.changes) throw new HttpError(404, "not_staff", "They’re not on the staff any more.");
+  await logAdmin(db, user.id, "staff:permissions", id).run();
   return Response.json({ ok: true });
 }
 

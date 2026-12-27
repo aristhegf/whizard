@@ -1,4 +1,4 @@
-import type { AccountUser, StatsRange } from "@whizard/protocol";
+import type { AccountUser, StaffPermission, StatsRange } from "@whizard/protocol";
 import { STATS_RANGES } from "@whizard/protocol";
 import { useEffect, useState } from "react";
 import { useAccount } from "../account";
@@ -63,11 +63,15 @@ const GROUPS: { name: string; sections: Section[] }[] = [
   },
 ];
 
-/** All that staff see. The server refuses them everything else, whatever this list says. */
-const STAFF_GROUPS = GROUPS.map((g) => ({
-  ...g,
-  sections: g.sections.filter((s) => s.id === "whose-eyes" || s.id === "analytics"),
-})).filter((g) => g.sections.length > 0);
+/**
+ * The pages a member of staff sees: the ones they have a permission for. The server refuses them
+ * everything else, whatever this list says.
+ */
+const staffGroups = (can: readonly StaffPermission[]) =>
+  GROUPS.map((g) => ({
+    ...g,
+    sections: g.sections.filter((s) => can.some((p) => p.split(":")[0] === s.id)),
+  })).filter((g) => g.sections.length > 0);
 
 /** `/admin`: only admins and staff get in; the server checks every request too. */
 export function AdminApp({ section, item }: { section: string; item: string | null }) {
@@ -79,6 +83,9 @@ export function AdminApp({ section, item }: { section: string; item: string | nu
     return <Notice message="Sign in with an admin account to open the dashboard." />;
   if (!account.user.admin && !account.user.staff) {
     return <Notice message="This page is for Whizard admins." />;
+  }
+  if (!account.user.admin && account.user.can.length === 0) {
+    return <Notice message="You’re on the staff, but haven’t been given anything to do yet." />;
   }
   return <AdminShell section={section} item={item} user={account.user} />;
 }
@@ -96,11 +103,12 @@ function AdminShell({
   const [openReports, setOpenReports] = useState(0);
   // On a phone the menu is folded away under the top bar until it's asked for.
   const [menuOpen, setMenuOpen] = useState(false);
-  const groups = user.admin ? GROUPS : STAFF_GROUPS;
+  const groups = user.admin ? GROUPS : staffGroups(user.can);
   const sections = groups.flatMap((g) => g.sections);
   const current =
     sections.find((s) => s.id === section) ??
-    sections.find((s) => s.id === (user.admin ? "dashboard" : "whose-eyes"))!;
+    sections.find((s) => s.id === (user.admin ? "dashboard" : "whose-eyes")) ??
+    sections[0]!;
   // How many reports wait, for the menu; the pages that load them keep it up to date.
   useEffect(() => {
     if (!user.admin) return;
@@ -199,7 +207,7 @@ function AdminShell({
         ) : current.id === "topics" ? (
           <Topics />
         ) : current.id === "whose-eyes" ? (
-          <WhoseEyes canChange={user.admin} />
+          <WhoseEyes can={user.can} />
         ) : current.id === "staff" ? (
           <Staff />
         ) : (

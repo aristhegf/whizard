@@ -6,10 +6,12 @@ import {
   type WhoseEyesPerson,
   type WhoseEyesTopic,
 } from "@whizard/game-core";
+import type { StaffPermission } from "@whizard/protocol";
 import { z } from "zod";
-import { logAdmin, requireAdmin, requireStaff } from "./admin";
+import { logAdmin, requireStaff } from "./admin";
 import type { Env } from "./env";
 import { HttpError, requireSameOrigin, type RequestContext } from "./http";
+import { permissionsOf } from "./sessions";
 
 /**
  * Whose Eyes? people added by admins: each with a strip of their eyes and their whole photo,
@@ -17,6 +19,15 @@ import { HttpError, requireSameOrigin, type RequestContext } from "./http";
  * that ships with the code. The pictures are served under random keys of their own, unrelated
  * to each other and to the person, so a player's eyes URL says nothing about who it is.
  */
+
+/** Every permission that needs the list of people. */
+const ANY = [
+  "whose-eyes:photos",
+  "whose-eyes:categories",
+  "whose-eyes:rename",
+  "whose-eyes:names",
+  "whose-eyes:remove",
+] as const satisfies StaffPermission[];
 
 const NO_STORE = { "Cache-Control": "no-store" };
 export const PICTURE_PATH = "/api/whose-eyes/pictures/";
@@ -207,14 +218,22 @@ export interface WhoseEyesCategory {
   custom: boolean;
 }
 
-/** Every category, the shipped ones first and then the rest, oldest first. */
+/**
+ * Every category, the shipped ones first and then the rest, oldest first. A row with a shipped
+ * one's id holds the name it was given since.
+ */
 async function allCategories(env: Env): Promise<WhoseEyesCategory[]> {
   const { results } = await env.DB.prepare(
     "SELECT id, name FROM whose_eyes_categories ORDER BY created_at, id",
   ).all<{ id: string; name: string }>();
+  const shipped = new Set<string>(WHOSE_EYES_TOPICS.map((t) => t.id));
   return [
-    ...WHOSE_EYES_TOPICS.map((t) => ({ ...t, custom: false })),
-    ...results.map((c) => ({ ...c, custom: true })),
+    ...WHOSE_EYES_TOPICS.map((t) => ({
+      id: t.id,
+      name: results.find((c) => c.id === t.id)?.name ?? t.name,
+      custom: false,
+    })),
+    ...results.filter((c) => !shipped.has(c.id)).map((c) => ({ ...c, custom: true })),
   ];
 }
 
@@ -242,14 +261,11 @@ const categorySchema = z.object({
     .max(CATEGORY_NAME_MAX, `Category names can be up to ${CATEGORY_NAME_MAX} characters.`),
 });
 
-/** `POST /api/admin/whose-eyes/categories` with `{ name }`: a new, empty category. */
-export async function addWhoseEyesCategory(context: RequestContext): Promise<Response> {
-  requireSameOrigin(context);
-  const { user } = await requireStaff(context);
-  const { env } = context;
+/** The name sent for a category, tidied up. Refused if another one of these has it. */
+async function categoryName(request: Request, others: WhoseEyesCategory[]): Promise<string> {
   let body: unknown;
   try {
-    body = await context.request.json();
+    body = await request.json();
   } catch {
     throw new HttpError(400, "bad_request", "That wasn’t valid JSON.");
   }
@@ -258,10 +274,19 @@ export async function addWhoseEyesCategory(context: RequestContext): Promise<Res
     throw new HttpError(400, "invalid_category", parsed.error.issues[0]?.message ?? "Check it.");
   }
   const name = parsed.data.name.replace(/\s+/g, " ");
-  const known = await allCategories(env);
-  if (known.some((c) => c.name.toLowerCase() === name.toLowerCase())) {
+  if (others.some((c) => c.name.toLowerCase() === name.toLowerCase())) {
     throw new HttpError(409, "category_exists", "There’s already a category with that name.");
   }
+  return name;
+}
+
+/** `POST /api/admin/whose-eyes/categories` with `{ name }`: a new, empty category. */
+export async function addWhoseEyesCategory(context: RequestContext): Promise<Response> {
+  requireSameOrigin(context);
+  const { user } = await requireStaff(context, "whose-eyes:categories");
+  const { env } = context;
+  const known = await allCategories(env);
+  const name = await categoryName(context.request, known);
   // The id comes from the name; one without Latin letters or digits gets a random one.
   const slug =
     name
@@ -287,10 +312,36 @@ export async function addWhoseEyesCategory(context: RequestContext): Promise<Res
   });
 }
 
+/** `PATCH /api/admin/whose-eyes/categories/:id` with `{ name }`: renames any category. */
+export async function renameWhoseEyesCategory(context: RequestContext): Promise<Response> {
+  requireSameOrigin(context);
+  const { user } = await requireStaff(context, "whose-eyes:rename");
+  const id = decodeURIComponent(context.params[0] ?? "");
+  const known = await allCategories(context.env);
+  const category = known.find((c) => c.id === id);
+  if (!category) throw new HttpError(404, "not_found", "That category isn’t there any more.");
+  const others = known.filter((c) => c.id !== id);
+  const name = await categoryName(context.request, others);
+  if (name !== category.name) {
+    const db = context.env.DB;
+    await db.batch([
+      // The id stays, so the people in it and rooms already playing it aren't touched.
+      db
+        .prepare(
+          `INSERT INTO whose_eyes_categories (id, name, created_at, created_by)
+           VALUES (?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET name = excluded.name`,
+        )
+        .bind(id, name, Date.now(), user.id),
+      logAdmin(db, user.id, "whose-eyes:category-rename", `“${category.name}” to “${name}”`),
+    ]);
+  }
+  return Response.json({ ...category, name } satisfies WhoseEyesCategory, { headers: NO_STORE });
+}
+
 /** `DELETE /api/admin/whose-eyes/categories/:id`: an added category, once nobody is in it. */
 export async function deleteWhoseEyesCategory(context: RequestContext): Promise<Response> {
   requireSameOrigin(context);
-  const { user } = await requireAdmin(context);
+  const { user } = await requireStaff(context, "whose-eyes:remove");
   const id = decodeURIComponent(context.params[0] ?? "");
   const db = context.env.DB;
   const category = (await allCategories(context.env)).find((c) => c.id === id && c.custom);
@@ -311,7 +362,7 @@ export async function deleteWhoseEyesCategory(context: RequestContext): Promise<
 
 /** `GET /api/admin/whose-eyes`: every person in every topic, starter set and uploads. */
 export async function listWhoseEyes(context: RequestContext): Promise<Response> {
-  await requireStaff(context);
+  await requireStaff(context, ...ANY);
   const { results } = await context.env.DB.prepare(
     `SELECT ${COLUMNS} FROM whose_eyes_people ORDER BY created_at`,
   ).all<PersonRow>();
@@ -423,7 +474,7 @@ async function insertPhoto(
 /** `POST /api/admin/whose-eyes`: adds a person with their two cropped pictures. */
 export async function addWhoseEyes(context: RequestContext): Promise<Response> {
   requireSameOrigin(context);
-  const { user } = await requireStaff(context);
+  const { user } = await requireStaff(context, "whose-eyes:photos");
   let body: unknown;
   try {
     body = await context.request.json();
@@ -452,13 +503,12 @@ export async function addWhoseEyes(context: RequestContext): Promise<Response> {
     [photo, photoType],
   ];
 
-  // Someone already in: the photo goes to them, and from an admin any new names with it.
+  // Someone already in: the photo goes to them, and any new names with it from those who may change names.
   const same = samePerson(input.name, others);
   if (same) {
     const added = await insertPhoto(env, user.id, same, ...pictures);
     let person: WhoseEyesPerson = same;
-    // Staff only add: the names someone already has are an admin's to change.
-    if (user.is_admin === 1 && same.id.startsWith("whose-eyes-up-")) {
+    if (permissionsOf(user).includes("whose-eyes:names") && same.id.startsWith("whose-eyes-up-")) {
       const rest = others.filter((o) => o.id !== same.id);
       const fresh = answers.filter((a) => !matchesAnswer(a, same.answers) && !nameClash([a], rest));
       if (fresh.length > 0)
@@ -559,7 +609,7 @@ const namesSchema = z.object({
 /** `PATCH /api/admin/whose-eyes/:id`: an uploaded person's other names. */
 export async function updateWhoseEyesNames(context: RequestContext): Promise<Response> {
   requireSameOrigin(context);
-  const { user } = await requireAdmin(context);
+  const { user } = await requireStaff(context, "whose-eyes:names");
   const { env } = context;
   const personId = decodeURIComponent(context.params[0] ?? "");
   const person = await personById(env, personId);
@@ -614,7 +664,7 @@ async function personById(env: Env, id: string): Promise<WhoseEyesPerson | null>
 /** `POST /api/admin/whose-eyes/:personId/photos`: another photo of someone already in. */
 export async function addWhoseEyesPhoto(context: RequestContext): Promise<Response> {
   requireSameOrigin(context);
-  const { user } = await requireStaff(context);
+  const { user } = await requireStaff(context, "whose-eyes:photos");
   const { env } = context;
   const person = await personById(env, decodeURIComponent(context.params[0] ?? ""));
   if (!person) throw new HttpError(404, "not_found", "That person isn’t in Whose Eyes?.");
@@ -641,7 +691,7 @@ export async function addWhoseEyesPhoto(context: RequestContext): Promise<Respon
 /** `DELETE /api/admin/whose-eyes/photos/:id`: takes out a photo added to someone. */
 export async function deleteWhoseEyesPhoto(context: RequestContext): Promise<Response> {
   requireSameOrigin(context);
-  const { user } = await requireAdmin(context);
+  const { user } = await requireStaff(context, "whose-eyes:remove");
   const id = decodeURIComponent(context.params[0] ?? "");
   const db = context.env.DB;
   const result = await db.prepare("DELETE FROM whose_eyes_photos WHERE id = ?").bind(id).run();
@@ -653,7 +703,7 @@ export async function deleteWhoseEyesPhoto(context: RequestContext): Promise<Res
 /** `DELETE /api/admin/whose-eyes/:id`: takes out a person an admin added. */
 export async function deleteWhoseEyes(context: RequestContext): Promise<Response> {
   requireSameOrigin(context);
-  const { user } = await requireAdmin(context);
+  const { user } = await requireStaff(context, "whose-eyes:remove");
   const raw = decodeURIComponent(context.params[0] ?? "");
   const id = raw.replace(/^whose-eyes-up-/, "");
   const db = context.env.DB;

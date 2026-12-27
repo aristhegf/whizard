@@ -6,6 +6,7 @@ import {
   type AdminOverview,
   type ReportAction,
   type ReportedQuestion,
+  type StaffPermission,
   type StatsEntry,
   type StatsRange,
 } from "@whizard/protocol";
@@ -16,7 +17,7 @@ import { loadBank } from "./bank";
 import { HttpError, readJson, requireSameOrigin, type RequestContext } from "./http";
 import { RETIRE_AFTER_REPORTS } from "./reports";
 import type { Env } from "./env";
-import type { SignedIn } from "./sessions";
+import { permissionsOf, type SignedIn } from "./sessions";
 import { groupBreakdown, rangeDays } from "./stats";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -33,13 +34,20 @@ export async function requireAdmin(context: RequestContext): Promise<SignedIn> {
 }
 
 /**
- * Admins, and staff too: for the few things staff can do, which are adding Whose Eyes? photos
- * and reading the analytics. Anything that asks for `requireAdmin` instead turns staff away.
+ * Admins, and staff who were given any one of these permissions. Anything that asks for
+ * `requireAdmin` instead turns all staff away.
  */
-export async function requireStaff(context: RequestContext): Promise<SignedIn> {
+export async function requireStaff(
+  context: RequestContext,
+  ...anyOf: [StaffPermission, ...StaffPermission[]]
+): Promise<SignedIn> {
   const session = await requireUser(context);
   if (session.user.is_admin !== 1 && session.user.is_staff !== 1) {
     throw new HttpError(403, "not_staff", "Whizard staff only.");
+  }
+  const can = permissionsOf(session.user);
+  if (!anyOf.some((p) => can.includes(p))) {
+    throw new HttpError(403, "not_allowed", "You haven’t been given access to do that.");
   }
   return session;
 }

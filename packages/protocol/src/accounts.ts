@@ -7,6 +7,24 @@ export const USERNAME_MAX_LENGTH = 20;
 /** How long after changing a username before it can change again. */
 export const USERNAME_CHANGE_INTERVAL_MS = 7 * 24 * 60 * 60 * 1000;
 
+/** What an admin can let a member of staff do. Everything else in the admin pages is closed. */
+export const STAFF_PERMISSIONS = [
+  "whose-eyes:photos",
+  "whose-eyes:categories",
+  "whose-eyes:rename",
+  "whose-eyes:names",
+  "whose-eyes:remove",
+  "analytics",
+] as const;
+export type StaffPermission = (typeof STAFF_PERMISSIONS)[number];
+
+/** What someone new to the staff can do until an admin changes it. */
+export const NEW_STAFF_CAN: readonly StaffPermission[] = [
+  "whose-eyes:photos",
+  "whose-eyes:categories",
+  "analytics",
+];
+
 const USERNAME_PATTERN = /^[a-z][a-z0-9_]*$/;
 
 const RESERVED_USERNAMES: ReadonlySet<string> = new Set([
@@ -193,8 +211,10 @@ export interface AccountUser {
   createdAt: number;
   /** Can open the admin dashboard. */
   admin: boolean;
-  /** Can add Whose Eyes? photos and read the analytics, and nothing else in the admin pages. */
+  /** On the staff: can open the admin pages, for what `can` allows and nothing else. */
   staff: boolean;
+  /** What they may do in the admin pages: everything here for an admin, nothing for a player. */
+  can: StaffPermission[];
   /** Active Whizard Pro subscriber (unlimited banks, document/CSV import, solo stats). */
   isPro?: boolean;
   /** When Pro expires, or null if lifetime/unending. */

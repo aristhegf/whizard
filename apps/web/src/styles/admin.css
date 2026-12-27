@@ -1462,6 +1462,36 @@
   font-size: 0.85rem;
 }
 
+/* Under the person, the full width of their tile. */
+.staff-can {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 16px 40px;
+  padding-block: 4px 6px;
+}
+
+.staff-can fieldset {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.staff-can legend {
+  padding: 0 0 8px;
+  color: var(--a-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.eyes-admin [hidden] {
+  display: none;
+}
+
 .staff-invite-row {
   grid-template-columns: minmax(0, 1fr) auto;
 }

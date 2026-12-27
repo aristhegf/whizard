@@ -712,6 +712,7 @@ select option {
   width: 22px;
   height: 22px;
   margin: 0;
+  padding: 0;
   flex: none;
   border-radius: 6px;
   background: var(--field);
