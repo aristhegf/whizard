@@ -49,6 +49,10 @@ export function PrivacyScreen() {
               sign you in. Unlinking Google, or deleting your account, removes them.
             </li>
             <li>
+              If you’re invited to join Whizard’s staff by email: that address, kept only until the
+              invite is used, cancelled or 7 days old. The email is sent through SendByte.
+            </li>
+            <li>
               A sign-in cookie, which lasts up to 60 days. It’s used only to keep you signed in.
             </li>
             <li>

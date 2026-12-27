@@ -1,7 +1,14 @@
-import type { StaffMember, StaffPhoto } from "@whizard/protocol";
+import type {
+  StaffAction,
+  StaffInvite,
+  StaffInviteSent,
+  StaffMember,
+  StaffPhoto,
+} from "@whizard/protocol";
 import { useState } from "react";
-import { addStaff, fetchAdminStaff, removeStaff } from "../api";
+import { addStaff, cancelStaffInvite, fetchAdminStaff, inviteStaff, removeStaff } from "../api";
 import { formatNumber, timeAgo } from "../format";
+import { useAction } from "../ui/common";
 import { Avatar } from "../ui/Avatar";
 import { GamesChart } from "./GamesChart";
 import { KpiTiles, PanelHead, useRefreshing } from "./parts";
@@ -22,6 +29,7 @@ export function Staff() {
   return (
     <div className={data ? "admin-grid" : "admin-grid loading"}>
       <Members members={staff.filter((m) => m.active)} onChange={reload} />
+      <Invites invites={data?.invites ?? []} onChange={reload} />
       {staff.map((m) => (
         <Activity key={m.id} member={m} />
       ))}
@@ -52,7 +60,7 @@ function Members({ members, onChange }: { members: StaffMember[]; onChange: () =
       <PanelHead
         id="staff-title"
         title="Staff"
-        subtitle="Staff can add Whose Eyes? photos and categories, and look at the analytics. Nothing else."
+        subtitle="Everyone here has the same role: Whose Eyes? only. They can add photos and categories, and look at the analytics. Nothing else."
       />
       {members.length > 0 && (
         <ul className="user-list admins-list">
@@ -65,6 +73,7 @@ function Members({ members, onChange }: { members: StaffMember[]; onChange: () =
                   @{m.username}
                   {m.suspended && " · suspended"}
                 </span>
+                <span className="status-pill status-pro">Whose Eyes? only</span>
               </span>
               <button
                 className="btn btn-small"
@@ -86,7 +95,7 @@ function Members({ members, onChange }: { members: StaffMember[]; onChange: () =
         }}
       >
         <label className="form-field">
-          <span className="form-label">Add someone to the staff</span>
+          <span className="form-label">Add someone who has an account</span>
           <input
             value={username}
             placeholder="their username"
@@ -96,7 +105,7 @@ function Members({ members, onChange }: { members: StaffMember[]; onChange: () =
             required
           />
           <span className="form-hint">
-            They need a Whizard account first. Then they open {window.location.host}/admin.
+            They’re on the staff straight away, and work at {window.location.host}/admin.
           </span>
         </label>
         <button className="btn btn-small btn-primary" disabled={busy || !username.trim()}>
@@ -112,9 +121,127 @@ function Members({ members, onChange }: { members: StaffMember[]; onChange: () =
   );
 }
 
+const days = (until: number) => {
+  const left = Math.max(1, Math.ceil((until - Date.now()) / (24 * 60 * 60 * 1000)));
+  return left === 1 ? "1 day" : `${left} days`;
+};
+
+/** Invites by email: a link that lets them sign in or sign up, and turns their access on. */
+function Invites({ invites, onChange }: { invites: StaffInvite[]; onChange: () => void }) {
+  const [email, setEmail] = useState("");
+  const [sent, setSent] = useState<(StaffInviteSent & { email: string }) | null>(null);
+  const [copied, setCopied] = useState(false);
+  const action = useAction();
+  return (
+    <section className="admin-panel span-12" aria-labelledby="invites-title">
+      <PanelHead
+        id="invites-title"
+        title="Invite by email"
+        subtitle="They open the link, sign in or create an account, and activate their access. It works once, for 7 days."
+      />
+      <form
+        className="word-form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void action.run(async () => {
+            const to = email.trim();
+            setSent({ ...(await inviteStaff(to)), email: to });
+            setCopied(false);
+            setEmail("");
+            onChange();
+          });
+        }}
+      >
+        <label className="form-field">
+          <span className="form-label">Their email address</span>
+          <input
+            type="email"
+            value={email}
+            placeholder="name@example.com"
+            autoComplete="off"
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+        </label>
+        <button className="btn btn-small btn-primary" disabled={action.busy || !email.trim()}>
+          {action.busy ? "Inviting…" : "Invite"}
+        </button>
+      </form>
+      {action.error && (
+        <p className="error small" role="alert">
+          {action.error}
+        </p>
+      )}
+      {sent && (
+        <div className="staff-link">
+          <p role="status">
+            {sent.emailed
+              ? `Invite sent to ${sent.email}. You can pass the link on yourself too:`
+              : `The email couldn’t be sent. Send this link to ${sent.email} yourself:`}
+          </p>
+          <div>
+            <input
+              readOnly
+              aria-label="Invite link"
+              value={sent.link}
+              onFocus={(e) => e.target.select()}
+            />
+            <button
+              type="button"
+              className="btn btn-small"
+              onClick={() =>
+                void navigator.clipboard.writeText(sent.link).then(
+                  () => setCopied(true),
+                  () => undefined,
+                )
+              }
+            >
+              {copied ? "Copied" : "Copy link"}
+            </button>
+          </div>
+        </div>
+      )}
+      {invites.length > 0 && (
+        <ul className="user-list admins-list" aria-label="Waiting to be accepted">
+          {invites.map((i) => (
+            <li key={i.id} className="admin-row staff-invite-row">
+              <span className="user-name">
+                <strong>{i.email}</strong>
+                <span>Not accepted yet · {days(i.expiresAt)} left</span>
+              </span>
+              <button
+                className="btn btn-small"
+                disabled={action.busy}
+                aria-label={`Cancel the invite to ${i.email}`}
+                onClick={() =>
+                  void action.run(async () => {
+                    await cancelStaffInvite(i.id);
+                    if (sent?.email.toLowerCase() === i.email) setSent(null);
+                    onChange();
+                  })
+                }
+              >
+                Cancel
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function inWords({ what, name }: StaffAction): string {
+  if (what === "joined") return "Joined the staff";
+  if (what === "left") return "Left the staff";
+  if (what === "category") return `Created the category ${name}`;
+  if (what === "person") return `Added ${name ?? "someone since removed"} to the game`;
+  return `Added a photo of ${name ?? "someone since removed"}`;
+}
+
 /** One person's photos: today, this week, this month and in all, day by day, and the latest. */
 function Activity({ member }: { member: StaffMember }) {
-  const { photos, latest } = member;
+  const { photos, latest, activity } = member;
   const title = `staff-${member.id}`;
   return (
     <section className="admin-panel span-12 staff-activity" aria-labelledby={title}>
@@ -170,6 +297,19 @@ function Activity({ member }: { member: StaffMember }) {
             </ul>
           </div>
         </>
+      )}
+      {activity.length > 0 && (
+        <div>
+          <h3>What they did</h3>
+          <ul className="log-list" aria-label={`What ${member.displayName} did`}>
+            {activity.map((a, i) => (
+              <li key={`${a.at}-${i}`}>
+                {inWords(a)}
+                <time dateTime={new Date(a.at).toISOString()}>{timeAgo(a.at)}</time>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </section>
   );
