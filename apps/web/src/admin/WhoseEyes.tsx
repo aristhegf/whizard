@@ -1,3 +1,4 @@
+import { WHOSE_EYES_DIFFICULTIES, type WhoseEyesDifficulty } from "@whizard/game-core";
 import type { StaffPermission } from "@whizard/protocol";
 import {
   useEffect,
@@ -15,11 +16,13 @@ import {
   addWhoseEyesPhoto,
   deleteWhoseEyesPerson,
   deleteWhoseEyesPhoto,
+  setWhoseEyesDifficulty,
   updateWhoseEyesNames,
   fetchAdminWhoseEyes,
   type AdminWhoseEyesPerson,
   type WhoseEyesCategory,
 } from "../api";
+import { whoseEyesDifficultyName } from "../games/whoseEyes/categories";
 import { errorText } from "../ui/common";
 import { Icon, type IconName } from "../ui/Icon";
 import {
@@ -62,9 +65,15 @@ interface Draft {
   topic: string;
   name: string;
   also: string;
+  difficulty: WhoseEyesDifficulty | null;
 }
 
-const emptyDraft = (topic: string): Draft => ({ topic, name: "", also: "" });
+const emptyDraft = (topic: string): Draft => ({
+  topic,
+  name: "",
+  also: "",
+  difficulty: null,
+});
 
 /** Cuts one box out of the photo at a fixed size, as WebP, or JPEG where WebP can't be made. */
 async function cut(image: HTMLImageElement, box: Box, size: typeof EYES_SIZE): Promise<string> {
@@ -118,6 +127,7 @@ export function WhoseEyes({ can }: { can: readonly StaffPermission[] }) {
   const canAdd = can.includes("whose-eyes:photos");
   const canMake = can.includes("whose-eyes:categories");
   const canRename = can.includes("whose-eyes:rename");
+  const canGrade = can.includes("whose-eyes:difficulty");
   const canName = can.includes("whose-eyes:names");
   const canRemove = can.includes("whose-eyes:remove");
   const [topics, setTopics] = useState<WhoseEyesCategory[]>([]);
@@ -202,6 +212,7 @@ export function WhoseEyes({ can }: { can: readonly StaffPermission[] }) {
             .split(",")
             .map((s) => s.trim())
             .filter(Boolean),
+          ...(draft.difficulty && { difficulty: draft.difficulty }),
           eyes: eyesData,
           photo: photoData,
         });
@@ -225,7 +236,8 @@ export function WhoseEyes({ can }: { can: readonly StaffPermission[] }) {
     }
   };
 
-  const set = (key: keyof Draft) => (value: string) => setDraft((d) => ({ ...d, [key]: value }));
+  const set = (key: "topic" | "name" | "also") => (value: string) =>
+    setDraft((d) => ({ ...d, [key]: value }));
   /** Switches the form between adding a new person and adding photos of someone already in. */
   const addingTo = (id: string | null) => {
     setForId(id);
@@ -255,6 +267,7 @@ export function WhoseEyes({ can }: { can: readonly StaffPermission[] }) {
     />
   );
   const shown = topics.find((t) => t.id === showing);
+  const ungraded = inTopic.filter((p) => !p.difficulty).length;
 
   return (
     <div className="admin-grid eyes-admin">
@@ -332,6 +345,16 @@ export function WhoseEyes({ can }: { can: readonly StaffPermission[] }) {
                   Separate them with commas.
                 </span>
               </label>
+              {canGrade && (
+                <div className="form-field">
+                  <span className="form-label">Difficulty</span>
+                  <Difficulty
+                    of="the new person"
+                    value={draft.difficulty}
+                    onChange={(difficulty) => setDraft((d) => ({ ...d, difficulty }))}
+                  />
+                </div>
+              )}
             </>
           )}
           {problem && (
@@ -407,6 +430,13 @@ export function WhoseEyes({ can }: { can: readonly StaffPermission[] }) {
             }}
           />
         )}
+        {canGrade && ungraded > 0 && (
+          <p className="admin-note">
+            {ungraded === 1
+              ? "1 person here has no difficulty yet. They play as Medium until you pick one."
+              : `${ungraded} people here have no difficulty yet. They play as Medium until you pick one.`}
+          </p>
+        )}
         <ul className="eyes-admin-list">
           {inTopic.map((p) => (
             <PersonLine
@@ -414,7 +444,15 @@ export function WhoseEyes({ can }: { can: readonly StaffPermission[] }) {
               person={p}
               chosen={p.id === forId}
               canAdd={canAdd}
+              canGrade={canGrade}
               canRemove={canRemove}
+              onGraded={(difficulty) =>
+                setPeople((now) =>
+                  now.map((o) =>
+                    o.id === p.id ? { ...o, difficulty: difficulty ?? undefined } : o,
+                  ),
+                )
+              }
               onChoose={() => addingTo(p.id)}
               onGone={() => {
                 if (p.id === forId) addingTo(null);
@@ -969,7 +1007,9 @@ function PersonLine({
   person,
   chosen,
   canAdd,
+  canGrade,
   canRemove,
+  onGraded,
   onChoose,
   onGone,
 }: {
@@ -977,7 +1017,9 @@ function PersonLine({
   /** The form is adding photos to them. */
   chosen: boolean;
   canAdd: boolean;
+  canGrade: boolean;
   canRemove: boolean;
+  onGraded: (difficulty: WhoseEyesDifficulty | null) => void;
   /** Opens them, to add photos or see the ones they have. */
   onChoose: () => void;
   onGone: () => void;
@@ -994,6 +1036,18 @@ function PersonLine({
     } catch (cause) {
       setProblem(errorText(cause));
       setBusy(false);
+    }
+  };
+  const grade = async (difficulty: WhoseEyesDifficulty | null) => {
+    const before = person.difficulty ?? null;
+    setProblem(null);
+    // Shown at once, and put back if it couldn't be saved.
+    onGraded(difficulty);
+    try {
+      await setWhoseEyesDifficulty(person.id, difficulty);
+    } catch (cause) {
+      onGraded(before);
+      setProblem(errorText(cause));
     }
   };
   return (
@@ -1045,6 +1099,40 @@ function PersonLine({
           Remove
         </button>
       )}
+      {canGrade && (
+        <Difficulty
+          of={person.name}
+          value={person.difficulty ?? null}
+          onChange={(difficulty) => void grade(difficulty)}
+        />
+      )}
     </li>
+  );
+}
+
+/** Easy to Insane, one at most; pressing the one that's on takes it off again. */
+function Difficulty({
+  of,
+  value,
+  onChange,
+}: {
+  /** Whose it is, for screen readers. */
+  of: string;
+  value: WhoseEyesDifficulty | null;
+  onChange: (difficulty: WhoseEyesDifficulty | null) => void;
+}) {
+  return (
+    <div className="eyes-difficulty" role="group" aria-label={`Difficulty of ${of}`}>
+      {WHOSE_EYES_DIFFICULTIES.map((d) => (
+        <button
+          key={d}
+          type="button"
+          aria-pressed={value === d}
+          onClick={() => onChange(value === d ? null : d)}
+        >
+          {whoseEyesDifficultyName(d)}
+        </button>
+      ))}
+    </div>
   );
 }

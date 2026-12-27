@@ -74,19 +74,23 @@ export function ModeRow<M extends string>({
 export function LevelRow<L extends string>({
   choices,
   value,
+  label = "Level",
+  hint,
   editable,
   onChange,
 }: {
   choices: readonly Choice<L>[];
   value: L;
+  label?: string;
+  hint?: string;
   editable: boolean;
   onChange: (level: L) => void;
 }) {
   return (
-    <SettingRow icon="trophy" id="level" label="Level">
+    <SettingRow icon="trophy" id="level" label={label} hint={hint}>
       <SettingSelect
         id="level"
-        label="Level"
+        label={label}
         value={value}
         disabled={!editable}
         options={[...choices]}

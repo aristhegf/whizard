@@ -606,6 +606,10 @@ export {
   type WhoseEyesCredit,
   type WhoseEyesMode,
   type WhoseEyesPerson,
+  WHOSE_EYES_DIFFICULTIES,
+  WHOSE_EYES_UNSET_DIFFICULTY,
+  type WhoseEyesDifficulty,
+  type WhoseEyesDifficultyChoice,
   type WhoseEyesSettings,
   type WhoseEyesTopic,
 } from "./games/whoseEyes/settings";

@@ -1,5 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
-import { extraPhotos, uploadedPeople, withPictures } from "./whoseEyes";
+import { extraPhotos, uploadedPeople, withDifficulty, withPictures } from "./whoseEyes";
 import { WHOSE_EYES_PEOPLE, drawContent, drawWhoseEyes, loadEnglishWords } from "@whizard/content";
 import {
   addChatMessage,
@@ -1063,10 +1063,12 @@ export class Room extends DurableObject<Env> {
 
     // Whose Eyes? draws from the starter set and the people added to the categories since.
     // Each comes with one of their photos, picked at random from their own and any added since.
-    const [uploaded, extras] =
+    const [famous, extras] =
       request?.kind === "whose-eyes-people"
         ? await Promise.all([
-            uploadedPeople(this.env, request.categories),
+            uploadedPeople(this.env, request.categories).then((uploaded) =>
+              withDifficulty(this.env, [...WHOSE_EYES_PEOPLE, ...uploaded]),
+            ),
             extraPhotos(this.env, { topics: request.categories }),
           ])
         : [[], new Map()];
@@ -1086,7 +1088,8 @@ export class Room extends DurableObject<Env> {
             req.count,
             seed,
             { recent: room.recent, seen },
-            [...WHOSE_EYES_PEOPLE, ...uploaded],
+            famous,
+            req.difficulty,
           );
           drawn = people.map((p) => p.id);
           return withPictures(people, extras, seed);

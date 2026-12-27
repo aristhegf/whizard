@@ -9,6 +9,7 @@ import {
   getWhoseEyesPicture,
   listWhoseEyes,
   renameWhoseEyesCategory,
+  setWhoseEyesDifficulty,
   updateWhoseEyesNames,
 } from "./whoseEyes";
 import {
@@ -439,6 +440,7 @@ const ROUTES: [Method, RegExp, Handler][] = [
   ["DELETE", /^\/api\/admin\/whose-eyes\/categories\/([^/]+)$/, deleteWhoseEyesCategory],
   ["DELETE", /^\/api\/admin\/whose-eyes\/([^/]+)$/, deleteWhoseEyes],
   ["PATCH", /^\/api\/admin\/whose-eyes\/([^/]+)$/, updateWhoseEyesNames],
+  ["PATCH", /^\/api\/admin\/whose-eyes\/([^/]+)\/difficulty$/, setWhoseEyesDifficulty],
   ["POST", /^\/api\/admin\/whose-eyes\/([^/]+)\/photos$/, addWhoseEyesPhoto],
   ["DELETE", /^\/api\/admin\/whose-eyes\/photos\/([^/]+)$/, deleteWhoseEyesPhoto],
   ["GET", /^\/api\/admin\/payments$/, getAdminPayments],

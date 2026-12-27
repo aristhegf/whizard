@@ -23,6 +23,7 @@ const T0 = 1_000_000;
 const CLASSIC: WhoseEyesSettings = {
   mode: "classic",
   categories: ["nigerian-music"],
+  difficulty: "auto",
   rounds: 5,
   answerSeconds: 10,
 };
@@ -127,6 +128,7 @@ describe("whose eyes", () => {
     expect(whoseEyesGame.contentNeeded(CLASSIC, 3)).toEqual({
       kind: "whose-eyes-people",
       categories: ["nigerian-music"],
+      difficulty: "auto",
       count: 5,
     });
   });
@@ -338,12 +340,15 @@ describe("whose eyes", () => {
   });
 
   it("carries on with the one topic of a room set up before there could be several", () => {
-    const { categories, ...rest } = CLASSIC;
-    void categories;
+    const { categories, difficulty, ...rest } = CLASSIC;
+    void [categories, difficulty];
     const older = { ...rest, topic: "football" };
     expect(whoseEyesSettingsSchema.parse(older).categories).toEqual(["football"]);
+    // Nor were there difficulties, so it plays as Auto.
+    expect(whoseEyesSettingsSchema.parse(older).difficulty).toBe("auto");
     expect(whoseEyesGame.contentNeeded(older as unknown as WhoseEyesSettings, 1)).toMatchObject({
       categories: ["football"],
+      difficulty: "auto",
     });
   });
 

@@ -135,6 +135,7 @@ export interface StaffAction {
     | "person"
     | "category"
     | "rename"
+    | "difficulty"
     | "names"
     | "remove-photo"
     | "remove-person"
@@ -143,6 +144,8 @@ export interface StaffAction {
     | "left";
   /** The person or category it was about; null when there’s none, or once they’re gone. */
   name: string | null;
+  /** The difficulty they were given; left out if it was cleared. */
+  level?: string;
 }
 
 export interface StaffMember {

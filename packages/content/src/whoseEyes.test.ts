@@ -1,4 +1,10 @@
-import { WHOSE_EYES_ROUNDS, WHOSE_EYES_TOPICS, matchesAnswer } from "@whizard/game-core";
+import {
+  WHOSE_EYES_ROUNDS,
+  WHOSE_EYES_TOPICS,
+  matchesAnswer,
+  type WhoseEyesDifficulty,
+  type WhoseEyesPerson,
+} from "@whizard/game-core";
 import { describe, expect, it } from "vitest";
 import { WHOSE_EYES_PEOPLE, WHOSE_EYES_STORED, drawContent, drawWhoseEyes } from "./index";
 
@@ -80,7 +86,10 @@ describe("whose eyes people", () => {
     expect(drawn.every((p) => p.topic === "nollywood")).toBe(true);
     expect(drawWhoseEyes(["nollywood"], 10, 42)).toEqual(drawn);
     expect(
-      drawContent({ kind: "whose-eyes-people", categories: ["nollywood"], count: 10 }, 42),
+      drawContent(
+        { kind: "whose-eyes-people", categories: ["nollywood"], difficulty: "auto", count: 10 },
+        42,
+      ),
     ).toEqual(drawn);
   });
 
@@ -98,6 +107,37 @@ describe("whose eyes people", () => {
       new Set([1, 2, 3].flatMap((seed) => drawWhoseEyes(categories, 15, seed).map((p) => p.topic)));
     expect(topics([])).toEqual(new Set(WHOSE_EYES_TOPICS.map((t) => t.id)));
     expect(topics(["football", "nollywood"])).toEqual(new Set(["football", "nollywood"]));
+  });
+
+  it("keeps to one difficulty across the categories, borrowing from the closest", () => {
+    const graded = (["easy", "medium", "hard", "insane"] as const).flatMap((difficulty, level) =>
+      WHOSE_EYES_PEOPLE.filter((p) => p.topic === "football" || p.topic === "nollywood")
+        .slice(level * 6, level * 6 + 6)
+        .map((p, i) => ({ ...p, difficulty, topic: i % 2 ? "football" : "nollywood" })),
+    );
+    const levels = (
+      difficulty: WhoseEyesDifficulty,
+      count: number,
+      people: WhoseEyesPerson[] = graded,
+    ) => {
+      const drawn = drawWhoseEyes(["football", "nollywood"], count, 3, {}, people, difficulty);
+      expect(new Set(drawn.map((p) => p.id)).size).toBe(count);
+      const n: Record<string, number> = {};
+      for (const p of drawn) n[p.difficulty ?? "unset"] = (n[p.difficulty ?? "unset"] ?? 0) + 1;
+      return n;
+    };
+    expect(levels("easy", 5)).toEqual({ easy: 5 });
+    expect(levels("easy", 10)).toEqual({ easy: 6, medium: 4 });
+    expect(levels("easy", 15)).toEqual({ easy: 6, medium: 6, hard: 3 });
+    expect(levels("medium", 10)).toEqual({ medium: 6, easy: 4 });
+    expect(levels("hard", 10)).toEqual({ hard: 6, medium: 4 });
+    expect(levels("insane", 10)).toEqual({ insane: 6, hard: 4 });
+    // Someone nobody has set yet plays as medium.
+    const unset = graded.map((p) =>
+      p.difficulty === "medium" ? { ...p, difficulty: undefined } : p,
+    );
+    expect(levels("medium", 6, unset)).toEqual({ unset: 6 });
+    expect(levels("easy", 10, unset)).toEqual({ easy: 6, unset: 4 });
   });
 
   it("never shows someone who is in two categories twice", () => {

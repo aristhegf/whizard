@@ -1,4 +1,4 @@
-import { WHOSE_EYES_TOPICS } from "@whizard/game-core";
+import { WHOSE_EYES_TOPICS, type WhoseEyesDifficultyChoice } from "@whizard/game-core";
 import { useSyncExternalStore } from "react";
 import { fetchWhoseEyesCategories, type WhoseEyesCategoryInfo } from "../../api";
 
@@ -45,8 +45,17 @@ export const categoryName = (id: string): string =>
     (_, dash: string, letter: string) => `${dash && " "}${letter.toUpperCase()}`,
   );
 
-/** The categories being played: "Auto", "Football", "Football & Nollywood", "3 categories". */
+/** The categories being played: "All categories", "Football", "Football & Nollywood", "3 categories". */
 export function categoriesLabel(ids: readonly string[]): string {
-  if (ids.length === 0) return "Auto";
+  if (ids.length === 0) return "All categories";
   return ids.length <= 2 ? ids.map(categoryName).join(" & ") : `${ids.length} categories`;
 }
+
+const DIFFICULTY_NAMES: Record<WhoseEyesDifficultyChoice, string> = {
+  auto: "Auto",
+  easy: "Easy",
+  medium: "Medium",
+  hard: "Hard",
+  insane: "Insane",
+};
+export const whoseEyesDifficultyName = (d: WhoseEyesDifficultyChoice) => DIFFICULTY_NAMES[d];

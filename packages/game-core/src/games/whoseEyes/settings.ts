@@ -21,6 +21,14 @@ export const WHOSE_EYES_MODES = [
 
 export type WhoseEyesMode = (typeof WHOSE_EYES_MODES)[number]["id"];
 
+/** How hard someone is to name from their eyes, easiest first. Admins and staff set it, in D1. */
+export const WHOSE_EYES_DIFFICULTIES = ["easy", "medium", "hard", "insane"] as const;
+export type WhoseEyesDifficulty = (typeof WHOSE_EYES_DIFFICULTIES)[number];
+/** What someone plays as until their difficulty has been set. */
+export const WHOSE_EYES_UNSET_DIFFICULTY: WhoseEyesDifficulty = "medium";
+/** The host's pick: one of them for every category played, or Auto, which is anyone at random. */
+export type WhoseEyesDifficultyChoice = WhoseEyesDifficulty | "auto";
+
 /** The kinds of famous people that ship with the game. Admins and staff can add more, in D1. */
 export const WHOSE_EYES_TOPICS = [
   { id: "nigerian-music", name: "Nigerian Music" },
@@ -35,16 +43,18 @@ export type WhoseEyesTopic = string;
 export const WHOSE_EYES_TOPIC_IDS = WHOSE_EYES_TOPICS.map((t) => t.id);
 
 export const WHOSE_EYES_TOPIC_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-/** The most categories a host can pick; Auto has no limit. */
+/** The most categories a host can pick; playing them all has no limit. */
 export const WHOSE_EYES_CATEGORIES_MAX = 40;
 
 const settingsShape = z.object({
   mode: z.enum(WHOSE_EYES_MODES.map((m) => m.id) as [WhoseEyesMode, ...WhoseEyesMode[]]),
-  /** The categories the host picked, or none for Auto: a mixture of them all. */
+  /** The categories the host picked, or none for a mixture of them all. */
   categories: z
     .array(z.string().max(60).regex(WHOSE_EYES_TOPIC_ID))
     .max(WHOSE_EYES_CATEGORIES_MAX)
     .transform((ids) => [...new Set(ids)]),
+  /** Rooms from before there were difficulties have none, which is Auto. */
+  difficulty: z.enum(["auto", ...WHOSE_EYES_DIFFICULTIES]).default("auto"),
   rounds: z.literal(WHOSE_EYES_ROUNDS),
   answerSeconds: z.literal(WHOSE_EYES_ANSWER_SECONDS),
 });
@@ -71,6 +81,7 @@ export const whoseEyesSettingsSchema: z.ZodType<WhoseEyesSettings> = z.preproces
 export const DEFAULT_WHOSE_EYES_SETTINGS: WhoseEyesSettings = {
   mode: "classic",
   categories: [],
+  difficulty: "auto",
   rounds: 10,
   answerSeconds: 15,
 };
@@ -79,6 +90,7 @@ export const DEFAULT_WHOSE_EYES_SETTINGS: WhoseEyesSettings = {
 export interface WhoseEyesContentRequest {
   kind: "whose-eyes-people";
   categories: string[];
+  difficulty: WhoseEyesDifficultyChoice;
   count: number;
 }
 
@@ -97,6 +109,8 @@ export interface WhoseEyesCredit {
 export interface WhoseEyesPerson {
   id: string;
   topic: WhoseEyesTopic;
+  /** Unset plays as {@link WHOSE_EYES_UNSET_DIFFICULTY}. */
+  difficulty?: WhoseEyesDifficulty;
   /** As shown at the reveal. */
   name: string;
   /** Every name that counts, the display name first: stage names, full names, nicknames. */

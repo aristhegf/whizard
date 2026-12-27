@@ -1716,6 +1716,42 @@
   gap: 6px;
 }
 
+/* Easy to Insane for one person: on its own line, under their name. */
+.eyes-difficulty {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  max-width: 340px;
+}
+
+.eyes-admin-row > .eyes-difficulty {
+  position: relative;
+  z-index: 1;
+  grid-column: 2 / -1;
+}
+
+.eyes-difficulty button {
+  min-height: 36px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--a-tile);
+  color: var(--a-muted);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.eyes-difficulty button:hover {
+  color: #fff;
+}
+
+.eyes-difficulty button[aria-pressed="true"] {
+  background: var(--a-pick);
+  color: #fff;
+}
+
 /* A person's name in the list; the whole row takes the press, and opens their photos. */
 .eyes-person-name {
   justify-self: start;
@@ -2237,7 +2273,15 @@
     display: none;
   }
 
-  .eyes-admin-row > .eyes-admin-actions {
+  .eyes-admin-row > :is(.eyes-admin-actions, .eyes-difficulty) {
     grid-column: 1 / -1;
+  }
+
+  .eyes-difficulty {
+    max-width: none;
+  }
+
+  .eyes-difficulty button {
+    min-height: 40px;
   }
 }
