@@ -50,7 +50,7 @@ export function PrivacyScreen() {
             </li>
             <li>
               If you’re invited to join Whizard’s staff by email: that address, kept only until the
-              invite is used, cancelled or 7 days old. The email is sent through SendByte.
+              invite is used, cancelled or 7 days old. The email is sent through Resend.
             </li>
             <li>
               A sign-in cookie, which lasts up to 60 days. It’s used only to keep you signed in.
