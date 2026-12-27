@@ -250,6 +250,42 @@ test("an admin adds a famous person from a photo, and takes them out again", asy
   await page.mouse.wheel(0, -300);
   await expect.poll(async () => (await eyesBox.boundingBox())!.width).toBeGreaterThan(before);
 
+  // So does the slider beside it, as tall as the photo: up for smaller, down for bigger.
+  const slider = page.getByRole("slider", { name: "Size of the eyes box" });
+  const pull = slider.locator(".zip-pull");
+  const size = async () => Number(await slider.getAttribute("aria-valuenow"));
+  const eyesWidth = async () => (await eyesBox.boundingBox())!.width;
+  await frame.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  expect((await slider.boundingBox())!.height).toBeCloseTo((await frame.boundingBox())!.height, 0);
+  const dragPull = async (dy: number) => {
+    const p = (await pull.boundingBox())!;
+    const [x, y] = [p.x + p.width / 2, p.y + p.height / 2];
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x, y + dy, { steps: 6 });
+    await page.mouse.up();
+  };
+  await dragPull(-1000);
+  expect(await size()).toBe(0);
+  await expect
+    .poll(async () => (await eyesWidth()) / (await frame.boundingBox())!.width)
+    .toBeLessThan(0.05);
+  // Tiny as it is, it can still be dragged from close by.
+  const tiny = (await eyesBox.boundingBox())!;
+  await page.mouse.move(tiny.x + 12, tiny.y + 12);
+  await page.mouse.down();
+  await page.mouse.move(tiny.x + 42, tiny.y + 12, { steps: 4 });
+  await page.mouse.up();
+  await expect.poll(async () => (await eyesBox.boundingBox())!.x).toBeGreaterThan(tiny.x + 20);
+  await dragPull(120);
+  const larger = await size();
+  expect(larger).toBeGreaterThan(20);
+  // The wheel on the photo moves the slider too.
+  const now = (await eyesBox.boundingBox())!;
+  await page.mouse.move(now.x + now.width / 2, now.y + now.height / 2);
+  await page.mouse.wheel(0, 300);
+  await expect.poll(size).toBeLessThan(larger);
+
   // The 4:5 photo shown after the round is framed around the eyes, and can be dragged on its own.
   const photoBox = page.locator(".eyes-crop-photo");
   // The whole cropper in view, so the pointer can reach every part of it.
@@ -266,10 +302,11 @@ test("an admin adds a famous person from a photo, and takes them out again", asy
   await page.waitForTimeout(400); // the frame glides to its new size
   const small = (await photoBox.boundingBox())!;
   const eyesBefore = (await eyesBox.boundingBox())!;
-  // Hold it above the eyes (inside the frame, outside the eyes box) and drag it down.
-  await page.mouse.move(small.x + small.width / 2, small.y + 20);
+  // Hold it below the eyes (inside the frame, clear of the eyes and the corner) and drag it down.
+  const [hx, hy] = [small.x + 12, small.y + small.height - 12];
+  await page.mouse.move(hx, hy);
   await page.mouse.down();
-  await page.mouse.move(small.x + small.width / 2, small.y + 50, { steps: 4 });
+  await page.mouse.move(hx, hy + 30, { steps: 4 });
   await page.mouse.up();
   await expect.poll(async () => (await photoBox.boundingBox())!.y).toBeGreaterThan(small.y);
   // The eyes stay where they were.

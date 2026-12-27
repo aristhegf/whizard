@@ -16,8 +16,30 @@ export interface Box {
   height: number;
 }
 
-/** The smallest eyes box allowed, so the strip isn't blown up from a few pixels. */
-export const MIN_EYES_WIDTH = 120;
+/** The widest eyes box a picture has room for. */
+export const maxEyesWidth = (width: number, height: number) =>
+  Math.min(width, height * EYES_ASPECT);
+
+/**
+ * The narrowest: a share of the picture, so it goes just as small on screen whatever the photo's
+ * size, down to a few pixels. How small is too blurry is the admin's call.
+ */
+export const minEyesWidth = (width: number, height: number) =>
+  Math.min(Math.max(width * 0.03, 8), maxEyesWidth(width, height));
+
+/** Where a box's width sits between the smallest (0) and the biggest (1), in equal zooms. */
+export function eyesSize(boxWidth: number, width: number, height: number): number {
+  const min = minEyesWidth(width, height);
+  const max = maxEyesWidth(width, height);
+  if (max <= min) return 0;
+  return Math.min(Math.max(Math.log(boxWidth / min) / Math.log(max / min), 0), 1);
+}
+
+/** The width at a size from 0 to 1: `eyesSize` the other way round. */
+export function eyesWidthAt(size: number, width: number, height: number): number {
+  const min = minEyesWidth(width, height);
+  return min * (maxEyesWidth(width, height) / min) ** Math.min(Math.max(size, 0), 1);
+}
 
 /** Keeps a box inside the picture, moving it in rather than shrinking it where it can. */
 export function clampBox(box: Box, width: number, height: number): Box {
@@ -39,10 +61,7 @@ export function eyesBoxAt(
   width: number,
   height: number,
 ): Box {
-  const w = Math.max(
-    Math.min(boxWidth, width, height * EYES_ASPECT),
-    Math.min(MIN_EYES_WIDTH, width),
-  );
+  const w = Math.max(Math.min(boxWidth, maxEyesWidth(width, height)), minEyesWidth(width, height));
   const h = w / EYES_ASPECT;
   return clampBox({ x: cx - w / 2, y: cy - h / 2, width: w, height: h }, width, height);
 }
@@ -54,10 +73,11 @@ export function initialEyesBox(width: number, height: number): Box {
 
 /**
  * The reveal's photo around the eyes: about 1.8 times as wide as the strip, the eyes 40% of the
- * way down, as large as the picture allows and inside it.
+ * way down, as large as the picture allows and inside it. A tiny strip still gets a photo of some
+ * size, so the answer shows a face rather than an eye.
  */
 export function photoBoxFor(eyes: Box, width: number, height: number): Box {
-  const w = Math.min(eyes.width * 1.8, width, height * PHOTO_ASPECT);
+  const w = Math.min(Math.max(eyes.width * 1.8, width * 0.3), width, height * PHOTO_ASPECT);
   const h = w / PHOTO_ASPECT;
   const cx = eyes.x + eyes.width / 2;
   const cy = eyes.y + eyes.height / 2;

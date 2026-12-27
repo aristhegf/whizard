@@ -23,13 +23,17 @@ import {
   type WhoseEyesCategory,
 } from "../api";
 import { whoseEyesDifficultyName } from "../games/whoseEyes/categories";
+import { zip } from "../sounds";
 import { errorText } from "../ui/common";
 import { Icon, type IconName } from "../ui/Icon";
 import {
   EYES_SIZE,
+  PHOTO_ASPECT,
   PHOTO_SIZE,
   eyesBoxAt,
   eyesBoxFromEyes,
+  eyesSize,
+  eyesWidthAt,
   initialEyesBox,
   photoBoxAt,
   photoBoxFor,
@@ -37,6 +41,7 @@ import {
 } from "./eyesCrop";
 import { findEyes } from "./faceDetect";
 import { PanelHead } from "./parts";
+import { ZipSlider } from "./ZipSlider";
 
 /**
  * A photo the admin picked, decoded, with the eyes box in its own pixels: first a guess, then
@@ -318,7 +323,8 @@ export function WhoseEyes({ can }: { can: readonly StaffPermission[] }) {
           {picked && (
             <p className="admin-note">
               Players see the gold box, then the dashed photo as the answer. Drag either one to move
-              it, and scroll or pinch to resize it.
+              it. To resize the gold box, pull the slider up for smaller or down for bigger, or
+              pinch the photo. To resize the dashed photo, drag its corner.
             </p>
           )}
           {!forPerson && (
@@ -646,6 +652,15 @@ const backgroundAt = (start: number, size: number, total: number) =>
 /** How much one wheel notch, pinch step or key press grows or shrinks a box. */
 const RESIZE_STEP = 1.08;
 
+/** How many teeth the size slider's zip has: a click for each one passed. */
+const ZIP_TEETH = 60;
+
+/** A finger's reach on screen, in pixels: the eyes box can be taken hold of this far around it. */
+const REACH = 24;
+
+/** How far a finger goes, in pixels, before a press outside the boxes brings the frame to it. */
+const DRAG_START = 6;
+
 /** The crop area is never taller than this share of the window; it keeps the photo's shape. */
 const FRAME_MAX_VH = 45;
 
@@ -669,10 +684,11 @@ function boxStyle(box: Box, width: number, height: number, url: string, dim: num
 
 /**
  * The picked photo with two boxes on it: the eyes (gold), placed by the face detector, and the
- * 4:5 photo shown after the round (dashed), framed around them. Drag inside the eyes to move
- * them, anywhere else to move the photo frame; scroll or pinch over either to resize it. The
- * arrow keys and + and − move and resize the eyes, with Shift the photo frame. The photo is
- * never stretched: the area keeps its shape, as tall as fits.
+ * 4:5 photo shown after the round (dashed), framed around them. Drag on the eyes to move them,
+ * anywhere else to move the photo frame. The slider beside it and a pinch anywhere resize the
+ * eyes, with a zip's clicks; the frame resizes by its corner, and the wheel resizes whichever is
+ * under it. The arrow keys and + and − move and resize the eyes, with Shift the photo frame. The
+ * photo is never stretched: the area keeps its shape, as tall as fits.
  */
 function Cropper({
   picked,
@@ -689,10 +705,16 @@ function Cropper({
   const height = image.naturalHeight;
   const frame = useRef<HTMLDivElement>(null);
   // What the pointer has hold of, and where in it.
-  const drag = useRef<{ which: Which; dx: number; dy: number } | null>(null);
+  const drag = useRef<
+    | { which: Which; dx: number; dy: number }
+    | { which: "corner" }
+    // Pressed outside both boxes: the frame comes once the pointer really moves.
+    | { which: "waiting"; x: number; y: number }
+    | null
+  >(null);
   // Fingers on the photo, for a pinch: where each is, by pointer id.
   const fingers = useRef(new Map<number, { x: number; y: number }>());
-  const pinch = useRef<{ which: Which; gap: number; width: number } | null>(null);
+  const pinch = useRef<{ gap: number; width: number } | null>(null);
 
   const centreOf = (box: Box) => ({ x: box.x + box.width / 2, y: box.y + box.height / 2 });
   const inBox = (p: { x: number; y: number }, box: Box) =>
@@ -702,7 +724,28 @@ function Cropper({
     which === "eyes"
       ? onEyes(eyesBoxAt(cx, cy, w, width, height))
       : onPhoto(photoBoxAt(cx, cy, w, width, height));
+  const size = eyesSize(eyes.width, width, height);
+  // The tooth the zip is at, kept here as well since several moves can come before a render.
+  const tooth = useRef(Math.round(size * ZIP_TEETH));
+  /** Resizes the eyes from their middle, clicking past the zip's teeth on the way. */
+  const sizeEyes = (w: number) => {
+    const c = centreOf(eyes);
+    const box = eyesBoxAt(c.x, c.y, w, width, height);
+    const to = eyesSize(box.width, width, height);
+    const next = Math.round(to * ZIP_TEETH);
+    zip(Math.abs(next - tooth.current), to);
+    tooth.current = next;
+    onEyes(box);
+  };
+  // Placed some other way, as by the face detector: the clicks carry on from there.
+  useEffect(() => {
+    tooth.current = Math.round(size * ZIP_TEETH);
+  }, [size]);
   const resize = (which: Which, box: Box, by: number) => {
+    if (which === "eyes") {
+      sizeEyes(box.width * by);
+      return;
+    }
     const c = centreOf(box);
     place(which, c.x, c.y, box.width * by);
   };
@@ -739,6 +782,24 @@ function Cropper({
       y: ((event.clientY - rect.top) / rect.height) * height,
     };
   };
+  /** How many of the photo's pixels one on screen is. */
+  const scale = () => width / frame.current!.getBoundingClientRect().width;
+  /** On the eyes, or near enough for a finger: a tiny box is still easy to take hold of. */
+  const onTheEyes = (p: { x: number; y: number }) => {
+    const c = centreOf(eyes);
+    const reach = REACH * scale();
+    return (
+      Math.abs(p.x - c.x) <= Math.max(eyes.width / 2, reach) &&
+      Math.abs(p.y - c.y) <= Math.max(eyes.height / 2, reach)
+    );
+  };
+  const onTheCorner = (p: { x: number; y: number }) => {
+    const reach = REACH * scale();
+    return (
+      Math.abs(p.x - photo.x - photo.width) <= reach &&
+      Math.abs(p.y - photo.y - photo.height) <= reach
+    );
+  };
   const gapOf = () => {
     const [a, b] = [...fingers.current.values()];
     return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
@@ -748,15 +809,20 @@ function Cropper({
     event.currentTarget.setPointerCapture(event.pointerId);
     fingers.current.set(event.pointerId, at(event));
     if (fingers.current.size === 2) {
-      const which = drag.current?.which ?? "eyes";
-      pinch.current = { which, gap: gapOf(), width: (which === "eyes" ? eyes : photo).width };
+      pinch.current = { gap: gapOf(), width: eyes.width };
       drag.current = null;
       return;
     }
+    // The finger left over from a pinch doesn't start dragging.
+    if (fingers.current.size > 2) return;
     const p = at(event);
-    if (inBox(p, eyes)) {
+    if (onTheEyes(p)) {
       const c = centreOf(eyes);
       drag.current = { which: "eyes", dx: c.x - p.x, dy: c.y - p.y };
+      return;
+    }
+    if (onTheCorner(p)) {
+      drag.current = { which: "corner" };
       return;
     }
     // Anywhere else takes the photo frame; outside it, the frame comes to the pointer.
@@ -764,8 +830,7 @@ function Cropper({
       const c = centreOf(photo);
       drag.current = { which: "photo", dx: c.x - p.x, dy: c.y - p.y };
     } else {
-      place("photo", p.x, p.y, photo.width);
-      drag.current = { which: "photo", dx: 0, dy: 0 };
+      drag.current = { which: "waiting", x: p.x, y: p.y };
     }
   };
   const move = (event: PointerEvent<HTMLDivElement>) => {
@@ -773,15 +838,24 @@ function Cropper({
     fingers.current.set(event.pointerId, at(event));
     if (pinch.current) {
       const gap = gapOf();
-      const { which } = pinch.current;
       if (pinch.current.gap > 0 && gap > 0) {
-        const c = centreOf(which === "eyes" ? eyes : photo);
-        place(which, c.x, c.y, (pinch.current.width * gap) / pinch.current.gap);
+        sizeEyes((pinch.current.width * gap) / pinch.current.gap);
       }
       return;
     }
     if (!drag.current) return;
     const p = at(event);
+    if (drag.current.which === "corner") {
+      // From the middle, so the corner stays under the finger.
+      const c = centreOf(photo);
+      place("photo", c.x, c.y, Math.max((p.x - c.x) * 2, (p.y - c.y) * 2 * PHOTO_ASPECT));
+      return;
+    }
+    if (drag.current.which === "waiting") {
+      const moved = Math.hypot(p.x - drag.current.x, p.y - drag.current.y);
+      if (moved < DRAG_START * scale()) return;
+      drag.current = { which: "photo", dx: 0, dy: 0 };
+    }
     const { which, dx, dy } = drag.current;
     place(which, p.x + dx, p.y + dy, (which === "eyes" ? eyes : photo).width);
   };
@@ -792,56 +866,65 @@ function Cropper({
   };
 
   return (
-    <div
-      ref={frame}
-      className="eyes-crop-frame"
-      data-eyes={picked.found}
-      style={{
-        aspectRatio: `${width} / ${height}`,
-        width: `min(100%, calc(${FRAME_MAX_VH}vh * ${width / height}))`,
-      }}
-      role="application"
-      tabIndex={0}
-      aria-label="Eyes box and photo frame. Drag to move, scroll or pinch to resize. Arrow keys move the eyes and plus and minus resize them; hold Shift for the photo frame."
-      aria-busy={picked.found === "looking"}
-      onPointerDown={down}
-      onPointerMove={move}
-      onPointerUp={up}
-      onPointerCancel={up}
-      onKeyDown={(event) => {
-        const which: Which = event.shiftKey ? "photo" : "eyes";
-        const box = which === "eyes" ? eyes : photo;
-        const nudge = box.width * 0.04;
-        const moves: Record<string, [number, number]> = {
-          ArrowLeft: [-nudge, 0],
-          ArrowRight: [nudge, 0],
-          ArrowUp: [0, -nudge],
-          ArrowDown: [0, nudge],
-        };
-        const step = moves[event.key];
-        const c = centreOf(box);
-        if (step) {
-          place(which, c.x + step[0], c.y + step[1], box.width);
-        } else if (event.key === "+" || event.key === "=") {
-          resize(which, box, RESIZE_STEP);
-        } else if (event.key === "-" || event.key === "_") {
-          resize(which, box, 1 / RESIZE_STEP);
-        } else {
-          return;
-        }
-        event.preventDefault();
-      }}
-    >
-      <img src={picked.url} alt="The photo being cropped" draggable={false} />
-      <span
-        className="eyes-crop-photo"
-        aria-hidden="true"
-        style={boxStyle(photo, width, height, picked.url, 0.3)}
-      />
-      <span
-        className="eyes-crop-box"
-        aria-hidden="true"
-        style={boxStyle(eyes, width, height, picked.url, 0)}
+    <div className="eyes-crop">
+      <div
+        ref={frame}
+        className="eyes-crop-frame"
+        data-eyes={picked.found}
+        style={{
+          aspectRatio: `${width} / ${height}`,
+          width: `min(100% - 56px, calc(${FRAME_MAX_VH}vh * ${width / height}))`,
+        }}
+        role="application"
+        tabIndex={0}
+        aria-label="Eyes box and photo frame. Drag to move, scroll or pinch to resize. Arrow keys move the eyes and plus and minus resize them; hold Shift for the photo frame."
+        aria-busy={picked.found === "looking"}
+        onPointerDown={down}
+        onPointerMove={move}
+        onPointerUp={up}
+        onPointerCancel={up}
+        onKeyDown={(event) => {
+          const which: Which = event.shiftKey ? "photo" : "eyes";
+          const box = which === "eyes" ? eyes : photo;
+          const nudge = box.width * 0.04;
+          const moves: Record<string, [number, number]> = {
+            ArrowLeft: [-nudge, 0],
+            ArrowRight: [nudge, 0],
+            ArrowUp: [0, -nudge],
+            ArrowDown: [0, nudge],
+          };
+          const step = moves[event.key];
+          const c = centreOf(box);
+          if (step) {
+            place(which, c.x + step[0], c.y + step[1], box.width);
+          } else if (event.key === "+" || event.key === "=") {
+            resize(which, box, RESIZE_STEP);
+          } else if (event.key === "-" || event.key === "_") {
+            resize(which, box, 1 / RESIZE_STEP);
+          } else {
+            return;
+          }
+          event.preventDefault();
+        }}
+      >
+        <img src={picked.url} alt="The photo being cropped" draggable={false} />
+        <span
+          className="eyes-crop-photo"
+          aria-hidden="true"
+          style={boxStyle(photo, width, height, picked.url, 0.3)}
+        >
+          <span className="eyes-crop-corner" />
+        </span>
+        <span
+          className="eyes-crop-box"
+          aria-hidden="true"
+          style={boxStyle(eyes, width, height, picked.url, 0)}
+        />
+      </div>
+      <ZipSlider
+        label="Size of the eyes box"
+        value={size}
+        onChange={(to) => sizeEyes(eyesWidthAt(to, width, height))}
       />
     </div>
   );
