@@ -75,6 +75,9 @@ const TestScreen = lazy(() => import("./TestsScreen").then((m) => ({ default: m.
 const TakeTestScreen = lazy(() =>
   import("./TakeTestScreen").then((m) => ({ default: m.TakeTestScreen })),
 );
+const StaffInviteScreen = lazy(() =>
+  import("./StaffInviteScreen").then((m) => ({ default: m.StaffInviteScreen })),
+);
 const OrganisationsPage = lazy(() =>
   import("./pages/OrganisationsPage").then((m) => ({ default: m.OrganisationsPage })),
 );
@@ -160,6 +163,8 @@ export function App() {
             <TakeTestScreen key={route.id} id={route.id} />
           ) : route.name === "organisations" ? (
             <OrganisationsPage />
+          ) : route.name === "staffInvite" ? (
+            <StaffInviteScreen />
           ) : route.name === "admin" ? (
             <AdminApp section={route.section} item={route.item} />
           ) : route.name === "pricing" ? (

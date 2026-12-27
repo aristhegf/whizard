@@ -2,6 +2,8 @@ import { WHOSE_EYES_PEOPLE } from "@whizard/content";
 import {
   normalizeUsername,
   type AdminStaff,
+  type StaffAction,
+  type StaffInvite,
   type StaffMember,
   type StaffPhoto,
 } from "@whizard/protocol";
@@ -17,8 +19,20 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const CHART_DAYS = 30;
 /** The latest photos shown for each member of staff. */
 const LATEST = 24;
+/** The latest things listed for each member of staff, photos included. */
+const ACTIONS = 20;
 /** Adding a new person brings their first photo, so it counts as one too. */
 const ADDED = "('whose-eyes:add', 'whose-eyes:photo-add')";
+
+/** The log's actions that show as something a member of staff did. */
+const WHAT: Record<string, StaffAction["what"]> = {
+  "whose-eyes:add": "person",
+  "whose-eyes:photo-add": "photo",
+  "whose-eyes:category-add": "category",
+  "staff:grant": "joined",
+  "staff:join": "joined",
+  "staff:revoke": "left",
+};
 
 /** A `YYYY-MM-DD` day moved by a number of days. */
 const shift = (day: string, by: number) => dayOf(Date.parse(day) + by * DAY_MS);
@@ -77,7 +91,9 @@ export async function getAdminStaff(context: RequestContext): Promise<Response> 
   const db = env.DB;
   const now = Date.now();
   const localDay = dayIn(url.searchParams.get("tz"));
-  const [people, totals, recent, latest] = await db.batch<Record<string, unknown>>([
+  const [people, totals, recent, latest, actions, invites] = await db.batch<
+    Record<string, unknown>
+  >([
     db.prepare(
       `SELECT id, username, display_name, avatar, is_staff, suspended_at FROM users
         WHERE is_admin = 0
@@ -109,6 +125,30 @@ export async function getAdminStaff(context: RequestContext): Promise<Response> 
         WHERE l.place <= ${LATEST}
         ORDER BY l.id DESC`,
     ),
+    // Being put on the staff is logged by the admin who did it, with the member as its target.
+    db.prepare(
+      `SELECT l.member, l.at, l.action, l.target, p.name, owner.name AS owner
+         FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY member ORDER BY id DESC) AS place
+                 FROM (SELECT id, at, action, target,
+                              CASE WHEN action LIKE 'staff:%' THEN target ELSE user_id END AS member
+                         FROM admin_log
+                        WHERE action IN ('whose-eyes:add', 'whose-eyes:photo-add',
+                                         'whose-eyes:category-add', 'staff:grant', 'staff:join',
+                                         'staff:revoke'))) l
+         LEFT JOIN whose_eyes_people p ON l.action = 'whose-eyes:add' AND p.id = l.target
+         LEFT JOIN whose_eyes_people owner
+                ON l.action = 'whose-eyes:photo-add'
+               AND l.target LIKE 'whose-eyes-up-%'
+               AND owner.id = substr(l.target, 15, instr(l.target, '/') - 15)
+        WHERE l.place <= ${ACTIONS}
+        ORDER BY l.id DESC`,
+    ),
+    db
+      .prepare(
+        `SELECT id, email, expires_at FROM staff_invites
+          WHERE expires_at > ? ORDER BY created_at DESC`,
+      )
+      .bind(now),
   ]);
 
   const total = new Map(
@@ -139,6 +179,27 @@ export async function getAdminStaff(context: RequestContext): Promise<Response> 
     photosBy.set(r.user_id, [...(photosBy.get(r.user_id) ?? []), photo]);
   }
 
+  const actionsBy = new Map<string, StaffAction[]>();
+  for (const r of (actions?.results ?? []) as {
+    member: string;
+    at: number;
+    action: string;
+    target: string;
+    name: string | null;
+    owner: string | null;
+  }[]) {
+    const what = WHAT[r.action];
+    if (!what) continue;
+    const starter = WHOSE_EYES_PEOPLE.find((p) => p.id === r.target.split("/")[0]);
+    const name =
+      what === "category"
+        ? r.target
+        : what === "photo" || what === "person"
+          ? (r.name ?? r.owner ?? starter?.name ?? null)
+          : null;
+    actionsBy.set(r.member, [...(actionsBy.get(r.member) ?? []), { at: r.at, what, name }]);
+  }
+
   const today = localDay(now);
   const staff = (
     (people?.results ?? []) as {
@@ -158,8 +219,12 @@ export async function getAdminStaff(context: RequestContext): Promise<Response> 
     suspended: u.suspended_at !== null,
     photos: { ...photoCounts(daysBy.get(u.id) ?? [], today), total: total.get(u.id) ?? 0 },
     latest: photosBy.get(u.id) ?? [],
+    activity: actionsBy.get(u.id) ?? [],
   }));
-  const body: AdminStaff = { staff };
+  const waiting = (
+    (invites?.results ?? []) as { id: string; email: string; expires_at: number }[]
+  ).map((i): StaffInvite => ({ id: i.id, email: i.email, expiresAt: i.expires_at }));
+  const body: AdminStaff = { staff, invites: waiting };
   return Response.json(body, { headers: { "Cache-Control": "no-store" } });
 }
 

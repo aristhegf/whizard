@@ -1462,6 +1462,26 @@
   font-size: 0.85rem;
 }
 
+.staff-invite-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.staff-link {
+  display: grid;
+  gap: 8px;
+  max-width: 560px;
+}
+
+.staff-link p {
+  margin: 0;
+}
+
+.staff-link > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
 .staff-activity {
   gap: 20px;
 }

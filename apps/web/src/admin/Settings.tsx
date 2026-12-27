@@ -35,6 +35,8 @@ const ACTIONS: Record<string, string> = {
   "pro:end": "ended Pro for",
   "staff:grant": "put on the staff:",
   "staff:revoke": "took off the staff:",
+  "staff:invite": "invited someone to the staff",
+  "staff:join": "joined the staff from an invite",
   "whose-eyes:add": "added someone to Whose Eyes?",
   "whose-eyes:photo-add": "added a photo to Whose Eyes?",
   "whose-eyes:category-add": "made the Whose Eyes? category",
@@ -60,6 +62,7 @@ function describe(entry: AdminLogEntry): string {
   const what = ACTIONS[entry.action] ?? entry.action;
   if (entry.action.startsWith("whose-eyes:category-")) return `${what} ${entry.target}`;
   // A Whose Eyes? target is only an id, which says nothing to anyone.
+  if (entry.action === "staff:invite" || entry.action === "staff:join") return what;
   if (entry.action === "setting:quiz_defaults" || entry.action.startsWith("whose-eyes:")) {
     return what;
   }

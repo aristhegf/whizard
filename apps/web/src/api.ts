@@ -8,6 +8,7 @@ import type {
   PaymentMethod,
   AdminSettings,
   AdminStaff,
+  StaffInviteSent,
   NameAction,
   SiteSettings,
   AdminOverview,
@@ -264,6 +265,11 @@ export const fetchAdminStaff = () =>
     `staff?tz=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}`,
   );
 export const addStaff = (username: string) => adminPost("staff", { username });
+/** Makes a link that puts whoever opens it on the staff, and emails it if Whizard can. */
+export const inviteStaff = (email: string) =>
+  adminPost<StaffInviteSent>("staff/invites", { email });
+export const cancelStaffInvite = (id: string) =>
+  adminPost(`staff/invites/${encodeURIComponent(id)}`, undefined, "DELETE");
 export const removeStaff = (id: string) =>
   adminPost(`staff/${encodeURIComponent(id)}`, undefined, "DELETE");
 export const grantAdmin = (username: string) => adminPost("admins", { username });

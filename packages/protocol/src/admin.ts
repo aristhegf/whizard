@@ -127,6 +127,13 @@ export interface StaffPhoto {
   photo: string | null;
 }
 
+export interface StaffAction {
+  at: number;
+  what: "photo" | "person" | "category" | "joined" | "left";
+  /** The person or category it was about; null for joining and leaving, or once they’re gone. */
+  name: string | null;
+}
+
 export interface StaffMember {
   id: string;
   username: string;
@@ -146,10 +153,26 @@ export interface StaffMember {
   };
   /** The latest photos they added, newest first. */
   latest: StaffPhoto[];
+  /** What they did lately, newest first. */
+  activity: StaffAction[];
 }
 
 export interface AdminStaff {
   staff: StaffMember[];
+  /** Invites nobody has used yet, newest first. */
+  invites: StaffInvite[];
+}
+
+export interface StaffInvite {
+  id: string;
+  email: string;
+  expiresAt: number;
+}
+
+export interface StaffInviteSent {
+  link: string;
+  /** False when Whizard couldn’t send the email, so the link has to be passed on by hand. */
+  emailed: boolean;
 }
 
 // Rooms ---------------------------------------------------------------------------------------

@@ -347,6 +347,7 @@ export async function cleanUp(env: Env, now: number) {
   await env.DB.batch([
     env.DB.prepare("DELETE FROM sessions WHERE expires_at < ?").bind(now),
     env.DB.prepare("DELETE FROM auth_challenges WHERE expires_at < ?").bind(now),
+    env.DB.prepare("DELETE FROM staff_invites WHERE expires_at < ?").bind(now),
     env.DB.prepare("DELETE FROM seen_questions WHERE seen_at < ?").bind(now - SEEN_KEEP_MS),
     env.DB.prepare("DELETE FROM activity WHERE at < ?").bind(now - 7 * 24 * 60 * 60 * 1000),
     env.DB.prepare("DELETE FROM recent_names WHERE at < ?").bind(now - 7 * 24 * 60 * 60 * 1000),

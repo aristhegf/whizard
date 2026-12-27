@@ -24,7 +24,7 @@ test("staff can add Whose Eyes? photos and read analytics, and an admin sees wha
   const staff = await signedUp(browser);
 
   await admin.page.goto("/admin/staff");
-  await admin.page.getByLabel("Add someone to the staff").fill(staff.username);
+  await admin.page.getByLabel("Add someone who has an account").fill(staff.username);
   await admin.page.getByRole("button", { name: "Add to staff" }).click();
   const activity = admin.page.locator(".staff-activity", { hasText: `@${staff.username}` });
   await expect(activity.getByText("No photos added yet.")).toBeVisible();
@@ -79,10 +79,54 @@ test("staff can add Whose Eyes? photos and read analytics, and an admin sees wha
 
   await admin.page.goto("/admin/staff");
   await expect(activity.locator(".admin-kpi", { hasText: "Today" }).locator("dd")).toHaveText("1");
-  await expect(activity.getByRole("listitem").filter({ hasText: "Mohamed Salah" })).toHaveCount(1);
+  await expect(
+    activity.getByRole("list", { name: /^Latest photos/ }).getByText("Mohamed Salah"),
+  ).toBeVisible();
+  await expect(activity.getByText("Added a photo of Mohamed Salah")).toBeVisible();
+  await expect(activity.getByText(`Created the category ${category}`)).toBeVisible();
 
   await admin.page.getByRole("button", { name: `Remove @${staff.username} from staff` }).click();
   await expect(activity.getByText("no longer on the staff")).toBeVisible();
   await page.goto("/admin");
   await expect(page.getByText("This page is for Whizard admins.")).toBeVisible();
+});
+
+test("someone invited by link signs up, activates their access and lands in the staff pages", async ({
+  browser,
+}) => {
+  const admin = await signedUp(browser);
+  execFileSync("node", ["scripts/set-admin.mjs", admin.username, "grant"], {
+    cwd: "apps/server",
+    env: { ...process.env, STATS_LOCAL: "1" },
+    stdio: "ignore",
+  });
+  const email = `${admin.username}@example.com`;
+  await admin.page.goto("/admin/staff");
+  await admin.page.getByLabel("Their email address").fill(email);
+  await admin.page.getByRole("button", { name: "Invite", exact: true }).click();
+  // No email key here, so the page hands the link over instead.
+  await expect(admin.page.getByRole("status")).toContainText("Send this link to");
+  await expect(admin.page.getByText(email, { exact: true })).toBeVisible();
+  const link = await admin.page.getByLabel("Invite link").inputValue();
+
+  const page = await (await browser.newContext()).newPage();
+  await withPasskeys(page);
+  await page.goto(link);
+  await page.getByRole("link", { name: "Sign in or create an account" }).click();
+  const username = uniqueUsername();
+  await page.getByLabel("Username").fill(username);
+  await page.getByLabel("Display name").fill("Bola");
+  await page.getByLabel(/13 or older/).check();
+  await page.getByRole("button", { name: "Create account" }).click();
+  await page.getByRole("button", { name: "Activate my access" }).click();
+  await expect(page.getByRole("heading", { name: "Add a person" })).toBeVisible();
+
+  await admin.page.reload();
+  const activity = admin.page.locator(".staff-activity", { hasText: `@${username}` });
+  await expect(activity.getByText("Joined the staff")).toBeVisible();
+  await expect(admin.page.getByText(email, { exact: true })).toHaveCount(0);
+
+  // The link is spent.
+  await page.goto(link);
+  await expect(page.getByRole("alert")).toContainText("This invite has been used");
 });

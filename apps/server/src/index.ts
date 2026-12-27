@@ -145,6 +145,12 @@ import { closeRoom, getAdminRooms } from "./adminRooms";
 import { getAdminSettings, grantAdmin, revokeAdmin, updateSettings } from "./adminSettings";
 import { addStaff, getAdminStaff, removeStaff } from "./adminStaff";
 import { getAdminUsers, manageUser } from "./adminUsers";
+import {
+  acceptStaffInvite,
+  cancelStaffInvite,
+  checkStaffInvite,
+  inviteStaff,
+} from "./staffInvites";
 import { reportQuestion } from "./reports";
 import { categoriesPayload, getTopics, isKnown, topicArt } from "./topics";
 import { getSiteStats } from "./stats";
@@ -441,6 +447,10 @@ const ROUTES: [Method, RegExp, Handler][] = [
   ["GET", /^\/api\/admin\/staff$/, getAdminStaff],
   ["POST", /^\/api\/admin\/staff$/, addStaff],
   ["DELETE", /^\/api\/admin\/staff\/([^/]+)$/, removeStaff],
+  ["POST", /^\/api\/admin\/staff\/invites$/, inviteStaff],
+  ["DELETE", /^\/api\/admin\/staff\/invites\/([^/]+)$/, cancelStaffInvite],
+  ["POST", /^\/api\/staff-invite\/check$/, checkStaffInvite],
+  ["POST", /^\/api\/staff-invite$/, acceptStaffInvite],
   ["POST", /^\/api\/admin\/admins$/, grantAdmin],
   ["DELETE", /^\/api\/admin\/admins\/([^/]+)$/, revokeAdmin],
 
