@@ -27,8 +27,8 @@ export interface Env {
   GEMINI_API_KEY?: string;
   /** Which Gemini model answers imports; defaults to a current Flash model. */
   GEMINI_MODEL?: string;
-  /** Resend, for sending emails. A Worker secret; without it Whizard sends none. */
-  RESEND_API_KEY?: string;
+  /** SendByte, for sending emails. A Worker secret; without it Whizard sends none. */
+  SENDBYTE_API_KEY?: string;
   /** Bachs API key (sk_live_... or sk_sandbox_...) for checkout sessions. */
   BACHS_API_KEY?: string;
   /** Bachs webhook secret for verifying incoming webhook signatures. */

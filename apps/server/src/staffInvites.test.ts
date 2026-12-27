@@ -13,7 +13,7 @@ const ctx = {
 } as unknown as ExecutionContext;
 
 async function setUp(key?: string) {
-  const env = { DB: await testDb(), ...(key && { RESEND_API_KEY: key }) } as unknown as Env;
+  const env = { DB: await testDb(), ...(key && { SENDBYTE_API_KEY: key }) } as unknown as Env;
   for (const id of ["boss", "ada", "bola"]) await addUser(env.DB, id);
   await env.DB.prepare("UPDATE users SET is_admin = 1 WHERE id = 'boss'").run();
   const as = async (id: string | null) => {
@@ -98,15 +98,25 @@ describe("staff invites", () => {
       Promise.resolve(new Response(sent.length ? "{}" : null)),
     );
     vi.stubGlobal("fetch", send);
-    const { boss, invite } = await setUp("re_test");
+    const { boss, invite } = await setUp("sk_live_1");
     const { link, emailed } = await invite();
     expect(emailed).toBe(true);
     const [url, init] = send.mock.calls[0]!;
-    expect(url).toBe("https://api.resend.com/emails");
-    const email = JSON.parse(init.body as string) as { to: string[]; text: string; html: string };
-    expect(email.to).toEqual(["ada@example.com"]);
+    expect(url).toBe("https://api.sendbyte.africa/v1/emails");
+    const email = JSON.parse(init.body as string) as {
+      to: string;
+      text: string;
+      html: string;
+      tracking: unknown;
+    };
+    expect(email.to).toBe("ada@example.com");
+    expect(email.tracking).toEqual({ opens: false, clicks: false });
     expect(email.text).toContain(link);
     expect(email.html).toContain(link);
+
+    // A test key delivers nothing, so the link still has to be passed on.
+    send.mockResolvedValueOnce(Response.json({ sandbox: true }, { status: 201 }));
+    expect((await invite()).emailed).toBe(false);
 
     vi.spyOn(console, "error").mockImplementation(() => {});
     send.mockResolvedValueOnce(new Response("{}", { status: 422 }));

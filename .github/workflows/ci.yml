@@ -231,13 +231,13 @@ jobs:
         if: steps.credentials.outputs.ready
         working-directory: apps/web
         env:
-          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          SENDBYTE_API_KEY: ${{ secrets.SENDBYTE_API_KEY }}
         run: |
-          if [ -z "$RESEND_API_KEY" ]; then
-            echo "::notice::No RESEND_API_KEY repository secret, so staff invites are links to pass on by hand."
+          if [ -z "$SENDBYTE_API_KEY" ]; then
+            echo "::notice::No SENDBYTE_API_KEY repository secret, so staff invites are links to pass on by hand."
             exit 0
           fi
-          printf '%s' "$RESEND_API_KEY" | pnpm exec wrangler secret put RESEND_API_KEY --name whizard
+          printf '%s' "$SENDBYTE_API_KEY" | pnpm exec wrangler secret put SENDBYTE_API_KEY --name whizard
       - name: Smoke test the live site
         if: steps.credentials.outputs.ready
         env:
