@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { StaffPermission } from "./accounts";
 import { PEOPLE_SIZES, PEOPLE_STEP } from "./plans";
 import type { SiteStats, StatsEntry, StatsRange } from "./stats";
 
@@ -129,8 +130,18 @@ export interface StaffPhoto {
 
 export interface StaffAction {
   at: number;
-  what: "photo" | "person" | "category" | "joined" | "left";
-  /** The person or category it was about; null for joining and leaving, or once they’re gone. */
+  what:
+    | "photo"
+    | "person"
+    | "category"
+    | "rename"
+    | "names"
+    | "remove-photo"
+    | "remove-person"
+    | "remove-category"
+    | "joined"
+    | "left";
+  /** The person or category it was about; null when there’s none, or once they’re gone. */
   name: string | null;
 }
 
@@ -141,6 +152,7 @@ export interface StaffMember {
   avatar: string | null;
   /** False once they're off the staff; what they added is still shown. */
   active: boolean;
+  can: StaffPermission[];
   suspended: boolean;
   /** Photos added, on the days of the admin looking. Weeks start on Monday. */
   photos: {

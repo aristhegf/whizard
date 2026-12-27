@@ -9,6 +9,7 @@ import type {
   AdminSettings,
   AdminStaff,
   StaffInviteSent,
+  StaffPermission,
   NameAction,
   SiteSettings,
   AdminOverview,
@@ -268,6 +269,9 @@ export const addStaff = (username: string) => adminPost("staff", { username });
 /** Makes a link that puts whoever opens it on the staff, and emails it if Whizard can. */
 export const inviteStaff = (email: string) =>
   adminPost<StaffInviteSent>("staff/invites", { email });
+/** Sets what a member of staff may do, replacing what they could before. */
+export const setStaffPermissions = (id: string, can: StaffPermission[]) =>
+  adminPost(`staff/${encodeURIComponent(id)}`, { can }, "PATCH");
 export const cancelStaffInvite = (id: string) =>
   adminPost(`staff/invites/${encodeURIComponent(id)}`, undefined, "DELETE");
 export const removeStaff = (id: string) =>
@@ -390,6 +394,12 @@ export async function fetchWhoseEyesCategories(): Promise<WhoseEyesCategoryInfo[
 
 export const addWhoseEyesCategory = (name: string) =>
   adminPost<WhoseEyesCategory>("whose-eyes/categories", { name });
+export const renameWhoseEyesCategory = (id: string, name: string) =>
+  adminPost<WhoseEyesCategory>(
+    `whose-eyes/categories/${encodeURIComponent(id)}`,
+    { name },
+    "PATCH",
+  );
 export const deleteWhoseEyesCategory = (id: string) =>
   adminPost<void>(`whose-eyes/categories/${encodeURIComponent(id)}`, undefined, "DELETE");
 

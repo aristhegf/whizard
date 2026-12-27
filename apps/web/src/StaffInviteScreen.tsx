@@ -24,7 +24,7 @@ export function StaffInviteScreen() {
           <h1 className="page-title">Join the Whizard staff</h1>
           {invite.data && (
             <p>
-              You’ll be able to add photos and categories to Whose Eyes? and look at the analytics.
+              Activate your access to help run Whizard. You’ll only see the parts you’ve been given.
             </p>
           )}
         </header>

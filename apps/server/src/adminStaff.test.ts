@@ -87,6 +87,47 @@ describe("staff", () => {
     ]);
   });
 
+  it("gives each person only what an admin ticked", async () => {
+    const { boss, helper, player, staff } = await setUp();
+    const allow = (can: string[]) => boss("PATCH", "staff/helper", { can });
+    const rename = (name: string) =>
+      helper("PATCH", "whose-eyes/categories/nigerian-music", { name });
+    expect((await staff()).staff[0]!.can).toEqual([
+      "whose-eyes:photos",
+      "whose-eyes:categories",
+      "analytics",
+    ]);
+    expect((await rename("Afrobeats")).status).toBe(403);
+
+    expect((await allow(["whose-eyes:rename"])).status).toBe(200);
+    expect((await rename("Afrobeats")).status).toBe(200);
+    expect((await rename("football")).status).toBe(409);
+    expect((await helper("POST", "whose-eyes/categories", { name: "Gospel" })).status).toBe(403);
+    expect((await helper("POST", `whose-eyes/${STARTER}/photos`, PICTURES)).status).toBe(403);
+    expect((await helper("GET", "analytics")).status).toBe(403);
+    const list = (await (await helper("GET", "whose-eyes")).json()) as {
+      topics: { id: string; name: string; custom: boolean }[];
+    };
+    expect(list.topics.filter((t) => t.id === "nigerian-music")).toEqual([
+      { id: "nigerian-music", name: "Afrobeats", custom: false },
+    ]);
+    expect((await staff()).staff[0]!.activity[0]).toMatchObject({ what: "rename" });
+
+    // Nobody can give themselves more, and permissions are nothing without the role.
+    expect((await helper("PATCH", "staff/helper", { can: ["analytics"] })).status).toBe(403);
+    expect((await boss("PATCH", "staff/player", { can: ["analytics"] })).status).toBe(404);
+    expect((await player("GET", "analytics")).status).toBe(403);
+    expect((await allow(["everything"])).status).toBe(400);
+
+    expect((await allow([])).status).toBe(200);
+    expect((await helper("GET", "whose-eyes")).status).toBe(403);
+
+    // Off the staff and back on: the starting set again.
+    await boss("DELETE", "staff/helper");
+    await boss("POST", "staff", { username: "helper" });
+    expect((await staff()).staff[0]!.can).toHaveLength(3);
+  });
+
   it("lets staff add people and photos, but not change anyone's names", async () => {
     const { env, helper } = await setUp();
     expect((await helper("POST", "whose-eyes", person("Ada Test-Star"))).status).toBe(201);

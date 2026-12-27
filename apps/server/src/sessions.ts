@@ -1,5 +1,12 @@
 import { randomToken } from "@whizard/game-core";
-import { isAvatarValue, type AccountUser, type Avatar } from "@whizard/protocol";
+import {
+  NEW_STAFF_CAN,
+  STAFF_PERMISSIONS,
+  isAvatarValue,
+  type AccountUser,
+  type Avatar,
+  type StaffPermission,
+} from "@whizard/protocol";
 import type { Env } from "./env";
 import { isActive, peopleFor, type ProRow } from "./pro";
 
@@ -25,6 +32,8 @@ export interface UserRow {
   created_at: number;
   is_admin: number;
   is_staff: number;
+  /** A JSON list of permissions, or null for the ones staff start with. */
+  staff_can?: string | null;
   suspended_at: number | null;
 }
 
@@ -36,6 +45,17 @@ export interface SignedIn {
 
 export function asAvatar(value: string | null | undefined): Avatar | null {
   return isAvatarValue(value) ? value : null;
+}
+
+/** What an account may do in the admin pages. */
+export function permissionsOf(
+  row: Pick<UserRow, "is_admin" | "is_staff" | "staff_can">,
+): StaffPermission[] {
+  if (row.is_admin === 1) return [...STAFF_PERMISSIONS];
+  if (row.is_staff !== 1) return [];
+  if (!row.staff_can) return [...NEW_STAFF_CAN];
+  const can = JSON.parse(row.staff_can) as string[];
+  return STAFF_PERMISSIONS.filter((p) => can.includes(p));
 }
 
 export function toAccountUser(row: UserRow, pro?: ProRow | null): AccountUser {
@@ -56,6 +76,7 @@ export function toAccountUser(row: UserRow, pro?: ProRow | null): AccountUser {
     createdAt: row.created_at,
     admin: row.is_admin === 1,
     staff: row.is_staff === 1,
+    can: permissionsOf(row),
     isPro: isActive(pro, Date.now()),
     proUntil: pro?.until ?? null,
     people: peopleFor(pro, Date.now()),

@@ -108,7 +108,11 @@ export async function acceptStaffInvite(context: RequestContext): Promise<Respon
   // One transaction, so a link opened twice at once still lets only one account in.
   const [joined] = await db.batch([
     db
-      .prepare(`UPDATE users SET is_staff = 1 WHERE id = ? AND ${valid} RETURNING id`)
+      .prepare(
+        // Someone already on the staff keeps what they were given.
+        `UPDATE users SET staff_can = CASE is_staff WHEN 1 THEN staff_can END, is_staff = 1
+          WHERE id = ? AND ${valid} RETURNING id`,
+      )
       .bind(user.id, id, now),
     db
       .prepare(

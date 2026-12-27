@@ -8,6 +8,7 @@ import {
   deleteWhoseEyesPhoto,
   getWhoseEyesPicture,
   listWhoseEyes,
+  renameWhoseEyesCategory,
   updateWhoseEyesNames,
 } from "./whoseEyes";
 import {
@@ -143,7 +144,7 @@ import { getPhoto, uploadPhoto } from "./photos";
 import { getSite, siteSettings } from "./settings";
 import { closeRoom, getAdminRooms } from "./adminRooms";
 import { getAdminSettings, grantAdmin, revokeAdmin, updateSettings } from "./adminSettings";
-import { addStaff, getAdminStaff, removeStaff } from "./adminStaff";
+import { addStaff, getAdminStaff, removeStaff, setStaffPermissions } from "./adminStaff";
 import { getAdminUsers, manageUser } from "./adminUsers";
 import {
   acceptStaffInvite,
@@ -434,6 +435,7 @@ const ROUTES: [Method, RegExp, Handler][] = [
   ["GET", /^\/api\/admin\/whose-eyes$/, listWhoseEyes],
   ["POST", /^\/api\/admin\/whose-eyes$/, addWhoseEyes],
   ["POST", /^\/api\/admin\/whose-eyes\/categories$/, addWhoseEyesCategory],
+  ["PATCH", /^\/api\/admin\/whose-eyes\/categories\/([^/]+)$/, renameWhoseEyesCategory],
   ["DELETE", /^\/api\/admin\/whose-eyes\/categories\/([^/]+)$/, deleteWhoseEyesCategory],
   ["DELETE", /^\/api\/admin\/whose-eyes\/([^/]+)$/, deleteWhoseEyes],
   ["PATCH", /^\/api\/admin\/whose-eyes\/([^/]+)$/, updateWhoseEyesNames],
@@ -446,6 +448,7 @@ const ROUTES: [Method, RegExp, Handler][] = [
   ["PATCH", /^\/api\/admin\/settings$/, updateSettings],
   ["GET", /^\/api\/admin\/staff$/, getAdminStaff],
   ["POST", /^\/api\/admin\/staff$/, addStaff],
+  ["PATCH", /^\/api\/admin\/staff\/([^/]+)$/, setStaffPermissions],
   ["DELETE", /^\/api\/admin\/staff\/([^/]+)$/, removeStaff],
   ["POST", /^\/api\/admin\/staff\/invites$/, inviteStaff],
   ["DELETE", /^\/api\/admin\/staff\/invites\/([^/]+)$/, cancelStaffInvite],
