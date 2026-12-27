@@ -1,8 +1,10 @@
 import { WHOSE_EYES_PEOPLE } from "@whizard/content";
 import {
+  WHOSE_EYES_DIFFICULTIES,
   WHOSE_EYES_TOPICS,
   matchesAnswer,
   seededRng,
+  type WhoseEyesDifficulty,
   type WhoseEyesPerson,
   type WhoseEyesTopic,
 } from "@whizard/game-core";
@@ -25,6 +27,7 @@ const ANY = [
   "whose-eyes:photos",
   "whose-eyes:categories",
   "whose-eyes:rename",
+  "whose-eyes:difficulty",
   "whose-eyes:names",
   "whose-eyes:remove",
 ] as const satisfies StaffPermission[];
@@ -106,6 +109,32 @@ export async function uploadedPeople(
     console.error("whose eyes people", error);
     return [];
   }
+}
+
+/** The difficulties set so far, by person id, for the starter set and uploads alike. */
+async function difficulties(env: Env): Promise<Map<string, WhoseEyesDifficulty>> {
+  try {
+    const { results } = await env.DB.prepare(
+      "SELECT person_id, difficulty FROM whose_eyes_difficulty",
+    ).all<{ person_id: string; difficulty: WhoseEyesDifficulty }>();
+    return new Map(results.map((r) => [r.person_id, r.difficulty]));
+  } catch (error) {
+    // A game still starts, with everyone as if theirs hadn't been set.
+    console.error("whose eyes difficulty", error);
+    return new Map();
+  }
+}
+
+/** These people with the difficulty each has been given, if any. */
+export async function withDifficulty<P extends WhoseEyesPerson>(
+  env: Env,
+  people: readonly P[],
+): Promise<P[]> {
+  const set = await difficulties(env);
+  return people.map((p) => {
+    const difficulty = set.get(p.id);
+    return difficulty ? { ...p, difficulty } : p;
+  });
 }
 
 /** `GET /api/whose-eyes/pictures/:key`: an uploaded strip of eyes or whole photo. */
@@ -371,7 +400,10 @@ export async function listWhoseEyes(context: RequestContext): Promise<Response> 
     ...WHOSE_EYES_PEOPLE.map((p) => ({ ...p, starter: true })),
     ...results.map((row) => ({ ...personOf(row), starter: false })),
   ].map((p) => ({ ...p, photos: extras.get(p.id) ?? [] }));
-  return Response.json({ topics: await allCategories(context.env), people }, { headers: NO_STORE });
+  return Response.json(
+    { topics: await allCategories(context.env), people: await withDifficulty(context.env, people) },
+    { headers: NO_STORE },
+  );
 }
 
 const text = (max: number, message: string) => z.string().trim().min(1, message).max(max, message);
@@ -383,6 +415,8 @@ const uploadSchema = z.object({
   also: z
     .array(text(NAME_MAX, `Other names can be up to ${NAME_MAX} characters.`))
     .max(ANSWERS_MAX),
+  /** Used from those who may set it; left out, it stays as it is. */
+  difficulty: z.enum(WHOSE_EYES_DIFFICULTIES).optional(),
   /** Base64 of the cropped pictures, JPEG or WebP. */
   eyes: z.base64("The eyes picture didn’t come through."),
   photo: z.base64("The photo didn’t come through."),
@@ -505,8 +539,12 @@ export async function addWhoseEyes(context: RequestContext): Promise<Response> {
 
   // Someone already in: the photo goes to them, and any new names with it from those who may change names.
   const same = samePerson(input.name, others);
+  const difficulty = permissionsOf(user).includes("whose-eyes:difficulty")
+    ? input.difficulty
+    : undefined;
   if (same) {
     const added = await insertPhoto(env, user.id, same, ...pictures);
+    if (difficulty) await env.DB.batch(savingDifficulty(env, user.id, same.id, difficulty));
     let person: WhoseEyesPerson = same;
     if (permissionsOf(user).includes("whose-eyes:names") && same.id.startsWith("whose-eyes-up-")) {
       const rest = others.filter((o) => o.id !== same.id);
@@ -558,6 +596,7 @@ export async function addWhoseEyes(context: RequestContext): Promise<Response> {
         user.id,
       ),
     logAdmin(db, user.id, "whose-eyes:add", id),
+    ...(difficulty ? savingDifficulty(env, user.id, `whose-eyes-up-${id}`, difficulty) : []),
   ]);
   const row = await db
     .prepare(`SELECT ${COLUMNS} FROM whose_eyes_people WHERE id = ?`)
@@ -597,6 +636,51 @@ async function saveAnswers(
     logAdmin(db, userId, "whose-eyes:names", id),
   ]);
   return { ...person, answers };
+}
+
+/** The statements that give someone a difficulty, or take it away (null). */
+function savingDifficulty(
+  env: Env,
+  userId: string,
+  personId: string,
+  difficulty: WhoseEyesDifficulty | null,
+): D1PreparedStatement[] {
+  const db = env.DB;
+  return [
+    difficulty
+      ? db
+          .prepare(
+            `INSERT INTO whose_eyes_difficulty (person_id, difficulty, set_at, set_by)
+             VALUES (?, ?, ?, ?)
+             ON CONFLICT (person_id) DO UPDATE
+               SET difficulty = excluded.difficulty, set_at = excluded.set_at,
+                   set_by = excluded.set_by`,
+          )
+          .bind(personId, difficulty, Date.now(), userId)
+      : db.prepare("DELETE FROM whose_eyes_difficulty WHERE person_id = ?").bind(personId),
+    logAdmin(db, userId, "whose-eyes:difficulty", `${personId}/${difficulty ?? "none"}`),
+  ];
+}
+
+const difficultySchema = z.object({ difficulty: z.enum(WHOSE_EYES_DIFFICULTIES).nullable() });
+
+/** `PATCH /api/admin/whose-eyes/:id/difficulty` with `{ difficulty }`: anyone's, null to unset. */
+export async function setWhoseEyesDifficulty(context: RequestContext): Promise<Response> {
+  requireSameOrigin(context);
+  const { user } = await requireStaff(context, "whose-eyes:difficulty");
+  const { env } = context;
+  const person = await personById(env, decodeURIComponent(context.params[0] ?? ""));
+  if (!person) throw new HttpError(404, "not_found", "That person isn’t in Whose Eyes?.");
+  let body: unknown;
+  try {
+    body = await context.request.json();
+  } catch {
+    throw new HttpError(400, "bad_request", "That wasn’t valid JSON.");
+  }
+  const parsed = difficultySchema.safeParse(body);
+  if (!parsed.success) throw new HttpError(400, "invalid_difficulty", "Pick a difficulty.");
+  await env.DB.batch(savingDifficulty(env, user.id, person.id, parsed.data.difficulty));
+  return Response.json({ difficulty: parsed.data.difficulty }, { headers: NO_STORE });
 }
 
 const namesSchema = z.object({
@@ -711,9 +795,10 @@ export async function deleteWhoseEyes(context: RequestContext): Promise<Response
   if (!result.meta.changes) {
     throw new HttpError(404, "not_found", "That person isn’t in the uploads.");
   }
-  // Their added photos go with them.
+  // Their added photos and difficulty go with them.
   await db.batch([
     db.prepare("DELETE FROM whose_eyes_photos WHERE person_id = ?").bind(`whose-eyes-up-${id}`),
+    db.prepare("DELETE FROM whose_eyes_difficulty WHERE person_id = ?").bind(`whose-eyes-up-${id}`),
     logAdmin(db, user.id, "whose-eyes:delete", id),
   ]);
   return new Response(null, { status: 204, headers: NO_STORE });

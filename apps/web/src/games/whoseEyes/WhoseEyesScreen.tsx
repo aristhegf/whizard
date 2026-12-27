@@ -30,7 +30,12 @@ import {
   timerMs,
   type VerdictTone,
 } from "../play";
-import { categoriesLabel, categoryName, useCategories } from "./categories";
+import {
+  categoriesLabel,
+  categoryName,
+  useCategories,
+  whoseEyesDifficultyName,
+} from "./categories";
 import { useRevealEachRound } from "./revealSetting";
 import { whoseEyesModeName } from "./WhoseEyesSettingsRows";
 
@@ -231,7 +236,8 @@ function Guess(props: Props & { stage: GuessStage }) {
           <p className="countdown-label">Whose eyes?</p>
           <CountdownNumber value={countdown} />
           <span className="pill pill-glow">
-            {categoriesLabel(view.categories)} · {whoseEyesModeName(view.mode)}
+            {categoriesLabel(view.categories)} · {whoseEyesDifficultyName(view.difficulty)} ·{" "}
+            {whoseEyesModeName(view.mode)}
           </span>
         </div>
       </PlayFrame>
@@ -499,7 +505,7 @@ function Results({ view, client, isHost, room, playerId, onQuit }: Props) {
   const usernames = room.players.flatMap((p) => (p.username ? [p.username] : []));
   const me = view.me;
   const topic = categoriesLabel(view.categories);
-  const subtitle = `${topic} · ${whoseEyesModeName(view.mode)} · ${view.rounds} rounds`;
+  const subtitle = `${topic} · ${whoseEyesDifficultyName(view.difficulty)} · ${whoseEyesModeName(view.mode)} · ${view.rounds} rounds`;
   useEffect(() => play("fanfare"), []);
 
   const text = me

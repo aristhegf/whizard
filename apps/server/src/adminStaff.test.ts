@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { photoCounts } from "./adminStaff";
 import type { Env } from "./env";
 import { createSession } from "./sessions";
+import { uploadedPeople, withDifficulty } from "./whoseEyes";
 import { addUser, testDb } from "./testDb";
 
 // The Worker's Durable Object base isn't Node's to load; the routes under test never touch one.
@@ -126,6 +127,51 @@ describe("staff", () => {
     await boss("DELETE", "staff/helper");
     await boss("POST", "staff", { username: "helper" });
     expect((await staff()).staff[0]!.can).toHaveLength(3);
+  });
+
+  it("lets only those who may set how hard people are, and games see it", async () => {
+    const { env, boss, helper, staff } = await setUp();
+    const grade = (as: typeof boss, id: string, difficulty: unknown) =>
+      as("PATCH", `whose-eyes/${id}/difficulty`, { difficulty });
+    expect((await grade(helper, STARTER, "easy")).status).toBe(403);
+    // Sent along with a new person by someone who may not set it, it's left out.
+    const added = (await (
+      await helper("POST", "whose-eyes", { ...person("Ada Star"), difficulty: "easy" })
+    ).json()) as { person: { id: string } };
+
+    const can = ["whose-eyes:photos", "whose-eyes:difficulty"];
+    await boss("PATCH", "staff/helper", { can });
+    const levels = async () => {
+      const { people } = (await (await helper("GET", "whose-eyes")).json()) as {
+        people: { id: string; name: string; difficulty?: string }[];
+      };
+      return Object.fromEntries(
+        people.filter((p) => p.difficulty).map((p) => [p.name, p.difficulty]),
+      );
+    };
+    expect(await levels()).toEqual({});
+    expect((await grade(helper, STARTER, "easy")).status).toBe(200);
+    expect((await grade(helper, STARTER, "insane")).status).toBe(200);
+    expect((await grade(boss, added.person.id, "hard")).status).toBe(200);
+    await helper("POST", "whose-eyes", { ...person("Bisi Moon"), difficulty: "easy" });
+    expect(await levels()).toEqual({
+      "Tiwa Savage": "insane",
+      "Ada Star": "hard",
+      "Bisi Moon": "easy",
+    });
+    expect((await grade(boss, STARTER, "extreme")).status).toBe(400);
+    expect((await grade(boss, "nobody", "easy")).status).toBe(404);
+    const drawn = await withDifficulty(env, await uploadedPeople(env, ["nollywood"]));
+    expect(drawn.map((p) => p.difficulty).sort()).toEqual(["easy", "hard"]);
+    expect((await staff()).staff[0]!.activity).toContainEqual(
+      expect.objectContaining({ what: "difficulty", name: "Tiwa Savage", level: "insane" }),
+    );
+
+    expect((await grade(helper, STARTER, null)).status).toBe(200);
+    expect((await boss("DELETE", `whose-eyes/${added.person.id}`)).status).toBe(204);
+    expect(await levels()).toEqual({ "Bisi Moon": "easy" });
+    const left = await env.DB.prepare("SELECT person_id FROM whose_eyes_difficulty").all();
+    expect(left.results).toHaveLength(1);
   });
 
   it("lets staff add people and photos, but not change anyone's names", async () => {

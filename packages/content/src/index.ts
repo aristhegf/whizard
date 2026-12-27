@@ -19,6 +19,10 @@ import {
   type HigherLowerRound,
   type HowWellPack,
   type HowWellQuestion,
+  WHOSE_EYES_DIFFICULTIES,
+  WHOSE_EYES_UNSET_DIFFICULTY,
+  type WhoseEyesDifficulty,
+  type WhoseEyesDifficultyChoice,
   type WhoseEyesPerson,
   type MindReaderSecret,
   type MindReaderSecretTopic,
@@ -765,7 +769,8 @@ export function drawHigherLower(
 /**
  * Whose Eyes?' famous people, one a round from the categories (none: a mixture of them all),
  * the least seen first as with questions. Never the same one twice in a game, not even someone
- * who is in two of the categories.
+ * who is in two of the categories. A difficulty goes for all the categories at once; one with
+ * too few people borrows from the nearest, the easier one on a tie. Auto takes anyone.
  */
 export function drawWhoseEyes(
   categories: readonly string[],
@@ -773,12 +778,24 @@ export function drawWhoseEyes(
   seed: number,
   options: DrawOptions = {},
   people: readonly WhoseEyesPerson[] = WHOSE_EYES_PEOPLE,
+  difficulty: WhoseEyesDifficultyChoice = "auto",
 ): WhoseEyesPerson[] {
   const rng = seededRng(seed);
   const pool =
     categories.length === 0 ? people : people.filter((p) => categories.includes(p.topic));
   const names = new Set<string>();
-  const different = leastUsed(pool, rng, options).filter((p) => {
+  const ranked = leastUsed(pool, rng, options);
+  if (difficulty !== "auto") {
+    const rank = (d: WhoseEyesDifficulty) => WHOSE_EYES_DIFFICULTIES.indexOf(d);
+    const wanted = rank(difficulty);
+    // Half a step more for the harder side, so a tie goes to the easier one.
+    const away = (p: WhoseEyesPerson) => {
+      const by = rank(p.difficulty ?? WHOSE_EYES_UNSET_DIFFICULTY) - wanted;
+      return by > 0 ? by + 0.5 : -by;
+    };
+    ranked.sort((a, b) => away(a) - away(b));
+  }
+  const different = ranked.filter((p) => {
     const name = p.name.toLowerCase();
     return !names.has(name) && names.add(name);
   });
@@ -943,7 +960,14 @@ export function drawContent(
     case "higher-lower-rounds":
       return drawHigherLower(request.category, request.count, seed, options);
     case "whose-eyes-people":
-      return drawWhoseEyes(request.categories, request.count, seed, options);
+      return drawWhoseEyes(
+        request.categories,
+        request.count,
+        seed,
+        options,
+        WHOSE_EYES_PEOPLE,
+        request.difficulty,
+      );
     case "emoji-puzzles":
       return drawEmojiPuzzles(request.category, request.levels, seed, options);
     case "mind-reader-secrets":

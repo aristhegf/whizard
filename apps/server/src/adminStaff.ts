@@ -32,6 +32,7 @@ const WHAT: Record<string, StaffAction["what"]> = {
   "whose-eyes:category-add": "category",
   "whose-eyes:category-rename": "rename",
   "whose-eyes:category-delete": "remove-category",
+  "whose-eyes:difficulty": "difficulty",
   "whose-eyes:names": "names",
   "whose-eyes:photo-delete": "remove-photo",
   "whose-eyes:delete": "remove-person",
@@ -144,7 +145,7 @@ export async function getAdminStaff(context: RequestContext): Promise<Response> 
          LEFT JOIN whose_eyes_people p
                 ON l.action IN ('whose-eyes:add', 'whose-eyes:names') AND p.id = l.target
          LEFT JOIN whose_eyes_people owner
-                ON l.action = 'whose-eyes:photo-add'
+                ON l.action IN ('whose-eyes:photo-add', 'whose-eyes:difficulty')
                AND l.target LIKE 'whose-eyes-up-%'
                AND owner.id = substr(l.target, 15, instr(l.target, '/') - 15)
         WHERE l.place <= ${ACTIONS}
@@ -201,10 +202,14 @@ export async function getAdminStaff(context: RequestContext): Promise<Response> 
     const name =
       what === "category" || what === "rename" || what === "remove-category"
         ? r.target
-        : what === "photo" || what === "person" || what === "names"
+        : what === "photo" || what === "person" || what === "names" || what === "difficulty"
           ? (r.name ?? r.owner ?? starter?.name ?? null)
           : null;
-    actionsBy.set(r.member, [...(actionsBy.get(r.member) ?? []), { at: r.at, what, name }]);
+    const level = what === "difficulty" ? r.target.split("/")[1] : undefined;
+    actionsBy.set(r.member, [
+      ...(actionsBy.get(r.member) ?? []),
+      { at: r.at, what, name, ...(level && level !== "none" && { level }) },
+    ]);
   }
 
   const today = localDay(now);

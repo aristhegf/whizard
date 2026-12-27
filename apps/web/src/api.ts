@@ -1,4 +1,4 @@
-import type { GameId, QuizCategory, QuizDifficulty } from "@whizard/game-core";
+import type { GameId, QuizCategory, QuizDifficulty, WhoseEyesDifficulty } from "@whizard/game-core";
 import type {
   ActivityItem,
   AdminAnalytics,
@@ -362,6 +362,8 @@ export const uploadTopicArt = async (id: string, picture: Blob): Promise<number>
 export interface AdminWhoseEyesPerson {
   id: string;
   topic: string;
+  /** Left out until someone sets it. */
+  difficulty?: WhoseEyesDifficulty;
   name: string;
   answers: string[];
   eyes: string;
@@ -407,6 +409,7 @@ export interface WhoseEyesUpload {
   topic: string;
   name: string;
   also: string[];
+  difficulty?: WhoseEyesDifficulty;
   /** Base64 of the cropped pictures, JPEG or WebP. */
   eyes: string;
   photo: string;
@@ -425,6 +428,14 @@ export const addWhoseEyesPerson = (input: WhoseEyesUpload) =>
 /** An uploaded person's other names, replacing the ones before. */
 export const updateWhoseEyesNames = (id: string, also: string[]) =>
   adminPost<AdminWhoseEyesPerson>(`whose-eyes/${encodeURIComponent(id)}`, { also }, "PATCH");
+
+/** How hard someone is, for the starter set and uploads alike; null clears it. */
+export const setWhoseEyesDifficulty = (id: string, difficulty: WhoseEyesDifficulty | null) =>
+  adminPost<{ difficulty: WhoseEyesDifficulty | null }>(
+    `whose-eyes/${encodeURIComponent(id)}/difficulty`,
+    { difficulty },
+    "PATCH",
+  );
 
 export const deleteWhoseEyesPerson = (id: string) =>
   adminPost<void>(`whose-eyes/${encodeURIComponent(id)}`, undefined, "DELETE");

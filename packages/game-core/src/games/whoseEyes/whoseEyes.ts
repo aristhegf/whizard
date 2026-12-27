@@ -10,6 +10,7 @@ import {
   type WhoseEyesCredit,
   type WhoseEyesMode,
   type WhoseEyesPerson,
+  type WhoseEyesDifficultyChoice,
   type WhoseEyesSettings,
   type WhoseEyesTopic,
 } from "./settings";
@@ -173,8 +174,9 @@ export interface WhoseEyesRecap {
 export interface WhoseEyesView {
   game: "whose-eyes";
   mode: WhoseEyesMode;
-  /** The categories being played; none is Auto, a mixture of them all. */
+  /** The categories being played; none is a mixture of them all. */
   categories: string[];
+  difficulty: WhoseEyesDifficultyChoice;
   rounds: number;
   answerMs: number;
   maxTries: number;
@@ -428,6 +430,8 @@ function viewFor(state: WhoseEyesState, playerId: string): WhoseEyesView {
     game: "whose-eyes",
     mode: state.settings.mode,
     categories: whoseEyesCategories(state.settings),
+    // A game from before there were difficulties has none.
+    difficulty: state.settings.difficulty ?? "auto",
     rounds: roundCount(state),
     answerMs: answerMsOf(state),
     maxTries: WHOSE_EYES_MAX_TRIES,
@@ -467,6 +471,7 @@ export const whoseEyesGame: GameModule<
   contentNeeded: (settings): WhoseEyesContentRequest => ({
     kind: "whose-eyes-people",
     categories: whoseEyesCategories(settings),
+    difficulty: settings.difficulty ?? "auto",
     count: settings.rounds,
   }),
 

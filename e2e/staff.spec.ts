@@ -73,13 +73,28 @@ test("staff can add Whose Eyes? photos and read analytics, and an admin sees wha
   await admin.page.getByRole("button", { name: "Delete category" }).click();
   await expect(admin.page.getByRole("button", { name: `${category} · 0` })).toHaveCount(0);
 
-  // Renaming comes with its tick box.
+  // Renaming and difficulty come with their tick boxes.
+  await expect(page.getByRole("group", { name: /^Difficulty of/ })).toHaveCount(0);
   await expect(page.getByRole("button", { name: /^Rename/ })).toHaveCount(0);
   await admin.page.goto("/admin/staff");
   const row = admin.page.locator(".staff-member", { hasText: `@${staff.username}` });
   await row.getByLabel("Rename categories").check();
   await expect(row.getByLabel("Rename categories")).toBeEnabled();
+  await row.getByLabel("Set how hard people are").check();
+  await expect(row.getByLabel("Set how hard people are")).toBeEnabled();
   await page.reload();
+  await page.getByRole("button", { name: "Football ·" }).click();
+  const salah = page.getByRole("group", { name: "Difficulty of Mohamed Salah" });
+  await Promise.all([
+    page.waitForResponse((r) => r.url().includes("/difficulty") && r.ok()),
+    salah.getByRole("button", { name: "Insane" }).click(),
+  ]);
+  await page.reload();
+  await page.getByRole("button", { name: "Football ·" }).click();
+  await expect(salah.getByRole("button", { name: "Insane" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await page.getByRole("button", { name: "New category" }).click();
   await page.getByLabel("New category’s name").fill(category);
   await page.getByRole("button", { name: "Create" }).click();
@@ -105,6 +120,7 @@ test("staff can add Whose Eyes? photos and read analytics, and an admin sees wha
     activity.getByRole("list", { name: /^Latest photos/ }).getByText("Mohamed Salah"),
   ).toBeVisible();
   await expect(activity.getByText("Added a photo of Mohamed Salah")).toBeVisible();
+  await expect(activity.getByText("Set Mohamed Salah to insane")).toBeVisible();
   await expect(activity.getByText(`Created the category ${category}`).first()).toBeVisible();
 
   await admin.page.getByRole("button", { name: `Remove @${staff.username} from staff` }).click();

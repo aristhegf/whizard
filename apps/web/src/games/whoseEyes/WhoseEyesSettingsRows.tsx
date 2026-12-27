@@ -1,5 +1,6 @@
 import {
   WHOSE_EYES_ANSWER_SECONDS,
+  WHOSE_EYES_DIFFICULTIES,
   WHOSE_EYES_MODES,
   WHOSE_EYES_ROUNDS,
   whoseEyesSettingsSchema,
@@ -8,8 +9,13 @@ import {
 } from "@whizard/game-core";
 import { useState } from "react";
 import { SettingRow } from "../../ui/SettingSelect";
-import { LengthRow, ModeRow, TimeRow } from "../settingRows";
-import { categoriesLabel, categoryName, useCategories } from "./categories";
+import { LengthRow, LevelRow, ModeRow, TimeRow } from "../settingRows";
+import {
+  categoriesLabel,
+  categoryName,
+  useCategories,
+  whoseEyesDifficultyName,
+} from "./categories";
 import { CategoryPicker } from "./CategoryPicker";
 
 export function parseWhoseEyesSettings(settings: unknown): WhoseEyesSettings | null {
@@ -20,13 +26,19 @@ export function parseWhoseEyesSettings(settings: unknown): WhoseEyesSettings | n
 export const whoseEyesModeName = (mode: WhoseEyesMode) =>
   WHOSE_EYES_MODES.find((m) => m.id === mode)?.name ?? mode;
 
-/** The lobby's one line: "Auto, Classic, 10 rounds, 15s each". */
-export const whoseEyesSummary = ({ mode, categories, rounds, answerSeconds }: WhoseEyesSettings) =>
-  `${categoriesLabel(categories)}, ${whoseEyesModeName(mode)}, ${rounds} rounds, ${answerSeconds}s each`;
+/** The lobby's one line: "Football, Easy, Classic, 10 rounds, 15s each". */
+export const whoseEyesSummary = ({
+  mode,
+  categories,
+  difficulty,
+  rounds,
+  answerSeconds,
+}: WhoseEyesSettings) =>
+  `${categoriesLabel(categories)}, ${whoseEyesDifficultyName(difficulty)}, ${whoseEyesModeName(mode)}, ${rounds} rounds, ${answerSeconds}s each`;
 
 /**
- * Whose Eyes?' rows in the lobby's Room Settings list: the game mode, which is Auto (a mixture of
- * every category) or Categories (a pop-up to pick them), who scores, then Rounds and Time limit.
+ * Whose Eyes?' rows in the lobby's Room Settings list: the categories, all of them or the ones
+ * ticked in a pop-up; one difficulty for them all; who scores, then Rounds and Time limit.
  * Only the host can change them.
  */
 export function WhoseEyesSettingsRows({
@@ -40,36 +52,36 @@ export function WhoseEyesSettingsRows({
 }) {
   useCategories();
   const [picking, setPicking] = useState(false);
-  const auto = settings.categories.length === 0;
+  const all = settings.categories.length === 0;
   return (
     <>
       <SettingRow
         icon="games"
-        id="game-mode"
-        label="Game Mode"
-        hint="Auto mixes every category. Categories lets you pick the ones you want."
+        id="eyes-categories"
+        label="Categories"
+        hint="All mixes every category. Choose lets you tick the ones you want."
       >
-        <div className="eyes-mode" id="game-mode" role="group" aria-label="Game Mode">
+        <div className="eyes-mode" id="eyes-categories" role="group" aria-label="Categories">
           <button
             type="button"
-            aria-pressed={auto}
+            aria-pressed={all}
             disabled={!editable}
-            onClick={() => !auto && onChange({ ...settings, categories: [] })}
+            onClick={() => !all && onChange({ ...settings, categories: [] })}
           >
-            Auto
+            All
           </button>
           <button
             type="button"
-            aria-pressed={!auto}
+            aria-pressed={!all}
             aria-haspopup="dialog"
             disabled={!editable}
             onClick={() => setPicking(true)}
           >
-            Categories
+            Choose
           </button>
         </div>
       </SettingRow>
-      {!auto && <p className="eyes-picked">{settings.categories.map(categoryName).join(", ")}</p>}
+      {!all && <p className="eyes-picked">{settings.categories.map(categoryName).join(", ")}</p>}
       {picking && (
         <CategoryPicker
           picked={settings.categories}
@@ -77,6 +89,17 @@ export function WhoseEyesSettingsRows({
           onClose={() => setPicking(false)}
         />
       )}
+      <LevelRow
+        label="Difficulty"
+        hint="It goes for every category you play. Auto picks people at random. If there aren’t enough at one difficulty, the closest one fills in."
+        choices={(["auto", ...WHOSE_EYES_DIFFICULTIES] as const).map((d) => ({
+          value: d,
+          label: whoseEyesDifficultyName(d),
+        }))}
+        value={settings.difficulty}
+        editable={editable}
+        onChange={(difficulty) => onChange({ ...settings, difficulty })}
+      />
       <ModeRow
         modes={WHOSE_EYES_MODES}
         value={settings.mode}

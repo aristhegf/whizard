@@ -26,9 +26,9 @@ async function openWhoseEyes(page: Page, nickname: string) {
   await joinAs(page, nickname);
 }
 
-/** Game Mode's Categories, which opens the pop-up: ticks these and confirms. */
+/** Categories' Choose, which opens the pop-up: ticks these and confirms. */
 async function pickCategories(page: Page, ...names: string[]) {
-  await page.getByRole("button", { name: "Categories", exact: true }).click();
+  await page.getByRole("button", { name: "Choose", exact: true }).click();
   const popUp = page.getByRole("dialog", { name: "Pick Categories" });
   for (const name of names) await popUp.getByRole("checkbox", { name }).click();
   await popUp.getByRole("button", { name: /^Play/ }).click();
@@ -57,10 +57,13 @@ test("solo Classic: wrong names are struck off, the right one scores, and the re
   await openWhoseEyes(page, "Ada");
   await openSettings(page);
   await pickCategories(page, "Nollywood");
+  await chooseSetting(page, "Difficulty", "easy");
   await chooseSetting(page, "Rounds", "5");
   await chooseSetting(page, "Time limit", "20");
   await closeSheet(page);
-  await expect(page.locator(".summary")).toContainText("Nollywood, Classic, 5 rounds, 20s each");
+  await expect(page.locator(".summary")).toContainText(
+    "Nollywood, Easy, Classic, 5 rounds, 20s each",
+  );
   await page.getByRole("button", { name: /play solo/i }).press("Enter");
 
   await expect(page.getByText("Whose eyes?")).toBeVisible();
@@ -109,7 +112,7 @@ test("Speed with two: the first right name takes the round and ends it", async (
   await chooseSetting(ada, "Scoring", "speed");
   await chooseSetting(ada, "Rounds", "5");
   await closeSheet(ada);
-  await expect(ada.locator(".summary")).toContainText("Nigerian Music, Speed, 5 rounds");
+  await expect(ada.locator(".summary")).toContainText("Nigerian Music, Auto, Speed, 5 rounds");
 
   const tolu = await newPlayer(browser);
   await tolu.goto(ada.url());
@@ -131,27 +134,32 @@ test("Speed with two: the first right name takes the round and ends it", async (
   await expect(ada.getByLabel("Who got it")).toContainText("Tolu");
 });
 
-test("the game mode is Auto or the categories picked in the pop-up", async ({ page }) => {
+test("every category plays unless the host picks some in the pop-up, and one difficulty goes for them all", async ({
+  page,
+}) => {
   await openWhoseEyes(page, "Ada");
-  await expect(page.locator(".summary")).toContainText("Auto, Classic, 10 rounds");
+  await expect(page.locator(".summary")).toContainText("All categories, Auto, Classic, 10 rounds");
   await openSettings(page);
-  const auto = page.getByRole("button", { name: "Auto", exact: true });
-  await expect(auto).toHaveAttribute("aria-pressed", "true");
+  const all = page.getByRole("button", { name: "All", exact: true });
+  await expect(all).toHaveAttribute("aria-pressed", "true");
 
   // Closed without confirming, nothing changes.
-  await page.getByRole("button", { name: "Categories", exact: true }).click();
+  await page.getByRole("button", { name: "Choose", exact: true }).click();
   const popUp = page.getByRole("dialog", { name: "Pick Categories" });
   await expect(popUp.getByRole("button", { name: "Pick at least one" })).toBeDisabled();
   await expect(popUp).not.toContainText(/\d/);
   await popUp.getByRole("checkbox", { name: "Football" }).click();
   await popUp.getByRole("button", { name: "Close" }).click();
   await expect(popUp).toHaveCount(0);
-  await expect(auto).toHaveAttribute("aria-pressed", "true");
+  await expect(all).toHaveAttribute("aria-pressed", "true");
 
   await pickCategories(page, "Football", "Nollywood");
   await expect(page.locator(".eyes-picked")).toHaveText("Nollywood, Football");
-  await expect(auto).toHaveAttribute("aria-pressed", "false");
-  await auto.click();
+  await expect(all).toHaveAttribute("aria-pressed", "false");
+  await chooseSetting(page, "Difficulty", "insane");
+  await expect(page.locator(".eyes-picked")).toHaveText("Nollywood, Football");
+  await expect(page.locator(".summary")).toContainText("Nollywood & Football, Insane");
+  await all.click();
   await expect(page.locator(".eyes-picked")).toHaveCount(0);
 });
 
