@@ -19,7 +19,8 @@ import {
 import { formatNumber, timeAgo } from "../format";
 import { useAction } from "../ui/common";
 import { Avatar } from "../ui/Avatar";
-import { GamesChart } from "./GamesChart";
+import { Icon } from "../ui/Icon";
+import { MultiSeriesChart } from "./GamesChart";
 import { KpiTiles, PanelHead, useRefreshing } from "./parts";
 
 const REFRESH_MS = 60_000;
@@ -321,10 +322,10 @@ function inWords({ what, name, level }: StaffAction): string {
   return `Added a photo of ${name ?? "someone since removed"}`;
 }
 
-/** One person's people and photos added: today, this week (from Sunday), this month and all time. */
+/** One person's people and photos added: view as color-coded grids or a combined two-line chart. */
 function Activity({ member }: { member: StaffMember }) {
   const { people, photos, latest, activity } = member;
-  const [chartKind, setChartKind] = useState<"photos" | "people">("photos");
+  const [view, setView] = useState<"grid" | "chart">("grid");
   const title = `staff-${member.id}`;
   return (
     <section className="admin-panel span-12 staff-activity" aria-labelledby={title}>
@@ -339,104 +340,140 @@ function Activity({ member }: { member: StaffMember }) {
             {latest[0] && ` · last added a photo ${timeAgo(latest[0].at)}`}
           </p>
         </div>
+        <div className="admin-switch" role="group" aria-label={`View for ${member.displayName}`}>
+          <button type="button" aria-pressed={view === "grid"} onClick={() => setView("grid")}>
+            Grid
+          </button>
+          <button type="button" aria-pressed={view === "chart"} onClick={() => setView("chart")}>
+            Chart
+          </button>
+        </div>
       </div>
-      <div className="staff-counts" aria-label={`People added by ${member.displayName}`}>
-        <h3>People</h3>
-        <KpiTiles
-          tiles={[
-            {
-              label: "Today",
-              value: formatNumber(people.today.value),
-              note: `${formatNumber(people.today.previous)} yesterday`,
-            },
-            {
-              label: "This week",
-              value: formatNumber(people.week.value),
-              note: `${formatNumber(people.week.previous)} last week`,
-            },
-            {
-              label: "This month",
-              value: formatNumber(people.month.value),
-              note: `${formatNumber(people.month.previous)} last month`,
-            },
-            {
-              label: "All time",
-              value: formatNumber(people.total),
-              note: "people added",
-            },
-          ]}
-        />
-      </div>
-      <div className="staff-counts" aria-label={`Photos added by ${member.displayName}`}>
-        <h3>Photos</h3>
-        <KpiTiles
-          tiles={[
-            {
-              label: "Today",
-              value: formatNumber(photos.today.value),
-              note: `${formatNumber(photos.today.previous)} yesterday`,
-            },
-            {
-              label: "This week",
-              value: formatNumber(photos.week.value),
-              note: `${formatNumber(photos.week.previous)} last week`,
-            },
-            {
-              label: "This month",
-              value: formatNumber(photos.month.value),
-              note: `${formatNumber(photos.month.previous)} last month`,
-            },
-            {
-              label: "All time",
-              value: formatNumber(photos.total),
-              note: "photos added",
-            },
-          ]}
-        />
-      </div>
+      {view === "grid" ? (
+        <div className="staff-grids">
+          <div
+            className="staff-counts staff-counts-people"
+            aria-label={`People added by ${member.displayName}`}
+          >
+            <h3>
+              <span className="metric-dot" aria-hidden="true" />
+              People
+            </h3>
+            <KpiTiles
+              tiles={[
+                {
+                  label: "Today",
+                  value: formatNumber(people.today.value),
+                  note: `${formatNumber(people.today.previous)} yesterday`,
+                },
+                {
+                  label: "This week",
+                  value: formatNumber(people.week.value),
+                  note: `${formatNumber(people.week.previous)} last week`,
+                },
+                {
+                  label: "This month",
+                  value: formatNumber(people.month.value),
+                  note: `${formatNumber(people.month.previous)} last month`,
+                },
+                {
+                  label: "All time",
+                  value: formatNumber(people.total),
+                  note: "people added",
+                },
+              ]}
+            />
+          </div>
+          <div
+            className="staff-counts staff-counts-photos"
+            aria-label={`Photos added by ${member.displayName}`}
+          >
+            <h3>
+              <span className="metric-dot" aria-hidden="true" />
+              Photos
+            </h3>
+            <KpiTiles
+              tiles={[
+                {
+                  label: "Today",
+                  value: formatNumber(photos.today.value),
+                  note: `${formatNumber(photos.today.previous)} yesterday`,
+                },
+                {
+                  label: "This week",
+                  value: formatNumber(photos.week.value),
+                  note: `${formatNumber(photos.week.previous)} last week`,
+                },
+                {
+                  label: "This month",
+                  value: formatNumber(photos.month.value),
+                  note: `${formatNumber(photos.month.previous)} last month`,
+                },
+                {
+                  label: "All time",
+                  value: formatNumber(photos.total),
+                  note: "photos added",
+                },
+              ]}
+            />
+          </div>
+        </div>
+      ) : (
+        <div className="chart-panel">
+          <div className="staff-chart-head">
+            <h3>People &amp; photos each day</h3>
+            <div className="staff-chart-legend" aria-label="Chart legend">
+              <span className="staff-legend-item staff-legend-people">
+                <span className="metric-dot" aria-hidden="true" />
+                People <strong>{formatNumber(people.total)}</strong>
+              </span>
+              <span className="staff-legend-item staff-legend-photos">
+                <span className="metric-dot" aria-hidden="true" />
+                Photos <strong>{formatNumber(photos.total)}</strong>
+              </span>
+            </div>
+          </div>
+          <MultiSeriesChart
+            series={[
+              {
+                id: "photos",
+                label: "Photos",
+                color: "var(--metric-photos)",
+                unit: ["photo", "photos"],
+                days: photos.perDay,
+              },
+              {
+                id: "people",
+                label: "People",
+                color: "var(--metric-people)",
+                unit: ["person", "people"],
+                days: people.perDay,
+              },
+            ]}
+          />
+        </div>
+      )}
       {latest.length === 0 ? (
         <p className="admin-empty">No photos added yet.</p>
       ) : (
-        <>
-          <div className="chart-panel">
-            <div className="staff-chart-head">
-              <h3>{chartKind === "photos" ? "Photos added each day" : "People added each day"}</h3>
-              <div className="admin-switch" role="group" aria-label="Chart metric">
-                <button
-                  type="button"
-                  aria-pressed={chartKind === "photos"}
-                  onClick={() => setChartKind("photos")}
-                >
-                  Photos
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={chartKind === "people"}
-                  onClick={() => setChartKind("people")}
-                >
-                  People
-                </button>
-              </div>
-            </div>
-            {chartKind === "photos" ? (
-              <GamesChart days={photos.perDay} unit={["photo", "photos"]} what="photos added" />
-            ) : (
-              <GamesChart days={people.perDay} unit={["person", "people"]} what="people added" />
-            )}
-          </div>
-          <div>
-            <h3>Latest photos</h3>
-            <ul className="staff-photos" aria-label={`Latest photos from ${member.displayName}`}>
-              {latest.map((p, i) => (
-                <Photo key={`${p.at}-${i}`} photo={p} />
-              ))}
-            </ul>
-          </div>
-        </>
+        <div>
+          <h3>Latest photos</h3>
+          <ul className="staff-photos" aria-label={`Latest photos from ${member.displayName}`}>
+            {latest.map((p, i) => (
+              <Photo key={`${p.at}-${i}`} photo={p} />
+            ))}
+          </ul>
+        </div>
       )}
       {activity.length > 0 && (
-        <div>
-          <h3>What they did</h3>
+        <details className="staff-log-details">
+          <summary>
+            <span>What they did</span>
+            <span className="staff-log-meta">
+              <span>{activity.length}</span>
+              <Icon name="chevronDown" size={16} />
+            </span>
+          </summary>
           <ul className="log-list" aria-label={`What ${member.displayName} did`}>
             {activity.map((a, i) => (
               <li key={`${a.at}-${i}`}>
@@ -445,7 +482,7 @@ function Activity({ member }: { member: StaffMember }) {
               </li>
             ))}
           </ul>
-        </div>
+        </details>
       )}
     </section>
   );
