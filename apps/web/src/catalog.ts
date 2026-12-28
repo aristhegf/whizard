@@ -77,6 +77,20 @@ export const CATALOG: CatalogGame[] = [
     href: "/games/jigsaw",
   },
   {
+    id: "seek-and-find",
+    name: "Seek & Find",
+    description:
+      "Explore a randomized 3D room in first-person and race to find every hidden relic (Pro · 3 free trials)",
+    players: "1-20 players",
+    groups: ["puzzle"],
+    art: "/art/games/seek-and-find.webp",
+    cover: "/art/covers/seek-and-find.webp",
+    icon: "search",
+    colors: ["#ffb52c", "#2d145c"],
+    href: null,
+    starts: "seek-and-find",
+  },
+  {
     id: "word-rush",
     name: "Word Rush",
     description: "Unscramble and fill in words fast",

@@ -1047,5 +1047,7 @@ export function drawContent(
       return drawWouldYouRatherPrompts(request.pack, request.count, seed, options);
     case "predict-me-prompts":
       return drawPredictMePrompts(request.pack, request.count, seed, options);
+    case "seek-and-find-access":
+      return [{ access: {} }];
   }
 }
