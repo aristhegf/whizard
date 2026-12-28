@@ -13,6 +13,7 @@ import {
   WHOSE_EYES_POINTS_MAX,
   WHOSE_EYES_POINTS_MIN,
   WHOSE_EYES_REVEAL_MS,
+  matchesWhoseEyesAnswer,
   whoseEyesGame,
   whoseEyesPoints,
   type WhoseEyesState,
@@ -116,6 +117,31 @@ describe("names, on the shared typed-answer matcher", () => {
   it("never matches an empty guess", () => {
     expect(matchesAnswer("!!!", ["Asake"])).toBe(false);
   });
+
+  it("accepts any substantive name included in a person's name or nicknames", () => {
+    const diddy = ["P Diddy", "Sean Combs III", "Diddy"];
+    expect(matchesWhoseEyesAnswer("Combs", diddy)).toBe(true);
+    expect(matchesWhoseEyesAnswer("Diddy", diddy)).toBe(true);
+    expect(matchesWhoseEyesAnswer("Sean", diddy)).toBe(true);
+    expect(matchesWhoseEyesAnswer("Sean Combs", diddy)).toBe(true);
+    expect(matchesWhoseEyesAnswer("seancombs", diddy)).toBe(true);
+    expect(matchesWhoseEyesAnswer("Combz", diddy)).toBe(true); // small typo on 5+ letter word
+    expect(matchesWhoseEyesAnswer("Ogulu", NAMES[0]!)).toBe(true); // Burna Boy -> Damini Ogulu
+    expect(matchesWhoseEyesAnswer("Balogun", NAMES[1]!)).toBe(true); // Wizkid -> Ayodeji Balogun
+    expect(matchesWhoseEyesAnswer("Savage", NAMES[3]!)).toBe(true); // Tiwa Savage
+    expect(matchesWhoseEyesAnswer("Tiwa", NAMES[3]!)).toBe(true);
+    // Still works even if "Diddy" is only inside "P Diddy".
+    expect(matchesWhoseEyesAnswer("Diddy", ["P Diddy", "Sean Combs III"])).toBe(true);
+    // Refuses bare initials, titles, Roman numerals, generic filler words, and wrong names.
+    expect(matchesWhoseEyesAnswer("P", diddy)).toBe(false);
+    expect(matchesWhoseEyesAnswer("III", diddy)).toBe(false);
+    expect(matchesWhoseEyesAnswer("Boy", ["Burna Boy"])).toBe(false);
+    expect(matchesWhoseEyesAnswer("Mr", ["Asake", "Mr Money"])).toBe(false);
+    expect(matchesWhoseEyesAnswer("Money", ["Asake", "Mr Money"])).toBe(true);
+    expect(matchesWhoseEyesAnswer("Sean Williams", diddy)).toBe(false);
+    expect(matchesWhoseEyesAnswer("Tiwa Sv", ["Tiwa Savage"])).toBe(false);
+    expect(matchesWhoseEyesAnswer("mb", diddy)).toBe(false);
+  });
 });
 
 describe("whose eyes", () => {
@@ -171,8 +197,9 @@ describe("whose eyes", () => {
   it("ends a Classic round early once everyone has it", () => {
     let state = tick(setup(["ada", "bo"]), T0 + WHOSE_EYES_INTRO_MS);
     state = guess(state, "ada", "Burna");
-    state = guess(state, "bo", "Burna");
+    state = guess(state, "bo", "Ogulu");
     expect(state.phase).toBe("reveal");
+    expect(viewOf(state, "bo").me!.correct).toBe(1);
   });
 
   it("gives a Speed round to the first right answer and ends it there", () => {

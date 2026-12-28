@@ -199,16 +199,16 @@ describe("whose eyes uploads", () => {
     expect((await post(env, headers, person({ topic: "football" }))).status).toBe(201);
   });
 
-  it("edits an upload's other names, refusing someone else's", async () => {
+  it("edits an upload's display name and other names, refusing someone else's", async () => {
     const { env, headers } = await adminEnv();
     const someone = await personIn<{ id: string }>(await post(env, headers, person()));
-    const patch = (also: string[]) =>
+    const patch = (body: Record<string, unknown>) =>
       call(env, `/api/admin/whose-eyes/${someone.id}`, {
         method: "PATCH",
         headers: { ...headers, "Content-Type": "application/json" },
-        body: JSON.stringify({ also }),
+        body: JSON.stringify(body),
       });
-    const saved = await patch(["Ada", "The Star of Lagos"]);
+    const saved = await patch({ also: ["Ada", "The Star of Lagos"] });
     expect(saved.status).toBe(200);
     expect(((await saved.json()) as { answers: string[] }).answers).toEqual([
       "Ada Test-Star",
@@ -216,16 +216,80 @@ describe("whose eyes uploads", () => {
       "The Star of Lagos",
     ]);
     expect((await uploadedPeople(env, ["nollywood"]))[0]!.answers).toContain("The Star of Lagos");
+
+    // Rename the display name too; the new name becomes answers[0] and shows up in games.
+    const renamed = await patch({ name: "Ada Super", also: ["Ada", "The Star of Lagos"] });
+    expect(renamed.status).toBe(200);
+    expect(await renamed.json()).toMatchObject({
+      name: "Ada Super",
+      answers: ["Ada Super", "Ada", "The Star of Lagos"],
+    });
+    expect((await uploadedPeople(env, ["nollywood"]))[0]).toMatchObject({
+      name: "Ada Super",
+      answers: ["Ada Super", "Ada", "The Star of Lagos"],
+    });
+
     // Genevieve Nnaji is in Nollywood's starter set.
-    const taken = await patch(["Genevieve"]);
-    expect(taken.status).toBe(409);
+    expect((await patch({ also: ["Genevieve"] })).status).toBe(409);
+    expect((await patch({ name: "Genevieve Nnaji" })).status).toBe(409);
     // The starter set's names aren't edited here.
     const starter = await call(env, "/api/admin/whose-eyes/whose-eyes-music-tiwa-savage", {
       method: "PATCH",
       headers: { ...headers, "Content-Type": "application/json" },
-      body: JSON.stringify({ also: ["Tiwa"] }),
+      body: JSON.stringify({ name: "Tiwa", also: ["Tiwa"] }),
     });
     expect(starter.status).toBe(403);
+  });
+
+  it("resizes an uploaded person's first photo and extra photos under new immutable keys", async () => {
+    const { env, headers } = await adminEnv();
+    const added = await personIn<{ id: string; eyes: string; photo: string }>(
+      await post(env, headers, person()),
+    );
+    const cropPrimary = await call(env, `/api/admin/whose-eyes/${added.id}/photo`, {
+      method: "PATCH",
+      headers: { ...headers, "Content-Type": "application/json" },
+      body: JSON.stringify({ eyes: JPEG }),
+    });
+    expect(cropPrimary.status).toBe(200);
+    const updatedPrimary = (await cropPrimary.json()) as { eyes: string; photo: string };
+    expect(updatedPrimary.eyes).not.toBe(added.eyes);
+    expect(updatedPrimary.photo).toBe(added.photo);
+    expect((await call(env, updatedPrimary.eyes)).headers.get("Content-Type")).toBe("image/jpeg");
+    expect((await call(env, added.eyes)).status).toBe(404);
+
+    // Starter person's built-in first photo can't be replaced, but extra photos added to them can.
+    const starterPrimary = await call(
+      env,
+      "/api/admin/whose-eyes/whose-eyes-music-tiwa-savage/photo",
+      {
+        method: "PATCH",
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify({ eyes: JPEG }),
+      },
+    );
+    expect(starterPrimary.status).toBe(403);
+
+    const extra = (await (
+      await call(env, "/api/admin/whose-eyes/whose-eyes-music-tiwa-savage/photos", {
+        method: "POST",
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify({ eyes: WEBP, photo: JPEG }),
+      })
+    ).json()) as { id: string; eyes: string; photo: string };
+
+    const cropExtra = await call(env, `/api/admin/whose-eyes/photos/${extra.id}`, {
+      method: "PATCH",
+      headers: { ...headers, "Content-Type": "application/json" },
+      body: JSON.stringify({ eyes: JPEG, photo: WEBP }),
+    });
+    expect(cropExtra.status).toBe(200);
+    const updatedExtra = (await cropExtra.json()) as { id: string; eyes: string; photo: string };
+    expect(updatedExtra.eyes).not.toBe(extra.eyes);
+    expect(updatedExtra.photo).not.toBe(extra.photo);
+    expect((await call(env, updatedExtra.eyes)).headers.get("Content-Type")).toBe("image/jpeg");
+    expect((await call(env, updatedExtra.photo)).headers.get("Content-Type")).toBe("image/webp");
+    expect((await call(env, extra.eyes)).status).toBe(404);
   });
 
   it("adds more photos of a starter person, and a game can show any of them", async () => {

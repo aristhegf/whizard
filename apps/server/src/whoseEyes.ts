@@ -620,22 +620,23 @@ export function clashOf(
   return null;
 }
 
-/** Saves an uploaded person's names, the display name first, and gives them back as games see them. */
+/** Saves an uploaded person's name and accepted names, and gives them back as games see them. */
 async function saveAnswers(
   env: Env,
   userId: string,
   person: WhoseEyesPerson,
   answers: string[],
+  name = person.name,
 ): Promise<WhoseEyesPerson> {
   const id = person.id.slice("whose-eyes-up-".length);
   const db = env.DB;
   await db.batch([
     db
-      .prepare("UPDATE whose_eyes_people SET answers = ? WHERE id = ?")
-      .bind(JSON.stringify(answers), id),
+      .prepare("UPDATE whose_eyes_people SET name = ?, answers = ? WHERE id = ?")
+      .bind(name, JSON.stringify(answers), id),
     logAdmin(db, userId, "whose-eyes:names", id),
   ]);
-  return { ...person, answers };
+  return { ...person, name, answers };
 }
 
 /** The statements that give someone a difficulty, or take it away (null). */
@@ -684,13 +685,16 @@ export async function setWhoseEyesDifficulty(context: RequestContext): Promise<R
 }
 
 const namesSchema = z.object({
+  /** The display name, when changing it too. */
+  name: text(NAME_MAX, `Give their name, up to ${NAME_MAX} characters.`).optional(),
   /** Every other name that counts, besides the display name, replacing the ones before. */
   also: z
     .array(text(NAME_MAX, `Other names can be up to ${NAME_MAX} characters.`))
-    .max(ANSWERS_MAX, `Up to ${ANSWERS_MAX} other names.`),
+    .max(ANSWERS_MAX, `Up to ${ANSWERS_MAX} other names.`)
+    .optional(),
 });
 
-/** `PATCH /api/admin/whose-eyes/:id`: an uploaded person's other names. */
+/** `PATCH /api/admin/whose-eyes/:id`: an uploaded person's name and/or other names. */
 export async function updateWhoseEyesNames(context: RequestContext): Promise<Response> {
   requireSameOrigin(context);
   const { user } = await requireStaff(context, "whose-eyes:names");
@@ -711,12 +715,17 @@ export async function updateWhoseEyesNames(context: RequestContext): Promise<Res
   if (!parsed.success) {
     throw new HttpError(400, "invalid_names", parsed.error.issues[0]?.message ?? "Check them.");
   }
-  const also = [...new Set(parsed.data.also)].filter((a) => a !== person.name);
+  if (parsed.data.name === undefined && parsed.data.also === undefined) {
+    throw new HttpError(400, "invalid_names", "Give a name or other names to save.");
+  }
+  const name = parsed.data.name ?? person.name;
+  const also = [...new Set(parsed.data.also ?? person.answers.slice(1))].filter((a) => a !== name);
+  const answers = [name, ...also];
   const others = [
     ...WHOSE_EYES_PEOPLE.filter((p) => p.topic === person.topic),
     ...(await uploadedPeople(env, [person.topic])),
   ].filter((o) => o.id !== person.id);
-  const clash = clashOf(also, others);
+  const clash = clashOf(answers, others);
   if (clash) {
     throw new HttpError(
       409,
@@ -724,7 +733,7 @@ export async function updateWhoseEyesNames(context: RequestContext): Promise<Res
       `“${clash.answer}” is too close to ${clash.person}, who is already in this category.`,
     );
   }
-  const saved = await saveAnswers(env, user.id, person, [person.name, ...also]);
+  const saved = await saveAnswers(env, user.id, person, answers, name);
   return Response.json(saved, { headers: NO_STORE });
 }
 
@@ -770,6 +779,124 @@ export async function addWhoseEyesPhoto(context: RequestContext): Promise<Respon
     decodePicture(parsed.data.photo, PHOTO_MAX_BYTES, "photo"),
   );
   return Response.json(added, { status: 201, headers: NO_STORE });
+}
+
+const cropPhotoSchema = z.object({
+  /** Base64 of the newly cropped eyes strip, JPEG or WebP. */
+  eyes: z.base64("The eyes picture didn’t come through."),
+  /** Optional base64 of a newly cropped reveal photo, JPEG or WebP; left out, it stays as is. */
+  photo: z.base64("The photo didn’t come through.").optional(),
+});
+
+async function parseCropPhoto(request: Request) {
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    throw new HttpError(400, "bad_request", "That wasn’t valid JSON.");
+  }
+  const parsed = cropPhotoSchema.safeParse(body);
+  if (!parsed.success) {
+    throw new HttpError(400, "invalid_photo", parsed.error.issues[0]?.message ?? "Check it.");
+  }
+  return {
+    eyes: decodePicture(parsed.data.eyes, EYES_MAX_BYTES, "eyes picture"),
+    photo: parsed.data.photo ? decodePicture(parsed.data.photo, PHOTO_MAX_BYTES, "photo") : null,
+  };
+}
+
+/** `PATCH /api/admin/whose-eyes/:personId/photo`: replaces the crop of an uploaded person's first photo. */
+export async function updateWhoseEyesPrimaryPhoto(context: RequestContext): Promise<Response> {
+  requireSameOrigin(context);
+  const { user } = await requireStaff(context, "whose-eyes:photos");
+  const { env } = context;
+  const personId = decodeURIComponent(context.params[0] ?? "");
+  const person = await personById(env, personId);
+  if (!person) throw new HttpError(404, "not_found", "That person isn’t in Whose Eyes?.");
+  if (!personId.startsWith("whose-eyes-up-")) {
+    throw new HttpError(403, "starter", "The starter set’s photos ship with the site.");
+  }
+  const {
+    eyes: [eyes, eyesType],
+    photo,
+  } = await parseCropPhoto(context.request);
+  const id = personId.slice("whose-eyes-up-".length);
+  const eyesKey = randomKey();
+  const db = env.DB;
+  if (photo) {
+    const [photoBytes, photoType] = photo;
+    const photoKey = randomKey();
+    await db.batch([
+      db
+        .prepare(
+          `UPDATE whose_eyes_people
+              SET eyes_key = ?, eyes = ?, eyes_type = ?, photo_key = ?, photo = ?, photo_type = ?
+            WHERE id = ?`,
+        )
+        .bind(eyesKey, eyes, eyesType, photoKey, photoBytes, photoType, id),
+      logAdmin(db, user.id, "whose-eyes:photo-crop", `${person.id}/first`),
+    ]);
+    return Response.json(
+      { eyes: PICTURE_PATH + eyesKey, photo: PICTURE_PATH + photoKey },
+      { headers: NO_STORE },
+    );
+  }
+  await db.batch([
+    db
+      .prepare("UPDATE whose_eyes_people SET eyes_key = ?, eyes = ?, eyes_type = ? WHERE id = ?")
+      .bind(eyesKey, eyes, eyesType, id),
+    logAdmin(db, user.id, "whose-eyes:photo-crop", `${person.id}/first`),
+  ]);
+  return Response.json(
+    { eyes: PICTURE_PATH + eyesKey, photo: person.photo },
+    { headers: NO_STORE },
+  );
+}
+
+/** `PATCH /api/admin/whose-eyes/photos/:id`: replaces the crop of an added extra photo. */
+export async function updateWhoseEyesExtraPhoto(context: RequestContext): Promise<Response> {
+  requireSameOrigin(context);
+  const { user } = await requireStaff(context, "whose-eyes:photos");
+  const id = decodeURIComponent(context.params[0] ?? "");
+  const db = context.env.DB;
+  const row = await db
+    .prepare("SELECT id, person_id, photo_key FROM whose_eyes_photos WHERE id = ?")
+    .bind(id)
+    .first<{ id: string; person_id: string; photo_key: string }>();
+  if (!row) throw new HttpError(404, "not_found", "That photo isn’t there.");
+  const {
+    eyes: [eyes, eyesType],
+    photo,
+  } = await parseCropPhoto(context.request);
+  const eyesKey = randomKey();
+  if (photo) {
+    const [photoBytes, photoType] = photo;
+    const photoKey = randomKey();
+    await db.batch([
+      db
+        .prepare(
+          `UPDATE whose_eyes_photos
+              SET eyes_key = ?, eyes = ?, eyes_type = ?, photo_key = ?, photo = ?, photo_type = ?
+            WHERE id = ?`,
+        )
+        .bind(eyesKey, eyes, eyesType, photoKey, photoBytes, photoType, id),
+      logAdmin(db, user.id, "whose-eyes:photo-crop", `${row.person_id}/${id}`),
+    ]);
+    return Response.json(
+      { id, eyes: PICTURE_PATH + eyesKey, photo: PICTURE_PATH + photoKey },
+      { headers: NO_STORE },
+    );
+  }
+  await db.batch([
+    db
+      .prepare("UPDATE whose_eyes_photos SET eyes_key = ?, eyes = ?, eyes_type = ? WHERE id = ?")
+      .bind(eyesKey, eyes, eyesType, id),
+    logAdmin(db, user.id, "whose-eyes:photo-crop", `${row.person_id}/${id}`),
+  ]);
+  return Response.json(
+    { id, eyes: PICTURE_PATH + eyesKey, photo: PICTURE_PATH + row.photo_key },
+    { headers: NO_STORE },
+  );
 }
 
 /** `DELETE /api/admin/whose-eyes/photos/:id`: takes out a photo added to someone. */

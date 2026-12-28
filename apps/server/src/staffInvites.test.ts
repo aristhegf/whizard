@@ -74,7 +74,9 @@ describe("staff invites", () => {
     expect((await bola("GET", "admin/whose-eyes")).status).toBe(403);
     const after = await staff();
     expect(after.invites).toEqual([]);
-    expect(after.staff).toMatchObject([{ username: "ada", activity: [{ what: "joined" }] }]);
+    expect(after.staff.filter((m) => !m.admin)).toMatchObject([
+      { username: "ada", activity: [{ what: "joined" }] },
+    ]);
   });
 
   it("stops a link that was replaced, cancelled or is out of date", async () => {
@@ -90,7 +92,7 @@ describe("staff invites", () => {
     const third = await invite();
     await env.DB.prepare("UPDATE staff_invites SET expires_at = ?").bind(Date.now()).run();
     expect((await ada("POST", "staff-invite", { code: third.code })).status).toBe(404);
-    expect((await staff()).staff).toEqual([]);
+    expect((await staff()).staff.filter((m) => !m.admin)).toEqual([]);
   });
 
   it("emails the link when there's a key, and says so when that fails", async () => {
