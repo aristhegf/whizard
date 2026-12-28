@@ -8,7 +8,6 @@ import { AddFromGame } from "../../FriendsScreen";
 import { CATALOG } from "../../catalog";
 import { formatMs, formatPoints } from "../../matchInfo";
 import type { RoomClient, RoomSnapshot } from "../../roomClient";
-import { roomPath } from "../../router";
 import { buildCard } from "../../share/outcomes";
 import { useShareResults } from "../../share/ShareResults";
 import { play } from "../../sounds";
@@ -18,7 +17,6 @@ import { Brand } from "../../ui/Chrome";
 import { NextGameButton, WaitingForNextGame } from "../../ui/gameQueue";
 import { Icon, type IconName } from "../../ui/Icon";
 import { Podium } from "../../ui/Podium";
-import { useToast } from "../../ui/toast";
 import {
   bigClock,
   CountdownNumber,
@@ -26,10 +24,8 @@ import {
   PlayBoard,
   PlayFrame,
   PlayScreen,
-  PlayTimer,
   PlayVerdict,
   rowsFrom,
-  Staged,
   timerMs,
   type VerdictTone,
 } from "../play";
@@ -86,36 +82,6 @@ const rowsOf = ({ view, room }: Props): Face[] => {
   }));
 };
 
-/** Quick invite link copy pill on the scoreboard header. */
-function InviteRoomPill({ code }: { code: string }) {
-  const toast = useToast();
-  const [copied, setCopied] = useState(false);
-
-  const copy = async () => {
-    play("pop");
-    const url = `${location.origin}${roomPath(code)}`;
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      toast.show({ title: "Invite link copied!", status: "success" });
-      window.setTimeout(() => setCopied(false), 1800);
-    } catch {
-      toast.show({ title: "Could not copy invite link", status: "error" });
-    }
-  };
-
-  return (
-    <button
-      type="button"
-      className={`eyes-invite-btn${copied ? " copied" : ""}`}
-      onClick={() => void copy()}
-    >
-      <Icon name={copied ? "check" : "link2"} size={15} stroke={2.4} />
-      <span>{copied ? "Copied" : "Invite"}</span>
-    </button>
-  );
-}
-
 function LiveBoard(props: Props) {
   const rows = rowsOf(props);
   const count = rows.length;
@@ -126,14 +92,52 @@ function LiveBoard(props: Props) {
       medals
       title={
         <span className="eyes-board-count">
-          <Icon name="users" size={18} stroke={2.2} />
+          <Icon name="users" size={16} stroke={2.2} />
           <span>
             {count} {count === 1 ? "Player" : "Players"}
           </span>
         </span>
       }
-      headerAction={<InviteRoomPill code={props.room.code} />}
     />
+  );
+}
+
+/** True curved arch title matching the stage poster aesthetic. */
+function ArchedTitle() {
+  return (
+    <h2 className="prompt eyes-ask">
+      <span className="sr-only">Whose Eyes Is This?</span>
+      <svg className="eyes-arch-svg" viewBox="0 0 540 92" aria-hidden="true">
+        <defs>
+          <path id="eyes-title-arch" d="M 28 74 Q 270 20 512 74" />
+        </defs>
+        <text className="eyes-arch-text">
+          <textPath href="#eyes-title-arch" startOffset="50%" textAnchor="middle">
+            Whose <tspan className="eyes-arch-gold">Eyes</tspan> Is This?
+          </textPath>
+        </text>
+        {/* Hand-drawn pink double-underline tucked under "Eyes" at the crown of the arch. */}
+        <path
+          d="M 196 56 Q 243 50 290 54"
+          stroke="#f472b6"
+          strokeWidth="3.2"
+          strokeLinecap="round"
+          fill="none"
+        />
+        <path
+          d="M 208 62 Q 244 57 280 60"
+          stroke="#e879f9"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          fill="none"
+          opacity="0.82"
+        />
+        {/* Playful colorful sparks beside the question mark. */}
+        <path d="M 476 36 L 484 26" stroke="#ffd84d" strokeWidth="3" strokeLinecap="round" />
+        <path d="M 487 43 L 500 36" stroke="#f472b6" strokeWidth="3" strokeLinecap="round" />
+        <path d="M 490 54 L 505 53" stroke="#c084fc" strokeWidth="3" strokeLinecap="round" />
+      </svg>
+    </h2>
   );
 }
 
@@ -341,6 +345,7 @@ function Guess(props: Props & { stage: GuessStage }) {
 
   const label = roundLabel(stage.round, view.rounds);
   const topic = categoryName(stage.category);
+  const roundDifficulty = stage.difficulty ?? view.difficulty;
 
   if (!open) {
     return (
@@ -397,69 +402,46 @@ function Guess(props: Props & { stage: GuessStage }) {
       frameClassName="eyes-stage"
       className="eyes-main"
     >
-      <EyesTimer
-        ms={timerMs(remaining)}
-        low={remaining / (stage.deadline - stage.startsAt) < 0.25}
-        totalMs={stage.deadline - stage.startsAt}
-      />
-      <Staged wide aside={<LiveBoard {...props} />}>
-        <div className="eyes-heading">
-          <h2 className="prompt eyes-ask">
-            <span className="eyes-ask-whose">Whose</span>{" "}
-            <span className="eyes-ask-gold">
-              Eyes
-              <svg className="eyes-underline" viewBox="0 0 92 14" aria-hidden="true">
-                <path
-                  d="M6 6.5C30 3.5 62 3 86 5.5"
-                  stroke="#f472b6"
-                  strokeWidth="2.8"
-                  strokeLinecap="round"
-                  fill="none"
-                />
-                <path
-                  d="M16 11.5C38 9 64 9 80 10.5"
-                  stroke="#e879f9"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  fill="none"
-                  opacity="0.82"
-                />
-              </svg>
-            </span>{" "}
-            <span className="eyes-ask-are">Are</span>{" "}
-            <span className="eyes-ask-these">
-              These
-              <span className="eyes-ask-q">
-                ?
-                <svg className="eyes-q-sparks" viewBox="0 0 34 32" aria-hidden="true">
-                  <path d="M7 9L11 2" stroke="#ffd84d" strokeWidth="2.6" strokeLinecap="round" />
-                  <path d="M15 11L25 5" stroke="#f472b6" strokeWidth="2.6" strokeLinecap="round" />
-                  <path d="M18 19L30 17" stroke="#c084fc" strokeWidth="2.6" strokeLinecap="round" />
-                </svg>
+      <div className="eyes-layout">
+        <div className="eyes-center">
+          <EyesTimer
+            ms={timerMs(remaining)}
+            low={remaining / (stage.deadline - stage.startsAt) < 0.25}
+            totalMs={stage.deadline - stage.startsAt}
+          />
+          <div className="eyes-heading">
+            <ArchedTitle />
+            <p className="eyes-meta">
+              <Icon name={categoryIcon(stage.category)} size={15} stroke={2.2} />
+              <span className="eyes-meta-topic">{topic}</span>
+              <span className="eyes-meta-sep" aria-hidden="true">
+                ·
               </span>
-            </span>
-          </h2>
-          <span className="eyes-edition-pill">
-            <Icon name={categoryIcon(stage.category)} size={16} stroke={2.3} />
-            <span>{topic} Edition</span>
-          </span>
+              <span className={`eyes-meta-diff diff-${roundDifficulty}`}>
+                {whoseEyesDifficultyName(roundDifficulty)}
+              </span>
+            </p>
+          </div>
+          <Eyes src={stage.eyes} alt="A famous person's eyes" />
+          {status ?? (
+            <>
+              <GuessForm onGuess={guess} shake={misses} />
+              <Tries left={view.maxTries - misses} max={view.maxTries} />
+            </>
+          )}
+          {mine && mine.misses.length > 0 && (
+            <ul className="eyes-misses" aria-label="Your wrong names">
+              {mine.misses.map((miss, i) => (
+                <li key={i}>{miss}</li>
+              ))}
+            </ul>
+          )}
+          {stage.participants.length > 1 && <Solvers props={props} stage={stage} />}
         </div>
-        <Eyes src={stage.eyes} alt="A famous person's eyes" />
-        {status ?? (
-          <>
-            <GuessForm onGuess={guess} shake={misses} />
-            <Tries left={view.maxTries - misses} max={view.maxTries} />
-          </>
-        )}
-        {mine && mine.misses.length > 0 && (
-          <ul className="eyes-misses" aria-label="Your wrong names">
-            {mine.misses.map((miss, i) => (
-              <li key={i}>{miss}</li>
-            ))}
-          </ul>
-        )}
-      </Staged>
-      {stage.participants.length > 1 && <Solvers props={props} stage={stage} />}
+        <div className="eyes-rail">
+          <LiveBoard {...props} />
+        </div>
+      </div>
     </PlayScreen>
   );
 }
@@ -595,66 +577,68 @@ function Reveal(props: Props & { stage: RevealStage }) {
       frameClassName="eyes-stage"
       className="eyes-main eyes-reveal"
     >
-      <div className="eyes-clock-space" aria-hidden="true">
-        <PlayTimer ms={0} totalMs={1} />
-      </div>
-      <Staged wide aside={<LiveBoard {...props} />}>
-        <div className="eyes-toast">
-          <PlayVerdict tone={tone} points={points}>
-            {text}
-          </PlayVerdict>
+      <div className="eyes-layout eyes-layout-reveal">
+        <div className="eyes-center eyes-reveal-center">
+          <div className="eyes-toast">
+            <PlayVerdict tone={tone} points={points}>
+              {text}
+            </PlayVerdict>
+          </div>
+          {!eachRound ? (
+            <p className="play-note eyes-later">
+              <Icon name="eye" size={18} />
+              Who it was comes at the end.
+            </p>
+          ) : (
+            <figure className="eyes-photo-card">
+              <img
+                className="eyes-photo"
+                src={stage.photo}
+                alt={stage.name}
+                width={640}
+                height={800}
+              />
+              <figcaption>
+                <span className="eyes-name display">{stage.name}</span>
+                {credit.author && (
+                  <span className="eyes-credit">
+                    Photo:{" "}
+                    {credit.source ? (
+                      <a href={credit.source} target="_blank" rel="noopener noreferrer">
+                        {credit.author}
+                      </a>
+                    ) : (
+                      credit.author
+                    )}
+                    ,{" "}
+                    {credit.licenseUrl ? (
+                      <a href={credit.licenseUrl} target="_blank" rel="noopener noreferrer license">
+                        {credit.license}
+                      </a>
+                    ) : (
+                      credit.license
+                    )}
+                  </span>
+                )}
+              </figcaption>
+            </figure>
+          )}
+          {view.me && <SkipReveal {...props} />}
+          {got.length > 0 && (
+            <ol className="eyes-got" aria-label="Who got it">
+              {got.map((r) => (
+                <li key={r.playerId}>
+                  <span className="eyes-got-name">{nameOf(r.playerId)}</span>
+                  <span className="eyes-got-time">{formatMs(r.usedMs!)}</span>
+                </li>
+              ))}
+            </ol>
+          )}
         </div>
-        {!eachRound ? (
-          <p className="play-note eyes-later">
-            <Icon name="eye" size={18} />
-            Who it was comes at the end.
-          </p>
-        ) : (
-          <figure className="eyes-photo-card">
-            <img
-              className="eyes-photo"
-              src={stage.photo}
-              alt={stage.name}
-              width={640}
-              height={800}
-            />
-            <figcaption>
-              <span className="eyes-name display">{stage.name}</span>
-              {credit.author && (
-                <span className="eyes-credit">
-                  Photo:{" "}
-                  {credit.source ? (
-                    <a href={credit.source} target="_blank" rel="noopener noreferrer">
-                      {credit.author}
-                    </a>
-                  ) : (
-                    credit.author
-                  )}
-                  ,{" "}
-                  {credit.licenseUrl ? (
-                    <a href={credit.licenseUrl} target="_blank" rel="noopener noreferrer license">
-                      {credit.license}
-                    </a>
-                  ) : (
-                    credit.license
-                  )}
-                </span>
-              )}
-            </figcaption>
-          </figure>
-        )}
-        {view.me && <SkipReveal {...props} />}
-        {got.length > 0 && (
-          <ol className="eyes-got" aria-label="Who got it">
-            {got.map((r) => (
-              <li key={r.playerId}>
-                <span className="eyes-got-name">{nameOf(r.playerId)}</span>
-                <span className="eyes-got-time">{formatMs(r.usedMs!)}</span>
-              </li>
-            ))}
-          </ol>
-        )}
-      </Staged>
+        <div className="eyes-rail">
+          <LiveBoard {...props} />
+        </div>
+      </div>
     </PlayScreen>
   );
 }
