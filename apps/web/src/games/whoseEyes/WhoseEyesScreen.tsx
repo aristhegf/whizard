@@ -8,6 +8,7 @@ import { AddFromGame } from "../../FriendsScreen";
 import { CATALOG } from "../../catalog";
 import { formatMs, formatPoints } from "../../matchInfo";
 import type { RoomClient, RoomSnapshot } from "../../roomClient";
+import { roomPath } from "../../router";
 import { buildCard } from "../../share/outcomes";
 import { useShareResults } from "../../share/ShareResults";
 import { play } from "../../sounds";
@@ -15,9 +16,11 @@ import { useServerNow } from "../../useServerNow";
 import { Avatar } from "../../ui/Avatar";
 import { Brand } from "../../ui/Chrome";
 import { NextGameButton, WaitingForNextGame } from "../../ui/gameQueue";
-import { Icon } from "../../ui/Icon";
+import { Icon, type IconName } from "../../ui/Icon";
 import { Podium } from "../../ui/Podium";
+import { useToast } from "../../ui/toast";
 import {
+  bigClock,
   CountdownNumber,
   type Face,
   PlayBoard,
@@ -83,8 +86,96 @@ const rowsOf = ({ view, room }: Props): Face[] => {
   }));
 };
 
+/** Quick invite link copy pill on the scoreboard header. */
+function InviteRoomPill({ code }: { code: string }) {
+  const toast = useToast();
+  const [copied, setCopied] = useState(false);
+
+  const copy = async () => {
+    play("pop");
+    const url = `${location.origin}${roomPath(code)}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      toast.show({ title: "Invite link copied!", status: "success" });
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      toast.show({ title: "Could not copy invite link", status: "error" });
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      className={`eyes-invite-btn${copied ? " copied" : ""}`}
+      onClick={() => void copy()}
+    >
+      <Icon name={copied ? "check" : "link2"} size={15} stroke={2.4} />
+      <span>{copied ? "Copied" : "Invite"}</span>
+    </button>
+  );
+}
+
 function LiveBoard(props: Props) {
-  return <PlayBoard rows={rowsOf(props)} playerId={props.playerId} medals />;
+  const rows = rowsOf(props);
+  const count = rows.length;
+  return (
+    <PlayBoard
+      rows={rows}
+      playerId={props.playerId}
+      medals
+      title={
+        <span className="eyes-board-count">
+          <Icon name="users" size={18} stroke={2.2} />
+          <span>
+            {count} {count === 1 ? "Player" : "Players"}
+          </span>
+        </span>
+      }
+      headerAction={<InviteRoomPill code={props.room.code} />}
+    />
+  );
+}
+
+function categoryIcon(id: string): IconName {
+  const key = id.toLowerCase();
+  if (key.includes("music") || key.includes("song") || key.includes("afrobeat")) return "music";
+  if (
+    key.includes("nollywood") ||
+    key.includes("movie") ||
+    key.includes("film") ||
+    key.includes("tv")
+  )
+    return "film";
+  if (key.includes("football") || key.includes("sport") || key.includes("soccer")) return "trophy";
+  if (key.includes("politic") || key.includes("leader") || key.includes("history"))
+    return "landmark";
+  return "sparkles";
+}
+
+/** Bold stage clock with flanking golden cartoon sparks and glowing golden progress bar. */
+function EyesTimer({ ms, low, totalMs }: { ms: number; low: boolean; totalMs: number }) {
+  const left = Math.max(0, Math.min(1, ms / Math.max(1, totalMs)));
+  return (
+    <div className="eyes-timer-wrap">
+      <div className="eyes-clock-row">
+        <svg className="eyes-clock-spark left" viewBox="0 0 28 24" aria-hidden="true">
+          <path d="M9 4L20 12" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" />
+          <path d="M5 17L19 18" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" />
+        </svg>
+        <p className={`play-timer eyes-clock${low ? " low" : ""}`} role="timer" aria-label="Time">
+          {bigClock(ms)}
+        </p>
+        <svg className="eyes-clock-spark right" viewBox="0 0 28 24" aria-hidden="true">
+          <path d="M19 4L8 12" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" />
+          <path d="M23 17L9 18" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" />
+        </svg>
+      </div>
+      <div className={`play-timer-bar eyes-timer-bar${low ? " low" : ""}`} aria-hidden="true">
+        <i style={{ transform: `scaleX(${left})` }} />
+      </div>
+    </div>
+  );
 }
 
 const roundLabel = (round: number, rounds: number) => (
@@ -96,12 +187,30 @@ const roundLabel = (round: number, rounds: number) => (
 const avatarOf = (room: RoomSnapshot, id: string) =>
   room.players.find((p) => p.id === id)?.avatar ?? null;
 
-/** The strip of eyes in its glowing frame: the whole puzzle. */
+/** The strip of eyes in its glowing gold frame with the crowned mascot peeking over the top-left rim. */
 function Eyes({ src, alt }: { src: string; alt: string }) {
   return (
-    <figure className="eyes-frame">
-      <img className="eyes-strip" src={src} alt={alt} width={800} height={240} draggable={false} />
-    </figure>
+    <div className="eyes-stage-box">
+      <img
+        className="eyes-peek-mascot"
+        src="/art/props/whose-eyes-mascot.webp"
+        alt=""
+        width={640}
+        height={435}
+        draggable={false}
+        aria-hidden="true"
+      />
+      <figure className="eyes-frame">
+        <img
+          className="eyes-strip"
+          src={src}
+          alt={alt}
+          width={800}
+          height={240}
+          draggable={false}
+        />
+      </figure>
+    </div>
   );
 }
 
@@ -133,19 +242,21 @@ function Solvers({ props, stage }: { props: Props; stage: GuessStage }) {
   );
 }
 
-/** Tries left, as dots: lit while you have them. */
+/** Tries left, as glowing purple dots inside a dark glass capsule. */
 function Tries({ left, max }: { left: number; max: number }) {
   return (
     <div className="play-mistakes eyes-tries" aria-label={`${left} of ${max} tries left`}>
-      <span className="muted small">Tries left</span>
-      {Array.from({ length: max }, (_, i) => (
-        <span key={i} className={`play-dot${i < left ? "" : " used"}`} />
-      ))}
+      <span className="eyes-tries-label">Tries left:</span>
+      <span className="eyes-tries-dots" aria-hidden="true">
+        {Array.from({ length: max }, (_, i) => (
+          <span key={i} className={`play-dot${i < left ? "" : " used"}`} />
+        ))}
+      </span>
     </div>
   );
 }
 
-/** Your guess: a name, sent with Go or the keyboard's Enter. The field empties for the next. */
+/** Your guess: a name, sent with Guess or the keyboard's Enter. The field empties for the next. */
 function GuessForm({ onGuess, shake }: { onGuess: (text: string) => void; shake: number }) {
   const [text, setText] = useState("");
   const input = useRef<HTMLInputElement>(null);
@@ -154,6 +265,7 @@ function GuessForm({ onGuess, shake }: { onGuess: (text: string) => void; shake:
     event.preventDefault();
     const name = text.trim();
     if (!name) return;
+    play("pop");
     onGuess(name);
     setText("");
     input.current?.focus();
@@ -163,22 +275,26 @@ function GuessForm({ onGuess, shake }: { onGuess: (text: string) => void; shake:
       <label className="sr-only" htmlFor="eyes-guess">
         Who is it?
       </label>
-      <input
-        ref={input}
-        id="eyes-guess"
-        className="eyes-input"
-        value={text}
-        maxLength={WHOSE_EYES_GUESS_MAX_LENGTH}
-        autoComplete="off"
-        autoCapitalize="words"
-        autoCorrect="off"
-        spellCheck={false}
-        enterKeyHint="send"
-        placeholder="Type their name"
-        onChange={(event) => setText(event.target.value)}
-      />
-      <button className="play-pill go eyes-go" disabled={!text.trim()}>
-        Go
+      <div className="eyes-input-wrap">
+        <Icon name="user" size={20} stroke={2} className="eyes-input-icon" />
+        <input
+          ref={input}
+          id="eyes-guess"
+          className="eyes-input"
+          value={text}
+          maxLength={WHOSE_EYES_GUESS_MAX_LENGTH}
+          autoComplete="off"
+          autoCapitalize="words"
+          autoCorrect="off"
+          spellCheck={false}
+          enterKeyHint="send"
+          placeholder="Type their name..."
+          onChange={(event) => setText(event.target.value)}
+        />
+      </div>
+      <button type="submit" className="eyes-go" disabled={!text.trim()}>
+        <span>Guess</span>
+        <Icon name="arrowRight" size={19} stroke={2.8} />
       </button>
     </form>
   );
@@ -228,7 +344,13 @@ function Guess(props: Props & { stage: GuessStage }) {
 
   if (!open) {
     return (
-      <PlayFrame label={label} latency={props.latency} onQuit={props.onQuit} game={GAME}>
+      <PlayFrame
+        label={label}
+        latency={props.latency}
+        onQuit={props.onQuit}
+        game={GAME}
+        className="eyes-stage"
+      >
         <div className="countdown eyes-intro" aria-live="polite">
           <span className="eyes-intro-mark" aria-hidden="true">
             <Icon name="eye" size={56} />
@@ -272,17 +394,56 @@ function Guess(props: Props & { stage: GuessStage }) {
       latency={props.latency}
       onQuit={props.onQuit}
       game={GAME}
+      frameClassName="eyes-stage"
       className="eyes-main"
     >
-      <PlayTimer
+      <EyesTimer
         ms={timerMs(remaining)}
         low={remaining / (stage.deadline - stage.startsAt) < 0.25}
         totalMs={stage.deadline - stage.startsAt}
       />
       <Staged wide aside={<LiveBoard {...props} />}>
-        <h2 className="prompt eyes-ask">
-          Whose eyes are these? <span className="eyes-topic">{topic}</span>
-        </h2>
+        <div className="eyes-heading">
+          <h2 className="prompt eyes-ask">
+            <span className="eyes-ask-whose">Whose</span>{" "}
+            <span className="eyes-ask-gold">
+              Eyes
+              <svg className="eyes-underline" viewBox="0 0 92 14" aria-hidden="true">
+                <path
+                  d="M6 6.5C30 3.5 62 3 86 5.5"
+                  stroke="#f472b6"
+                  strokeWidth="2.8"
+                  strokeLinecap="round"
+                  fill="none"
+                />
+                <path
+                  d="M16 11.5C38 9 64 9 80 10.5"
+                  stroke="#e879f9"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  fill="none"
+                  opacity="0.82"
+                />
+              </svg>
+            </span>{" "}
+            <span className="eyes-ask-are">Are</span>{" "}
+            <span className="eyes-ask-these">
+              These
+              <span className="eyes-ask-q">
+                ?
+                <svg className="eyes-q-sparks" viewBox="0 0 34 32" aria-hidden="true">
+                  <path d="M7 9L11 2" stroke="#ffd84d" strokeWidth="2.6" strokeLinecap="round" />
+                  <path d="M15 11L25 5" stroke="#f472b6" strokeWidth="2.6" strokeLinecap="round" />
+                  <path d="M18 19L30 17" stroke="#c084fc" strokeWidth="2.6" strokeLinecap="round" />
+                </svg>
+              </span>
+            </span>
+          </h2>
+          <span className="eyes-edition-pill">
+            <Icon name={categoryIcon(stage.category)} size={16} stroke={2.3} />
+            <span>{topic} Edition</span>
+          </span>
+        </div>
         <Eyes src={stage.eyes} alt="A famous person's eyes" />
         {status ?? (
           <>
@@ -298,7 +459,7 @@ function Guess(props: Props & { stage: GuessStage }) {
           </ul>
         )}
       </Staged>
-      <Solvers props={props} stage={stage} />
+      {stage.participants.length > 1 && <Solvers props={props} stage={stage} />}
     </PlayScreen>
   );
 }
@@ -431,6 +592,7 @@ function Reveal(props: Props & { stage: RevealStage }) {
       latency={props.latency}
       onQuit={props.onQuit}
       game={GAME}
+      frameClassName="eyes-stage"
       className="eyes-main eyes-reveal"
     >
       <div className="eyes-clock-space" aria-hidden="true">

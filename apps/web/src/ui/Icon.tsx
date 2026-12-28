@@ -21,6 +21,7 @@ import {
   LayoutDashboard,
   Eye,
   EyeOff,
+  Film,
   Flag,
   Flame,
   Gamepad2,
@@ -30,6 +31,7 @@ import {
   Heart,
   House,
   Info,
+  Landmark,
   Layers,
   LayoutGrid,
   Lock,
@@ -43,6 +45,7 @@ import {
   Menu,
   MessageCircleMore,
   Monitor,
+  Music,
   Pencil,
   Play,
   Plus,
@@ -59,6 +62,7 @@ import {
   Smartphone,
   Smile,
   SmilePlus,
+  Sparkles,
   Star,
   Timer,
   Trophy,
@@ -154,6 +158,10 @@ const ICONS = {
   letters: CaseUpper,
   eye: Eye,
   "eye-off": EyeOff,
+  music: Music,
+  film: Film,
+  landmark: Landmark,
+  sparkles: Sparkles,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;

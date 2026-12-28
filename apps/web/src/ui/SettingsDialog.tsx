@@ -8,7 +8,7 @@ import {
   useRevealEachRound,
 } from "../games/whoseEyes/revealSetting";
 import { linkTo } from "../router";
-import { setMusicEnabled, setMuted, useMusicEnabled, useMuted } from "../sounds";
+import { play, setMusicEnabled, setMuted, useMusicEnabled, useMuted } from "../sounds";
 import { Icon, type IconName } from "./Icon";
 import {
   AFTER_ANSWER_CHOICES,
@@ -218,6 +218,89 @@ function Toggle({
       </span>
       <Switch checked={checked} onChange={onChange} labelledBy={`${id}-label`} />
     </div>
+  );
+}
+
+/** Focused Sound & Music popup opened by the in-room Speaker prop. */
+export function AudioDialog({ onClose }: { onClose: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const muted = useMuted();
+  const music = useMusicEnabled();
+
+  useEffect(() => {
+    dialog.current?.showModal();
+  }, []);
+
+  return (
+    <dialog
+      ref={dialog}
+      className="app-dialog settings-dialog audio-dialog"
+      aria-labelledby="audio-dialog-title"
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onClick={(event) => {
+        if (event.target === dialog.current) onClose();
+      }}
+    >
+      <header className="settings-head">
+        <h2 id="audio-dialog-title" className="settings-title">
+          Sound &amp; Music
+        </h2>
+        <button
+          type="button"
+          className="icon-btn settings-close"
+          aria-label="Close"
+          onClick={() => {
+            play("pop");
+            onClose();
+          }}
+        >
+          <Icon name="close" size={18} />
+        </button>
+      </header>
+      <section className="settings-card" aria-labelledby="audio-controls-title">
+        <h3 id="audio-controls-title" className="settings-group">
+          Room Audio
+        </h3>
+        <div className="settings-rows">
+          <Toggle
+            id="audio-sound"
+            icon={muted ? "muted" : "sound"}
+            label="Sound effects"
+            checked={!muted}
+            onChange={(on) => {
+              setMuted(!on);
+              if (on) play("pop");
+            }}
+          />
+          <Toggle
+            id="audio-music"
+            icon="music"
+            label="Background music"
+            checked={music && !muted}
+            onChange={(on) => {
+              if (on && muted) setMuted(false);
+              setMusicEnabled(on);
+              if (on) play("pop");
+            }}
+          />
+        </div>
+      </section>
+      <div className="dialog-actions">
+        <button
+          type="button"
+          className="btn btn-primary"
+          onClick={() => {
+            play("pop");
+            onClose();
+          }}
+        >
+          Done
+        </button>
+      </div>
+    </dialog>
   );
 }
 

@@ -1,4 +1,18 @@
-/* Whose Eyes?: a strip of a famous person's eyes, a name to type, then the whole photo. */
+/* Whose Eyes?: full-bleed purple show-stage, peeking mascot, luminous gold eyes frame,
+   translucent violet guess pill + glossy gold Guess button, and glassmorphic scoreboard. */
+
+/* Full-bleed stage backdrop from the user's purple spotlight stage artwork. */
+.play.eyes-stage::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  height: auto;
+  background:
+    radial-gradient(70% 52% at 50% 42%, rgb(16 6 44 / 12%) 0%, rgb(8 3 26 / 46%) 100%),
+    url("/art/props/whose-eyes-bg.webp") center bottom / cover no-repeat;
+  pointer-events: none;
+}
 
 /* The get-ready: an eye where other games show a face. */
 .eyes-intro-mark {
@@ -12,32 +26,196 @@
   box-shadow: 0 0 40px rgb(255 181 44 / 35%);
 }
 
-.eyes-ask {
-  margin: 4px 0 12px;
-  text-align: center;
+/* Top timer with flanking golden spark ticks & glowing golden-yellow progress track. */
+.eyes-timer-wrap {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: min(100%, 460px);
+  margin: -4px auto 4px;
 }
 
-.eyes-topic {
-  display: block;
-  margin-top: 4px;
-  color: var(--dim);
-  font: 600 0.9rem var(--body);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+.eyes-clock-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
 }
 
-/* The eyes, wide and glowing in the game's colours: the whole puzzle, so as big as fits. */
-.eyes-frame {
+.eyes-clock-spark {
+  width: 24px;
+  height: 20px;
+  color: #ffd84a;
+  filter: drop-shadow(0 0 8px rgb(255 212 63 / 65%));
+}
+
+.eyes-main .play-timer.eyes-clock {
+  margin: 0;
+  font-size: clamp(2.35rem, 8vw, 3.25rem);
+  font-weight: 900;
+  letter-spacing: 0.01em;
+  color: #fff;
+  text-shadow:
+    0 2px 14px rgb(0 0 0 / 45%),
+    0 0 22px rgb(186 130 255 / 26%);
+}
+
+.eyes-main .play-timer.eyes-clock.low {
+  color: #ff627e;
+  text-shadow: 0 0 18px rgb(255 90 120 / 55%);
+}
+
+.eyes-main .play-timer-bar.eyes-timer-bar {
+  width: min(100%, 380px);
+  height: 8px;
+  margin-top: 0;
+  background: rgb(146 98 255 / 32%);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 35%);
+}
+
+.eyes-main .play-timer-bar.eyes-timer-bar i {
+  background: linear-gradient(90deg, #ffba1f 0%, #ffe657 100%);
+  box-shadow: 0 0 14px rgb(255 216 68 / 72%);
+}
+
+.eyes-main .play-timer-bar.eyes-timer-bar.low i {
+  background: linear-gradient(90deg, #ff3d62, #ff8fa3);
+  box-shadow: 0 0 14px rgb(255 72 108 / 75%);
+}
+
+/* Playful display heading + dynamic category Edition pill. */
+.eyes-heading {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
   width: 100%;
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 6px;
-  border-radius: 22px;
-  background: linear-gradient(120deg, var(--game-c1, var(--accent)), var(--game-c2, #3d1a6e));
+  margin: 2px 0 4px;
+}
+
+.eyes-main .prompt.eyes-ask {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0 0.24em;
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(1.75rem, 5.4vw, 2.7rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: #fff;
+  text-shadow: 0 4px 20px rgb(8 3 28 / 65%);
+}
+
+.eyes-ask-whose {
+  display: inline-block;
+  transform: rotate(-1.6deg);
+}
+
+.eyes-ask-gold {
+  position: relative;
+  display: inline-block;
+  color: #ffe347;
+  text-shadow:
+    0 2px 14px rgb(255 184 24 / 38%),
+    0 4px 18px rgb(8 3 28 / 55%);
+}
+
+.eyes-underline {
+  position: absolute;
+  left: -4%;
+  bottom: -9px;
+  width: 108%;
+  height: 12px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.eyes-ask-these {
+  position: relative;
+  display: inline-block;
+  transform: rotate(1.4deg);
+}
+
+.eyes-ask-q {
+  position: relative;
+  display: inline-block;
+}
+
+.eyes-q-sparks {
+  position: absolute;
+  top: -8px;
+  right: -22px;
+  width: 24px;
+  height: 24px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.eyes-edition-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: 1.5px solid rgb(168 118 255 / 48%);
+  background: linear-gradient(180deg, rgb(66 26 138 / 74%), rgb(38 14 92 / 84%));
+  color: #efe9ff;
+  font-family: var(--body);
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
   box-shadow:
-    0 0 0 1px rgb(255 255 255 / 12%),
-    0 18px 48px rgb(0 0 0 / 45%),
-    0 0 60px color-mix(in srgb, var(--game-c1, var(--accent)) 35%, transparent);
+    0 6px 20px rgb(12 4 36 / 45%),
+    0 0 18px rgb(146 82 255 / 26%),
+    inset 0 1px 0 rgb(255 255 255 / 16%);
+}
+
+.eyes-edition-pill svg {
+  color: #d8b4fe;
+  flex: none;
+}
+
+/* Peeking mascot anchored directly on the top-left golden rim of the eyes frame. */
+.eyes-stage-box {
+  position: relative;
+  width: 100%;
+  max-width: 700px;
+  margin: 26px auto 0;
+}
+
+.eyes-peek-mascot {
+  position: absolute;
+  left: 2.8%;
+  bottom: 100%;
+  z-index: 3;
+  width: clamp(118px, 27%, 190px);
+  height: auto;
+  /* Lock the mascot's horizontal body cutout flush onto the top golden rim while fingers grip over it. */
+  transform: translateY(16.8%);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 8px 16px rgb(10 3 30 / 55%));
+}
+
+/* The eyes, wide and glowing in a crisp warm-gold frame with natural amber luminescence. */
+.eyes-frame {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 22px;
+  border: 3px solid #ffd54a;
+  background: #070412;
+  box-shadow:
+    0 0 0 1px rgb(255 245 186 / 35%),
+    0 0 16px rgb(255 198 46 / 48%),
+    0 0 40px rgb(255 162 28 / 26%),
+    0 18px 44px rgb(5 2 18 / 65%);
   animation: eyes-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -47,8 +225,8 @@
   height: auto;
   aspect-ratio: 10 / 3;
   object-fit: cover;
-  border-radius: 16px;
-  background: var(--night-tile);
+  border-radius: 18px;
+  background: #080514;
   user-select: none;
   -webkit-user-drag: none;
 }
@@ -56,18 +234,19 @@
 @keyframes eyes-in {
   from {
     opacity: 0;
-    transform: scale(0.92);
-    filter: blur(8px);
+    transform: scale(0.94);
+    filter: blur(6px);
   }
 }
 
-/* The name field and Go, under the eyes. */
+/* The name field and glossy gold Guess button, under the eyes. */
 .eyes-send {
   display: flex;
-  gap: 8px;
+  align-items: center;
+  gap: 12px;
   width: 100%;
-  max-width: 560px;
-  margin: 16px auto 0;
+  max-width: 620px;
+  margin: 18px auto 0;
 }
 
 .eyes-send.shake {
@@ -85,41 +264,351 @@
   }
 }
 
-.eyes-input {
+.eyes-input-wrap {
+  position: relative;
+  display: flex;
   flex: 1 1 0;
-  width: 0;
+  align-items: center;
   min-width: 0;
-  height: 56px;
+}
+
+.eyes-input-icon {
+  position: absolute;
+  left: 18px;
+  z-index: 2;
+  color: rgb(206 190 255 / 78%);
+  pointer-events: none;
+}
+
+.eyes-input {
+  width: 100%;
+  min-width: 0;
+  height: 54px;
   box-sizing: border-box;
-  padding: 0 22px;
-  border: 0;
+  padding: 0 20px 0 48px;
+  border: 2px solid rgb(156 106 255 / 80%);
   border-radius: 999px;
-  background: var(--night-tile);
-  box-shadow: inset 0 0 0 2px var(--accent);
-  color: var(--text);
-  font: 600 1.1rem var(--body);
+  background: rgb(25 14 66 / 76%);
+  backdrop-filter: blur(12px);
+  box-shadow:
+    0 0 18px rgb(138 78 255 / 26%),
+    0 8px 24px rgb(8 3 28 / 42%),
+    inset 0 1px 0 rgb(255 255 255 / 12%);
+  color: #fff;
+  font: 600 1.05rem var(--body);
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease;
 }
 
 .eyes-input::placeholder {
-  color: var(--dim);
+  color: rgb(210 198 248 / 62%);
 }
 
 .eyes-input:focus-visible {
   outline: none;
+  border-color: #c496ff;
+  background: rgb(32 18 82 / 84%);
   box-shadow:
-    inset 0 0 0 2px var(--accent),
-    0 0 0 4px rgb(139 61 255 / 35%);
+    0 0 0 4px rgb(156 106 255 / 26%),
+    0 0 24px rgb(156 106 255 / 44%),
+    inset 0 1px 0 rgb(255 255 255 / 16%);
 }
 
-.eyes-send .eyes-go {
+.eyes-go {
+  display: inline-flex;
   flex: none;
-  min-height: 56px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 54px;
   padding: 0 28px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffe962 0%, #ffc426 52%, #f59c0b 100%);
+  color: #1c1002;
+  font-family: var(--display);
+  font-size: 1.12rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  box-shadow:
+    inset 0 2px 1px rgb(255 255 255 / 58%),
+    inset 0 -3px 0 rgb(186 98 0 / 45%),
+    0 8px 22px -4px rgb(255 186 24 / 58%),
+    0 0 20px rgb(255 204 52 / 26%);
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms ease,
+    filter 180ms ease,
+    opacity 160ms ease;
 }
 
+@media (hover: hover) {
+  .eyes-go:hover:not(:disabled) {
+    transform: translateY(-2px) scale(1.03);
+    filter: brightness(1.04);
+    box-shadow:
+      inset 0 2px 1px rgb(255 255 255 / 66%),
+      inset 0 -3px 0 rgb(186 98 0 / 45%),
+      0 10px 26px -4px rgb(255 190 28 / 72%),
+      0 0 26px rgb(255 212 64 / 42%);
+  }
+}
+
+.eyes-go:active:not(:disabled) {
+  transform: translateY(1px) scale(0.98);
+}
+
+.eyes-go:disabled {
+  opacity: 0.92;
+  cursor: default;
+  box-shadow:
+    inset 0 2px 1px rgb(255 255 255 / 54%),
+    inset 0 -3px 0 rgb(186 98 0 / 42%),
+    0 8px 20px -4px rgb(255 184 24 / 48%);
+}
+
+/* Tries left pill: centered dark glass capsule with glowing purple dots. */
 .eyes-tries {
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
+  gap: 10px;
   margin-top: 10px;
+  padding: 7px 18px;
+  border-radius: 999px;
+  border: 1.5px solid rgb(150 108 255 / 32%);
+  background: rgb(18 10 46 / 66%);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 6px 20px rgb(6 2 22 / 42%);
+}
+
+.eyes-tries-label {
+  color: rgb(236 228 255 / 90%);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.eyes-tries-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.eyes-tries .play-dot {
+  width: 13px;
+  height: 13px;
+  background: radial-gradient(circle at 35% 30%, #d29eff, #8c3fff 75%);
+  box-shadow: 0 0 10px rgb(168 88 255 / 72%);
+}
+
+.eyes-tries .play-dot.used {
+  background: rgb(124 102 192 / 28%);
+  box-shadow: none;
+}
+
+/* Scoreboard card: translucent violet glass panel with player count icon + Invite pill. */
+.eyes-main .live-board {
+  border: 1.5px solid rgb(146 98 255 / 46%);
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgb(28 15 74 / 68%) 0%, rgb(16 9 46 / 74%) 100%);
+  backdrop-filter: blur(16px);
+  box-shadow:
+    0 16px 42px rgb(6 2 22 / 50%),
+    0 0 28px rgb(126 68 255 / 16%),
+    inset 0 1px 0 rgb(255 255 255 / 12%);
+  padding: 14px 14px 16px;
+}
+
+.eyes-main .live-head {
+  padding: 2px 4px 12px;
+  border-bottom: 1px solid rgb(156 122 255 / 20%);
+}
+
+.eyes-board-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #fff;
+  font-family: var(--display);
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.eyes-board-count svg {
+  color: #c8b6ff;
+}
+
+.eyes-invite-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1.5px solid rgb(164 124 255 / 50%);
+  background: rgb(52 28 118 / 62%);
+  color: #f4efff;
+  font-family: var(--body);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+@media (hover: hover) {
+  .eyes-invite-btn:hover {
+    transform: translateY(-1px) scale(1.03);
+    border-color: rgb(202 174 255 / 80%);
+    background: rgb(74 42 158 / 78%);
+    box-shadow: 0 0 16px rgb(152 96 255 / 38%);
+  }
+}
+
+.eyes-invite-btn:active {
+  transform: scale(0.97);
+}
+
+.eyes-invite-btn.copied {
+  border-color: rgb(63 240 168 / 70%);
+  background: rgb(16 140 94 / 52%);
+  color: #d7ffef;
+}
+
+.eyes-main .live-board ol {
+  margin-top: 8px;
+  gap: 6px;
+}
+
+.eyes-main .live-board li {
+  min-height: 54px;
+  padding: 6px 12px;
+  border-radius: 14px;
+  border-bottom: 0;
+  background: rgb(255 255 255 / 4%);
+}
+
+.eyes-main .live-board li.me {
+  background: linear-gradient(90deg, #7434f2 0%, #8b46ff 100%);
+  box-shadow:
+    0 6px 18px rgb(116 52 242 / 44%),
+    inset 0 1px 0 rgb(255 255 255 / 24%);
+}
+
+.eyes-main .live-board li.me .bar {
+  background: rgb(24 8 64 / 38%);
+}
+
+@media (min-width: 1100px) {
+  .eyes-main .play-stage.fit-board {
+    grid-template-columns: minmax(0, 700px) 320px;
+    align-items: start;
+    column-gap: 32px;
+    margin-top: 2px;
+  }
+
+  .eyes-main .play-stage.fit-board > .live-board {
+    contain: none;
+    min-height: 368px;
+    margin-top: 56px;
+  }
+}
+
+/* Mobile & short-phone polish so the entire Whose Eyes stage stays crisp & balanced. */
+@media (max-width: 767px) {
+  .eyes-timer-wrap {
+    gap: 5px;
+    margin-bottom: 0;
+  }
+
+  .eyes-clock-spark {
+    width: 18px;
+    height: 15px;
+  }
+
+  .eyes-heading {
+    gap: 6px;
+    margin: 0;
+  }
+
+  .eyes-edition-pill {
+    padding: 5px 13px;
+    font-size: 0.8rem;
+  }
+
+  .eyes-stage-box {
+    margin-top: 46px;
+  }
+
+  .eyes-peek-mascot {
+    width: clamp(104px, 31vw, 138px);
+  }
+
+  .eyes-send {
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .eyes-input {
+    height: 48px;
+    padding: 0 14px 0 42px;
+    font-size: 0.98rem;
+  }
+
+  .eyes-input-icon {
+    left: 14px;
+  }
+
+  .eyes-go {
+    min-height: 48px;
+    padding: 0 18px;
+    font-size: 1rem;
+  }
+
+  .eyes-tries {
+    margin-top: 6px;
+    padding: 6px 14px;
+  }
+}
+
+@media (max-width: 767px) and (max-height: 700px) {
+  .eyes-main {
+    gap: 6px;
+  }
+
+  .eyes-main .play-area {
+    gap: 8px;
+  }
+
+  .eyes-main .play-timer.eyes-clock {
+    font-size: 2rem;
+  }
+
+  .eyes-main .prompt.eyes-ask {
+    font-size: 1.48rem;
+  }
+
+  .eyes-stage-box {
+    margin-top: 38px;
+  }
+
+  .eyes-peek-mascot {
+    width: 96px;
+  }
+
+  .eyes-input {
+    height: 44px;
+  }
+
+  .eyes-go {
+    min-height: 44px;
+    padding: 0 16px;
+  }
 }
 
 /* Your wrong names, struck through, so you don't type them again. */

@@ -78,6 +78,19 @@
   gap: 8px;
 }
 
+/* Keep clear of the bottom-right 3D Mic prop while a game is running. */
+body:has(.game.play) .react-dock {
+  bottom: max(54px, calc(env(safe-area-inset-bottom) + 54px));
+  right: max(80px, calc(env(safe-area-inset-right) + 80px));
+}
+
+@media (min-width: 960px) {
+  body:has(.game.play) .react-dock {
+    bottom: 24px;
+    right: 144px;
+  }
+}
+
 .react-dock[hidden] {
   display: none;
 }
