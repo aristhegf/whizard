@@ -34,7 +34,7 @@ describe("new room settings", () => {
   it("ignore defaults that don't fit, and swap a topic that's turned off", () => {
     const site = {
       ...DEFAULT_SETTINGS,
-      quizDefaults: { count: 7 },
+      quizDefaults: { count: 501 },
       topicsOff: ["bible", "music"],
     };
     const settings = newRoomSettings(room(), site, { category: "music" }, TOPIC_IDS) as {

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { customRoundsSchema } from "../customRounds";
 
 /** How many rounds a game of Reaction lasts. */
 export const REACTION_ROUNDS = [5, 10, 15] as const;
@@ -24,7 +25,7 @@ export const REACTION_LEVEL_NAMES: Record<ReactionLevel, string> = {
 export const REACTION_INSANE_SIZES = [5, 6, 7] as const;
 
 export const reactionSettingsSchema = z.object({
-  rounds: z.literal(REACTION_ROUNDS),
+  rounds: customRoundsSchema,
   tapSeconds: z.literal(REACTION_TAP_SECONDS),
   // Rooms made before the levels existed read back as Easy on a 5×5.
   level: z.literal(REACTION_LEVELS).default("easy"),

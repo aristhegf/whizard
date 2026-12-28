@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { customRoundsSchema } from "../customRounds";
 
 /** Where the cards come from. Mixed takes a few rounds from each in turn. */
 export const HIGHER_LOWER_CATEGORIES = [
@@ -55,7 +56,7 @@ export const higherLowerSettingsSchema = z.object({
   /** Which category the cards come from. Not `category`: rooms treat that as a quiz topic. */
   deck: z.enum(HIGHER_LOWER_CATEGORY_IDS),
   mode: z.enum(HIGHER_LOWER_MODES.map((m) => m.id) as [HigherLowerMode, ...HigherLowerMode[]]),
-  rounds: z.literal(HIGHER_LOWER_ROUNDS),
+  rounds: customRoundsSchema,
   pickSeconds: z.literal(HIGHER_LOWER_PICK_SECONDS),
 });
 

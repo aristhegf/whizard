@@ -101,7 +101,8 @@ describe("reaction", () => {
   it("needs no content and takes the round choices", () => {
     expect(reactionGame.contentNeeded(DEFAULT_REACTION_SETTINGS, 1)).toBeNull();
     expect(reactionSettingsSchema.safeParse({ rounds: 5, tapSeconds: 3 }).success).toBe(true);
-    expect(reactionSettingsSchema.safeParse({ rounds: 7, tapSeconds: 3 }).success).toBe(false);
+    expect(reactionSettingsSchema.safeParse({ rounds: 0, tapSeconds: 3 }).success).toBe(false);
+    expect(reactionSettingsSchema.safeParse({ rounds: 501, tapSeconds: 3 }).success).toBe(false);
     expect(reactionSettingsSchema.safeParse({ rounds: 5, tapSeconds: 4 }).success).toBe(false);
     expect(
       reactionSettingsSchema.safeParse({ rounds: 5, tapSeconds: 3, level: "nope" }).success,

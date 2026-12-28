@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { customRoundsSchema } from "../customRounds";
 
 /** How many questions a game of Memory lasts. */
 export const MEMORY_ROUNDS = [5, 10, 15] as const;
@@ -7,7 +8,7 @@ export const MEMORY_ROUNDS = [5, 10, 15] as const;
 export const MEMORY_REVEAL_SECONDS = [3, 5, 8] as const;
 
 export const memorySettingsSchema = z.object({
-  rounds: z.literal(MEMORY_ROUNDS),
+  rounds: customRoundsSchema,
   revealSeconds: z.literal(MEMORY_REVEAL_SECONDS),
 });
 

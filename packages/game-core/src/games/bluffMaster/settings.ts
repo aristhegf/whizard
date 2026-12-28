@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { customRoundsSchema } from "../customRounds";
 
 export const BLUFF_MODES = [
   {
@@ -53,7 +54,7 @@ export const BLUFF_STATEMENT_MAX = 90;
 export const bluffSettingsSchema = z.object({
   mode: z.enum(BLUFF_MODES.map((m) => m.id) as [BluffMode, ...BluffMode[]]),
   topic: z.enum(BLUFF_TOPIC_IDS),
-  rounds: z.literal(BLUFF_ROUNDS),
+  rounds: customRoundsSchema,
   turnsEach: z.literal(BLUFF_TURNS_EACH),
   pickSeconds: z.literal(BLUFF_PICK_SECONDS),
   writeSeconds: z.literal(BLUFF_WRITE_SECONDS),

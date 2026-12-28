@@ -30,6 +30,7 @@ const FREE_FEATURES = [
 
 const proFeatures = (people: number) => [
   "Everything in Free",
+  "Custom rounds up to 500 in any round-based game",
   `Live rooms of up to ${Math.min(people, MAX_ROOM_PEOPLE)} people`,
   `Tests by link for up to ${people} people`,
   "Your own questions, typed in or from Word, CSV and text files",

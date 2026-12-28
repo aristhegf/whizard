@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { customRoundsSchema } from "../customRounds";
 import type { Level } from "../levels";
 
 export const PATTERNS_ROUNDS = [5, 10, 15] as const;
@@ -8,7 +9,7 @@ export const PATTERNS_LEVELS = ["auto", "easy", "medium", "hard"] as const;
 export type PatternsLevel = (typeof PATTERNS_LEVELS)[number];
 
 export const patternsSettingsSchema = z.object({
-  rounds: z.literal(PATTERNS_ROUNDS),
+  rounds: customRoundsSchema,
   timeLimitSeconds: z.literal(PATTERNS_SECONDS),
   level: z.enum(PATTERNS_LEVELS),
 });

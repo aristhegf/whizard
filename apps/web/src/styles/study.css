@@ -1649,6 +1649,78 @@ button.s-row {
   justify-content: center;
 }
 
+.pro-checkout-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 12px 0 14px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 6%);
+}
+
+.pro-checkout-price {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.pro-checkout-price strong {
+  font-size: 1.25rem;
+  color: var(--gold);
+}
+
+.pro-checkout-currency {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 28%);
+}
+
+.pro-checkout-currency button {
+  min-width: 30px;
+  height: 26px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.pro-checkout-currency button.active {
+  background: var(--gold);
+  color: #221400;
+}
+
+.pro-checkout-note {
+  margin: 0 0 10px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.pro-checkout-error {
+  margin: 0 0 10px;
+  font-size: 0.86rem;
+  color: #ff8e8e;
+}
+
+.pro-checkout-more {
+  margin: 10px 0 0;
+  font-size: 0.84rem;
+}
+
+.pro-checkout-more a {
+  color: var(--muted);
+  text-decoration: underline;
+}
+
 /* Tests by link ------------------------------------------------------------------------------- */
 
 .tray-kicker {

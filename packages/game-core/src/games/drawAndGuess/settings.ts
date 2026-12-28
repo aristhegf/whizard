@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { customRoundsSchema } from "../customRounds";
 import { IMPOSTOR_PACKS, type ImpostorPack } from "../impostor/settings";
 
 /** Full rotations where every player draws once (capped at 18 total turns in big rooms). */
@@ -29,7 +30,7 @@ export const DRAW_SIZES = [4, 10, 22] as const;
 const PACK_IDS = IMPOSTOR_PACKS.map((p) => p.id) as [ImpostorPack, ...ImpostorPack[]];
 
 export const drawAndGuessSettingsSchema = z.object({
-  rounds: z.literal(DRAW_ROUNDS),
+  rounds: customRoundsSchema,
   drawSeconds: z.literal(DRAW_SECONDS),
   wordPack: z.enum(PACK_IDS),
 });

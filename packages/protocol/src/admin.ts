@@ -396,6 +396,11 @@ export const checkoutRequestSchema = z.object({
   currency: z.enum(["NGN", "USD"]).default("NGN"),
   /** How many people it's for: 50, 100, 150 and so on. */
   people: peopleSchema.default(PEOPLE_STEP),
+  /** Optional relative path to return to after checkout (e.g. "/room/ABC123"). */
+  returnTo: z
+    .string()
+    .regex(/^\/[a-zA-Z0-9/_-]{0,120}$/)
+    .optional(),
 });
 export type CheckoutRequest = z.infer<typeof checkoutRequestSchema>;
 

@@ -39,6 +39,8 @@ import {
   returnToPlace,
   screenViewOf,
   roomSettings,
+  seededRng,
+  shuffled,
   typedTextOf,
   sameNickname,
   advancePlaylist,
@@ -51,6 +53,7 @@ import {
   transferHost,
   unrecordedResult,
   updatePlayer,
+  usesCustomRounds,
   wasHandled,
   type AccountIdentity,
   type ConnectedIds,
@@ -92,7 +95,7 @@ import {
 import { forgetRoomOf, liveRoomOf, removeLiveRoom, saveLiveRoom, saveRoomOf } from "./liveRooms";
 import { recordMatch } from "./matches";
 import { blockedWords, NAME_BLOCKED_MESSAGE, recordName, refusedName } from "./moderation";
-import { loadPro, peopleFor } from "./pro";
+import { isProUser, loadPro, peopleFor } from "./pro";
 import { retiredQuestions } from "./reports";
 import { loadSeen, recordSeen, viewerKey } from "./seen";
 import { siteSettings } from "./settings";
@@ -167,6 +170,23 @@ const GAME_ERROR_MESSAGES: Record<GameError, string> = {
   no_content: "There aren’t any questions for those settings yet.",
   bad_action: "That move isn’t allowed right now.",
 };
+
+/**
+ * When a Pro host asks for more rounds than a bank holds (up to 500), keep the first pass untouched
+ * and append reshuffled passes so the game runs the full requested count without crashing.
+ */
+function expandToCount<T>(items: T[], target: number, seed: number): T[] {
+  if (items.length === 0 || items.length >= target) return items;
+  const rng = seededRng(seed ^ 0x51a7);
+  const out = [...items];
+  while (out.length < target) {
+    for (const item of shuffled(items, rng)) {
+      out.push(item);
+      if (out.length >= target) break;
+    }
+  }
+  return out;
+}
 
 /** What a player's history of seen content is kept under: the quiz topic, or the game. */
 function historyCategory(request: ContentRequest): string {
@@ -419,20 +439,34 @@ export class Room extends DurableObject<Env> {
         return;
       }
       case "configure": {
-        const current = (await this.load())?.game.settings;
-        const [site, problems, bankAllowed] = await Promise.all([
+        const before = await this.load();
+        const current = before?.game.settings;
+        const playerId = attachmentOf(ws)?.playerId;
+        const customNeeded = before !== null && usesCustomRounds(before.game.id, message.settings);
+        const host = before?.players.find((p) => p.id === playerId);
+        const [site, problems, bankAllowed, hostIsPro] = await Promise.all([
           siteSettings(this.env),
           settingsTopicProblems(this.env, message.settings),
           canChangeBank(this.env, current, message.settings),
+          customNeeded && host?.account
+            ? isProUser(this.env.DB, host.account.userId).catch(() => false)
+            : Promise.resolve(!customNeeded),
         ]);
         const topic = topicOf(message.settings);
         const off = topic !== null && site.topicsOff.includes(topic);
-        await this.handleGame(ws, message.msgId, (state, playerId) =>
-          problems.length > 0 || !bankAllowed
-            ? { ok: false, error: "bad_settings", message: TOPIC_UNAVAILABLE_MESSAGE }
-            : off
-              ? { ok: false, error: "bad_settings", message: TOPIC_OFF_MESSAGE }
-              : configureGame(state, playerId, message.settings),
+        await this.handleGame(ws, message.msgId, (state, actorId) =>
+          customNeeded && !hostIsPro
+            ? {
+                ok: false,
+                error: "bad_settings",
+                message:
+                  "Custom rounds are a Whizard Pro feature. Go Pro to unlock up to 500 rounds.",
+              }
+            : problems.length > 0 || !bankAllowed
+              ? { ok: false, error: "bad_settings", message: TOPIC_UNAVAILABLE_MESSAGE }
+              : off
+                ? { ok: false, error: "bad_settings", message: TOPIC_OFF_MESSAGE }
+                : configureGame(state, actorId, message.settings),
         );
         return;
       }
@@ -1084,23 +1118,31 @@ export class Room extends DurableObject<Env> {
           return [{ id: `jigsaw:photo:${req.photo}`, picture }];
         }
         if (req.kind === "whose-eyes-people") {
-          const people = drawWhoseEyes(
-            req.categories,
+          const people = expandToCount(
+            drawWhoseEyes(
+              req.categories,
+              req.count,
+              seed,
+              { recent: room.recent, seen },
+              famous,
+              req.difficulty,
+            ),
             req.count,
             seed,
-            { recent: room.recent, seen },
-            famous,
-            req.difficulty,
           );
           drawn = people.map((p) => p.id);
           return withPictures(people, extras, seed);
         }
-        const content = drawContent(
-          req,
-          seed,
-          { recent: room.recent, seen, retired },
-          bankQuestions,
-        );
+        const raw = drawContent(req, seed, { recent: room.recent, seen, retired }, bankQuestions);
+        const wanted =
+          "count" in req && typeof req.count === "number"
+            ? req.count
+            : "levels" in req
+              ? req.levels.length
+              : "rounds" in req && typeof req.rounds === "number"
+                ? req.rounds
+                : null;
+        const content = wanted !== null ? expandToCount(raw, wanted, seed) : raw;
         drawn = content.map((q) => (q as { id: string }).id);
         return content;
       }),

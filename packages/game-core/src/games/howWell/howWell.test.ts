@@ -202,7 +202,8 @@ describe("settings", () => {
   it("refuses anything else", () => {
     const ok = DEFAULT_HOW_WELL_SETTINGS;
     for (const bad of [
-      { ...ok, rounds: 7 },
+      { ...ok, rounds: 0 },
+      { ...ok, rounds: 501 },
       { ...ok, rounds: "10" },
       { ...ok, answerSeconds: 10 },
       { ...ok, answerSeconds: 60 },

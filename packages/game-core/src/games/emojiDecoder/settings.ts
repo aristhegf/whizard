@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { customRoundsSchema } from "../customRounds";
 import type { Level } from "../levels";
 import { levelChoiceSchema, roundsModeSchema } from "../rounds/rounds";
 import { levelsFor } from "../wordRush/settings";
@@ -37,7 +38,7 @@ export function emojiCategoryName(id: string): string {
 export const emojiDecoderSettingsSchema = z.object({
   mode: roundsModeSchema,
   level: levelChoiceSchema,
-  rounds: z.literal(EMOJI_DECODER_ROUNDS),
+  rounds: customRoundsSchema,
   timeLimitSeconds: z.literal(EMOJI_DECODER_TIME_LIMITS_SECONDS),
   /** Not `category`: the server reads that as a quiz topic. */
   theme: z.enum(CATEGORY_IDS),

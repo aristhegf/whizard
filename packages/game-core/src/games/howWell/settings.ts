@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { customRoundsSchema } from "../customRounds";
 
 /** How many rounds a game lasts: one subject and one question each. */
 export const HOW_WELL_ROUNDS = [5, 10, 15] as const;
@@ -35,7 +36,7 @@ export type HowWellPack = (typeof HOW_WELL_PACKS)[number]["id"];
 export const HOW_WELL_PACK_IDS = HOW_WELL_PACKS.map((p) => p.id) as [HowWellPack, ...HowWellPack[]];
 
 export const howWellSettingsSchema = z.object({
-  rounds: z.literal(HOW_WELL_ROUNDS),
+  rounds: customRoundsSchema,
   answerSeconds: z.literal(HOW_WELL_ANSWER_SECONDS),
   pack: z.enum(HOW_WELL_PACK_IDS),
 });

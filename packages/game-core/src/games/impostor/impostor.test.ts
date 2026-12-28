@@ -174,7 +174,8 @@ describe("impostor settings", () => {
     for (const wordPack of ["mixed", "food", "animals", "places", "jobs", "home", "sports"]) {
       expect(ok({ wordPack })).toBe(true);
     }
-    expect(ok({ rounds: 4 })).toBe(false);
+    expect(ok({ rounds: 0 })).toBe(false);
+    expect(ok({ rounds: 501 })).toBe(false);
     expect(ok({ clueSeconds: 25 })).toBe(false);
     expect(ok({ voteSeconds: 60 })).toBe(false);
     expect(ok({ clues: "drawn" })).toBe(false);

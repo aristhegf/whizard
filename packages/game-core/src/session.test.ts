@@ -83,7 +83,7 @@ describe("configureGame", () => {
 
   it("rejects settings the game doesn't support", () => {
     const { state } = room("Ada");
-    const bad = { ...DEFAULT_QUIZ_SETTINGS, count: 7 };
+    const bad = { ...DEFAULT_QUIZ_SETTINGS, count: 501 };
     expect(configureGame(state, "p1", bad)).toEqual({ ok: false, error: "bad_settings" });
   });
 });

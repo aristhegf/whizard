@@ -15,6 +15,10 @@ export interface SettingOption {
   value: string;
   label: string;
   disabled?: boolean;
+  /** Shows a lock icon (clickable, e.g. to open a Pro upgrade prompt). */
+  locked?: boolean;
+  /** Fires onChange even when already selected (e.g. to re-edit a custom value). */
+  alwaysFire?: boolean;
   /** Options with the same group sit together under its name. Keep each group's options together. */
   group?: string;
 }
@@ -139,8 +143,8 @@ function AccordionSelect({
     };
   }, [open]);
 
-  const pick = (next: string) => {
-    if (next !== value) onChange(next);
+  const pick = (option: SettingOption) => {
+    if (option.value !== value || option.locked || option.alwaysFire) onChange(option.value);
     setOpen(false);
     head.current?.focus();
   };
@@ -197,11 +201,16 @@ function AccordionSelect({
                     role="option"
                     aria-selected={o.value === value}
                     data-value={o.value}
+                    data-locked={o.locked ? "true" : undefined}
                     disabled={o.disabled}
-                    onClick={() => pick(o.value)}
+                    onClick={() => pick(o)}
                   >
-                    {o.label}
-                    {o.value === value && <Icon name="check" size={16} />}
+                    <span>{o.label}</span>
+                    {o.locked ? (
+                      <Icon name="lock" size={14} className="t-acc-lock" />
+                    ) : (
+                      o.value === value && <Icon name="check" size={16} />
+                    )}
                   </button>
                 ))}
               </Fragment>
