@@ -4,8 +4,8 @@ import { CATALOG } from "../catalog";
 import { usePrefersStill } from "../display";
 import { PlayToast } from "../ui/gameNotice";
 import { Avatar } from "../ui/Avatar";
-import { ChatButton } from "../ui/chat/ChatButton";
 import { Icon } from "../ui/Icon";
+import { RoomCornerProps } from "../ui/RoomCornerProps";
 import { SettingsButton } from "../ui/SettingsDialog";
 
 /**
@@ -29,7 +29,6 @@ export function PlayTop({
       <span className="play-count">{label}</span>
       <span className="play-icons">
         {latency}
-        <ChatButton />
         <SettingsButton iconOnly />
         <button className="icon-btn play-quit" aria-label="Quit" onClick={onQuit}>
           <Icon name="logout" size={22} />
@@ -311,6 +310,7 @@ export function PlayBoard({
   rows,
   playerId,
   title,
+  headerAction,
   label = "Live scores",
   medals = false,
   always = false,
@@ -319,6 +319,8 @@ export function PlayBoard({
   playerId: string;
   /** "3 players" by default. */
   title?: ReactNode;
+  /** Optional compact button on the right of the header (e.g. Invite). */
+  headerAction?: ReactNode;
   label?: string;
   /** Gold, silver and bronze for the top three, and a crown for first. */
   medals?: boolean;
@@ -333,9 +335,18 @@ export function PlayBoard({
       : rows;
   return (
     <aside className={`panel live-board${always ? " always" : ""}`} aria-label={label}>
-      <h2 className="live-title">
-        {title ?? `${rows.length} ${rows.length === 1 ? "player" : "players"}`}
-      </h2>
+      {headerAction ? (
+        <div className="live-head">
+          <h2 className="live-title">
+            {title ?? `${rows.length} ${rows.length === 1 ? "player" : "players"}`}
+          </h2>
+          {headerAction}
+        </div>
+      ) : (
+        <h2 className="live-title">
+          {title ?? `${rows.length} ${rows.length === 1 ? "player" : "players"}`}
+        </h2>
+      )}
       <ol>
         {shown.map((r) => {
           const mine = r.playerId === playerId;
@@ -421,20 +432,28 @@ export function PlayFrame({
   latency,
   onQuit,
   game,
+  className = "",
   children,
 }: {
   label: ReactNode;
   latency: ReactNode;
   onQuit: () => void;
   game?: string;
+  className?: string;
   children: ReactNode;
 }) {
   const colors = gameColors(game);
   return (
-    <div className={`game play${colors ? " tinted" : ""}`} style={colors}>
+    <div
+      className={`game play${colors ? " tinted" : ""}${className ? ` ${className}` : ""}`}
+      style={colors}
+    >
       <PlayTop label={label} latency={latency} onQuit={onQuit} />
       {children}
-      <PlayToast />
+      <div className="play-foot">
+        <RoomCornerProps />
+        <PlayToast />
+      </div>
     </div>
   );
 }
@@ -453,6 +472,7 @@ export function PlayScreen({
   thumb = false,
   fill = false,
   className = "",
+  frameClassName = "",
   children,
 }: {
   label: ReactNode;
@@ -472,11 +492,18 @@ export function PlayScreen({
    */
   fill?: boolean;
   className?: string;
+  frameClassName?: string;
   children: ReactNode;
 }) {
   const layout = `${thumb ? " thumb" : ""}${fill ? " fill" : ""}`;
   return (
-    <PlayFrame label={label} latency={latency} onQuit={onQuit} game={game}>
+    <PlayFrame
+      label={label}
+      latency={latency}
+      onQuit={onQuit}
+      game={game}
+      className={frameClassName}
+    >
       <div className={`game-layout${side ? "" : " staged"}`}>
         <div className={`game-main play-main play-column${layout} ${className}`.trim()}>
           {children}

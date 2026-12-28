@@ -4,13 +4,15 @@ import type { GameModule, Rejection } from "../types";
 import { editDistance, matchesAnswer, typoAllowance } from "../answers";
 import {
   DEFAULT_WHOSE_EYES_SETTINGS,
+  WHOSE_EYES_UNSET_DIFFICULTY,
   whoseEyesCategories,
   whoseEyesSettingsSchema,
   type WhoseEyesContentRequest,
   type WhoseEyesCredit,
+  type WhoseEyesDifficulty,
+  type WhoseEyesDifficultyChoice,
   type WhoseEyesMode,
   type WhoseEyesPerson,
-  type WhoseEyesDifficultyChoice,
   type WhoseEyesSettings,
   type WhoseEyesTopic,
 } from "./settings";
@@ -133,6 +135,8 @@ export type WhoseEyesStage =
       round: number;
       /** The category of whoever it is, as a hint. */
       category: WhoseEyesTopic;
+      /** How hard this round's person is to name. */
+      difficulty?: WhoseEyesDifficulty;
       role: WhoseEyesRole;
       eyes: string;
       startsAt: number;
@@ -518,6 +522,7 @@ function stageFor(state: WhoseEyesState, playerId: string): WhoseEyesStage {
     role: player && inRound(player, index) ? "player" : "spectator",
     eyes: round.person.eyes,
     category: round.person.topic,
+    difficulty: round.person.difficulty ?? WHOSE_EYES_UNSET_DIFFICULTY,
     startsAt: state.answerStartsAt,
     deadline: state.answerEndsAt,
     participants: taking,

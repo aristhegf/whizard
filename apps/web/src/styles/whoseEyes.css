@@ -1,4 +1,18 @@
-/* Whose Eyes?: a strip of a famous person's eyes, a name to type, then the whole photo. */
+/* Whose Eyes?: full-bleed purple show-stage, peeking mascot, luminous gold eyes frame,
+   translucent violet guess pill + glossy gold Guess button, and glassmorphic scoreboard. */
+
+/* Full-bleed stage backdrop from the user's purple spotlight stage artwork. */
+.play.eyes-stage::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  height: auto;
+  background:
+    radial-gradient(70% 52% at 50% 42%, rgb(16 6 44 / 12%) 0%, rgb(8 3 26 / 46%) 100%),
+    url("/art/props/whose-eyes-bg.webp") center bottom / cover no-repeat;
+  pointer-events: none;
+}
 
 /* The get-ready: an eye where other games show a face. */
 .eyes-intro-mark {
@@ -12,32 +26,219 @@
   box-shadow: 0 0 40px rgb(255 181 44 / 35%);
 }
 
-.eyes-ask {
-  margin: 4px 0 12px;
-  text-align: center;
+/* Unified symmetric stage layout: center column stays dead-center on desktop & mobile,
+   while the compact auto-sized scoreboard rides cleanly in the right rail on wide screens. */
+.eyes-main {
+  justify-content: center;
+  padding-top: 4px;
 }
 
-.eyes-topic {
-  display: block;
-  margin-top: 4px;
-  color: var(--dim);
-  font: 600 0.9rem var(--body);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-/* The eyes, wide and glowing in the game's colours: the whole puzzle, so as big as fits. */
-.eyes-frame {
+.eyes-layout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
   width: 100%;
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 6px;
+}
+
+.eyes-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.eyes-rail {
+  width: 100%;
+  max-width: 480px;
+}
+
+/* Top timer with flanking golden spark ticks & glowing golden-yellow progress track. */
+.eyes-timer-wrap {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  width: min(100%, 420px);
+  margin: 0 auto 2px;
+}
+
+.eyes-clock-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.eyes-clock-spark {
+  width: 24px;
+  height: 20px;
+  color: #ffd84a;
+  filter: drop-shadow(0 0 8px rgb(255 212 63 / 65%));
+}
+
+.eyes-main .play-timer.eyes-clock {
+  margin: 0;
+  font-size: clamp(2.25rem, 7.5vw, 3.1rem);
+  font-weight: 900;
+  letter-spacing: 0.01em;
+  color: #fff;
+  text-shadow:
+    0 2px 14px rgb(0 0 0 / 45%),
+    0 0 20px rgb(186 130 255 / 22%);
+}
+
+.eyes-main .play-timer.eyes-clock.low {
+  color: #ff627e;
+  text-shadow: 0 0 18px rgb(255 90 120 / 55%);
+}
+
+.eyes-main .play-timer-bar.eyes-timer-bar {
+  width: min(100%, 360px);
+  height: 7px;
+  margin-top: 0;
+  background: rgb(146 98 255 / 30%);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 35%);
+}
+
+.eyes-main .play-timer-bar.eyes-timer-bar i {
+  background: linear-gradient(90deg, #ffba1f 0%, #ffe657 100%);
+  box-shadow: 0 0 12px rgb(255 216 68 / 65%);
+}
+
+.eyes-main .play-timer-bar.eyes-timer-bar.low i {
+  background: linear-gradient(90deg, #ff3d62, #ff8fa3);
+  box-shadow: 0 0 14px rgb(255 72 108 / 75%);
+}
+
+/* True curved arch title + plain, box-free Category · Difficulty meta line. */
+.eyes-heading {
+  display: grid;
+  justify-items: center;
+  gap: 0;
+  width: 100%;
+  margin: 2px 0 0;
+}
+
+.eyes-main .prompt.eyes-ask {
+  width: 100%;
+  max-width: 520px;
+  margin: 0;
+  line-height: 1;
+}
+
+.eyes-arch-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 4px 16px rgb(8 3 28 / 62%));
+}
+
+.eyes-arch-text {
+  fill: #fff;
+  font-family: var(--display);
+  font-size: 46px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+.eyes-arch-gold {
+  fill: #ffe347;
+}
+
+/* Clean, box-free category + difficulty line nestled gently inside the arch cradle. */
+.eyes-meta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: -14px 0 0;
+  color: rgb(230 220 255 / 88%);
+  font-family: var(--body);
+  font-size: 0.94rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.eyes-meta svg {
+  color: rgb(206 184 255 / 85%);
+  flex: none;
+}
+
+.eyes-meta-topic {
+  color: #f4efff;
+  font-weight: 700;
+}
+
+.eyes-meta-sep {
+  color: rgb(196 180 245 / 55%);
+  font-weight: 700;
+}
+
+.eyes-meta-diff {
+  font-weight: 700;
+}
+
+.eyes-meta-diff.diff-easy {
+  color: #7df0c0;
+}
+
+.eyes-meta-diff.diff-medium {
+  color: #ffe07a;
+}
+
+.eyes-meta-diff.diff-hard {
+  color: #ff9c78;
+}
+
+.eyes-meta-diff.diff-insane {
+  color: #ff7ba6;
+}
+
+.eyes-meta-diff.diff-auto {
+  color: #cbbcff;
+}
+
+/* Peeking mascot anchored directly on the top-left golden rim of the eyes frame. */
+.eyes-stage-box {
+  position: relative;
+  width: 100%;
+  max-width: 680px;
+  margin: 40px auto 0;
+}
+
+.eyes-peek-mascot {
+  position: absolute;
+  left: 1.6%;
+  bottom: 100%;
+  z-index: 3;
+  width: clamp(114px, 25%, 176px);
+  height: auto;
+  /* Lock the mascot's horizontal body cutout flush onto the top golden rim while fingers grip over it. */
+  transform: translateY(16.8%);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 8px 16px rgb(10 3 30 / 55%));
+}
+
+/* The eyes, wide and glowing in a crisp warm-gold frame with natural amber luminescence. */
+.eyes-frame {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
   border-radius: 22px;
-  background: linear-gradient(120deg, var(--game-c1, var(--accent)), var(--game-c2, #3d1a6e));
+  border: 3px solid #ffd54a;
+  background: #070412;
   box-shadow:
-    0 0 0 1px rgb(255 255 255 / 12%),
-    0 18px 48px rgb(0 0 0 / 45%),
-    0 0 60px color-mix(in srgb, var(--game-c1, var(--accent)) 35%, transparent);
+    0 0 0 1px rgb(255 245 186 / 32%),
+    0 0 14px rgb(255 198 46 / 44%),
+    0 0 36px rgb(255 162 28 / 22%),
+    0 18px 44px rgb(5 2 18 / 65%);
   animation: eyes-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -47,8 +248,8 @@
   height: auto;
   aspect-ratio: 10 / 3;
   object-fit: cover;
-  border-radius: 16px;
-  background: var(--night-tile);
+  border-radius: 18px;
+  background: #080514;
   user-select: none;
   -webkit-user-drag: none;
 }
@@ -56,18 +257,19 @@
 @keyframes eyes-in {
   from {
     opacity: 0;
-    transform: scale(0.92);
-    filter: blur(8px);
+    transform: scale(0.94);
+    filter: blur(6px);
   }
 }
 
-/* The name field and Go, under the eyes. */
+/* The name field and glossy gold Guess button, under the eyes. */
 .eyes-send {
   display: flex;
-  gap: 8px;
+  align-items: center;
+  gap: 12px;
   width: 100%;
-  max-width: 560px;
-  margin: 16px auto 0;
+  max-width: 610px;
+  margin: 18px auto 0;
 }
 
 .eyes-send.shake {
@@ -85,41 +287,359 @@
   }
 }
 
-.eyes-input {
+.eyes-input-wrap {
+  position: relative;
+  display: flex;
   flex: 1 1 0;
-  width: 0;
+  align-items: center;
   min-width: 0;
-  height: 56px;
+}
+
+.eyes-input-icon {
+  position: absolute;
+  left: 18px;
+  z-index: 2;
+  color: rgb(206 190 255 / 78%);
+  pointer-events: none;
+}
+
+.eyes-input {
+  width: 100%;
+  min-width: 0;
+  height: 54px;
   box-sizing: border-box;
-  padding: 0 22px;
-  border: 0;
+  padding: 0 20px 0 48px;
+  border: 2px solid rgb(156 106 255 / 76%);
   border-radius: 999px;
-  background: var(--night-tile);
-  box-shadow: inset 0 0 0 2px var(--accent);
-  color: var(--text);
-  font: 600 1.1rem var(--body);
+  background: rgb(24 14 62 / 78%);
+  backdrop-filter: blur(12px);
+  box-shadow:
+    0 0 16px rgb(138 78 255 / 22%),
+    0 8px 24px rgb(8 3 28 / 42%),
+    inset 0 1px 0 rgb(255 255 255 / 10%);
+  color: #fff;
+  font: 600 1.04rem var(--body);
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease;
 }
 
 .eyes-input::placeholder {
-  color: var(--dim);
+  color: rgb(210 198 248 / 60%);
 }
 
 .eyes-input:focus-visible {
   outline: none;
+  border-color: #c496ff;
+  background: rgb(32 18 82 / 86%);
   box-shadow:
-    inset 0 0 0 2px var(--accent),
-    0 0 0 4px rgb(139 61 255 / 35%);
+    0 0 0 4px rgb(156 106 255 / 24%),
+    0 0 22px rgb(156 106 255 / 40%),
+    inset 0 1px 0 rgb(255 255 255 / 14%);
 }
 
-.eyes-send .eyes-go {
+.eyes-go {
+  display: inline-flex;
   flex: none;
-  min-height: 56px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 54px;
   padding: 0 28px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffe962 0%, #ffc426 52%, #f59c0b 100%);
+  color: #1c1002;
+  font-family: var(--display);
+  font-size: 1.12rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  box-shadow:
+    inset 0 2px 1px rgb(255 255 255 / 58%),
+    inset 0 -3px 0 rgb(186 98 0 / 45%),
+    0 8px 22px -4px rgb(255 186 24 / 54%),
+    0 0 18px rgb(255 204 52 / 22%);
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms ease,
+    filter 180ms ease,
+    opacity 160ms ease;
 }
 
+@media (hover: hover) {
+  .eyes-go:hover:not(:disabled) {
+    transform: translateY(-2px) scale(1.03);
+    filter: brightness(1.04);
+    box-shadow:
+      inset 0 2px 1px rgb(255 255 255 / 66%),
+      inset 0 -3px 0 rgb(186 98 0 / 45%),
+      0 10px 26px -4px rgb(255 190 28 / 70%),
+      0 0 24px rgb(255 212 64 / 38%);
+  }
+}
+
+.eyes-go:active:not(:disabled) {
+  transform: translateY(1px) scale(0.98);
+}
+
+.eyes-go:disabled {
+  opacity: 0.92;
+  cursor: default;
+  box-shadow:
+    inset 0 2px 1px rgb(255 255 255 / 54%),
+    inset 0 -3px 0 rgb(186 98 0 / 42%),
+    0 8px 20px -4px rgb(255 184 24 / 45%);
+}
+
+/* Tries left: clean understated row under the guess bar (no competing box). */
 .eyes-tries {
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
-  margin-top: 10px;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 0;
+}
+
+.eyes-tries-label {
+  color: rgb(224 214 252 / 78%);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.eyes-tries-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.eyes-tries .play-dot {
+  width: 12px;
+  height: 12px;
+  background: radial-gradient(circle at 35% 30%, #d4a4ff, #8c3fff 75%);
+  box-shadow: 0 0 8px rgb(168 88 255 / 62%);
+}
+
+.eyes-tries .play-dot.used {
+  background: rgb(146 128 206 / 26%);
+  box-shadow: none;
+}
+
+/* Scoreboard card: sleek, compact, auto-sized to actual players (zero empty void). */
+.eyes-main .live-board {
+  height: auto;
+  max-height: 390px;
+  overflow-y: auto;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 18px;
+  background: rgb(14 8 38 / 64%);
+  backdrop-filter: blur(16px);
+  box-shadow:
+    0 12px 32px rgb(5 2 18 / 45%),
+    inset 0 1px 0 rgb(255 255 255 / 9%);
+  padding: 12px;
+  text-align: left;
+}
+
+.eyes-main .live-title {
+  padding: 0 4px 10px;
+  border-bottom: 1px solid rgb(255 255 255 / 9%);
+}
+
+.eyes-board-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: rgb(236 228 255 / 92%);
+  font-family: var(--display);
+  font-size: 0.94rem;
+  font-weight: 700;
+}
+
+.eyes-board-count svg {
+  color: rgb(198 180 255 / 78%);
+}
+
+.eyes-main .live-board ol {
+  margin-top: 8px;
+  gap: 6px;
+}
+
+.eyes-main .live-board li {
+  min-height: 50px;
+  padding: 5px 10px;
+  border-radius: 12px;
+  border-bottom: 0;
+  background: rgb(255 255 255 / 4%);
+}
+
+.eyes-main .live-board li.me {
+  background: linear-gradient(90deg, #6d31e8 0%, #8643fa 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 20%);
+}
+
+.eyes-main .live-board li.me .bar {
+  background: rgb(20 6 54 / 38%);
+}
+
+/* Desktop symmetric 3-column stage: center column is ALWAYS mathematically dead-center (50%),
+   while the compact scoreboard rides cleanly in column 3 without pulling anything off-axis. */
+@media (min-width: 1100px) {
+  .eyes-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 580px) minmax(0, 1fr);
+    align-items: start;
+    gap: 0;
+  }
+
+  .eyes-layout-reveal {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 440px) minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .eyes-center {
+    grid-column: 2;
+  }
+
+  .eyes-rail {
+    grid-column: 3;
+    justify-self: start;
+    width: 100%;
+    max-width: 268px;
+    padding-left: 24px;
+    margin-top: 190px;
+  }
+
+  .eyes-layout-reveal .eyes-rail {
+    margin-top: 0;
+    align-self: center;
+  }
+}
+
+@media (min-width: 1320px) {
+  .eyes-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 680px) minmax(0, 1fr);
+  }
+
+  .eyes-layout-reveal {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 460px) minmax(0, 1fr);
+  }
+
+  .eyes-rail {
+    max-width: 288px;
+    padding-left: 32px;
+  }
+}
+
+/* Mobile & short-phone polish so both Guess and Reveal stay strictly in a single viewport
+   (including iOS Safari with the bottom URL bar visible). */
+@media (max-width: 767px) {
+  .play.eyes-stage {
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+    gap: 4px;
+  }
+
+  .play.eyes-stage .game-layout,
+  .play.eyes-stage .eyes-main {
+    min-height: 0;
+    padding-block: 0;
+  }
+
+  .eyes-rail {
+    display: none;
+  }
+
+  .eyes-timer-wrap {
+    gap: 5px;
+    margin-bottom: 0;
+  }
+
+  .eyes-clock-spark {
+    width: 18px;
+    height: 15px;
+  }
+
+  .eyes-main .prompt.eyes-ask {
+    max-width: 350px;
+  }
+
+  .eyes-meta {
+    margin-top: -10px;
+    font-size: 0.85rem;
+  }
+
+  .eyes-stage-box {
+    margin-top: 52px;
+  }
+
+  .eyes-peek-mascot {
+    width: clamp(98px, 28vw, 126px);
+  }
+
+  .eyes-send {
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .eyes-input {
+    height: 48px;
+    padding: 0 14px 0 42px;
+    font-size: 0.98rem;
+  }
+
+  .eyes-input-icon {
+    left: 14px;
+  }
+
+  .eyes-go {
+    min-height: 48px;
+    padding: 0 18px;
+    font-size: 1rem;
+  }
+
+  .eyes-tries {
+    margin-top: 10px;
+  }
+}
+
+@media (max-width: 767px) and (max-height: 700px) {
+  .eyes-main {
+    gap: 6px;
+  }
+
+  .eyes-main .play-timer.eyes-clock {
+    font-size: 2rem;
+  }
+
+  .eyes-main .prompt.eyes-ask {
+    max-width: 320px;
+  }
+
+  .eyes-meta {
+    margin-top: -8px;
+    font-size: 0.8rem;
+  }
+
+  .eyes-stage-box {
+    margin-top: 44px;
+  }
+
+  .eyes-peek-mascot {
+    width: 90px;
+  }
+
+  .eyes-input {
+    height: 44px;
+  }
+
+  .eyes-go {
+    min-height: 44px;
+    padding: 0 16px;
+  }
 }
 
 /* Your wrong names, struck through, so you don't type them again. */
@@ -173,8 +693,8 @@
 
 /* The reveal ---------------------------------------------------------------------------- */
 
-.eyes-clock-space {
-  visibility: hidden;
+.eyes-reveal-center {
+  gap: 12px;
 }
 
 .eyes-toast {
@@ -183,20 +703,48 @@
 }
 
 .eyes-toast .play-verdict {
-  margin: 0 auto 10px;
+  margin: 0;
 }
 
-/* The whole photo with the name over its foot, as on the show. */
+/* The whole photo with the name over its foot: big, centered hero card on desktop,
+   cleanly scaled to fit a single viewport on phones (with Speaker & Mic always visible below). */
 .eyes-photo-card {
   position: relative;
-  width: min(100%, 300px, 38dvh);
+  width: min(70vw, 270px, 38dvh);
   margin: 0 auto;
   overflow: hidden;
   border-radius: 22px;
+  border: 3px solid #ffd54a;
+  background: #080514;
   box-shadow:
-    0 0 0 4px var(--game-c1, var(--accent)),
-    0 18px 48px rgb(0 0 0 / 45%);
-  animation: eyes-in 480ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    0 0 0 1px rgb(255 245 186 / 30%),
+    0 0 18px rgb(255 198 46 / 38%),
+    0 22px 54px rgb(4 2 18 / 68%);
+  animation: eyes-in 440ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (min-width: 768px) {
+  .eyes-photo-card {
+    width: min(100%, 380px, 50dvh);
+  }
+}
+
+@media (max-width: 767px) and (max-height: 720px) {
+  .eyes-reveal-center {
+    gap: 8px;
+  }
+
+  .eyes-photo-card {
+    width: min(62vw, 232px, 36dvh);
+  }
+
+  .eyes-skip {
+    min-height: 48px;
+  }
+
+  .eyes-skip .play-pill {
+    min-height: 46px;
+  }
 }
 
 .eyes-photo {
@@ -211,21 +759,21 @@
   position: absolute;
   inset: auto 0 0;
   display: grid;
-  gap: 2px;
-  padding: 40px 14px 10px;
-  background: linear-gradient(transparent, rgb(10 4 30 / 92%) 55%);
+  gap: 3px;
+  padding: 46px 16px 12px;
+  background: linear-gradient(transparent, rgb(10 4 30 / 92%) 58%);
   text-align: center;
 }
 
 .eyes-name {
   color: #fff;
-  font-size: clamp(1.4rem, 6vw, 1.9rem);
+  font-size: clamp(1.35rem, 4.5vw, 1.95rem);
   line-height: 1.1;
 }
 
 .eyes-credit {
-  color: rgb(255 255 255 / 60%);
-  font-size: 0.68rem;
+  color: rgb(255 255 255 / 62%);
+  font-size: 0.7rem;
   line-height: 1.3;
 }
 
@@ -239,7 +787,7 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 6px;
-  margin: 12px 0 0;
+  margin: 2px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -266,19 +814,18 @@
   }
 }
 
-/* The wide stage right-aligns its column for the jigsaw; here the eyes, the field and the rows
-   under them stay centred on each other. */
-.eyes-main .play-stage.fit-board .play-area {
-  align-items: center;
-}
-
-/* Skip, or the wait for the others, right under the photo; the same height, so nothing moves. */
+/* Skip, or the wait for the others, centered neatly right under the portrait. */
 .eyes-skip {
   align-items: center;
   justify-content: center;
-  max-width: 300px;
-  min-height: 72px;
-  margin: 6px auto 0;
+  max-width: 280px;
+  min-height: 58px;
+  margin: 4px auto 0;
+  padding-top: 0;
+}
+
+.eyes-skip .play-pill {
+  min-height: 50px;
 }
 
 /* With the faces kept for the end: a note under the round's result. */

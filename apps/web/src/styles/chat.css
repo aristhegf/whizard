@@ -72,6 +72,14 @@
   height: min(600px, calc(100dvh - 150px));
 }
 
+/* During a game, float cleanly above the bottom-right 3D Mic prop. */
+@media (min-width: 960px) {
+  body:has(.game.play) .chat-floating.right {
+    bottom: 162px;
+    height: min(560px, calc(100dvh - 196px));
+  }
+}
+
 .chat-floating.typing {
   top: calc(var(--seen-top) + 8px);
   bottom: auto;
