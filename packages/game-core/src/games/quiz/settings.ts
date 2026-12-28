@@ -18,7 +18,7 @@ export const QUIZ_CATEGORIES = [
     name: "Quran",
     tagline: "Surahs, verses and teachings",
     colors: ["#25c08c", "#053b33"],
-    art: "/art/topics/quran.svg",
+    art: "/art/topics/quran.webp",
   },
   {
     id: "geography",
@@ -46,7 +46,7 @@ export const QUIZ_CATEGORIES = [
     name: "Animals",
     tagline: "Wildlife from every habitat",
     colors: ["#f2a93b", "#3f2a0a"],
-    art: "/art/topics/animals.svg",
+    art: "/art/topics/animals.webp",
   },
   {
     id: "football",

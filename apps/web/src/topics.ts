@@ -224,6 +224,7 @@ const TOPIC_COVER_IDS = new Set([
   "music",
   "nigerian-culture",
   "general-knowledge",
+  "pop-culture",
 ]);
 
 /** Full-bleed cover URL for a shipped topic, unless an admin uploaded custom artwork for it. */
