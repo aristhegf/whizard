@@ -181,8 +181,20 @@ Decode a phrase written in emojis: 🦁👑 = The Lion King, 🐢🚗🚗🚗 = 
 - **Levels:** Easy is multiple choice from four (wrong answers from the same category); Medium is typed, with the letter count shown word by word; Hard is typed with no help; Auto climbs from easy to hard. Sayings are the exception: always typed against their dashes, at every level, as a long phrase needs its shape to be fair
 - **Answers** are checked on the server as generously as Mind Reader's (case, accents, spacing, punctuation, “the”, aliases such as `fast and furious` or `cote d'ivoire`, and a typo or two on longer answers). Typed answers go through the blocked-words check
 - **Players:** 1 to 20
-- **Settings:** category (Mixed, Movies, Songs, Sayings & idioms, Nigerian & African, Food, Places); mode; level; 5, 10 or 15 rounds; 20, 30 or 45 seconds a round. The setting is called `theme` in the code, because the room reads a `category` setting as a quiz topic
-- **Puzzles:** 200 in `packages/content/src/emojiDecoder/`, at least 30 a category. A test allows only emojis from Unicode 13 or earlier (no ZWJ sequences, flags or skin tones, nothing from Emoji 14 on) and none that look different from one platform to the next, such as the pistol. The one ZWJ sequence let through by name is 👩‍🦳 (Port Harcourt's "hair"), from Emoji 12.1 and one picture on every current phone
+- **Settings:** category (Mixed, Compound words, Movies, Songs, Sayings & idioms, Nigerian & African, Food, Places); mode; level; 5, 10 or 15 rounds; 20, 30 or 45 seconds a round. The setting is called `theme` in the code, because the room reads a `category` setting as a quiz topic
+- **Puzzles:** 236 in `packages/content/src/emojiDecoder/`, at least 30 a category. A test allows only emojis from Unicode 13 or earlier (no ZWJ sequences, flags or skin tones, nothing from Emoji 14 on) and none that look different from one platform to the next, such as the pistol. The one ZWJ sequence let through by name is 👩‍🦳 (Port Harcourt's "hair"), from Emoji 12.1 and one picture on every current phone
+
+### 💬 Say What?
+
+Decode phonetic gibberish (Mad Gab style: “Isle Of View” = I love you, “Eye Scream Cone” = Ice cream cone) and visual rebus wordplay (I over STAND = I understand, TOUCH going down = Touchdown).
+
+- **How it plays:** on the shared rounds rules, like Emoji Decoder. Speed is everyone starting together, then each at their own pace (solo, or a race with friends); Elimination is everyone on the same puzzle, knock-outs until two meet in a final (3 or more players). A wrong answer shakes and costs a try (3 a round); Give up moves on. Every puzzle ends by revealing the answer and a one-line “how to read it”
+- **Levels:** Easy is multiple choice from four (wrong answers from the same puzzle type); Medium is typed, with the letter count shown word by word; Hard is typed with no help; Auto climbs from easy to hard
+- **“Say it” hint (Gibberish):** on Easy and Medium Gibberish puzzles, players can tap **Say it** to hear the clue read aloud quickly using browser speech synthesis. Using it takes 20% off that round's points (replaying the audio in the same round is free); disabled on Hard and on Rebus puzzles
+- **Answers** are checked on the server as generously as Emoji Decoder's (`answers.ts`), and typed answers go through the blocked-words check
+- **Players:** 1 to 20
+- **Settings:** puzzle type (Mixed, Gibberish, Rebus); mode; level; 5, 10 or 15 rounds; 20, 30 or 45 seconds a round
+- **Puzzles:** 132 in `packages/content/src/sayWhat/` (66 Gibberish, 66 Rebus), balanced across easy, medium and hard. Rebus clues use a structured layout spec (`stack`, `repeat`, `vertical`, `scramble`, `row`, `inside`) so every screen renders them consistently
 
 ### 🔗 Word Chain
 
@@ -227,6 +239,7 @@ Each game is in exactly one category, never two (decided 2026-11-28). The All vi
 | Quiz                     | Quiz           |
 | Jigsaw                   | Puzzles        |
 | Emoji Decoder            | Puzzles        |
+| Say What?                | Puzzles        |
 | Word Rush                | Word & Skill   |
 | Memory                   | Word & Skill   |
 | Logic                    | Brain Games    |

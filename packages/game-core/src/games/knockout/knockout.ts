@@ -51,6 +51,8 @@ export interface KnockoutPlayer<R extends KnockoutRecord, Guess> {
   answers: R[];
   /** Wrong tries on the current item, for games that allow more than one. */
   tried: Guess[];
+  /** Whether the player used this item's optional hint (e.g. Say What? audio clue). */
+  hinted?: boolean;
   /** The round (0-based) they were knocked out in, or null while still in. */
   outRound: number | null;
   /** 1 for the first knocked out, 2 for the next and so on; later is a better placing. */
@@ -207,7 +209,9 @@ export function knockoutEngine<Settings, Item, R extends KnockoutRecord, Guess>(
   function nextItem(state: State, at: number): State {
     const index = state.index + 1;
     if (index >= state.items.length) return finish(state, at);
-    const players = state.players.map((p) => (p.tried.length > 0 ? { ...p, tried: [] } : p));
+    const players = state.players.map((p) =>
+      p.tried.length > 0 || p.hinted ? { ...p, tried: [], hinted: false } : p,
+    );
     return {
       ...state,
       players,
@@ -363,7 +367,11 @@ export function knockoutEngine<Settings, Item, R extends KnockoutRecord, Guess>(
       playerId: string,
       index: number,
       now: number,
-      decide: (player: Player, item: Item, elapsedMs: number) => Rejection | { miss: Guess } | R,
+      decide: (
+        player: Player,
+        item: Item,
+        elapsedMs: number,
+      ) => Rejection | { miss: Guess } | { hinted: true } | R,
     ): State | Rejection {
       if (state.finishedAt !== null) return { rejected: "The game is over." };
       const player = state.players.find((p) => p.id === playerId);
@@ -381,7 +389,9 @@ export function knockoutEngine<Settings, Item, R extends KnockoutRecord, Guess>(
       const updated: Player =
         "miss" in outcome
           ? { ...player, tried: [...player.tried, outcome.miss] }
-          : withRecord(state, player, outcome);
+          : "hinted" in outcome
+            ? { ...player, hinted: true }
+            : withRecord(state, player, outcome);
       const next = {
         ...state,
         players: state.players.map((p) => (p.id === playerId ? updated : p)),

@@ -1,0 +1,257 @@
+{
+  "category": "compounds",
+  "puzzles": [
+    {
+      "level": "easy",
+      "emojis": "🍯🌙",
+      "answer": "Honeymoon",
+      "aliases": ["honey moon"],
+      "how": "Honey + moon = honeymoon"
+    },
+    {
+      "level": "easy",
+      "emojis": "❄️⚾",
+      "answer": "Snowball",
+      "aliases": ["snow ball"],
+      "how": "Snow + ball = snowball"
+    },
+    {
+      "level": "easy",
+      "emojis": "🧊☕",
+      "answer": "Iced coffee",
+      "aliases": ["ice coffee"],
+      "how": "Ice + coffee = iced coffee"
+    },
+    {
+      "level": "easy",
+      "emojis": "☀️🌼",
+      "answer": "Sunflower",
+      "aliases": ["sun flower"],
+      "how": "Sun + flower = sunflower"
+    },
+    {
+      "level": "easy",
+      "emojis": "🌧️🎀",
+      "answer": "Rainbow",
+      "aliases": ["rain bow"],
+      "how": "Rain + bow = rainbow"
+    },
+    {
+      "level": "easy",
+      "emojis": "⭐🐟",
+      "answer": "Starfish",
+      "aliases": ["star fish"],
+      "how": "Star + fish = starfish"
+    },
+    {
+      "level": "easy",
+      "emojis": "🧈🪰",
+      "answer": "Butterfly",
+      "aliases": ["butter fly"],
+      "how": "Butter + fly = butterfly"
+    },
+    {
+      "level": "easy",
+      "emojis": "🦷🖌️",
+      "answer": "Toothbrush",
+      "aliases": ["tooth brush"],
+      "how": "Tooth + brush = toothbrush"
+    },
+    {
+      "level": "easy",
+      "emojis": "🦶⚽",
+      "answer": "Football",
+      "aliases": ["foot ball"],
+      "how": "Foot + ball = football"
+    },
+    {
+      "level": "easy",
+      "emojis": "🔥🪰",
+      "answer": "Firefly",
+      "aliases": ["fire fly"],
+      "how": "Fire + fly = firefly"
+    },
+    {
+      "level": "easy",
+      "emojis": "🌊🐎",
+      "answer": "Seahorse",
+      "aliases": ["sea horse"],
+      "how": "Sea + horse = seahorse"
+    },
+    {
+      "level": "easy",
+      "emojis": "☀️🕶️",
+      "answer": "Sunglasses",
+      "aliases": ["sun glasses"],
+      "how": "Sun + glasses = sunglasses"
+    },
+    {
+      "level": "medium",
+      "emojis": "👻✍️",
+      "answer": "Ghostwriter",
+      "aliases": ["ghost writer"],
+      "how": "Ghost + writer = ghostwriter"
+    },
+    {
+      "level": "medium",
+      "emojis": "💔🏨",
+      "answer": "Heartbreak Hotel",
+      "aliases": ["heart break hotel"],
+      "how": "Heartbreak + hotel = Heartbreak Hotel"
+    },
+    {
+      "level": "medium",
+      "emojis": "🧠🌩️",
+      "answer": "Brainstorm",
+      "aliases": ["brain storm"],
+      "how": "Brain + storm = brainstorm"
+    },
+    {
+      "level": "medium",
+      "emojis": "🔑📋",
+      "answer": "Keyboard",
+      "aliases": ["key board"],
+      "how": "Key + board = keyboard"
+    },
+    {
+      "level": "medium",
+      "emojis": "🌙🚶",
+      "answer": "Moonwalk",
+      "aliases": ["moon walk"],
+      "how": "Moon + walk = moonwalk"
+    },
+    {
+      "level": "medium",
+      "emojis": "📖🪱",
+      "answer": "Bookworm",
+      "aliases": ["book worm"],
+      "how": "Book + worm = bookworm"
+    },
+    {
+      "level": "medium",
+      "emojis": "🐴👟",
+      "answer": "Horseshoe",
+      "aliases": ["horse shoe"],
+      "how": "Horse + shoe = horseshoe"
+    },
+    {
+      "level": "medium",
+      "emojis": "👀🏀",
+      "answer": "Eyeball",
+      "aliases": ["eye ball"],
+      "how": "Eye + ball = eyeball"
+    },
+    {
+      "level": "medium",
+      "emojis": "👂💍",
+      "answer": "Earring",
+      "aliases": ["ear ring"],
+      "how": "Ear + ring = earring"
+    },
+    {
+      "level": "medium",
+      "emojis": "🔥🧱",
+      "answer": "Firewall",
+      "aliases": ["fire wall"],
+      "how": "Fire + wall = firewall"
+    },
+    {
+      "level": "medium",
+      "emojis": "🏖️🏰",
+      "answer": "Sandcastle",
+      "aliases": ["sand castle"],
+      "how": "Sand + castle = sandcastle"
+    },
+    {
+      "level": "medium",
+      "emojis": "💡🏠",
+      "answer": "Lighthouse",
+      "aliases": ["light house"],
+      "how": "Light + house = lighthouse"
+    },
+    {
+      "level": "hard",
+      "emojis": "🤫🐶",
+      "answer": "Hush puppies",
+      "aliases": ["hushpuppies", "hush puppy"],
+      "how": "Hush + puppies = hush puppies"
+    },
+    {
+      "level": "hard",
+      "emojis": "🌿🏠",
+      "answer": "Greenhouse",
+      "aliases": ["green house"],
+      "how": "Green + house = greenhouse"
+    },
+    {
+      "level": "hard",
+      "emojis": "⚡🐛",
+      "answer": "Lightning bug",
+      "aliases": ["lightningbug"],
+      "how": "Lightning + bug = lightning bug"
+    },
+    {
+      "level": "hard",
+      "emojis": "🥶🦃",
+      "answer": "Cold turkey",
+      "aliases": ["coldturkey"],
+      "how": "Cold + turkey = cold turkey"
+    },
+    {
+      "level": "hard",
+      "emojis": "🐱😴",
+      "answer": "Catnap",
+      "aliases": ["cat nap"],
+      "how": "Cat + nap = catnap"
+    },
+    {
+      "level": "hard",
+      "emojis": "🐦👀",
+      "answer": "Bird's eye view",
+      "aliases": ["birds eye view", "bird eye view"],
+      "how": "Bird + eye = bird's eye view"
+    },
+    {
+      "level": "hard",
+      "emojis": "👑💎",
+      "answer": "Crown jewels",
+      "aliases": ["crown jewel"],
+      "how": "Crown + jewels = crown jewels"
+    },
+    {
+      "level": "hard",
+      "emojis": "🦊🕳️",
+      "answer": "Foxhole",
+      "aliases": ["fox hole"],
+      "how": "Fox + hole = foxhole"
+    },
+    {
+      "level": "hard",
+      "emojis": "🧠🥶",
+      "answer": "Brain freeze",
+      "aliases": ["brainfreeze"],
+      "how": "Brain + freeze = brain freeze"
+    },
+    {
+      "level": "hard",
+      "emojis": "🦆📼",
+      "answer": "Duct tape",
+      "aliases": ["duck tape", "ducttape"],
+      "how": "Duck + tape = duct tape"
+    },
+    {
+      "level": "hard",
+      "emojis": "🌙🐎",
+      "answer": "Nightmare",
+      "aliases": ["night mare"],
+      "how": "Night + mare = nightmare"
+    },
+    {
+      "level": "hard",
+      "emojis": "👂🪱",
+      "answer": "Earworm",
+      "aliases": ["ear worm"],
+      "how": "Ear + worm = earworm"
+    }
+  ]
+}

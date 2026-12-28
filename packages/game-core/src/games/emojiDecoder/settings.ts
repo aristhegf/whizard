@@ -9,6 +9,7 @@ export const EMOJI_DECODER_TIME_LIMITS_SECONDS = [20, 30, 45] as const;
 /** What the phrases are. Mixed takes them from every category. */
 export const EMOJI_DECODER_CATEGORIES = [
   { id: "mixed", name: "Mixed" },
+  { id: "compounds", name: "Compound words" },
   { id: "movies", name: "Movies" },
   { id: "songs", name: "Songs" },
   { id: "sayings", name: "Sayings & idioms" },

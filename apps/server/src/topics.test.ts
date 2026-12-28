@@ -343,7 +343,7 @@ describe("the public endpoints", () => {
     const env = { DB: await testDb() } as unknown as Env;
     const response = await call(env, "/api/topics/quran/art");
     expect(response.status).toBe(302);
-    expect(response.headers.get("Location")).toBe("/art/topics/quran.svg");
+    expect(response.headers.get("Location")).toBe("/art/topics/quran.webp");
   });
 
   it("art falls back to the generic image", async () => {
