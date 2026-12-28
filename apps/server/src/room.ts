@@ -178,6 +178,7 @@ function historyCategory(request: ContentRequest): string {
   if (request.kind === "higher-lower-rounds") return "higher-lower";
   if (request.kind === "whose-eyes-people") return "whose-eyes";
   if (request.kind === "emoji-puzzles") return "emoji-decoder";
+  if (request.kind === "say-what-puzzles") return "say-what";
   if (request.kind === "mind-reader-secrets") return "mind-reader";
   if (request.kind === "word-chain") return "word-chain";
   if (request.kind === "category-clash") return "category-clash";

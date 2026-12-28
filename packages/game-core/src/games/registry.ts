@@ -14,6 +14,7 @@ import { patternsGame } from "./patterns/patterns";
 import { mostLikelyToGame } from "./mostLikelyTo/mostLikelyTo";
 import { quizGame } from "./quiz/quiz";
 import { reactionGame } from "./reaction/reaction";
+import { sayWhatGame } from "./sayWhat/sayWhat";
 import { spotItGame } from "./spotIt/spotIt";
 import { whoseEyesGame } from "./whoseEyes/whoseEyes";
 import { wordChainGame } from "./wordChain/wordChain";
@@ -40,6 +41,7 @@ export const GAMES = {
   "higher-lower": higherLowerGame as unknown as AnyGameModule,
   "whose-eyes": whoseEyesGame as unknown as AnyGameModule,
   "emoji-decoder": emojiDecoderGame as unknown as AnyGameModule,
+  "say-what": sayWhatGame as unknown as AnyGameModule,
   "mind-reader": mindReaderGame as unknown as AnyGameModule,
   "word-chain": wordChainGame as unknown as AnyGameModule,
   "category-clash": categoryClashGame as unknown as AnyGameModule,

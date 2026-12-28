@@ -2,6 +2,7 @@ import {
   ELIMINATION_MIN_PLAYERS,
   BLUFF_OWN_MIN_PLAYERS,
   emojiCategoryName,
+  sayWhatTypeName,
   HOW_WELL_MIN_PLAYERS,
   JIGSAW_PICTURES,
   photoPicture,
@@ -22,6 +23,7 @@ import {
   type BluffView,
   type HigherLowerView,
   type EmojiDecoderView,
+  type SayWhatView,
   type HowWellView,
   type JigsawView,
   type LogicView,
@@ -276,6 +278,7 @@ export function RoomScreen({ code }: { code: string }) {
         | HigherLowerView
         | WhoseEyesView
         | EmojiDecoderView
+        | SayWhatView
         | MindReaderView
         | WordChainView
         | CategoryClashView
@@ -925,7 +928,9 @@ function settingsSummary({
         ? `${rounds.rounds} ${isRoundsGame(gameId) ? roundsNoun(gameId) : "rounds"} a round`
         : `${rounds.rounds} rounds`;
     const mode = ROUNDS_MODES.find((m) => m.id === rounds.mode)?.name;
-    const category = rounds.theme ? `${emojiCategoryName(rounds.theme)}, ` : "";
+    const category = rounds.theme
+      ? `${gameId === "say-what" ? sayWhatTypeName(rounds.theme) : emojiCategoryName(rounds.theme)}, `
+      : "";
     return `${category}${mode}, ${LEVEL_NAMES[rounds.level]}, ${each}, ${rounds.timeLimitSeconds}s each`;
   }
   if (settings) {

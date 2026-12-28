@@ -5,10 +5,14 @@ import {
   type BluffTopic,
   type ConnectionsPuzzle,
   EMOJI_DECODER_CHOICES,
+  SAY_WHAT_CHOICES,
   matchesAnswer,
   type EmojiDecoderCategory,
   type EmojiPuzzle,
   type EmojiPuzzleCategory,
+  type SayWhatPuzzle,
+  type SayWhatPuzzleType,
+  type SayWhatTypeChoice,
   type MostLikelyToPack,
   type MostLikelyToPrompt,
   IMPOSTOR_CATEGORY_IDS,
@@ -71,12 +75,15 @@ import hlMovies from "./higherLower/movies.json";
 import hlMusic from "./higherLower/music.json";
 import hlNigeria from "./higherLower/nigeria.json";
 import hlScience from "./higherLower/science.json";
+import emojiCompounds from "./emojiDecoder/compounds.json";
 import emojiFood from "./emojiDecoder/food.json";
 import emojiMovies from "./emojiDecoder/movies.json";
 import emojiNaija from "./emojiDecoder/naija.json";
 import emojiPlaces from "./emojiDecoder/places.json";
 import emojiSayings from "./emojiDecoder/sayings.json";
 import emojiSongs from "./emojiDecoder/songs.json";
+import sayWhatGibberish from "./sayWhat/gibberish.json";
+import sayWhatRebus from "./sayWhat/rebus.json";
 import howWellBestFriends from "./howWell/best-friends.json";
 import howWellCouples from "./howWell/couples.json";
 import howWellFamily from "./howWell/family.json";
@@ -96,6 +103,8 @@ import {
   storedConnectionsSchema,
   storedHigherLowerDeckSchema,
   storedEmojiFileSchema,
+  storedSayWhatGibberishFileSchema,
+  storedSayWhatRebusFileSchema,
   storedHowWellSchema,
   storedCategoryListSchema,
   storedImpostorCategorySchema,
@@ -290,6 +299,7 @@ export const WHOSE_EYES_PEOPLE: readonly WhoseEyesPerson[] = WHOSE_EYES_STORED.m
 
 /** Emoji Decoder's puzzles, one file per category. */
 export const EMOJI_FILES: Record<EmojiPuzzleCategory, unknown> = {
+  compounds: emojiCompounds,
   movies: emojiMovies,
   songs: emojiSongs,
   sayings: emojiSayings,
@@ -309,6 +319,29 @@ export const EMOJI_PUZZLES: readonly Omit<EmojiPuzzle, "decoys">[] = Object.valu
     ...p,
   }));
 });
+
+/** Say What?'s puzzles, one file per puzzle type (Gibberish and Rebus). */
+export const SAY_WHAT_FILES: Record<SayWhatPuzzleType, unknown> = {
+  gibberish: sayWhatGibberish,
+  rebus: sayWhatRebus,
+};
+
+type StoredSayWhatPuzzle =
+  | Omit<Extract<SayWhatPuzzle, { type: "gibberish" }>, "decoys">
+  | Omit<Extract<SayWhatPuzzle, { type: "rebus" }>, "decoys">;
+
+export const SAY_WHAT_PUZZLES: readonly StoredSayWhatPuzzle[] = [
+  ...storedSayWhatGibberishFileSchema.parse(sayWhatGibberish).puzzles.map((p) => ({
+    id: `say-what-gibberish-${slug(p.answer)}`,
+    type: "gibberish" as const,
+    ...p,
+  })),
+  ...storedSayWhatRebusFileSchema.parse(sayWhatRebus).puzzles.map((p) => ({
+    id: `say-what-rebus-${slug(p.answer)}`,
+    type: "rebus" as const,
+    ...p,
+  })),
+];
 
 /** Mind Reader's secrets, one file per topic. */
 export const MIND_READER_FILES: Record<MindReaderSecretTopic, unknown> = {
@@ -836,6 +869,38 @@ export function drawEmojiPuzzles(
 }
 
 /**
+ * Say What?'s puzzles, one per round at that round's level, from the chosen type (or both for
+ * Mixed), the least used first. Each gets wrong answers from its own type for Easy's choices,
+ * never another round's answer or one that matches the right answer.
+ */
+export function drawSayWhatPuzzles(
+  type: SayWhatTypeChoice,
+  levels: readonly Level[],
+  seed: number,
+  options: DrawOptions = {},
+  puzzles: readonly StoredSayWhatPuzzle[] = SAY_WHAT_PUZZLES,
+): SayWhatPuzzle[] {
+  const pool = type === "mixed" ? puzzles : puzzles.filter((p) => p.type === type);
+  const picked = drawByLevel(pool, (p) => p.level, levels, seed, options);
+  const used = new Set(picked.map((p) => p.id));
+  const rng = seededRng(seed ^ 0x5a77);
+  return picked.map((p) => ({
+    ...p,
+    decoys: shuffled(
+      puzzles.filter(
+        (other) =>
+          other.type === p.type &&
+          !used.has(other.id) &&
+          !matchesAnswer(other.answer, [p.answer, ...p.aliases]),
+      ),
+      rng,
+    )
+      .slice(0, SAY_WHAT_CHOICES - 1)
+      .map((other) => other.answer),
+  }));
+}
+
+/**
  * Mind Reader's secrets, one per round at that round's level, from the topic (or every topic for
  * Mixed), the least used first, as with questions. A level that runs out borrows from the
  * nearest one.
@@ -970,6 +1035,8 @@ export function drawContent(
       );
     case "emoji-puzzles":
       return drawEmojiPuzzles(request.category, request.levels, seed, options);
+    case "say-what-puzzles":
+      return drawSayWhatPuzzles(request.type, request.levels, seed, options);
     case "mind-reader-secrets":
       return drawMindReader(request.topic, request.levels, seed, options);
     case "word-chain":

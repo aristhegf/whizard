@@ -89,6 +89,8 @@ interface RoundsPlayer<Guess> {
   startsAt: number | null;
   /** Wrong tries on the current puzzle. */
   tried: Guess[];
+  /** Whether the player used this round's optional hint. */
+  hinted?: boolean;
   advanceAt: number | null;
   finishedAt: number | null;
 }
@@ -112,6 +114,8 @@ export type RoundsStage<PuzzleView, Guess, Reveal> =
       /** Wrong tries so far, oldest first. */
       tried: Guess[];
       triesLeft: number;
+      /** Set when the game supports a paid hint and the player has used it this round. */
+      hintUsed?: boolean;
     }
   | ({ kind: "result"; isLast: boolean; reveal: Reveal } & RoundResult)
   | { kind: "done"; results: (RoundResult & { reveal: Reveal })[] }
@@ -145,6 +149,10 @@ export interface RoundsRules<
   guessSchema: z.ZodType<Guess>;
   /** Wrong tries allowed before the round is lost. */
   maxMisses: number;
+  /** Optional paid hint: share of base points deducted when used (e.g. 0.2). */
+  hintPenalty?: number;
+  /** Whether this puzzle allows the paid hint. */
+  canHint?(puzzle: Puzzle): boolean;
   contentNeeded(settings: Settings, players: number): ContentRequest | null;
   /** One puzzle per round, the same for everyone, and in Elimination some spares. */
   puzzles(settings: Settings, content: Content, rng: Rng, players: number): Puzzle[];
@@ -165,6 +173,7 @@ export function roundsActionSchema<Guess>(guess: z.ZodType<Guess>) {
       guess,
       clientElapsedMs: z.number().min(0),
     }),
+    z.object({ type: z.literal("hint"), index: z.number().int().min(0) }),
     z.object({ type: z.literal("skip"), index: z.number().int().min(0) }),
     z.object({ type: z.literal("next") }),
   ]);
@@ -172,13 +181,20 @@ export function roundsActionSchema<Guess>(guess: z.ZodType<Guess>) {
 
 export type RoundsAction<Guess> =
   | { type: "guess"; index: number; guess: Guess; clientElapsedMs: number }
+  | { type: "hint"; index: number }
   | { type: "skip"; index: number }
   | { type: "next" };
 
 /** Points for a solve: half to all of the round's points by speed, less a tenth per wrong try. */
-export function solvePoints(base: number, elapsedMs: number, limitMs: number, misses: number) {
+export function solvePoints(
+  base: number,
+  elapsedMs: number,
+  limitMs: number,
+  misses: number,
+  extraPenalty = 0,
+) {
   const speed = 1 - Math.min(Math.max(elapsedMs / limitMs, 0), 1);
-  const points = base * (0.5 + 0.5 * speed - WRONG_TRY_PENALTY * misses);
+  const points = base * (0.5 + 0.5 * speed - WRONG_TRY_PENALTY * misses - extraPenalty);
   return Math.round(Math.max(points, base * SOLVE_FLOOR));
 }
 
@@ -235,6 +251,7 @@ function speedGame<
       totalTimeMs: player.totalTimeMs + result.elapsedMs,
       startsAt: null,
       tried: [],
+      hinted: false,
       advanceAt: at + ROUNDS_AUTO_ADVANCE_MS,
     };
   }
@@ -325,6 +342,7 @@ function speedGame<
         deadline: player.startsAt + limitMs(state),
         tried: player.tried,
         triesLeft: rules.maxMisses - player.tried.length,
+        ...(rules.canHint ? { hintUsed: !!player.hinted } : {}),
       };
     }
     return {
@@ -376,6 +394,12 @@ function speedGame<
         return { rejected: "That round hasn't started." };
       }
       const serverMs = now - player.startsAt;
+      if (action.type === "hint") {
+        const puzzle = state.puzzles[player.current]!;
+        if (!rules.canHint?.(puzzle)) return { rejected: "No hint is available for this puzzle." };
+        if (player.hinted) return state;
+        return replace(state, { ...player, hinted: true });
+      }
       if (action.type === "skip") {
         const elapsedMs = Math.min(Math.max(serverMs, 0), limitMs(state));
         const result: RoundResult = {
@@ -395,10 +419,17 @@ function speedGame<
       if (typeof verdict !== "boolean") return verdict;
       const elapsedMs = creditedElapsed(action.clientElapsedMs, serverMs, limitMs(state));
       if (verdict) {
+        const penalty = player.hinted ? (rules.hintPenalty ?? 0) : 0;
         const result: RoundResult = {
           index: player.current,
           outcome: "solved",
-          points: solvePoints(rules.points(puzzle), elapsedMs, limitMs(state), player.tried.length),
+          points: solvePoints(
+            rules.points(puzzle),
+            elapsedMs,
+            limitMs(state),
+            player.tried.length,
+            penalty,
+          ),
           elapsedMs,
           misses: player.tried.length,
         };
@@ -515,6 +546,8 @@ export type RoundsKnockoutStage<PuzzleView, Guess, Reveal> = KnockoutStage<
     /** Wrong tries so far, oldest first. */
     tried: Guess[];
     triesLeft: number;
+    /** Set when the game supports a paid hint and the player has used it this round. */
+    hintUsed?: boolean;
     /** How you did, once you're done with it: solved, out of tries or skipped. */
     myResult: RoundResult | null;
   },
@@ -583,6 +616,10 @@ export function roundsGame<
     const limit = engine.limitMs(state);
     return engine.move(state, playerId, action.index, now, (player, puzzle, serverMs) => {
       const base = { index: action.index, misses: player.tried.length };
+      if (action.type === "hint") {
+        if (!rules.canHint?.(puzzle)) return { rejected: "No hint is available for this puzzle." };
+        return { hinted: true as const };
+      }
       if (action.type === "skip") {
         const elapsedMs = Math.min(Math.max(serverMs, 0), limit);
         return { ...base, outcome: "skipped", correct: false, points: 0, elapsedMs };
@@ -593,7 +630,14 @@ export function roundsGame<
       if (isRejection(verdict)) return verdict;
       const elapsedMs = creditedElapsed(action.clientElapsedMs, serverMs, limit);
       if (verdict) {
-        const points = solvePoints(rules.points(puzzle), elapsedMs, limit, player.tried.length);
+        const penalty = player.hinted ? (rules.hintPenalty ?? 0) : 0;
+        const points = solvePoints(
+          rules.points(puzzle),
+          elapsedMs,
+          limit,
+          player.tried.length,
+          penalty,
+        );
         return { ...base, outcome: "solved", correct: true, points, elapsedMs };
       }
       if (player.tried.length + 1 < rules.maxMisses) return { miss: guess };
@@ -624,6 +668,7 @@ export function roundsGame<
           puzzle: rules.puzzleView(puzzle),
           tried: player?.tried ?? [],
           triesLeft: rules.maxMisses - (player?.tried.length ?? 0),
+          ...(rules.canHint ? { hintUsed: !!player?.hinted } : {}),
           myResult: recordOf(player, state.index),
         }),
         reveal: (puzzle, index, player) => ({

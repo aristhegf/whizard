@@ -4,6 +4,11 @@ import {
   EMOJI_DECODER_TIME_LIMITS_SECONDS,
   emojiDecoderSettingsSchema,
   type EmojiDecoderCategory,
+  SAY_WHAT_ROUNDS,
+  SAY_WHAT_TIME_LIMITS_SECONDS,
+  SAY_WHAT_TYPES,
+  sayWhatSettingsSchema,
+  type SayWhatTypeChoice,
   LEVEL_CHOICES,
   LEVEL_NAMES,
   ROUNDS_MODES,
@@ -19,15 +24,15 @@ import {
 import { SettingRow, SettingSelect } from "../../ui/SettingSelect";
 import { eliminationLength, LengthRow, LevelRow, ModeRow, TimeRow } from "../settingRows";
 
-export type RoundsGameId = "word-rush" | "spot-it" | "emoji-decoder";
+export type RoundsGameId = "word-rush" | "spot-it" | "emoji-decoder" | "say-what";
 
 export interface RoundsSettings {
   mode: RoundsMode;
   level: LevelChoice;
   rounds: number;
   timeLimitSeconds: number;
-  /** Emoji Decoder's category. */
-  theme?: EmojiDecoderCategory;
+  /** Emoji Decoder's category or Say What?'s puzzle type. */
+  theme?: EmojiDecoderCategory | SayWhatTypeChoice;
 }
 
 const OPTIONS: Record<RoundsGameId, { rounds: readonly number[]; seconds: readonly number[] }> = {
@@ -37,11 +42,15 @@ const OPTIONS: Record<RoundsGameId, { rounds: readonly number[]; seconds: readon
     rounds: EMOJI_DECODER_ROUNDS,
     seconds: EMOJI_DECODER_TIME_LIMITS_SECONDS,
   },
+  "say-what": {
+    rounds: SAY_WHAT_ROUNDS,
+    seconds: SAY_WHAT_TIME_LIMITS_SECONDS,
+  },
 };
 
 /** What a round's puzzle is called: "10 words a round". */
 export const roundsNoun = (id: RoundsGameId) =>
-  id === "word-rush" ? "words" : id === "emoji-decoder" ? "puzzles" : "grids";
+  id === "word-rush" ? "words" : id === "emoji-decoder" || id === "say-what" ? "puzzles" : "grids";
 
 export const isRoundsGame = (id: string): id is RoundsGameId => id in OPTIONS;
 
@@ -51,7 +60,9 @@ export function parseRoundsSettings(id: RoundsGameId, settings: unknown): Rounds
       ? wordRushSettingsSchema
       : id === "emoji-decoder"
         ? emojiDecoderSettingsSchema
-        : spotItSettingsSchema;
+        : id === "say-what"
+          ? sayWhatSettingsSchema
+          : spotItSettingsSchema;
   const parsed = schema.safeParse(settings);
   return parsed.success ? parsed.data : null;
 }
@@ -85,6 +96,18 @@ export function RoundsSettingsRows({
             disabled={!editable}
             options={EMOJI_DECODER_CATEGORIES.map((c) => ({ value: c.id, label: c.name }))}
             onChange={(next) => onChange({ ...settings, theme: next as EmojiDecoderCategory })}
+          />
+        </SettingRow>
+      )}
+      {game === "say-what" && (
+        <SettingRow icon="chat" id="puzzle-type" label="Puzzle Type">
+          <SettingSelect
+            id="puzzle-type"
+            label="Puzzle Type"
+            value={settings.theme ?? "mixed"}
+            disabled={!editable}
+            options={SAY_WHAT_TYPES.map((t) => ({ value: t.id, label: t.name }))}
+            onChange={(next) => onChange({ ...settings, theme: next as SayWhatTypeChoice })}
           />
         </SettingRow>
       )}

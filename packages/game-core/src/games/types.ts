@@ -10,6 +10,7 @@ import type { JigsawContentRequest } from "./jigsaw/settings";
 import type { MindReaderContentRequest } from "./mindReader/settings";
 import type { MostLikelyToContentRequest } from "./mostLikelyTo/settings";
 import type { QuizContentRequest } from "./quiz/settings";
+import type { SayWhatContentRequest } from "./sayWhat/settings";
 import type { WhoseEyesContentRequest } from "./whoseEyes/settings";
 import type { WordChainContentRequest } from "./wordChain/settings";
 import type { WouldYouRatherContentRequest } from "./wouldYouRather/settings";
@@ -34,6 +35,7 @@ export type ContentRequest =
   | HigherLowerContentRequest
   | WhoseEyesContentRequest
   | EmojiDecoderContentRequest
+  | SayWhatContentRequest
   | MindReaderContentRequest
   | WordChainContentRequest
   | CategoryClashContentRequest

@@ -1,0 +1,549 @@
+{
+  "type": "rebus",
+  "puzzles": [
+    {
+      "level": "easy",
+      "clue": { "layout": "stack", "items": [{ "text": "I" }, { "text": "STAND" }] },
+      "answer": "I understand",
+      "aliases": [],
+      "how": "STAND is under I → I understand"
+    },
+    {
+      "level": "easy",
+      "clue": {
+        "layout": "stack",
+        "items": [{ "text": "MIND" }, { "text": "MATTER" }],
+        "divider": true
+      },
+      "answer": "Mind over matter",
+      "aliases": [],
+      "how": "MIND is over MATTER → Mind over matter"
+    },
+    {
+      "level": "easy",
+      "clue": { "layout": "repeat", "text": "CYCLE", "count": 3, "direction": "row" },
+      "answer": "Tricycle",
+      "aliases": ["tri cycle"],
+      "how": "CYCLE three times → Tricycle"
+    },
+    {
+      "level": "easy",
+      "clue": { "layout": "stack", "items": [{ "text": "HEAD" }, { "text": "HEELS" }] },
+      "answer": "Head over heels",
+      "aliases": [],
+      "how": "HEAD is directly over HEELS → Head over heels"
+    },
+    {
+      "level": "easy",
+      "clue": { "layout": "vertical", "text": "TOUCH", "direction": "down" },
+      "answer": "Touchdown",
+      "aliases": ["touch down"],
+      "how": "TOUCH going down → Touchdown"
+    },
+    {
+      "level": "easy",
+      "clue": { "layout": "scramble", "letters": "GESG" },
+      "answer": "Scrambled eggs",
+      "aliases": [],
+      "how": "EGGS with scrambled letters → Scrambled eggs"
+    },
+    {
+      "level": "easy",
+      "clue": {
+        "layout": "row",
+        "items": [
+          { "text": "BIG", "size": "lg", "color": "gold" },
+          { "text": "deal", "size": "sm" }
+        ]
+      },
+      "answer": "Big deal",
+      "aliases": ["a big deal"],
+      "how": "A giant BIG next to deal → Big deal"
+    },
+    {
+      "level": "easy",
+      "clue": { "layout": "vertical", "text": "STAND", "direction": "up" },
+      "answer": "Stand up",
+      "aliases": ["standup"],
+      "how": "STAND going up → Stand up"
+    },
+    {
+      "level": "easy",
+      "clue": { "layout": "repeat", "text": "VISION", "count": 2, "direction": "row" },
+      "answer": "Double vision",
+      "aliases": [],
+      "how": "VISION written twice → Double vision"
+    },
+    {
+      "level": "easy",
+      "clue": {
+        "layout": "stack",
+        "items": [{ "text": "MAN" }, { "text": "BOARD" }],
+        "divider": true
+      },
+      "answer": "Man overboard",
+      "aliases": [],
+      "how": "MAN over BOARD → Man overboard"
+    },
+    {
+      "level": "easy",
+      "clue": { "layout": "row", "items": [{ "text": "MOON", "color": "sky", "size": "lg" }] },
+      "answer": "Blue moon",
+      "aliases": ["once in a blue moon"],
+      "how": "MOON coloured blue → Blue moon"
+    },
+    {
+      "level": "easy",
+      "clue": { "layout": "vertical", "text": "GROW", "direction": "up" },
+      "answer": "Grow up",
+      "aliases": ["growing up"],
+      "how": "GROW going up → Grow up"
+    },
+    {
+      "level": "easy",
+      "clue": { "layout": "repeat", "text": "CHECK", "count": 2, "direction": "row" },
+      "answer": "Double check",
+      "aliases": [],
+      "how": "CHECK written twice → Double check"
+    },
+    {
+      "level": "easy",
+      "clue": { "layout": "inside", "left": "LO", "inner": "FALL", "right": "VE" },
+      "answer": "Fall in love",
+      "aliases": ["falling in love"],
+      "how": "FALL sits inside LOVE → Fall in love"
+    },
+    {
+      "level": "easy",
+      "clue": { "layout": "row", "items": [{ "text": "TIME", "reverse": true, "size": "lg" }] },
+      "answer": "Back in time",
+      "aliases": ["time backwards"],
+      "how": "TIME written backwards → Back in time"
+    },
+    {
+      "level": "easy",
+      "clue": { "layout": "vertical", "text": "WAKE", "direction": "up" },
+      "answer": "Wake up",
+      "aliases": ["wakeup"],
+      "how": "WAKE going up → Wake up"
+    },
+    {
+      "level": "easy",
+      "clue": { "layout": "vertical", "text": "CALM", "direction": "down" },
+      "answer": "Calm down",
+      "aliases": [],
+      "how": "CALM going down → Calm down"
+    },
+    {
+      "level": "easy",
+      "clue": { "layout": "repeat", "text": "TROUBLE", "count": 2, "direction": "row" },
+      "answer": "Double trouble",
+      "aliases": [],
+      "how": "TROUBLE written twice → Double trouble"
+    },
+    {
+      "level": "easy",
+      "clue": { "layout": "row", "items": [{ "text": "LIGHT", "color": "mint", "size": "lg" }] },
+      "answer": "Green light",
+      "aliases": [],
+      "how": "LIGHT coloured green → Green light"
+    },
+    {
+      "level": "easy",
+      "clue": { "layout": "row", "items": [{ "text": "CARPET", "color": "coral", "size": "lg" }] },
+      "answer": "Red carpet",
+      "aliases": [],
+      "how": "CARPET coloured red → Red carpet"
+    },
+    {
+      "level": "easy",
+      "clue": { "layout": "vertical", "text": "SLOW", "direction": "down" },
+      "answer": "Slow down",
+      "aliases": [],
+      "how": "SLOW going down → Slow down"
+    },
+    {
+      "level": "easy",
+      "clue": { "layout": "row", "items": [{ "text": "TALK", "size": "sm" }] },
+      "answer": "Small talk",
+      "aliases": [],
+      "how": "TALK written tiny → Small talk"
+    },
+    {
+      "level": "medium",
+      "clue": { "layout": "inside", "left": "M", "inner": "1", "right": "LLION" },
+      "answer": "One in a million",
+      "aliases": ["1 in a million"],
+      "how": "1 inside MILLION → One in a million"
+    },
+    {
+      "level": "medium",
+      "clue": {
+        "layout": "stack",
+        "items": [{ "text": "LINES" }, { "text": "READING", "color": "gold" }, { "text": "LINES" }]
+      },
+      "answer": "Reading between the lines",
+      "aliases": ["read between the lines"],
+      "how": "READING sits between LINES → Reading between the lines"
+    },
+    {
+      "level": "medium",
+      "clue": {
+        "layout": "stack",
+        "items": [{ "text": "STAND" }, { "text": "GROUND" }],
+        "divider": true
+      },
+      "answer": "Stand your ground",
+      "aliases": [],
+      "how": "STAND on top of GROUND → Stand your ground"
+    },
+    {
+      "level": "medium",
+      "clue": { "layout": "row", "items": [{ "text": "DOWN", "rotate": 180, "size": "lg" }] },
+      "answer": "Upside down",
+      "aliases": ["upside-down"],
+      "how": "DOWN flipped upside down → Upside down"
+    },
+    {
+      "level": "medium",
+      "clue": { "layout": "inside", "left": "GL", "inner": "1ST", "right": "ANCE" },
+      "answer": "At first glance",
+      "aliases": ["first glance"],
+      "how": "1ST sits inside GLANCE → At first glance"
+    },
+    {
+      "level": "medium",
+      "clue": { "layout": "repeat", "text": "TIME", "count": 2, "direction": "column" },
+      "answer": "Time after time",
+      "aliases": ["double time"],
+      "how": "TIME stacked after TIME → Time after time"
+    },
+    {
+      "level": "medium",
+      "clue": {
+        "layout": "stack",
+        "items": [{ "text": "BRIDGE" }, { "text": "WATER", "color": "sky" }],
+        "divider": true
+      },
+      "answer": "Water under the bridge",
+      "aliases": [],
+      "how": "WATER sits under BRIDGE → Water under the bridge"
+    },
+    {
+      "level": "medium",
+      "clue": { "layout": "row", "items": [{ "text": "TAPE", "color": "coral", "size": "lg" }] },
+      "answer": "Red tape",
+      "aliases": [],
+      "how": "TAPE coloured red → Red tape"
+    },
+    {
+      "level": "medium",
+      "clue": {
+        "layout": "row",
+        "items": [
+          { "text": "BOX", "box": true },
+          { "text": "THINK", "color": "gold" }
+        ],
+        "gap": "wide"
+      },
+      "answer": "Think outside the box",
+      "aliases": ["thinking outside the box"],
+      "how": "THINK sits outside the BOX → Think outside the box"
+    },
+    {
+      "level": "medium",
+      "clue": { "layout": "row", "items": [{ "text": "RULE", "color": "gold", "size": "lg" }] },
+      "answer": "Golden rule",
+      "aliases": ["the golden rule"],
+      "how": "RULE coloured gold → Golden rule"
+    },
+    {
+      "level": "medium",
+      "clue": { "layout": "row", "items": [{ "text": "WAY", "strike": true, "size": "lg" }] },
+      "answer": "No way",
+      "aliases": [],
+      "how": "WAY crossed out → No way"
+    },
+    {
+      "level": "medium",
+      "clue": { "layout": "repeat", "text": "FOOT", "count": 3, "direction": "row" },
+      "answer": "Three feet",
+      "aliases": ["one yard", "a yard"],
+      "how": "FOOT three times → Three feet"
+    },
+    {
+      "level": "medium",
+      "clue": {
+        "layout": "stack",
+        "items": [{ "text": "WEATHER" }, { "text": "YOU" }],
+        "divider": true
+      },
+      "answer": "Under the weather",
+      "aliases": [],
+      "how": "YOU is under WEATHER → Under the weather"
+    },
+    {
+      "level": "medium",
+      "clue": { "layout": "vertical", "text": "BREAK", "direction": "down" },
+      "answer": "Breakdown",
+      "aliases": ["break down"],
+      "how": "BREAK going down → Breakdown"
+    },
+    {
+      "level": "medium",
+      "clue": { "layout": "row", "items": [{ "text": "STEP", "reverse": true, "size": "lg" }] },
+      "answer": "Step back",
+      "aliases": ["backstep", "back step"],
+      "how": "STEP written backwards → Step back"
+    },
+    {
+      "level": "medium",
+      "clue": { "layout": "inside", "left": "TR", "inner": "DEEP", "right": "OUBLE" },
+      "answer": "In deep trouble",
+      "aliases": ["deep trouble"],
+      "how": "DEEP sits inside TROUBLE → In deep trouble"
+    },
+    {
+      "level": "medium",
+      "clue": {
+        "layout": "stack",
+        "items": [{ "text": "ZERO" }, { "text": "DEGREES" }],
+        "divider": true
+      },
+      "answer": "Below zero",
+      "aliases": ["degrees below zero"],
+      "how": "DEGREES sits below ZERO → Below zero"
+    },
+    {
+      "level": "medium",
+      "clue": { "layout": "row", "items": [{ "text": "LOOK", "rotate": 90 }, { "text": "WAYS" }] },
+      "answer": "Look sideways",
+      "aliases": [],
+      "how": "LOOK turned sideways + WAYS → Look sideways"
+    },
+    {
+      "level": "medium",
+      "clue": { "layout": "repeat", "text": "CROSS", "count": 2, "direction": "row" },
+      "answer": "Double cross",
+      "aliases": ["double-cross"],
+      "how": "CROSS written twice → Double cross"
+    },
+    {
+      "level": "medium",
+      "clue": {
+        "layout": "row",
+        "items": [
+          { "text": "TIME", "size": "sm" },
+          { "text": "TIME", "size": "lg", "color": "gold" }
+        ]
+      },
+      "answer": "Big time",
+      "aliases": ["small time big time"],
+      "how": "A giant TIME → Big time"
+    },
+    {
+      "level": "medium",
+      "clue": { "layout": "row", "items": [{ "text": "CHANCE", "size": "sm" }] },
+      "answer": "Slim chance",
+      "aliases": ["small chance"],
+      "how": "CHANCE written tiny → Slim chance"
+    },
+    {
+      "level": "medium",
+      "clue": { "layout": "vertical", "text": "COUNT", "direction": "down" },
+      "answer": "Countdown",
+      "aliases": ["count down"],
+      "how": "COUNT going down → Countdown"
+    },
+    {
+      "level": "hard",
+      "clue": { "layout": "inside", "left": "J", "inner": "YOU & ME", "right": "UST" },
+      "answer": "Just between you and me",
+      "aliases": ["just between you & me"],
+      "how": "YOU & ME sits inside JUST → Just between you and me"
+    },
+    {
+      "level": "hard",
+      "clue": {
+        "layout": "stack",
+        "items": [{ "text": "ARREST" }, { "text": "YOU" }],
+        "divider": true
+      },
+      "answer": "Under arrest",
+      "aliases": ["you are under arrest"],
+      "how": "YOU is under ARREST → Under arrest"
+    },
+    {
+      "level": "hard",
+      "clue": { "layout": "inside", "left": "T", "inner": "STITCH", "right": "IME" },
+      "answer": "A stitch in time",
+      "aliases": ["stitch in time"],
+      "how": "STITCH sits inside TIME → A stitch in time"
+    },
+    {
+      "level": "hard",
+      "clue": {
+        "layout": "stack",
+        "items": [{ "text": "OVER" }, { "text": "HILL" }],
+        "divider": true
+      },
+      "answer": "Over the hill",
+      "aliases": [],
+      "how": "OVER placed above HILL → Over the hill"
+    },
+    {
+      "level": "hard",
+      "clue": { "layout": "row", "items": [{ "text": "THUMB", "color": "mint", "size": "lg" }] },
+      "answer": "Green thumb",
+      "aliases": [],
+      "how": "THUMB coloured green → Green thumb"
+    },
+    {
+      "level": "hard",
+      "clue": { "layout": "scramble", "letters": "S G N I L E E F" },
+      "answer": "Mixed feelings",
+      "aliases": [],
+      "how": "FEELINGS with mixed-up letters → Mixed feelings"
+    },
+    {
+      "level": "hard",
+      "clue": { "layout": "row", "items": [{ "text": "HERRING", "color": "coral", "size": "lg" }] },
+      "answer": "Red herring",
+      "aliases": [],
+      "how": "HERRING coloured red → Red herring"
+    },
+    {
+      "level": "hard",
+      "clue": { "layout": "inside", "left": "FR", "inner": "NEED", "right": "IEND" },
+      "answer": "A friend in need",
+      "aliases": ["friend in need"],
+      "how": "NEED sits inside FRIEND → A friend in need"
+    },
+    {
+      "level": "hard",
+      "clue": {
+        "layout": "stack",
+        "items": [{ "text": "AGE" }, { "text": "BEAUTY" }],
+        "divider": true
+      },
+      "answer": "Age before beauty",
+      "aliases": [],
+      "how": "AGE placed above BEAUTY → Age before beauty"
+    },
+    {
+      "level": "hard",
+      "clue": {
+        "layout": "row",
+        "items": [{ "text": "T", "size": "lg", "color": "gold" }, { "text": "4" }, { "text": "2" }]
+      },
+      "answer": "Tea for two",
+      "aliases": ["tea 4 two", "tea for 2"],
+      "how": "T + 4 + 2 → Tea for two"
+    },
+    {
+      "level": "hard",
+      "clue": { "layout": "repeat", "text": "PLAY", "count": 3, "direction": "row" },
+      "answer": "Triple play",
+      "aliases": [],
+      "how": "PLAY written three times → Triple play"
+    },
+    {
+      "level": "hard",
+      "clue": { "layout": "vertical", "text": "TURN", "direction": "up" },
+      "answer": "Turn up",
+      "aliases": ["turnup"],
+      "how": "TURN going up → Turn up"
+    },
+    {
+      "level": "hard",
+      "clue": {
+        "layout": "row",
+        "items": [
+          { "text": "D", "color": "gold" },
+          { "text": "O", "color": "gold" },
+          { "text": "O", "color": "gold" },
+          { "text": "R", "color": "gold" }
+        ],
+        "gap": "wide"
+      },
+      "answer": "Open door",
+      "aliases": ["wide open door"],
+      "how": "DOOR spread wide apart → Open door"
+    },
+    {
+      "level": "hard",
+      "clue": { "layout": "row", "items": [{ "text": "HANDED", "color": "coral", "size": "lg" }] },
+      "answer": "Red-handed",
+      "aliases": ["red handed", "caught red handed"],
+      "how": "HANDED coloured red → Red-handed"
+    },
+    {
+      "level": "hard",
+      "clue": {
+        "layout": "stack",
+        "items": [{ "text": "TOP", "color": "gold" }, { "text": "WORLD" }],
+        "divider": true
+      },
+      "answer": "On top of the world",
+      "aliases": ["top of the world"],
+      "how": "TOP sits over WORLD → On top of the world"
+    },
+    {
+      "level": "hard",
+      "clue": { "layout": "inside", "left": "H", "inner": "HAND", "right": "AT" },
+      "answer": "Hat in hand",
+      "aliases": [],
+      "how": "HAND sits inside HAT → Hat in hand"
+    },
+    {
+      "level": "hard",
+      "clue": { "layout": "row", "items": [{ "text": "BLOOD", "color": "sky", "size": "lg" }] },
+      "answer": "Blue blood",
+      "aliases": [],
+      "how": "BLOOD coloured blue → Blue blood"
+    },
+    {
+      "level": "hard",
+      "clue": {
+        "layout": "stack",
+        "items": [{ "text": "YOU", "color": "gold" }, { "text": "THE LAW" }],
+        "divider": true
+      },
+      "answer": "Above the law",
+      "aliases": [],
+      "how": "YOU sits above THE LAW → Above the law"
+    },
+    {
+      "level": "hard",
+      "clue": {
+        "layout": "stack",
+        "items": [{ "text": "GROUND" }, { "text": "6 FEET" }],
+        "divider": true
+      },
+      "answer": "Six feet under",
+      "aliases": ["6 feet under"],
+      "how": "6 FEET sits under GROUND → Six feet under"
+    },
+    {
+      "level": "hard",
+      "clue": { "layout": "row", "items": [{ "text": "HEART", "color": "gold", "size": "lg" }] },
+      "answer": "Heart of gold",
+      "aliases": ["golden heart"],
+      "how": "HEART coloured gold → Heart of gold"
+    },
+    {
+      "level": "hard",
+      "clue": { "layout": "vertical", "text": "SHUT", "direction": "down" },
+      "answer": "Shutdown",
+      "aliases": ["shut down"],
+      "how": "SHUT going down → Shutdown"
+    },
+    {
+      "level": "hard",
+      "clue": { "layout": "row", "items": [{ "text": "MIND", "strike": true, "size": "lg" }] },
+      "answer": "Never mind",
+      "aliases": ["nevermind", "out of mind"],
+      "how": "MIND crossed out → Never mind"
+    }
+  ]
+}

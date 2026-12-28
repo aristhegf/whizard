@@ -3,6 +3,9 @@ import {
   type EmojiDecoderSpeedView,
   type EmojiPuzzleView,
   type EmojiReveal,
+  type SayWhatPuzzleView,
+  type SayWhatReveal,
+  type SayWhatSpeedView,
   type LevelChoice,
   type RoundOutcome,
   type RoundResult,
@@ -42,19 +45,20 @@ import { Podium } from "../../ui/Podium";
 import { buildCard } from "../../share/outcomes";
 import { useShareResults } from "../../share/ShareResults";
 import { EmojiPuzzle, EmojiRevealView, emojiReviewLine } from "../emojiDecoder/EmojiPuzzle";
+import { SayWhatPuzzle, SayWhatRevealView, sayWhatReviewLine } from "../sayWhat/SayWhatPuzzle";
 import { elapsedSince, Leaderboard, ScoreBoard, useCountdown } from "../quiz/QuizScreen";
 
 // Word Rush and Spot It in Speed: everyone gets the same puzzles and plays through them at
 // their own pace. This screen holds what they share; each game brings its own puzzle. The
 // puzzles, answers and review are used by their Elimination screen too.
 
-type AnyView = WordRushSpeedView | SpotItSpeedView | EmojiDecoderSpeedView;
+type AnyView = WordRushSpeedView | SpotItSpeedView | EmojiDecoderSpeedView | SayWhatSpeedView;
 export type RoundsGame = AnyView["game"];
 type Stage<K extends string> = Extract<
   RoundsStage<
-    WordPuzzleView | SpotItPuzzleView | EmojiPuzzleView,
+    WordPuzzleView | SpotItPuzzleView | EmojiPuzzleView | SayWhatPuzzleView,
     string | number,
-    WordReveal | SpotItReveal | EmojiReveal
+    WordReveal | SpotItReveal | EmojiReveal | SayWhatReveal
   >,
   { kind: K }
 >;
@@ -230,6 +234,7 @@ function Puzzle({ context, stage }: { context: Context; stage: Stage<"puzzle"> }
       clientElapsedMs: elapsedSince(shownAt.current),
     });
   const skip = () => client.act({ type: "skip", index: stage.index });
+  const hint = () => client.act({ type: "hint", index: stage.index });
   const scores = (
     <ScoreBoard
       standings={view.standings}
@@ -258,6 +263,17 @@ function Puzzle({ context, stage }: { context: Context; stage: Stage<"puzzle"> }
           tried={stage.tried as string[]}
           triesLeft={stage.triesLeft}
           onGuess={guess}
+          onSkip={skip}
+          aside={scores}
+        />
+      ) : view.game === "say-what" ? (
+        <SayWhatPuzzle
+          puzzle={stage.puzzle as SayWhatPuzzleView}
+          tried={stage.tried as string[]}
+          triesLeft={stage.triesLeft}
+          hintUsed={stage.hintUsed}
+          onGuess={guess}
+          onHint={hint}
           onSkip={skip}
           aside={scores}
         />
@@ -732,12 +748,15 @@ export function Reveal({
   aside,
 }: {
   game: RoundsGame;
-  reveal: WordReveal | SpotItReveal | EmojiReveal;
+  reveal: WordReveal | SpotItReveal | EmojiReveal | SayWhatReveal;
   /** The scores, beside the answer on a computer. */
   aside?: ReactNode;
 }) {
   if (game === "emoji-decoder") {
     return <EmojiRevealView reveal={reveal as EmojiReveal} aside={aside} />;
+  }
+  if (game === "say-what") {
+    return <SayWhatRevealView reveal={reveal as SayWhatReveal} aside={aside} />;
   }
   if (game === "word-rush") {
     const { word, hint } = reveal as WordReveal;
@@ -782,7 +801,7 @@ function Results({
   results,
 }: {
   context: Context;
-  results: (RoundResult & { reveal: WordReveal | SpotItReveal | EmojiReveal })[];
+  results: (RoundResult & { reveal: WordReveal | SpotItReveal | EmojiReveal | SayWhatReveal })[];
 }) {
   const { view, client, playerId, isHost, room, name, avatarOf } = context;
   const solo = view.playerCount === 1;
@@ -922,7 +941,7 @@ export function RoundsReview({
   results,
 }: {
   game: RoundsGame;
-  results: (RoundResult & { reveal: WordReveal | SpotItReveal | EmojiReveal })[];
+  results: (RoundResult & { reveal: WordReveal | SpotItReveal | EmojiReveal | SayWhatReveal })[];
 }) {
   if (results.length === 0) return null;
   return (
@@ -937,9 +956,11 @@ export function RoundsReview({
               {r.index + 1}.{" "}
               {game === "emoji-decoder"
                 ? emojiReviewLine(r.reveal as EmojiReveal)
-                : game === "word-rush"
-                  ? `${(r.reveal as WordReveal).word} (${(r.reveal as WordReveal).hint})`
-                  : SPOT_PROMPTS[(r.reveal as SpotItReveal).grid.kind]}
+                : game === "say-what"
+                  ? sayWhatReviewLine(r.reveal as SayWhatReveal)
+                  : game === "word-rush"
+                    ? `${(r.reveal as WordReveal).word} (${(r.reveal as WordReveal).hint})`
+                    : SPOT_PROMPTS[(r.reveal as SpotItReveal).grid.kind]}
             </span>
             <span className={`line ${r.outcome === "solved" ? "good" : "bad"}`}>
               {r.outcome === "solved" ? "✓" : "✗"} {VERDICTS[r.outcome]}

@@ -281,6 +281,79 @@ export const storedEmojiFileSchema = z.object({
 });
 
 export type StoredEmojiPuzzle = z.infer<typeof storedEmojiPuzzleSchema>;
+
+export const SAY_WHAT_ANSWER_MAX = 40;
+export const SAY_WHAT_HOW_MAX = 120;
+
+export const rebusTokenSchema = z.object({
+  text: z.string().min(1).max(24),
+  size: z.enum(["sm", "md", "lg"]).optional(),
+  color: z.enum(["gold", "coral", "mint", "sky", "violet", "muted"]).optional(),
+  rotate: z.number().min(-180).max(180).optional(),
+  strike: z.boolean().optional(),
+  reverse: z.boolean().optional(),
+  box: z.boolean().optional(),
+});
+
+export const rebusClueSchema = z.discriminatedUnion("layout", [
+  z.object({
+    layout: z.literal("stack"),
+    items: z.array(rebusTokenSchema).min(2).max(4),
+    divider: z.boolean().optional(),
+  }),
+  z.object({
+    layout: z.literal("repeat"),
+    text: z.string().min(1).max(20),
+    count: z.number().int().min(2).max(4),
+    direction: z.enum(["row", "column"]).optional(),
+  }),
+  z.object({
+    layout: z.literal("vertical"),
+    text: z.string().min(2).max(14),
+    direction: z.enum(["down", "up"]).optional(),
+  }),
+  z.object({
+    layout: z.literal("scramble"),
+    letters: z.string().min(3).max(24),
+  }),
+  z.object({
+    layout: z.literal("row"),
+    items: z.array(rebusTokenSchema).min(1).max(6),
+    gap: z.enum(["tight", "normal", "wide"]).optional(),
+  }),
+  z.object({
+    layout: z.literal("inside"),
+    left: z.string().min(1).max(12),
+    inner: z.string().min(1).max(16),
+    right: z.string().min(1).max(12),
+  }),
+]);
+
+export const storedSayWhatGibberishFileSchema = z.object({
+  type: z.literal("gibberish"),
+  puzzles: z.array(
+    z.object({
+      level: z.enum(LEVELS),
+      clue: z.string().min(3).max(60),
+      answer: z.string().min(2).max(SAY_WHAT_ANSWER_MAX),
+      aliases: z.array(z.string().min(2).max(SAY_WHAT_ANSWER_MAX)),
+      how: z.string().min(8).max(SAY_WHAT_HOW_MAX),
+    }),
+  ),
+});
+
+export const storedSayWhatRebusFileSchema = z.object({
+  type: z.literal("rebus"),
+  puzzles: z.array(
+    z.object({
+      level: z.enum(LEVELS),
+      clue: rebusClueSchema,
+      answer: z.string().min(2).max(SAY_WHAT_ANSWER_MAX),
+      aliases: z.array(z.string().min(2).max(SAY_WHAT_ANSWER_MAX)),
+      how: z.string().min(8).max(SAY_WHAT_HOW_MAX),
+    }),
+  ),
+});
 export const MIND_READER_ANSWER_MAX = 32;
 export const MIND_READER_CLUE_MAX = 90;
 export const MIND_READER_FACT_MAX = 160;

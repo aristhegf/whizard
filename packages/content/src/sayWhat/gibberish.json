@@ -1,0 +1,467 @@
+{
+  "type": "gibberish",
+  "puzzles": [
+    {
+      "level": "easy",
+      "clue": "Eye Scream Cone",
+      "answer": "Ice cream cone",
+      "aliases": ["ice cream"],
+      "how": "Eye + scream + cone → Ice cream cone"
+    },
+    {
+      "level": "easy",
+      "clue": "Sand Tackle Laws",
+      "answer": "Santa Claus",
+      "aliases": ["santa clause"],
+      "how": "Sand + tackle + laws → Santa Claus"
+    },
+    {
+      "level": "easy",
+      "clue": "Ace Lip Up",
+      "answer": "A slip up",
+      "aliases": ["slip up"],
+      "how": "Ace + lip + up → A slip up"
+    },
+    {
+      "level": "easy",
+      "clue": "Dawn Tress Me",
+      "answer": "Don't stress me",
+      "aliases": ["dont stress me"],
+      "how": "Dawn + tress + me → Don't stress me"
+    },
+    {
+      "level": "easy",
+      "clue": "Isle Of View",
+      "answer": "I love you",
+      "aliases": [],
+      "how": "Isle + of + view → I love you"
+    },
+    {
+      "level": "easy",
+      "clue": "Know Mare Sea",
+      "answer": "No mercy",
+      "aliases": [],
+      "how": "Know + mare + sea → No mercy"
+    },
+    {
+      "level": "easy",
+      "clue": "Pea Nut Butt Her",
+      "answer": "Peanut butter",
+      "aliases": [],
+      "how": "Pea + nut + butt + her → Peanut butter"
+    },
+    {
+      "level": "easy",
+      "clue": "Hap Pea Birth Day",
+      "answer": "Happy birthday",
+      "aliases": [],
+      "how": "Hap + pea + birth + day → Happy birthday"
+    },
+    {
+      "level": "easy",
+      "clue": "Bake Hen Hand Eggs",
+      "answer": "Bacon and eggs",
+      "aliases": ["bacon & eggs"],
+      "how": "Bake + hen + hand + eggs → Bacon and eggs"
+    },
+    {
+      "level": "easy",
+      "clue": "Cough He Mug",
+      "answer": "Coffee mug",
+      "aliases": [],
+      "how": "Cough + he + mug → Coffee mug"
+    },
+    {
+      "level": "easy",
+      "clue": "Gooed More Ning",
+      "answer": "Good morning",
+      "aliases": [],
+      "how": "Gooed + more + ning → Good morning"
+    },
+    {
+      "level": "easy",
+      "clue": "Bask It Bawl",
+      "answer": "Basketball",
+      "aliases": ["basket ball"],
+      "how": "Bask + it + bawl → Basketball"
+    },
+    {
+      "level": "easy",
+      "clue": "Ape Hole Pie",
+      "answer": "Apple pie",
+      "aliases": [],
+      "how": "Ape + hole + pie → Apple pie"
+    },
+    {
+      "level": "easy",
+      "clue": "Sore Rye I'm Late",
+      "answer": "Sorry I'm late",
+      "aliases": ["sorry im late"],
+      "how": "Sore + rye + I'm + late → Sorry I'm late"
+    },
+    {
+      "level": "easy",
+      "clue": "Tall King Too Much",
+      "answer": "Talking too much",
+      "aliases": [],
+      "how": "Tall + king + too + much → Talking too much"
+    },
+    {
+      "level": "easy",
+      "clue": "Fur Stirred Aid",
+      "answer": "First aid",
+      "aliases": ["first aid kit"],
+      "how": "Fur + stirred + aid → First aid"
+    },
+    {
+      "level": "easy",
+      "clue": "Awe Sum Sauce",
+      "answer": "Awesome sauce",
+      "aliases": [],
+      "how": "Awe + sum + sauce → Awesome sauce"
+    },
+    {
+      "level": "easy",
+      "clue": "Pie Rat Ship",
+      "answer": "Pirate ship",
+      "aliases": [],
+      "how": "Pie + rat + ship → Pirate ship"
+    },
+    {
+      "level": "easy",
+      "clue": "Sigh Burp Ace",
+      "answer": "Cyberspace",
+      "aliases": ["cyber space"],
+      "how": "Sigh + burp + ace → Cyberspace"
+    },
+    {
+      "level": "easy",
+      "clue": "May Cough Wish",
+      "answer": "Make a wish",
+      "aliases": [],
+      "how": "May + cough + wish → Make a wish"
+    },
+    {
+      "level": "easy",
+      "clue": "Watt Her Melon",
+      "answer": "Watermelon",
+      "aliases": ["water melon"],
+      "how": "Watt + her + melon → Watermelon"
+    },
+    {
+      "level": "easy",
+      "clue": "See Cue Later",
+      "answer": "See you later",
+      "aliases": [],
+      "how": "See + cue + later → See you later"
+    },
+    {
+      "level": "medium",
+      "clue": "Pie Rates Of Care Bean",
+      "answer": "Pirates of the Caribbean",
+      "aliases": ["pirates of caribbean"],
+      "how": "Pie + rates + of + care + bean → Pirates of the Caribbean"
+    },
+    {
+      "level": "medium",
+      "clue": "Dew Knot Disturb",
+      "answer": "Do not disturb",
+      "aliases": [],
+      "how": "Dew + knot + disturb → Do not disturb"
+    },
+    {
+      "level": "medium",
+      "clue": "High School Muse Sickle",
+      "answer": "High School Musical",
+      "aliases": [],
+      "how": "High + school + muse + sickle → High School Musical"
+    },
+    {
+      "level": "medium",
+      "clue": "Knee Door Here Nor Chair",
+      "answer": "Neither here nor there",
+      "aliases": [],
+      "how": "Knee + door + here + nor + chair → Neither here nor there"
+    },
+    {
+      "level": "medium",
+      "clue": "Oar Anxious Juice",
+      "answer": "Orange juice",
+      "aliases": [],
+      "how": "Oar + anxious + juice → Orange juice"
+    },
+    {
+      "level": "medium",
+      "clue": "Sore Thumb Thing",
+      "answer": "Sort of thing",
+      "aliases": [],
+      "how": "Sore + thumb + thing → Sort of thing"
+    },
+    {
+      "level": "medium",
+      "clue": "Ease A Peasy",
+      "answer": "Easy peasy",
+      "aliases": [],
+      "how": "Ease + a + peasy → Easy peasy"
+    },
+    {
+      "level": "medium",
+      "clue": "Ape Eels Off Cake",
+      "answer": "A piece of cake",
+      "aliases": ["piece of cake"],
+      "how": "Ape + eels + off + cake → A piece of cake"
+    },
+    {
+      "level": "medium",
+      "clue": "Chick Hen Nugget",
+      "answer": "Chicken nuggets",
+      "aliases": ["chicken nugget"],
+      "how": "Chick + hen + nugget → Chicken nuggets"
+    },
+    {
+      "level": "medium",
+      "clue": "Brake Alley Egg",
+      "answer": "Break a leg",
+      "aliases": [],
+      "how": "Brake + alley + egg → Break a leg"
+    },
+    {
+      "level": "medium",
+      "clue": "Way Key Way Key",
+      "answer": "Wakey wakey",
+      "aliases": [],
+      "how": "Way + key + way + key → Wakey wakey"
+    },
+    {
+      "level": "medium",
+      "clue": "Lye Ink Hing",
+      "answer": "The Lion King",
+      "aliases": ["lion king"],
+      "how": "Lye + ink + hing → Lion King"
+    },
+    {
+      "level": "medium",
+      "clue": "Fry Day Knight",
+      "answer": "Friday night",
+      "aliases": [],
+      "how": "Fry + day + knight → Friday night"
+    },
+    {
+      "level": "medium",
+      "clue": "Maid In Chain Ah",
+      "answer": "Made in China",
+      "aliases": [],
+      "how": "Maid + in + chain + ah → Made in China"
+    },
+    {
+      "level": "medium",
+      "clue": "Glow Win The Dark",
+      "answer": "Glow in the dark",
+      "aliases": [],
+      "how": "Glow + win + the + dark → Glow in the dark"
+    },
+    {
+      "level": "medium",
+      "clue": "Broke Hen Heart",
+      "answer": "Broken heart",
+      "aliases": [],
+      "how": "Broke + hen + heart → Broken heart"
+    },
+    {
+      "level": "medium",
+      "clue": "Check Her Board",
+      "answer": "Checkerboard",
+      "aliases": ["checker board"],
+      "how": "Check + her + board → Checkerboard"
+    },
+    {
+      "level": "medium",
+      "clue": "Sigh Ink Off Relief",
+      "answer": "Sigh of relief",
+      "aliases": ["a sigh of relief"],
+      "how": "Sigh + ink + off + relief → Sigh of relief"
+    },
+    {
+      "level": "medium",
+      "clue": "Whole Day On",
+      "answer": "Hold on",
+      "aliases": [],
+      "how": "Whole + day + on → Hold on"
+    },
+    {
+      "level": "medium",
+      "clue": "Two Good Two Bee True",
+      "answer": "Too good to be true",
+      "aliases": [],
+      "how": "Two + good + two + bee + true → Too good to be true"
+    },
+    {
+      "level": "medium",
+      "clue": "Czar Rye Wrong Number",
+      "answer": "Sorry wrong number",
+      "aliases": [],
+      "how": "Czar + rye + wrong + number → Sorry wrong number"
+    },
+    {
+      "level": "medium",
+      "clue": "May The Horse Be With You",
+      "answer": "May the Force be with you",
+      "aliases": [],
+      "how": "May the horse → May the Force be with you"
+    },
+    {
+      "level": "hard",
+      "clue": "In Cog Neat Toe",
+      "answer": "Incognito",
+      "aliases": ["incognito mode"],
+      "how": "In + cog + neat + toe → Incognito"
+    },
+    {
+      "level": "hard",
+      "clue": "Abe Less Ink In Skies",
+      "answer": "A blessing in disguise",
+      "aliases": ["blessing in disguise"],
+      "how": "Abe + less + ink + in + skies → A blessing in disguise"
+    },
+    {
+      "level": "hard",
+      "clue": "Hairy Pot Her",
+      "answer": "Harry Potter",
+      "aliases": [],
+      "how": "Hairy + pot + her → Harry Potter"
+    },
+    {
+      "level": "hard",
+      "clue": "Why Fight Pass Word",
+      "answer": "Wi-Fi password",
+      "aliases": ["wifi password"],
+      "how": "Why + fight + pass + word → Wi-Fi password"
+    },
+    {
+      "level": "hard",
+      "clue": "Art If Fish Hull Intel Agents",
+      "answer": "Artificial intelligence",
+      "aliases": [],
+      "how": "Art + if + fish + hull + intel + agents → Artificial intelligence"
+    },
+    {
+      "level": "hard",
+      "clue": "Ease Ear Said Dan Done",
+      "answer": "Easier said than done",
+      "aliases": [],
+      "how": "Ease + ear + said + Dan + done → Easier said than done"
+    },
+    {
+      "level": "hard",
+      "clue": "Sigh Lens Is Golden",
+      "answer": "Silence is golden",
+      "aliases": [],
+      "how": "Sigh + lens + is + golden → Silence is golden"
+    },
+    {
+      "level": "hard",
+      "clue": "Sore Rye Knot Sore Rye",
+      "answer": "Sorry not sorry",
+      "aliases": [],
+      "how": "Sore + rye + knot + sore + rye → Sorry not sorry"
+    },
+    {
+      "level": "hard",
+      "clue": "Donut Judge A Book",
+      "answer": "Do not judge a book",
+      "aliases": ["dont judge a book", "don't judge a book"],
+      "how": "Donut + judge + a + book → Do not judge a book"
+    },
+    {
+      "level": "hard",
+      "clue": "Ape Penny Four Your Thoughts",
+      "answer": "A penny for your thoughts",
+      "aliases": ["penny for your thoughts"],
+      "how": "Ape + penny + four + your + thoughts → A penny for your thoughts"
+    },
+    {
+      "level": "hard",
+      "clue": "Dewy Know Each Other",
+      "answer": "Do we know each other",
+      "aliases": [],
+      "how": "Dewy + know + each + other → Do we know each other"
+    },
+    {
+      "level": "hard",
+      "clue": "Ewe Knead A Break",
+      "answer": "You need a break",
+      "aliases": [],
+      "how": "Ewe + knead + a + break → You need a break"
+    },
+    {
+      "level": "hard",
+      "clue": "Sore Toe Speaks",
+      "answer": "So to speak",
+      "aliases": [],
+      "how": "Sore + toe + speaks → So to speak"
+    },
+    {
+      "level": "hard",
+      "clue": "Czar Cash Tick",
+      "answer": "Sarcastic",
+      "aliases": [],
+      "how": "Czar + cash + tick → Sarcastic"
+    },
+    {
+      "level": "hard",
+      "clue": "Bee Hind The Scenes",
+      "answer": "Behind the scenes",
+      "aliases": [],
+      "how": "Bee + hind + the + scenes → Behind the scenes"
+    },
+    {
+      "level": "hard",
+      "clue": "Axe Sea Dental",
+      "answer": "Accidental",
+      "aliases": [],
+      "how": "Axe + sea + dental → Accidental"
+    },
+    {
+      "level": "hard",
+      "clue": "Knot My Cuppa Tea",
+      "answer": "Not my cup of tea",
+      "aliases": [],
+      "how": "Knot + my + cuppa + tea → Not my cup of tea"
+    },
+    {
+      "level": "hard",
+      "clue": "Row Mate Sick Comedy",
+      "answer": "Romantic comedy",
+      "aliases": [],
+      "how": "Row + mate + sick + comedy → Romantic comedy"
+    },
+    {
+      "level": "hard",
+      "clue": "Dew Drop Inn",
+      "answer": "Do drop in",
+      "aliases": [],
+      "how": "Dew + drop + inn → Do drop in"
+    },
+    {
+      "level": "hard",
+      "clue": "Awe Lean Good Thyme",
+      "answer": "All in good time",
+      "aliases": [],
+      "how": "Awe + lean + good + thyme → All in good time"
+    },
+    {
+      "level": "hard",
+      "clue": "Wait A Mint Hat",
+      "answer": "Wait a minute",
+      "aliases": [],
+      "how": "Wait + a + mint + hat → Wait a minute"
+    },
+    {
+      "level": "hard",
+      "clue": "Ape Pair Rent Trap",
+      "answer": "The Parent Trap",
+      "aliases": ["parent trap"],
+      "how": "Ape + pair + rent + trap → The Parent Trap"
+    }
+  ]
+}

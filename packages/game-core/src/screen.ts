@@ -3,6 +3,7 @@ import type { CategoryClashView } from "./games/categoryClash/categoryClash";
 import { GROUP_POINTS, type ConnectionsView } from "./games/connections/connections";
 import type { DrawAndGuessView } from "./games/drawAndGuess/drawAndGuess";
 import type { EmojiDecoderView } from "./games/emojiDecoder/emojiDecoder";
+import type { SayWhatView } from "./games/sayWhat/sayWhat";
 import type { HigherLowerView } from "./games/higherLower/higherLower";
 import type { HowWellView } from "./games/howWell/howWell";
 import type { ImpostorView } from "./games/impostor/impostor";
@@ -64,6 +65,7 @@ type AnyView =
   | WordRushView
   | SpotItView
   | EmojiDecoderView
+  | SayWhatView
   | JigsawView
   | ConnectionsView
   | LogicView
@@ -305,6 +307,7 @@ function rowsOf(view: AnyView): ScreenStanding[] {
     case "word-rush":
     case "spot-it":
     case "emoji-decoder":
+    case "say-what":
       if ("mode" in view) {
         return view.standings.map((s) =>
           row(
