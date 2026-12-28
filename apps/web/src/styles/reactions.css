@@ -80,8 +80,8 @@
 
 /* Keep clear of the bottom-right 3D Mic prop while a game is running. */
 body:has(.game.play) .react-dock {
-  bottom: max(54px, calc(env(safe-area-inset-bottom) + 54px));
-  right: max(80px, calc(env(safe-area-inset-right) + 80px));
+  bottom: max(14px, calc(env(safe-area-inset-bottom) + 10px));
+  right: max(76px, calc(env(safe-area-inset-right) + 76px));
 }
 
 @media (min-width: 960px) {

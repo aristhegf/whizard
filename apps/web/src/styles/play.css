@@ -1,12 +1,17 @@
 /* The in-game look every game moves to: night tiles, Whizard purple for what you pick, plain
    text at the top, a big timer, faces on phones and one slim notice line at the bottom. */
 
+.room-page:has(.play) {
+  padding-bottom: 0;
+}
+
 .play {
   gap: 8px;
-  /* The screen's full height less the room page's padding, so the notice line sits at the very
-     bottom and nothing scrolls. */
-  grid-template-rows: auto 1fr auto;
-  min-height: calc(100dvh - 24px - env(safe-area-inset-bottom));
+  /* Exactly one viewport tall so the footer (Speaker, notice, Mic) stays in view with zero scroll. */
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  padding-bottom: max(12px, calc(env(safe-area-inset-bottom) + 8px));
 }
 
 .play-top {
@@ -1263,6 +1268,7 @@ button.play-tile:active:not(:disabled) {
 }
 
 .play-foot .play-toast {
+  grid-row: 1;
   grid-column: 2;
   align-self: center;
   padding-bottom: 2px;
@@ -1282,12 +1288,14 @@ button.play-tile:active:not(:disabled) {
 }
 
 .room-prop-speaker {
+  grid-row: 1;
   grid-column: 1;
   justify-self: start;
   width: 52px;
 }
 
 .room-prop-mic {
+  grid-row: 1;
   grid-column: 3;
   justify-self: end;
   width: 50px;
@@ -1407,8 +1415,8 @@ button.play-tile:active:not(:disabled) {
   box-shadow: 0 4px 10px rgb(0 0 0 / 45%);
 }
 
-/* Short phones (e.g. 375x667): slightly slimmer corner props to keep one-screen fit effortless. */
-@media (max-width: 767px) and (max-height: 700px) {
+/* Short phones & Safari with URL bar showing (~660-700px tall): compact props so everything stays in one screen. */
+@media (max-width: 767px) and (max-height: 720px) {
   .room-prop-speaker {
     width: 44px;
   }

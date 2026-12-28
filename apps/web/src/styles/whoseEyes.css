@@ -533,8 +533,22 @@
   }
 }
 
-/* Mobile & short-phone polish so both Guess and Reveal stay crisp in a single viewport. */
+/* Mobile & short-phone polish so both Guess and Reveal stay strictly in a single viewport
+   (including iOS Safari with the bottom URL bar visible). */
 @media (max-width: 767px) {
+  .play.eyes-stage {
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+    gap: 4px;
+  }
+
+  .play.eyes-stage .game-layout,
+  .play.eyes-stage .eyes-main {
+    min-height: 0;
+    padding-block: 0;
+  }
+
   .eyes-rail {
     display: none;
   }
@@ -693,10 +707,10 @@
 }
 
 /* The whole photo with the name over its foot: big, centered hero card on desktop,
-   cleanly scaled to fit a single viewport on phones. */
+   cleanly scaled to fit a single viewport on phones (with Speaker & Mic always visible below). */
 .eyes-photo-card {
   position: relative;
-  width: min(74vw, 300px, 42dvh);
+  width: min(70vw, 270px, 38dvh);
   margin: 0 auto;
   overflow: hidden;
   border-radius: 22px;
@@ -715,13 +729,21 @@
   }
 }
 
-@media (max-width: 767px) and (max-height: 700px) {
+@media (max-width: 767px) and (max-height: 720px) {
   .eyes-reveal-center {
     gap: 8px;
   }
 
   .eyes-photo-card {
-    width: min(62vw, 224px, 38dvh);
+    width: min(62vw, 232px, 36dvh);
+  }
+
+  .eyes-skip {
+    min-height: 48px;
+  }
+
+  .eyes-skip .play-pill {
+    min-height: 46px;
   }
 }
 
