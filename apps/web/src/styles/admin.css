@@ -1532,6 +1532,31 @@
   box-shadow: none;
 }
 
+.staff-counts {
+  display: grid;
+  gap: 8px;
+}
+
+.staff-counts h3 {
+  margin-bottom: 0;
+  color: var(--a-muted);
+  font-size: 0.88rem;
+  letter-spacing: 0.01em;
+}
+
+.staff-chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.staff-chart-head h3 {
+  margin-bottom: 0;
+}
+
 .staff-photos {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
@@ -1821,6 +1846,7 @@
 }
 
 .eyes-photo-list img {
+  display: block;
   width: 100%;
   height: auto;
   aspect-ratio: 10 / 3;
@@ -1829,10 +1855,71 @@
   background: var(--a-tile);
 }
 
-/* An upload's other names, edited in place, with Save beside them. */
+.eyes-photo-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+}
+
+.eyes-photo-btn:hover img {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* An upload's name and other names, edited in place. */
+.eyes-names-edit {
+  display: grid;
+  gap: 10px;
+}
+
 .eyes-names-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+/* Pop-up for resizing an already-added photo with the zip slider. */
+.eyes-crop-dialog {
+  width: min(520px, calc(100vw - 2 * var(--gutter)));
+  padding: 20px;
+  border: 1px solid var(--a-line);
+  border-radius: 20px;
+  background: var(--a-panel);
+  color: var(--a-text);
+}
+
+.eyes-crop-dialog-body {
+  display: grid;
+  gap: 14px;
+}
+
+.eyes-crop-dialog-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.eyes-crop-dialog-head h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.eyes-crop-dialog-head p {
+  margin: 2px 0 0;
+  color: var(--a-muted);
+  font-size: 0.85rem;
+}
+
+.eyes-crop-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
   gap: 8px;
 }
 

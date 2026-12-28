@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { creditedElapsed } from "../quiz/scoring";
 import type { GameModule, Rejection } from "../types";
-import { matchesAnswer } from "../answers";
+import { editDistance, matchesAnswer, typoAllowance } from "../answers";
 import {
   DEFAULT_WHOSE_EYES_SETTINGS,
   whoseEyesCategories,
@@ -189,6 +189,110 @@ export interface WhoseEyesView {
   final: boolean;
   /** Every round's face, once the game is over; null until then. */
   recap: WhoseEyesRecap[] | null;
+}
+
+/** Words that never identify someone on their own when guessing part of a name. */
+const PARTIAL_SKIP_WORDS = new Set([
+  "the",
+  "and",
+  "for",
+  "mrs",
+  "miss",
+  "sir",
+  "iii",
+  "sen",
+  "hon",
+  "rev",
+  "prof",
+  "gen",
+  "capt",
+  "gov",
+  "pres",
+  "boy",
+  "man",
+  "guy",
+  "girl",
+  "lady",
+  "lord",
+  "king",
+  "queen",
+  "chief",
+  "mayor",
+  "saint",
+  "little",
+  "lil",
+  "big",
+  "young",
+  "baby",
+  "real",
+  "official",
+]);
+
+function nameWords(text: string): string[] {
+  return text
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(/['’`]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .split(" ")
+    .filter(Boolean);
+}
+
+function isSubstantiveWord(word: string): boolean {
+  return word.length >= 3 && !PARTIAL_SKIP_WORDS.has(word);
+}
+
+function matchesWord(guess: string, target: string): boolean {
+  if (guess === target) return true;
+  const allowed = typoAllowance(target.length);
+  return allowed > 0 && editDistance(guess, target, allowed) <= allowed;
+}
+
+/**
+ * Whether a typed guess names a Whose Eyes? person: either a full match against any of their
+ * listed names (via `matchesAnswer`), or any name/words included in one of their listed names or
+ * nicknames (e.g. "Combs" or "Sean Combs" for "Sean Combs III", or "Diddy" for "P Diddy"), while
+ * refusing bare initials, titles and filler words on their own.
+ */
+export function matchesWhoseEyesAnswer(guess: string, accepted: readonly string[]): boolean {
+  if (matchesAnswer(guess, accepted)) return true;
+  const guessWords = nameWords(guess);
+  if (guessWords.length === 0) return false;
+  const guessKey = guessWords.join("");
+  return accepted.some((answer) => {
+    const targetWords = nameWords(answer);
+    if (targetWords.length === 0) return false;
+    // Every guessed word matches a distinct word in this name, with at least one substantive name.
+    if (guessWords.length <= targetWords.length) {
+      const used = new Set<number>();
+      let hasSubstantive = false;
+      const allMatch = guessWords.every((gw) => {
+        let idx = targetWords.findIndex((tw, i) => !used.has(i) && gw === tw);
+        if (idx === -1) idx = targetWords.findIndex((tw, i) => !used.has(i) && matchesWord(gw, tw));
+        if (idx === -1) return false;
+        used.add(idx);
+        if (isSubstantiveWord(targetWords[idx]!)) hasSubstantive = true;
+        return true;
+      });
+      if (allMatch && hasSubstantive) return true;
+    }
+    // Single-word guess running two or more consecutive words together (e.g. "seancombs").
+    if (guessWords.length === 1 && targetWords.length >= 2) {
+      for (let start = 0; start < targetWords.length; start++) {
+        let joined = targetWords[start]!;
+        let hasSubstantive = isSubstantiveWord(targetWords[start]!);
+        for (let end = start + 1; end < targetWords.length; end++) {
+          joined += targetWords[end]!;
+          if (isSubstantiveWord(targetWords[end]!)) hasSubstantive = true;
+          if (hasSubstantive && matchesWord(guessKey, joined)) return true;
+        }
+      }
+    }
+    return false;
+  });
 }
 
 const reject = (message: string): Rejection => ({ rejected: message });
@@ -519,7 +623,7 @@ export const whoseEyesGame: GameModule<
 
     const text = action.text.trim();
     let next: WhoseEyesRound;
-    if (matchesAnswer(text, round.person.answers)) {
+    if (matchesWhoseEyesAnswer(text, round.person.answers)) {
       const solvedMs = creditedElapsed(
         action.clientElapsedMs,
         now - state.answerStartsAt,

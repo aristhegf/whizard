@@ -36,7 +36,7 @@ export async function getAdminSettings(context: RequestContext): Promise<Respons
          FROM admin_log l
          LEFT JOIN users a ON a.id = l.user_id
          LEFT JOIN users t ON t.id = l.target
-        WHERE a.is_admin = 1 OR l.action NOT IN ('whose-eyes:add', 'whose-eyes:photo-add')
+        WHERE a.is_admin = 1 OR l.action NOT IN ('whose-eyes:add', 'whose-eyes:photo-add', 'whose-eyes:photo-crop')
         ORDER BY l.id DESC LIMIT ${LOG_SIZE}`,
     ),
   ]);

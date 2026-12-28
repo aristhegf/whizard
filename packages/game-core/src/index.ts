@@ -578,6 +578,7 @@ export {
   WHOSE_EYES_POINTS_MAX,
   WHOSE_EYES_POINTS_MIN,
   WHOSE_EYES_REVEAL_MS,
+  matchesWhoseEyesAnswer,
   standingsOf as whoseEyesStandings,
   whoseEyesGame,
   whoseEyesPoints,

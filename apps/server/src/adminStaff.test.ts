@@ -69,7 +69,7 @@ const person = (name: string, also: string[] = []) => ({
 });
 
 describe("staff", () => {
-  it("lets staff into exactly five admin endpoints, and players into none", async () => {
+  it("lets staff into only their allowed admin endpoints, and players into none", async () => {
     const { helper, player } = await setUp();
     const open: string[] = [];
     const routes = await adminRoutes();
@@ -81,7 +81,10 @@ describe("staff", () => {
     }
     expect(open.sort()).toEqual([
       "GET analytics",
+      "GET staff",
       "GET whose-eyes",
+      "PATCH whose-eyes/1/photo",
+      "PATCH whose-eyes/photos/1",
       "POST whose-eyes",
       "POST whose-eyes/1/photos",
       "POST whose-eyes/categories",
@@ -90,10 +93,11 @@ describe("staff", () => {
 
   it("gives each person only what an admin ticked", async () => {
     const { boss, helper, player, staff } = await setUp();
+    const helperMember = async () => (await staff()).staff.find((m) => m.username === "helper")!;
     const allow = (can: string[]) => boss("PATCH", "staff/helper", { can });
     const rename = (name: string) =>
       helper("PATCH", "whose-eyes/categories/nigerian-music", { name });
-    expect((await staff()).staff[0]!.can).toEqual([
+    expect((await helperMember()).can).toEqual([
       "whose-eyes:photos",
       "whose-eyes:categories",
       "analytics",
@@ -112,7 +116,7 @@ describe("staff", () => {
     expect(list.topics.filter((t) => t.id === "nigerian-music")).toEqual([
       { id: "nigerian-music", name: "Afrobeats", custom: false },
     ]);
-    expect((await staff()).staff[0]!.activity[0]).toMatchObject({ what: "rename" });
+    expect((await helperMember()).activity[0]).toMatchObject({ what: "rename" });
 
     // Nobody can give themselves more, and permissions are nothing without the role.
     expect((await helper("PATCH", "staff/helper", { can: ["analytics"] })).status).toBe(403);
@@ -122,11 +126,12 @@ describe("staff", () => {
 
     expect((await allow([])).status).toBe(200);
     expect((await helper("GET", "whose-eyes")).status).toBe(403);
+    expect((await helper("GET", "staff")).status).toBe(403);
 
     // Off the staff and back on: the starting set again.
     await boss("DELETE", "staff/helper");
     await boss("POST", "staff", { username: "helper" });
-    expect((await staff()).staff[0]!.can).toHaveLength(3);
+    expect((await helperMember()).can).toHaveLength(3);
   });
 
   it("lets only those who may set how hard people are, and games see it", async () => {
@@ -163,7 +168,8 @@ describe("staff", () => {
     expect((await grade(boss, "nobody", "easy")).status).toBe(404);
     const drawn = await withDifficulty(env, await uploadedPeople(env, ["nollywood"]));
     expect(drawn.map((p) => p.difficulty).sort()).toEqual(["easy", "hard"]);
-    expect((await staff()).staff[0]!.activity).toContainEqual(
+    const helperMember = (await staff()).staff.find((m) => m.username === "helper")!;
+    expect(helperMember.activity).toContainEqual(
       expect.objectContaining({ what: "difficulty", name: "Tiwa Savage", level: "insane" }),
     );
 
@@ -185,40 +191,65 @@ describe("staff", () => {
     expect(JSON.parse(row as string)).toEqual(["Ada Test-Star"]);
   });
 
-  it("shows admins what each member of staff added, even after it's taken out", async () => {
+  it("tracks people and photos for both admins and staff, and lets staff view the tracker safely", async () => {
     const { boss, helper, staff } = await setUp();
     const added = (await (await helper("POST", "whose-eyes", person("Ada Test-Star"))).json()) as {
       person: { id: string };
     };
     await helper("POST", `whose-eyes/${added.person.id}/photos`, PICTURES);
     await helper("POST", `whose-eyes/${STARTER}/photos`, PICTURES);
-    // An admin's own photos aren't staff activity.
+    // Resizing a photo does not add to the people or photo counts.
+    await helper("PATCH", `whose-eyes/${added.person.id}/photo`, { eyes: JPEG });
+    // An admin's own additions are tracked on their own tracker card too.
+    await boss("POST", "whose-eyes", person("Boss Star"));
     await boss("POST", `whose-eyes/${STARTER}/photos`, PICTURES);
+    // Create a pending invite to verify staff cannot see invite emails.
+    await boss("POST", "staff/invites", { email: "secret@example.com" });
 
     const first = (await staff()).staff;
-    expect(first).toHaveLength(1);
-    let member = first[0];
-    expect(member).toMatchObject({ username: "helper", active: true });
-    expect(member!.photos).toMatchObject({ today: { value: 3 }, total: 3 });
-    expect(member!.latest.map((p) => [p.person, p.newPerson])).toEqual([
+    expect(first).toHaveLength(2);
+    const bossMember = first.find((m) => m.username === "boss")!;
+    let member = first.find((m) => m.username === "helper")!;
+    expect(bossMember).toMatchObject({ username: "boss", admin: true });
+    expect(bossMember.people).toMatchObject({ today: { value: 1 }, total: 1 });
+    expect(bossMember.photos).toMatchObject({ today: { value: 2 }, total: 2 });
+
+    expect(member).toMatchObject({ username: "helper", admin: false, active: true });
+    expect(member.people).toMatchObject({ today: { value: 1 }, total: 1 });
+    expect(member.photos).toMatchObject({ today: { value: 3 }, total: 3 });
+    expect(member.activity).toContainEqual(
+      expect.objectContaining({ what: "resize", name: "Ada Test-Star" }),
+    );
+    expect(member.latest.map((p) => [p.person, p.newPerson])).toEqual([
       ["Tiwa Savage", false],
       ["Ada Test-Star", false],
       ["Ada Test-Star", true],
     ]);
-    expect(member!.latest.every((p) => p.photo?.startsWith("/api/whose-eyes/pictures/"))).toBe(
-      true,
-    );
+    expect(member.latest.every((p) => p.photo?.startsWith("/api/whose-eyes/pictures/"))).toBe(true);
+
+    // Staff can read the tracker for both admin and staff, without invites or permissions.
+    const staffViewRes = await helper("GET", "staff");
+    expect(staffViewRes.status).toBe(200);
+    const staffView = (await staffViewRes.json()) as AdminStaff;
+    expect(staffView.invites).toEqual([]);
+    expect(staffView.staff).toHaveLength(2);
+    expect(staffView.staff.every((m) => m.can.length === 0)).toBe(true);
+    expect(staffView.staff.find((m) => m.username === "boss")!.photos.total).toBe(2);
+    expect(staffView.staff.find((m) => m.username === "helper")!.people.total).toBe(1);
 
     await boss("DELETE", `whose-eyes/${added.person.id}`);
-    member = (await staff()).staff[0];
-    expect(member!.photos.total).toBe(3);
-    expect(member!.latest[2]).toMatchObject({ person: null, photo: null });
+    member = (await staff()).staff.find((m) => m.username === "helper")!;
+    expect(member.people.total).toBe(1);
+    expect(member.photos.total).toBe(3);
+    expect(member.latest[2]).toMatchObject({ person: null, photo: null });
 
     // The admins' own record isn't filled up with staff photos.
     const settings = (await (await boss("GET", "settings")).json()) as AdminSettings;
     expect(settings.log.map((l) => `${l.admin} ${l.action}`)).toEqual([
       "boss whose-eyes:delete",
+      "boss staff:invite",
       "boss whose-eyes:photo-add",
+      "boss whose-eyes:add",
       "boss staff:grant",
     ]);
   });
@@ -228,8 +259,12 @@ describe("staff", () => {
     await helper("POST", `whose-eyes/${STARTER}/photos`, PICTURES);
     expect((await boss("DELETE", "staff/helper")).status).toBe(200);
     expect((await helper("GET", "whose-eyes")).status).toBe(403);
+    expect((await helper("GET", "staff")).status).toBe(403);
     expect((await helper("GET", "analytics")).status).toBe(403);
-    expect((await staff()).staff[0]).toMatchObject({ active: false, photos: { total: 1 } });
+    expect((await staff()).staff.find((m) => m.username === "helper")).toMatchObject({
+      active: false,
+      photos: { total: 1 },
+    });
   });
 
   it("refuses unknown accounts, admins and people already on it", async () => {
@@ -241,14 +276,26 @@ describe("staff", () => {
 });
 
 describe("photoCounts", () => {
-  it("counts days, weeks from Monday and calendar months", () => {
-    // Friday 1 January 2027: the week and "last month" both reach back into December.
-    const days = ["2027-01-01", "2027-01-01", "2026-12-31", "2026-12-28", "2026-12-27"];
+  it("counts days, weeks from Sunday and calendar months", () => {
+    // Friday 1 January 2027: the Sunday-start week reaches back to Sunday 2026-12-27;
+    // Saturday 2026-12-26 falls in last week (Sun 2026-12-20 .. Sat 2026-12-26).
+    const days = [
+      "2027-01-01",
+      "2027-01-01",
+      "2026-12-31",
+      "2026-12-28",
+      "2026-12-27",
+      "2026-12-26",
+    ];
     const counts = photoCounts([...days, "2026-12-01", "2026-11-30"], "2027-01-01");
     expect(counts.today).toEqual({ value: 2, previous: 1 });
-    expect(counts.week).toEqual({ value: 4, previous: 1 });
-    expect(counts.month).toEqual({ value: 2, previous: 4 });
+    expect(counts.week).toEqual({ value: 5, previous: 1 });
+    expect(counts.month).toEqual({ value: 2, previous: 5 });
     expect(counts.perDay).toHaveLength(30);
     expect(counts.perDay.at(-1)).toEqual({ day: "2027-01-01", count: 2 });
+
+    // On Sunday itself, the new week begins fresh and Saturday belongs to last week.
+    const onSunday = photoCounts(["2026-12-27", "2026-12-26", "2026-12-20"], "2026-12-27");
+    expect(onSunday.week).toEqual({ value: 1, previous: 2 });
   });
 });

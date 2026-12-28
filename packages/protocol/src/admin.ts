@@ -133,6 +133,7 @@ export interface StaffAction {
   what:
     | "photo"
     | "person"
+    | "resize"
     | "category"
     | "rename"
     | "difficulty"
@@ -148,24 +149,31 @@ export interface StaffAction {
   level?: string;
 }
 
+/** Counts over the viewer's days, with weeks starting on Sunday. */
+export interface ActivityCounts {
+  today: Compared;
+  week: Compared;
+  month: Compared;
+  total: number;
+  /** The last 30 days, oldest first. */
+  perDay: { day: string; count: number }[];
+}
+
 export interface StaffMember {
   id: string;
   username: string;
   displayName: string;
   avatar: string | null;
+  /** True for full admins, who appear in the activity tracker alongside staff. */
+  admin: boolean;
   /** False once they're off the staff; what they added is still shown. */
   active: boolean;
   can: StaffPermission[];
   suspended: boolean;
-  /** Photos added, on the days of the admin looking. Weeks start on Monday. */
-  photos: {
-    today: Compared;
-    week: Compared;
-    month: Compared;
-    total: number;
-    /** The last 30 days, oldest first. */
-    perDay: { day: string; count: number }[];
-  };
+  /** People added, on the days of the person looking. Weeks start on Sunday. */
+  people: ActivityCounts;
+  /** Photos added, on the days of the person looking. Weeks start on Sunday. */
+  photos: ActivityCounts;
   /** The latest photos they added, newest first. */
   latest: StaffPhoto[];
   /** What they did lately, newest first. */

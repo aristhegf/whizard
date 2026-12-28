@@ -24,21 +24,21 @@ import { KpiTiles, PanelHead, useRefreshing } from "./parts";
 
 const REFRESH_MS = 60_000;
 
-/** `/admin/staff`: who's on the staff, and the Whose Eyes? photos each has added. Admins only. */
-export function Staff() {
+/** `/admin/staff`: who's on the staff (admins only), and the Whose Eyes? tracker for the team. */
+export function Staff({ admin }: { admin: boolean }) {
   const { data, error, reload } = useRefreshing(fetchAdminStaff, REFRESH_MS);
   if (error && !data) {
     return (
       <p className="error" role="alert">
-        Couldn’t load the staff. {error}
+        Couldn’t load the tracker. {error}
       </p>
     );
   }
   const staff = data?.staff ?? [];
   return (
     <div className={data ? "admin-grid" : "admin-grid loading"}>
-      <Members members={staff.filter((m) => m.active)} onChange={reload} />
-      <Invites invites={data?.invites ?? []} onChange={reload} />
+      {admin && <Members members={staff.filter((m) => !m.admin && m.active)} onChange={reload} />}
+      {admin && <Invites invites={data?.invites ?? []} onChange={reload} />}
       {staff.map((m) => (
         <Activity key={m.id} member={m} />
       ))}
@@ -140,7 +140,7 @@ const PERMISSIONS: { part: string; choices: Partial<Record<StaffPermission, stri
       "whose-eyes:categories": "Create categories",
       "whose-eyes:rename": "Rename categories",
       "whose-eyes:difficulty": "Set how hard people are",
-      "whose-eyes:names": "Change people’s other names",
+      "whose-eyes:names": "Change people’s names",
       "whose-eyes:remove": "Remove photos, people and empty categories",
     },
   },
@@ -314,15 +314,17 @@ function inWords({ what, name, level }: StaffAction): string {
   }
   if (what === "names")
     return `Changed the names that count for ${name ?? "someone since removed"}`;
+  if (what === "resize") return `Resized a photo of ${name ?? "someone since removed"}`;
   if (what === "remove-photo") return "Removed a photo";
   if (what === "remove-person") return "Removed someone from the game";
   if (what === "person") return `Added ${name ?? "someone since removed"} to the game`;
   return `Added a photo of ${name ?? "someone since removed"}`;
 }
 
-/** One person's photos: today, this week, this month and in all, day by day, and the latest. */
+/** One person's people and photos added: today, this week (from Sunday), this month and all time. */
 function Activity({ member }: { member: StaffMember }) {
-  const { photos, latest, activity } = member;
+  const { people, photos, latest, activity } = member;
+  const [chartKind, setChartKind] = useState<"photos" | "people">("photos");
   const title = `staff-${member.id}`;
   return (
     <section className="admin-panel span-12 staff-activity" aria-labelledby={title}>
@@ -332,42 +334,95 @@ function Activity({ member }: { member: StaffMember }) {
           <h2 id={title}>{member.displayName}</h2>
           <p>
             @{member.username}
-            {!member.active && " · no longer on the staff"}
+            {member.admin && " · admin"}
+            {!member.admin && !member.active && " · no longer on the staff"}
             {latest[0] && ` · last added a photo ${timeAgo(latest[0].at)}`}
           </p>
         </div>
       </div>
-      <KpiTiles
-        tiles={[
-          {
-            label: "Today",
-            value: formatNumber(photos.today.value),
-            note: `${formatNumber(photos.today.previous)} yesterday`,
-          },
-          {
-            label: "This week",
-            value: formatNumber(photos.week.value),
-            note: `${formatNumber(photos.week.previous)} last week`,
-          },
-          {
-            label: "This month",
-            value: formatNumber(photos.month.value),
-            note: `${formatNumber(photos.month.previous)} last month`,
-          },
-          {
-            label: "All time",
-            value: formatNumber(photos.total),
-            note: "photos added",
-          },
-        ]}
-      />
+      <div className="staff-counts" aria-label={`People added by ${member.displayName}`}>
+        <h3>People</h3>
+        <KpiTiles
+          tiles={[
+            {
+              label: "Today",
+              value: formatNumber(people.today.value),
+              note: `${formatNumber(people.today.previous)} yesterday`,
+            },
+            {
+              label: "This week",
+              value: formatNumber(people.week.value),
+              note: `${formatNumber(people.week.previous)} last week`,
+            },
+            {
+              label: "This month",
+              value: formatNumber(people.month.value),
+              note: `${formatNumber(people.month.previous)} last month`,
+            },
+            {
+              label: "All time",
+              value: formatNumber(people.total),
+              note: "people added",
+            },
+          ]}
+        />
+      </div>
+      <div className="staff-counts" aria-label={`Photos added by ${member.displayName}`}>
+        <h3>Photos</h3>
+        <KpiTiles
+          tiles={[
+            {
+              label: "Today",
+              value: formatNumber(photos.today.value),
+              note: `${formatNumber(photos.today.previous)} yesterday`,
+            },
+            {
+              label: "This week",
+              value: formatNumber(photos.week.value),
+              note: `${formatNumber(photos.week.previous)} last week`,
+            },
+            {
+              label: "This month",
+              value: formatNumber(photos.month.value),
+              note: `${formatNumber(photos.month.previous)} last month`,
+            },
+            {
+              label: "All time",
+              value: formatNumber(photos.total),
+              note: "photos added",
+            },
+          ]}
+        />
+      </div>
       {latest.length === 0 ? (
         <p className="admin-empty">No photos added yet.</p>
       ) : (
         <>
           <div className="chart-panel">
-            <h3>Photos added each day</h3>
-            <GamesChart days={photos.perDay} unit={["photo", "photos"]} what="photos added" />
+            <div className="staff-chart-head">
+              <h3>{chartKind === "photos" ? "Photos added each day" : "People added each day"}</h3>
+              <div className="admin-switch" role="group" aria-label="Chart metric">
+                <button
+                  type="button"
+                  aria-pressed={chartKind === "photos"}
+                  onClick={() => setChartKind("photos")}
+                >
+                  Photos
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={chartKind === "people"}
+                  onClick={() => setChartKind("people")}
+                >
+                  People
+                </button>
+              </div>
+            </div>
+            {chartKind === "photos" ? (
+              <GamesChart days={photos.perDay} unit={["photo", "photos"]} what="photos added" />
+            ) : (
+              <GamesChart days={people.perDay} unit={["person", "people"]} what="people added" />
+            )}
           </div>
           <div>
             <h3>Latest photos</h3>

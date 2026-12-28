@@ -37,6 +37,7 @@ test("staff can add Whose Eyes? photos and read analytics, and an admin sees wha
   await expect(page.getByRole("navigation", { name: "Admin" }).getByRole("link")).toHaveText([
     "Analytics",
     "Whose Eyes?",
+    "Tracker",
   ]);
   expect((await page.request.get("/api/admin/users")).status()).toBe(403);
 
@@ -115,7 +116,12 @@ test("staff can add Whose Eyes? photos and read analytics, and an admin sees wha
   await expect(page.getByRole("heading", { name: "Visitors over time" })).toBeVisible();
 
   await admin.page.goto("/admin/staff");
-  await expect(activity.locator(".admin-kpi", { hasText: "Today" }).locator("dd")).toHaveText("1");
+  await expect(
+    activity
+      .locator(".staff-counts", { hasText: "Photos" })
+      .locator(".admin-kpi", { hasText: "Today" })
+      .locator("dd"),
+  ).toHaveText("1");
   await expect(
     activity.getByRole("list", { name: /^Latest photos/ }).getByText("Mohamed Salah"),
   ).toBeVisible();

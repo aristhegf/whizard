@@ -425,9 +425,9 @@ export const fetchAdminWhoseEyes = () =>
 export const addWhoseEyesPerson = (input: WhoseEyesUpload) =>
   adminPost<{ added: "person" | "photo"; person: AdminWhoseEyesPerson }>("whose-eyes", input);
 
-/** An uploaded person's other names, replacing the ones before. */
-export const updateWhoseEyesNames = (id: string, also: string[]) =>
-  adminPost<AdminWhoseEyesPerson>(`whose-eyes/${encodeURIComponent(id)}`, { also }, "PATCH");
+/** An uploaded person's display name and/or other names, replacing the ones before. */
+export const updateWhoseEyesNames = (id: string, input: { name?: string; also?: string[] }) =>
+  adminPost<AdminWhoseEyesPerson>(`whose-eyes/${encodeURIComponent(id)}`, input, "PATCH");
 
 /** How hard someone is, for the starter set and uploads alike; null clears it. */
 export const setWhoseEyesDifficulty = (id: string, difficulty: WhoseEyesDifficulty | null) =>
@@ -450,6 +450,21 @@ export interface WhoseEyesExtraPhoto {
 /** Another photo of someone already in Whose Eyes?: a game picks from all of theirs. */
 export const addWhoseEyesPhoto = (personId: string, pictures: { eyes: string; photo: string }) =>
   adminPost<WhoseEyesExtraPhoto>(`whose-eyes/${encodeURIComponent(personId)}/photos`, pictures);
+
+/** Replaces the cropped eyes (and optionally reveal photo) of an uploaded person's first photo. */
+export const updateWhoseEyesPrimaryPhoto = (
+  personId: string,
+  pictures: { eyes: string; photo?: string },
+) =>
+  adminPost<{ eyes: string; photo: string }>(
+    `whose-eyes/${encodeURIComponent(personId)}/photo`,
+    pictures,
+    "PATCH",
+  );
+
+/** Replaces the cropped eyes (and optionally reveal photo) of an added extra photo. */
+export const updateWhoseEyesExtraPhoto = (id: string, pictures: { eyes: string; photo?: string }) =>
+  adminPost<WhoseEyesExtraPhoto>(`whose-eyes/photos/${encodeURIComponent(id)}`, pictures, "PATCH");
 
 export const deleteWhoseEyesPhoto = (id: string) =>
   adminPost<void>(`whose-eyes/photos/${encodeURIComponent(id)}`, undefined, "DELETE");

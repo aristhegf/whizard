@@ -64,14 +64,21 @@ const GROUPS: { name: string; sections: Section[] }[] = [
 ];
 
 /**
- * The pages a member of staff sees: the ones they have a permission for. The server refuses them
- * everything else, whatever this list says.
+ * The pages a member of staff sees: the ones they have a permission for, plus the team tracker
+ * whenever they work on Whose Eyes?. The server refuses them everything else, whatever this list
+ * says.
  */
-const staffGroups = (can: readonly StaffPermission[]) =>
-  GROUPS.map((g) => ({
+const staffGroups = (can: readonly StaffPermission[]) => {
+  const hasWhoseEyes = can.some((p) => p.startsWith("whose-eyes:"));
+  return GROUPS.map((g) => ({
     ...g,
-    sections: g.sections.filter((s) => can.some((p) => p.split(":")[0] === s.id)),
+    sections: g.sections
+      .filter(
+        (s) => can.some((p) => p.split(":")[0] === s.id) || (hasWhoseEyes && s.id === "staff"),
+      )
+      .map((s) => (s.id === "staff" ? { ...s, label: "Tracker", icon: "chart" as const } : s)),
   })).filter((g) => g.sections.length > 0);
+};
 
 /** `/admin`: only admins and staff get in; the server checks every request too. */
 export function AdminApp({ section, item }: { section: string; item: string | null }) {
@@ -209,7 +216,7 @@ function AdminShell({
         ) : current.id === "whose-eyes" ? (
           <WhoseEyes can={user.can} />
         ) : current.id === "staff" ? (
-          <Staff />
+          <Staff admin={user.admin} />
         ) : (
           <Payments />
         )}

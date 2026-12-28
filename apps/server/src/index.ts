@@ -10,7 +10,9 @@ import {
   listWhoseEyes,
   renameWhoseEyesCategory,
   setWhoseEyesDifficulty,
+  updateWhoseEyesExtraPhoto,
   updateWhoseEyesNames,
+  updateWhoseEyesPrimaryPhoto,
 } from "./whoseEyes";
 import {
   DEFAULT_QUIZ_SETTINGS,
@@ -441,7 +443,9 @@ const ROUTES: [Method, RegExp, Handler][] = [
   ["DELETE", /^\/api\/admin\/whose-eyes\/([^/]+)$/, deleteWhoseEyes],
   ["PATCH", /^\/api\/admin\/whose-eyes\/([^/]+)$/, updateWhoseEyesNames],
   ["PATCH", /^\/api\/admin\/whose-eyes\/([^/]+)\/difficulty$/, setWhoseEyesDifficulty],
+  ["PATCH", /^\/api\/admin\/whose-eyes\/([^/]+)\/photo$/, updateWhoseEyesPrimaryPhoto],
   ["POST", /^\/api\/admin\/whose-eyes\/([^/]+)\/photos$/, addWhoseEyesPhoto],
+  ["PATCH", /^\/api\/admin\/whose-eyes\/photos\/([^/]+)$/, updateWhoseEyesExtraPhoto],
   ["DELETE", /^\/api\/admin\/whose-eyes\/photos\/([^/]+)$/, deleteWhoseEyesPhoto],
   ["GET", /^\/api\/admin\/payments$/, getAdminPayments],
   ["POST", /^\/api\/admin\/payments$/, recordPayment],

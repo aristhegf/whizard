@@ -17,7 +17,9 @@ import {
   deleteWhoseEyesPerson,
   deleteWhoseEyesPhoto,
   setWhoseEyesDifficulty,
+  updateWhoseEyesExtraPhoto,
   updateWhoseEyesNames,
+  updateWhoseEyesPrimaryPhoto,
   fetchAdminWhoseEyes,
   type AdminWhoseEyesPerson,
   type WhoseEyesCategory,
@@ -120,6 +122,27 @@ function loadImage(file: File): Promise<Picked> {
       URL.revokeObjectURL(url);
       reject(new Error("That file isn’t a picture this browser can open."));
     };
+    image.src = url;
+  });
+}
+
+/** Loads an already-uploaded reveal photo by URL so it can be re-cropped in the popup. */
+function loadImageUrl(url: string): Promise<Picked> {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => {
+      const w = image.naturalWidth;
+      const h = image.naturalHeight;
+      resolve({
+        url,
+        image,
+        eyes: initialEyesBox(w, h),
+        found: "looking",
+        moved: false,
+        photo: { x: 0, y: 0, width: w, height: h },
+      });
+    };
+    image.onerror = () => reject(new Error("Couldn’t load that photo."));
     image.src = url;
   });
 }
@@ -293,6 +316,7 @@ export function WhoseEyes({ can }: { can: readonly StaffPermission[] }) {
         {forPerson && (
           <PersonPhotos
             person={forPerson}
+            canAdd={canAdd}
             canName={canName}
             canRemove={canRemove}
             onChange={reload}
@@ -930,23 +954,30 @@ function Cropper({
   );
 }
 
+type ResizeTarget =
+  | { kind: "primary"; label: string; photoUrl: string }
+  | { kind: "extra"; id: string; label: string; photoUrl: string };
+
 /**
  * The person the form is adding photos to: every photo a game can pick for them, their own
- * first. Added photos can be taken out one by one.
+ * first. Added photos can be clicked to resize them, or taken out one by one.
  */
 function PersonPhotos({
   person,
+  canAdd,
   canName,
   canRemove,
   onChange,
 }: {
   person: AdminWhoseEyesPerson;
+  canAdd: boolean;
   canName: boolean;
   canRemove: boolean;
   onChange: () => Promise<void> | void;
 }) {
   const [problem, setProblem] = useState<string | null>(null);
   const [confirming, setConfirming] = useState<string | null>(null);
+  const [resizing, setResizing] = useState<ResizeTarget | null>(null);
   const remove = async (id: string) => {
     setProblem(null);
     try {
@@ -957,21 +988,57 @@ function PersonPhotos({
       setProblem(errorText(cause));
     }
   };
+  const canResizeFirst = canAdd && !person.starter;
+  const anyResizable = canResizeFirst || (canAdd && person.photos.length > 0);
   return (
     <div className="eyes-person-photos">
       {canName && <OtherNames key={person.id} person={person} onSaved={onChange} />}
       <div>
         <h3>Photos</h3>
-        <p className="admin-note">Each game shows one of them, picked at random.</p>
+        <p className="admin-note">
+          Each game shows one of them, picked at random.
+          {anyResizable && " Press a photo to resize it."}
+        </p>
       </div>
       <ul className="eyes-photo-list" aria-label={`${person.name}’s photos`}>
         <li>
-          <img src={person.eyes} alt="" width={160} height={48} />
+          {canResizeFirst ? (
+            <button
+              type="button"
+              className="eyes-photo-btn"
+              aria-label={`Resize ${person.name}’s first photo`}
+              onClick={() =>
+                setResizing({ kind: "primary", label: "First photo", photoUrl: person.photo })
+              }
+            >
+              <img src={person.eyes} alt="" width={160} height={48} />
+            </button>
+          ) : (
+            <img src={person.eyes} alt="" width={160} height={48} />
+          )}
           <span>First photo</span>
         </li>
         {person.photos.map((photo, i) => (
           <li key={photo.id}>
-            <img src={photo.eyes} alt="" width={160} height={48} loading="lazy" />
+            {canAdd ? (
+              <button
+                type="button"
+                className="eyes-photo-btn"
+                aria-label={`Resize photo ${i + 2}`}
+                onClick={() =>
+                  setResizing({
+                    kind: "extra",
+                    id: photo.id,
+                    label: `Photo ${i + 2}`,
+                    photoUrl: photo.photo,
+                  })
+                }
+              >
+                <img src={photo.eyes} alt="" width={160} height={48} loading="lazy" />
+              </button>
+            ) : (
+              <img src={photo.eyes} alt="" width={160} height={48} loading="lazy" />
+            )}
             {confirming === photo.id ? (
               <span className="eyes-photo-actions">
                 <button
@@ -1008,13 +1075,171 @@ function PersonPhotos({
           {problem}
         </p>
       )}
+      {resizing && (
+        <PhotoResizeDialog
+          key={resizing.photoUrl}
+          person={person}
+          target={resizing}
+          onSaved={onChange}
+          onClose={() => setResizing(null)}
+        />
+      )}
     </div>
   );
 }
 
+/** Pop-up to resize an already-added photo's eyes strip (and reveal frame) with the zip slider. */
+function PhotoResizeDialog({
+  person,
+  target,
+  onSaved,
+  onClose,
+}: {
+  person: AdminWhoseEyesPerson;
+  target: ResizeTarget;
+  onSaved: () => Promise<void> | void;
+  onClose: () => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [picked, setPicked] = useState<Picked | null>(null);
+  const [photoMoved, setPhotoMoved] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+
+  useEffect(() => {
+    dialog.current?.showModal();
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      let loaded: Picked;
+      try {
+        loaded = await loadImageUrl(target.photoUrl);
+      } catch (cause) {
+        if (!cancelled) setProblem(errorText(cause));
+        return;
+      }
+      if (cancelled) return;
+      setPicked(loaded);
+      const eyes = await findEyes(loaded.image);
+      if (cancelled) return;
+      const { naturalWidth: w, naturalHeight: h } = loaded.image;
+      setPicked((now) => {
+        if (!now || now.url !== loaded.url) return now;
+        if (!eyes) return { ...now, found: "guess" };
+        return now.moved
+          ? { ...now, found: "eyes" }
+          : { ...now, found: "eyes", eyes: eyesBoxFromEyes(eyes[0], eyes[1], w, h) };
+      });
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [target.photoUrl]);
+
+  const close = () => {
+    if (!busy) onClose();
+  };
+
+  const save = async () => {
+    if (!picked || busy) return;
+    setBusy(true);
+    setProblem(null);
+    try {
+      const eyesData = await cut(picked.image, picked.eyes, EYES_SIZE);
+      const photoData = photoMoved
+        ? await cut(picked.image, photoOf(picked), PHOTO_SIZE)
+        : undefined;
+      const payload = photoData ? { eyes: eyesData, photo: photoData } : { eyes: eyesData };
+      if (target.kind === "primary") {
+        await updateWhoseEyesPrimaryPhoto(person.id, payload);
+      } else {
+        await updateWhoseEyesExtraPhoto(target.id, payload);
+      }
+      await onSaved();
+      onClose();
+    } catch (cause) {
+      setProblem(errorText(cause));
+      setBusy(false);
+    }
+  };
+
+  return (
+    <dialog
+      ref={dialog}
+      className="app-dialog eyes-crop-dialog"
+      aria-labelledby="eyes-resize-title"
+      onCancel={(event) => {
+        event.preventDefault();
+        close();
+      }}
+      onClick={(event) => {
+        if (event.target === dialog.current) close();
+      }}
+    >
+      <div className="eyes-crop-dialog-body">
+        <header className="eyes-crop-dialog-head">
+          <div>
+            <h2 id="eyes-resize-title">Resize photo</h2>
+            <p>
+              {person.name} · {target.label}
+            </p>
+          </div>
+          <button
+            type="button"
+            className="btn btn-small"
+            aria-label="Close"
+            disabled={busy}
+            onClick={close}
+          >
+            <Icon name="close" size={16} />
+          </button>
+        </header>
+        {picked ? (
+          <>
+            <Cropper
+              picked={picked}
+              onEyes={(eyes) => setPicked((now) => now && { ...now, eyes, moved: true })}
+              onPhoto={(photo) => {
+                setPhotoMoved(true);
+                setPicked((now) => now && { ...now, photo });
+              }}
+            />
+            <p className="admin-note">
+              Drag the gold box to move it. Pull the slider up for smaller or down for bigger, or
+              pinch the photo. Drag the dashed corner to crop the reveal photo too.
+            </p>
+          </>
+        ) : (
+          !problem && <p className="admin-note">Loading photo…</p>
+        )}
+        {problem && (
+          <p className="error" role="alert">
+            {problem}
+          </p>
+        )}
+        <div className="eyes-crop-dialog-actions">
+          <button type="button" className="btn" disabled={busy} onClick={close}>
+            Cancel
+          </button>
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={busy || !picked}
+            onClick={() => void save()}
+          >
+            {busy ? "Saving…" : "Save"}
+          </button>
+        </div>
+      </div>
+    </dialog>
+  );
+}
+
 /**
- * The other names that count for a person: editable for an upload (saved with Save), shown as
- * they are for the starter set, whose names ship with the site.
+ * The display name and other names that count for a person: editable for an upload (saved with
+ * Save), shown as they are for the starter set, whose names ship with the site.
  */
 function OtherNames({
   person,
@@ -1024,6 +1249,7 @@ function OtherNames({
   onSaved: () => Promise<void> | void;
 }) {
   const current = person.answers.slice(1).join(", ");
+  const [name, setName] = useState(person.name);
   const [text, setText] = useState(current);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -1031,7 +1257,10 @@ function OtherNames({
   if (person.starter) {
     return <p className="admin-note">Also accepted: {current || "no other names"}.</p>;
   }
+  const unchanged = name.trim() === person.name && text.trim() === current;
   const save = async () => {
+    const trimmedName = name.trim();
+    if (!trimmedName || busy || unchanged) return;
     setBusy(true);
     setProblem(null);
     setSaved(false);
@@ -1040,7 +1269,9 @@ function OtherNames({
         .split(",")
         .map((s) => s.trim())
         .filter(Boolean);
-      await updateWhoseEyesNames(person.id, also);
+      const updated = await updateWhoseEyesNames(person.id, { name: trimmedName, also });
+      setName(updated.name);
+      setText(updated.answers.slice(1).join(", "));
       setSaved(true);
       await onSaved();
     } catch (cause) {
@@ -1052,6 +1283,23 @@ function OtherNames({
   return (
     <div className="eyes-names-edit">
       <label className="form-field">
+        <span className="form-label">Name</span>
+        <input
+          value={name}
+          maxLength={60}
+          required
+          onChange={(e) => {
+            setName(e.target.value);
+            setSaved(false);
+          }}
+          onKeyDown={(e) => {
+            if (e.key !== "Enter") return;
+            e.preventDefault();
+            void save();
+          }}
+        />
+      </label>
+      <label className="form-field">
         <span className="form-label">Other names that count</span>
         <span className="eyes-names-row">
           <input
@@ -1061,11 +1309,16 @@ function OtherNames({
               setText(e.target.value);
               setSaved(false);
             }}
+            onKeyDown={(e) => {
+              if (e.key !== "Enter") return;
+              e.preventDefault();
+              void save();
+            }}
           />
           <button
             type="button"
             className="btn"
-            disabled={busy || text.trim() === current}
+            disabled={busy || !name.trim() || unchanged}
             onClick={() => void save()}
           >
             {busy ? "Saving…" : "Save"}

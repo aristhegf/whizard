@@ -6,10 +6,11 @@ import {
   type StaffAction,
   type StaffInvite,
   type StaffMember,
+  type StaffPermission,
   type StaffPhoto,
 } from "@whizard/protocol";
 import { z } from "zod";
-import { logAdmin, requireAdmin } from "./admin";
+import { logAdmin, requireAdmin, requireStaff } from "./admin";
 import { dayOf } from "./analytics";
 import { HttpError, readJson, requireSameOrigin, type RequestContext } from "./http";
 import { asAvatar, permissionsOf, type UserRow } from "./sessions";
@@ -24,11 +25,21 @@ const LATEST = 24;
 const ACTIONS = 20;
 /** Adding a new person brings their first photo, so it counts as one too. */
 const ADDED = "('whose-eyes:add', 'whose-eyes:photo-add')";
+/** Every Whose Eyes? permission, any of which lets staff view the team tracker. */
+const TRACKER_PERMISSIONS = [
+  "whose-eyes:photos",
+  "whose-eyes:categories",
+  "whose-eyes:rename",
+  "whose-eyes:difficulty",
+  "whose-eyes:names",
+  "whose-eyes:remove",
+] as const satisfies StaffPermission[];
 
 /** The log's actions that show as something a member of staff did. */
 const WHAT: Record<string, StaffAction["what"]> = {
   "whose-eyes:add": "person",
   "whose-eyes:photo-add": "photo",
+  "whose-eyes:photo-crop": "resize",
   "whose-eyes:category-add": "category",
   "whose-eyes:category-rename": "rename",
   "whose-eyes:category-delete": "remove-category",
@@ -60,21 +71,21 @@ function dayIn(timeZone: string | null): (at: number) => string {
 }
 
 /**
- * How many photos were added today, this week (from Monday) and this month, each with the whole
+ * How many items were added today, this week (from Sunday) and this month, each with the whole
  * one before, and on each of the last 30 days. `today` and `added` are days in one time zone.
  */
 export function photoCounts(added: readonly string[], today: string) {
   const between = (from: string, to: string) =>
     added.filter((day) => day >= from && day <= to).length;
-  const weekday = (new Date(today).getUTCDay() + 6) % 7;
-  const monday = shift(today, -weekday);
+  const weekday = new Date(today).getUTCDay();
+  const sunday = shift(today, -weekday);
   const first = `${today.slice(0, 7)}-01`;
   const lastMonth = shift(first, -1);
   return {
     today: { value: between(today, today), previous: between(shift(today, -1), shift(today, -1)) },
     week: {
-      value: between(monday, today),
-      previous: between(shift(monday, -7), shift(monday, -1)),
+      value: between(sunday, today),
+      previous: between(shift(sunday, -7), shift(sunday, -1)),
     },
     month: {
       value: between(first, today),
@@ -88,31 +99,37 @@ export function photoCounts(added: readonly string[], today: string) {
 }
 
 /**
- * `GET /api/admin/staff?tz=Africa/Lagos`: the staff, how many Whose Eyes? photos each added and
- * the latest ones. Counted from the admin log, so a photo taken out later still counts. Someone
- * no longer on the staff stays listed while they have photos to show for it.
+ * `GET /api/admin/staff?tz=Africa/Lagos`: the team (admins and staff), how many Whose Eyes? people
+ * and photos each added, and the latest ones. Counted from the admin log, so a photo taken out
+ * later still counts. Someone no longer on the staff stays listed while they have photos to show
+ * for it. Staff with Whose Eyes? access can read the trackers too, without invites or permissions.
  */
 export async function getAdminStaff(context: RequestContext): Promise<Response> {
-  await requireAdmin(context);
+  const { user } = await requireStaff(context, ...TRACKER_PERMISSIONS);
+  const isAdmin = user.is_admin === 1;
   const { env, url } = context;
   const db = env.DB;
   const now = Date.now();
   const localDay = dayIn(url.searchParams.get("tz"));
-  const [people, totals, recent, latest, actions, invites] = await db.batch<
-    Record<string, unknown>
-  >([
+  const statements = [
     db.prepare(
       `SELECT * FROM users
-        WHERE is_admin = 0
-          AND (is_staff = 1 OR id IN (SELECT user_id FROM admin_log WHERE action IN ${ADDED}))
-        ORDER BY is_staff DESC, username`,
+        WHERE is_admin = 1
+           OR is_staff = 1
+           OR id IN (SELECT user_id FROM admin_log WHERE action IN ${ADDED})
+        ORDER BY is_admin DESC, is_staff DESC, username`,
     ),
     db.prepare(
-      `SELECT user_id, COUNT(*) AS n FROM admin_log WHERE action IN ${ADDED} GROUP BY user_id`,
+      `SELECT user_id,
+              COUNT(*) AS photos,
+              SUM(CASE WHEN action = 'whose-eyes:add' THEN 1 ELSE 0 END) AS people
+         FROM admin_log
+        WHERE action IN ${ADDED}
+        GROUP BY user_id`,
     ),
     // Two whole months, and a day over for the time zone.
     db
-      .prepare(`SELECT user_id, at FROM admin_log WHERE action IN ${ADDED} AND at >= ?`)
+      .prepare(`SELECT user_id, at, action FROM admin_log WHERE action IN ${ADDED} AND at >= ?`)
       .bind(now - 64 * DAY_MS),
     db.prepare(
       `SELECT l.user_id, l.at, l.action, l.target,
@@ -145,26 +162,44 @@ export async function getAdminStaff(context: RequestContext): Promise<Response> 
          LEFT JOIN whose_eyes_people p
                 ON l.action IN ('whose-eyes:add', 'whose-eyes:names') AND p.id = l.target
          LEFT JOIN whose_eyes_people owner
-                ON l.action IN ('whose-eyes:photo-add', 'whose-eyes:difficulty')
+                ON l.action IN ('whose-eyes:photo-add', 'whose-eyes:difficulty', 'whose-eyes:photo-crop')
                AND l.target LIKE 'whose-eyes-up-%'
                AND owner.id = substr(l.target, 15, instr(l.target, '/') - 15)
         WHERE l.place <= ${ACTIONS}
         ORDER BY l.id DESC`,
     ),
-    db
-      .prepare(
-        `SELECT id, email, expires_at FROM staff_invites
-          WHERE expires_at > ? ORDER BY created_at DESC`,
-      )
-      .bind(now),
-  ]);
+    ...(isAdmin
+      ? [
+          db
+            .prepare(
+              `SELECT id, email, expires_at FROM staff_invites
+                WHERE expires_at > ? ORDER BY created_at DESC`,
+            )
+            .bind(now),
+        ]
+      : []),
+  ];
+  const [people, totals, recent, latest, actions, invites] =
+    await db.batch<Record<string, unknown>>(statements);
 
-  const total = new Map(
-    ((totals?.results ?? []) as { user_id: string; n: number }[]).map((r) => [r.user_id, r.n]),
-  );
-  const daysBy = new Map<string, string[]>();
-  for (const r of (recent?.results ?? []) as { user_id: string; at: number }[]) {
-    daysBy.set(r.user_id, [...(daysBy.get(r.user_id) ?? []), localDay(r.at)]);
+  const photoTotals = new Map<string, number>();
+  const personTotals = new Map<string, number>();
+  for (const r of (totals?.results ?? []) as {
+    user_id: string;
+    photos: number;
+    people: number;
+  }[]) {
+    photoTotals.set(r.user_id, Number(r.photos ?? 0));
+    personTotals.set(r.user_id, Number(r.people ?? 0));
+  }
+  const photoDaysBy = new Map<string, string[]>();
+  const personDaysBy = new Map<string, string[]>();
+  for (const r of (recent?.results ?? []) as { user_id: string; at: number; action: string }[]) {
+    const day = localDay(r.at);
+    photoDaysBy.set(r.user_id, [...(photoDaysBy.get(r.user_id) ?? []), day]);
+    if (r.action === "whose-eyes:add") {
+      personDaysBy.set(r.user_id, [...(personDaysBy.get(r.user_id) ?? []), day]);
+    }
   }
   const photosBy = new Map<string, StaffPhoto[]>();
   for (const r of (latest?.results ?? []) as {
@@ -202,7 +237,11 @@ export async function getAdminStaff(context: RequestContext): Promise<Response> 
     const name =
       what === "category" || what === "rename" || what === "remove-category"
         ? r.target
-        : what === "photo" || what === "person" || what === "names" || what === "difficulty"
+        : what === "photo" ||
+            what === "person" ||
+            what === "resize" ||
+            what === "names" ||
+            what === "difficulty"
           ? (r.name ?? r.owner ?? starter?.name ?? null)
           : null;
     const level = what === "difficulty" ? r.target.split("/")[1] : undefined;
@@ -218,16 +257,26 @@ export async function getAdminStaff(context: RequestContext): Promise<Response> 
     username: u.username,
     displayName: u.display_name,
     avatar: asAvatar(u.avatar),
+    admin: u.is_admin === 1,
     active: u.is_staff === 1,
-    can: permissionsOf(u),
-    suspended: u.suspended_at !== null,
-    photos: { ...photoCounts(daysBy.get(u.id) ?? [], today), total: total.get(u.id) ?? 0 },
+    can: isAdmin ? permissionsOf(u) : [],
+    suspended: isAdmin && u.suspended_at !== null,
+    people: {
+      ...photoCounts(personDaysBy.get(u.id) ?? [], today),
+      total: personTotals.get(u.id) ?? 0,
+    },
+    photos: {
+      ...photoCounts(photoDaysBy.get(u.id) ?? [], today),
+      total: photoTotals.get(u.id) ?? 0,
+    },
     latest: photosBy.get(u.id) ?? [],
     activity: actionsBy.get(u.id) ?? [],
   }));
-  const waiting = (
-    (invites?.results ?? []) as { id: string; email: string; expires_at: number }[]
-  ).map((i): StaffInvite => ({ id: i.id, email: i.email, expiresAt: i.expires_at }));
+  const waiting = isAdmin
+    ? ((invites?.results ?? []) as { id: string; email: string; expires_at: number }[]).map(
+        (i): StaffInvite => ({ id: i.id, email: i.email, expiresAt: i.expires_at }),
+      )
+    : [];
   const body: AdminStaff = { staff, invites: waiting };
   return Response.json(body, { headers: { "Cache-Control": "no-store" } });
 }
