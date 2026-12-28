@@ -122,9 +122,17 @@ test("staff can add Whose Eyes? photos and read analytics, and an admin sees wha
       .locator(".admin-kpi", { hasText: "Today" })
       .locator("dd"),
   ).toHaveText("1");
+  await expect(activity.locator(".games-chart")).toHaveCount(0);
+  await activity.getByRole("button", { name: "Chart", exact: true }).click();
+  await expect(activity.locator(".games-chart")).toBeVisible();
+  await expect(activity.locator(".staff-grids")).toHaveCount(0);
+  await activity.getByRole("button", { name: "Grid", exact: true }).click();
+  await expect(activity.locator(".staff-grids")).toBeVisible();
   await expect(
     activity.getByRole("list", { name: /^Latest photos/ }).getByText("Mohamed Salah"),
   ).toBeVisible();
+  await expect(activity.getByText("Added a photo of Mohamed Salah")).toBeHidden();
+  await activity.getByText("What they did").click();
   await expect(activity.getByText("Added a photo of Mohamed Salah")).toBeVisible();
   await expect(activity.getByText("Set Mohamed Salah to insane")).toBeVisible();
   await expect(activity.getByText(`Created the category ${category}`).first()).toBeVisible();
@@ -167,6 +175,7 @@ test("someone invited by link signs up, activates their access and lands in the 
 
   await admin.page.reload();
   const activity = admin.page.locator(".staff-activity", { hasText: `@${username}` });
+  await activity.getByText("What they did").click();
   await expect(activity.getByText("Joined the staff")).toBeVisible();
   await expect(admin.page.getByText(email, { exact: true })).toHaveCount(0);
 
