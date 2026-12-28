@@ -92,7 +92,7 @@ test("the Games page has a row for each kind of game, and the strip picks a kind
   }
   await expect(page.getByRole("list", { name: "Brain Games games" })).toContainText("Sudoku");
   await expect(page.getByRole("list", { name: "Puzzles games" }).getByRole("listitem")).toHaveCount(
-    2,
+    3,
   );
   await expect(page.getByRole("button", { name: "Play Sudoku" })).toHaveCount(1);
   await expect(page.getByRole("button", { name: "Play Memory" })).toHaveCount(1);

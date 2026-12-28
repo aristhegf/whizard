@@ -1134,6 +1134,7 @@ export class Room extends DurableObject<Env> {
           return withPictures(people, extras, seed);
         }
         const raw = drawContent(req, seed, { recent: room.recent, seen, retired }, bankQuestions);
+        const isCustomBank = req.kind === "quiz-questions" && Boolean(req.bankId);
         const wanted =
           "count" in req && typeof req.count === "number"
             ? req.count
@@ -1142,7 +1143,7 @@ export class Room extends DurableObject<Env> {
               : "rounds" in req && typeof req.rounds === "number"
                 ? req.rounds
                 : null;
-        const content = wanted !== null ? expandToCount(raw, wanted, seed) : raw;
+        const content = !isCustomBank && wanted !== null ? expandToCount(raw, wanted, seed) : raw;
         drawn = content.map((q) => (q as { id: string }).id);
         return content;
       }),
