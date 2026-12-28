@@ -106,7 +106,8 @@ describe("most likely to: settings and registration", () => {
     }
     expect(ok({ ...SETTINGS, anonymousVotes: true })).toBe(true);
 
-    expect(ok({ ...SETTINGS, rounds: 7 })).toBe(false);
+    expect(ok({ ...SETTINGS, rounds: 0 })).toBe(false);
+    expect(ok({ ...SETTINGS, rounds: 501 })).toBe(false);
     expect(ok({ ...SETTINGS, rounds: "10" })).toBe(false);
     expect(ok({ ...SETTINGS, voteSeconds: 25 })).toBe(false);
     expect(ok({ ...SETTINGS, pack: "spicy" })).toBe(false);

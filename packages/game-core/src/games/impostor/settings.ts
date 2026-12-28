@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { customRoundsSchema } from "../customRounds";
 
 /** How many rounds a game of Impostor lasts: one secret word and one impostor each. */
 export const IMPOSTOR_ROUNDS = [3, 5, 8] as const;
@@ -57,7 +58,7 @@ export function impostorCategoryName(id: string): string {
 }
 
 export const impostorSettingsSchema = z.object({
-  rounds: z.literal(IMPOSTOR_ROUNDS),
+  rounds: customRoundsSchema,
   clueSeconds: z.literal(IMPOSTOR_CLUE_SECONDS),
   voteSeconds: z.literal(IMPOSTOR_VOTE_SECONDS),
   clues: z.enum(CLUE_MODE_IDS),

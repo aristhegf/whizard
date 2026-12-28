@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { customRoundsSchema } from "../customRounds";
 
 /** How many hot-seat rounds a game of Predict Me lasts. */
 export const PREDICT_ME_ROUNDS = [5, 8, 12] as const;
@@ -25,7 +26,7 @@ export const PREDICT_ME_PACK_IDS = PREDICT_ME_PACKS.map((p) => p.id) as [
 ];
 
 export const predictMeSettingsSchema = z.object({
-  rounds: z.literal(PREDICT_ME_ROUNDS),
+  rounds: customRoundsSchema,
   answerSeconds: z.literal(PREDICT_ME_ANSWER_SECONDS),
   pack: z.enum(PREDICT_ME_PACK_IDS),
 });

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { customRoundsSchema } from "../customRounds";
 import { LEVELS, levelPlan, type Level } from "../levels";
 import { levelChoiceSchema } from "../rounds/rounds";
 
@@ -35,7 +36,7 @@ export function mindReaderTopicName(id: string): string {
 }
 
 export const mindReaderSettingsSchema = z.object({
-  rounds: z.literal(MIND_READER_ROUNDS),
+  rounds: customRoundsSchema,
   clueSeconds: z.literal(MIND_READER_CLUE_SECONDS),
   topic: z.enum(TOPIC_IDS),
   level: levelChoiceSchema,

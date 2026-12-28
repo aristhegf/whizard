@@ -2,10 +2,12 @@ import { QUIZ_CATEGORIES } from "@whizard/game-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type AdminTopicInfo } from "./api";
 import {
+  artSrc,
   ensureTopics,
   getTopicsState,
   invalidateTopics,
   subscribeTopics,
+  topicCover,
   topicName,
   topicStyle,
   type TopicInfo,
@@ -198,5 +200,17 @@ describe("the live topic catalogue", () => {
     expect(fetchMock).toHaveBeenCalledTimes(4);
     expect(getTopicsState("public").topics.map((topic) => topic.name)).toEqual(["Mars Colony"]);
     expect(getTopicsState("admin").topics.map((topic) => topic.off)).toEqual([false, true]);
+  });
+
+  it("resolves bundled cover and topic art for African Culture unless custom art was uploaded", () => {
+    expect(topicCover({ id: "african-culture", art: "/art/games/quiz.webp" })).toBe(
+      "/art/covers/topics/african-culture.webp",
+    );
+    expect(artSrc({ id: "african-culture", art: "/art/games/quiz.webp" })).toBe(
+      "/art/topics/african-culture.webp",
+    );
+    expect(
+      topicCover({ id: "african-culture", art: "/api/topics/african-culture/art?v=2" }),
+    ).toBeUndefined();
   });
 });

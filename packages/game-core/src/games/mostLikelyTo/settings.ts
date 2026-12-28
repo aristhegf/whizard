@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { customRoundsSchema } from "../customRounds";
 
 /** How many prompts a game of Most Likely To lasts. */
 export const MOST_LIKELY_TO_ROUNDS = [5, 10, 15] as const;
@@ -26,7 +27,7 @@ export const MOST_LIKELY_TO_PACK_IDS = MOST_LIKELY_TO_PACKS.map((p) => p.id) as 
 ];
 
 export const mostLikelyToSettingsSchema = z.object({
-  rounds: z.literal(MOST_LIKELY_TO_ROUNDS),
+  rounds: customRoundsSchema,
   voteSeconds: z.literal(MOST_LIKELY_TO_VOTE_SECONDS),
   pack: z.enum(MOST_LIKELY_TO_PACK_IDS),
   /** The reveal shows the tally and the winners, but not who voted for whom. */

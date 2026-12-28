@@ -60,7 +60,8 @@ import {
 import { AnimatedBadge } from "@/components/motion/animated-badge";
 import { Tooltip } from "@/components/motion/tooltip";
 import { BIG_ROOM_GAMES } from "./bigRooms";
-import { useAccount } from "./account";
+import { loadAccount, useAccount } from "./account";
+import { ProCheckoutDialog } from "./ui/ProGate";
 import { PingFriendsDialog } from "./FriendsScreen";
 import { ProfileDialog } from "./ProfileDialog";
 import { CATALOG, GAME_GROUPS, coverSmall, isPlayable, type CatalogGame } from "./catalog";
@@ -219,8 +220,52 @@ export function RoomScreen({ code }: { code: string }) {
   const { client, state } = useRoom(code);
   const [notices] = useState(() => new GameNotices());
   useRoomToasts(state, notices);
+  const toast = useToast();
+  const account = useAccount();
+  const [resumeUpgrade, setResumeUpgrade] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      new URLSearchParams(window.location.search).get("upgrade") === "pro",
+  );
+  const showUpgradeDialog = resumeUpgrade && !(account.status === "ready" && account.user?.isPro);
   // For what needs a yes first: quitting a game in progress, leaving a room with others.
   const ask = useConfirm();
+
+  // Seamless return from Bachs checkout or guest sign-in: refresh Pro status right in this room.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const payment = params.get("payment");
+    const upgrade = params.get("upgrade");
+    if (!payment && upgrade !== "pro") return;
+    window.history.replaceState(null, "", window.location.pathname);
+
+    if (payment === "cancelled") {
+      toast.show({
+        title: "Checkout cancelled",
+        description: "You weren’t charged — you’re right back in your room.",
+        status: "info",
+      });
+      return;
+    }
+
+    if (payment === "success") {
+      toast.show({
+        title: "Welcome to Whizard Pro!",
+        description: "Custom rounds (up to 500) and all Pro features are now unlocked.",
+        status: "success",
+      });
+      void loadAccount();
+      // Poll briefly in case the Bachs webhook lands a second or two after redirect.
+      let tries = 0;
+      const timer = window.setInterval(() => {
+        tries++;
+        void loadAccount();
+        if (tries >= 6) window.clearInterval(timer);
+      }, 2000);
+      return () => window.clearInterval(timer);
+    }
+  }, [toast]);
 
   // Adaptive lightweight synth music: cozy groove in the lobby, upbeat pulse during games.
   const roomPhase = state.room?.phase ?? null;
@@ -493,6 +538,16 @@ export function RoomScreen({ code }: { code: string }) {
                 floating={chatFloats}
                 side={wideLobby && !inGame ? "left" : "right"}
               />
+            )}
+            {showUpgradeDialog && (
+              <ProCheckoutDialog
+                title="Unlock Custom Rounds with Pro"
+                returnTo={roomPath(code)}
+                onClose={() => setResumeUpgrade(false)}
+              >
+                Play up to 500 custom rounds in any round-based game — plus larger live rooms, your
+                own question banks, and every Whizard Pro feature.
+              </ProCheckoutDialog>
             )}
           </div>
         </RoomChatContext.Provider>

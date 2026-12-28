@@ -203,15 +203,18 @@ export function topicName(id: string): string {
 /** A topic's colours and picture: live, shipped, then the generic defaults. */
 export function topicStyle(id: string): { colors: [string, string]; art: string } {
   const info = topicInfo(id);
-  if (info) return { colors: info.colors, art: info.art };
+  if (info) return { colors: info.colors, art: artSrc(info) };
   const [top, bottom] = DEFAULT_TOPIC_COLORS;
   return { colors: [top, bottom], art: GENERIC_ART };
 }
 
-/** A topic's picture URL, already resolved by the catalogue. */
-export const artSrc = (info: Pick<TopicInfo, "art">): string => info.art;
+/** A topic's picture URL, upgrading generic fallback art when a built-in topic art file exists. */
+export const artSrc = (info: Pick<TopicInfo, "art"> & { id?: string }): string =>
+  info.id && info.art === GENERIC_ART && TOPIC_COVER_IDS.has(info.id)
+    ? `/art/topics/${info.id}.webp`
+    : info.art;
 
-/** Shipped quiz topics that have full-bleed 16:10 covers under `/art/covers/topics/`. */
+/** Quiz topics that have full-bleed 16:10 covers under `/art/covers/topics/`. */
 const TOPIC_COVER_IDS = new Set([
   "bible",
   "quran",
@@ -223,14 +226,15 @@ const TOPIC_COVER_IDS = new Set([
   "movies",
   "music",
   "nigerian-culture",
+  "african-culture",
   "general-knowledge",
   "pop-culture",
 ]);
 
-/** Full-bleed cover URL for a shipped topic, unless an admin uploaded custom artwork for it. */
+/** Full-bleed cover URL for a topic with bundled artwork, unless an admin uploaded custom art. */
 export function topicCover(info: Pick<TopicInfo, "id" | "art">): string | undefined {
   if (!TOPIC_COVER_IDS.has(info.id)) return undefined;
-  if (!info.art.startsWith("/art/topics/")) return undefined;
+  if (!info.art.startsWith("/art/topics/") && info.art !== GENERIC_ART) return undefined;
   return `/art/covers/topics/${info.id}.webp`;
 }
 

@@ -88,7 +88,7 @@ export async function getGeo(context: RequestContext): Promise<Response> {
 export async function createBachsCheckout(context: RequestContext): Promise<Response> {
   requireSameOrigin(context);
   const { user } = await requireUser(context);
-  const { currency, people } = await readJson<CheckoutRequest>(
+  const { currency, people, returnTo } = await readJson<CheckoutRequest>(
     context.request,
     checkoutRequestSchema,
   );
@@ -111,8 +111,10 @@ export async function createBachsCheckout(context: RequestContext): Promise<Resp
   const baseUrl = context.env.BACHS_API_URL || (isSandbox ? DEFAULT_SANDBOX_URL : DEFAULT_LIVE_URL);
 
   const origin = new URL(context.request.url).origin;
-  const successUrl = `${origin}/pricing?payment=success`;
-  const cancelUrl = `${origin}/pricing?payment=cancelled`;
+  const target =
+    returnTo && returnTo.startsWith("/") && !returnTo.startsWith("//") ? returnTo : "/pricing";
+  const successUrl = `${origin}${target}?payment=success`;
+  const cancelUrl = `${origin}${target}?payment=cancelled`;
 
   const amount = proPrice(people, currency).toFixed(2);
 

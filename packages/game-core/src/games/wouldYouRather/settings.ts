@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { customRoundsSchema } from "../customRounds";
 
 /** How many dilemmas a game of Would You Rather lasts. */
 export const WOULD_YOU_RATHER_ROUNDS = [5, 10, 15] as const;
@@ -26,7 +27,7 @@ export const WOULD_YOU_RATHER_PACK_IDS = WOULD_YOU_RATHER_PACKS.map((p) => p.id)
 ];
 
 export const wouldYouRatherSettingsSchema = z.object({
-  rounds: z.literal(WOULD_YOU_RATHER_ROUNDS),
+  rounds: customRoundsSchema,
   voteSeconds: z.literal(WOULD_YOU_RATHER_VOTE_SECONDS),
   pack: z.enum(WOULD_YOU_RATHER_PACK_IDS),
   /** When true, the reveal shows the percentage split but hides who picked which side. */

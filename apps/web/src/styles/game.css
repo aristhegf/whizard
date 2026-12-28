@@ -271,6 +271,72 @@
   cursor: not-allowed;
 }
 
+.t-acc-list button[data-locked="true"] {
+  color: var(--soft);
+}
+
+.t-acc-lock {
+  flex: none;
+  color: var(--gold);
+}
+
+/* Pro inline custom rounds editor under LengthRow */
+.custom-rounds-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 0 4px;
+}
+
+.custom-rounds-bar input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 12px;
+  border: 1.5px solid var(--gold);
+  border-radius: var(--radius-sm);
+  background: rgb(19 17 58 / 92%);
+  color: #fff;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.custom-rounds-bar input:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(255 212 63 / 24%);
+}
+
+.custom-rounds-set {
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--gold);
+  color: #221400;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.custom-rounds-cancel {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.custom-rounds-cancel:hover {
+  color: #fff;
+  border-color: var(--line-strong);
+}
+
 /* In a sheet the choices float over the rows below, or above, or over their own row where
    neither has room, so the sheet keeps its height. SettingSelect decides which (`--acc-room` is
    how tall the list may be, `--acc-shift` how far it's slid up). */

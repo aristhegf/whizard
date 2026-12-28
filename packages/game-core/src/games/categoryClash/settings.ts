@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { customRoundsSchema } from "../customRounds";
 
 export const CATEGORY_CLASH_ROUNDS = [5, 10, 15] as const;
 export const CATEGORY_CLASH_SECONDS = [30, 45, 60] as const;
@@ -24,7 +25,7 @@ export const categoryClashPackName = (id: string) =>
   CATEGORY_CLASH_PACKS.find((p) => p.id === id)?.name ?? id;
 
 export const categoryClashSettingsSchema = z.object({
-  rounds: z.literal(CATEGORY_CLASH_ROUNDS),
+  rounds: customRoundsSchema,
   seconds: z.literal(CATEGORY_CLASH_SECONDS),
   /** Not `category`: the room reads that key as a quiz topic. */
   pack: z.enum(PACK_IDS),

@@ -87,7 +87,8 @@ describe("memory", () => {
   it("needs no content and takes the round choices", () => {
     expect(memoryGame.contentNeeded(DEFAULT_MEMORY_SETTINGS, 1)).toBeNull();
     expect(memorySettingsSchema.safeParse({ rounds: 5, revealSeconds: 3 }).success).toBe(true);
-    expect(memorySettingsSchema.safeParse({ rounds: 7, revealSeconds: 3 }).success).toBe(false);
+    expect(memorySettingsSchema.safeParse({ rounds: 0, revealSeconds: 3 }).success).toBe(false);
+    expect(memorySettingsSchema.safeParse({ rounds: 501, revealSeconds: 3 }).success).toBe(false);
     expect(memorySettingsSchema.safeParse({ rounds: 5, revealSeconds: 4 }).success).toBe(false);
   });
 

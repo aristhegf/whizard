@@ -158,10 +158,12 @@ describe("a how-well room, end to end", () => {
     const { state: lobby, connected } = room("Ada", "Bo");
     let state = must(chooseGame(lobby, "p1", "how-well"));
     state = must(configureGame(state, "p1", { rounds: 5, answerSeconds: 15, pack: "couples" }));
-    expect(configureGame(state, "p1", { rounds: 6, answerSeconds: 15, pack: "couples" })).toEqual({
-      ok: false,
-      error: "bad_settings",
-    });
+    expect(configureGame(state, "p1", { rounds: 501, answerSeconds: 15, pack: "couples" })).toEqual(
+      {
+        ok: false,
+        error: "bad_settings",
+      },
+    );
     state = must(startGame(state, "p1", connected, 0, 1234, drawContent));
     const game = () => state.session!.state as HowWellState;
     expect(game().questions.map((q) => q.id)).toEqual(

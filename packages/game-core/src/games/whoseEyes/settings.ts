@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { customRoundsSchema } from "../customRounds";
 
 /** How many celebrities a game shows, one a round. */
 export const WHOSE_EYES_ROUNDS = [5, 10, 15] as const;
@@ -55,7 +56,7 @@ const settingsShape = z.object({
     .transform((ids) => [...new Set(ids)]),
   /** Rooms from before there were difficulties have none, which is Auto. */
   difficulty: z.enum(["auto", ...WHOSE_EYES_DIFFICULTIES]).default("auto"),
-  rounds: z.literal(WHOSE_EYES_ROUNDS),
+  rounds: customRoundsSchema,
   answerSeconds: z.literal(WHOSE_EYES_ANSWER_SECONDS),
 });
 

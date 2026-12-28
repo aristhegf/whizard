@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { customRoundsSchema } from "../customRounds";
 import { LEVEL_CHOICES, type LevelChoice } from "../levels";
 
 /**
@@ -137,7 +138,7 @@ export const quizSettingsSchema = z.object({
   bankId: z.string().nullable().optional(),
   bankName: z.string().nullable().optional(),
   difficulty: z.enum(LEVEL_CHOICES),
-  count: z.literal(QUIZ_QUESTION_COUNTS),
+  count: customRoundsSchema,
   variant: z.enum(QUIZ_VARIANTS.map((v) => v.id) as [QuizVariant, ...QuizVariant[]]),
   /** Speed and Elimination. */
   timeLimitSeconds: z.literal(QUIZ_TIME_LIMITS_SECONDS),

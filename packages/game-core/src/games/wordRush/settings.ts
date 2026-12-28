@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { customRoundsSchema } from "../customRounds";
 import { knockoutLevelPlan } from "../knockout/knockout";
 import { LEVELS, levelPlan, type Level } from "../levels";
 import { levelChoiceSchema, roundsModeSchema, type RoundsMode } from "../rounds/rounds";
@@ -12,7 +13,7 @@ export const WORD_RUSH_TIME_LIMITS_SECONDS = [20, 30, 45] as const;
 export const wordRushSettingsSchema = z.object({
   mode: roundsModeSchema,
   level: levelChoiceSchema,
-  rounds: z.literal(WORD_RUSH_ROUNDS),
+  rounds: customRoundsSchema,
   timeLimitSeconds: z.literal(WORD_RUSH_TIME_LIMITS_SECONDS),
 });
 

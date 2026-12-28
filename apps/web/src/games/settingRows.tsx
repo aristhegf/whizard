@@ -1,7 +1,15 @@
-import { ELIMINATION_MIN_PLAYERS, plannedItems, roundCount } from "@whizard/game-core";
-import type { ReactNode } from "react";
+import {
+  ELIMINATION_MIN_PLAYERS,
+  PRO_CUSTOM_ROUNDS_MAX,
+  PRO_CUSTOM_ROUNDS_MIN,
+  plannedItems,
+  roundCount,
+} from "@whizard/game-core";
+import { useState, type FormEvent, type ReactNode } from "react";
+import { useAccount } from "../account";
 import { Icon } from "../ui/Icon";
-import { SettingRow, SettingSelect } from "../ui/SettingSelect";
+import { ProCheckoutDialog } from "../ui/ProGate";
+import { SettingRow, SettingSelect, type SettingOption } from "../ui/SettingSelect";
 
 /**
  * The rows every game's settings are made of, in the lobby's Room Settings list. Each game only
@@ -100,31 +108,128 @@ export function LevelRow<L extends string>({
   );
 }
 
+const CUSTOM_VALUE = "__custom__";
+
 /** How many questions, words or grids: "Questions", or "Questions per round" in Elimination. */
 export function LengthRow({
   label,
   value,
   counts,
   editable,
+  allowCustom = true,
   onChange,
 }: {
   label: string;
   value: number;
   counts: readonly number[];
   editable: boolean;
+  allowCustom?: boolean;
   onChange: (count: number) => void;
 }) {
+  const account = useAccount();
+  const isPro = account.status === "ready" && Boolean(account.user?.isPro);
+  const isCustomActive = !counts.includes(value);
+  const [editingCustom, setEditingCustom] = useState(false);
+  const [draft, setDraft] = useState(() => String(isCustomActive ? value : 50));
+  const [showProModal, setShowProModal] = useState(false);
+
+  const options: SettingOption[] = counts.map((n) => ({ value: String(n), label: String(n) }));
+  if (allowCustom) {
+    options.push(
+      isPro
+        ? {
+            value: CUSTOM_VALUE,
+            label: isCustomActive ? `Custom (${value})` : "Custom",
+            alwaysFire: true,
+          }
+        : {
+            value: CUSTOM_VALUE,
+            label: "Custom",
+            locked: true,
+          },
+    );
+  }
+
+  const handleSelect = (next: string) => {
+    if (next === CUSTOM_VALUE) {
+      if (!isPro) {
+        setShowProModal(true);
+        return;
+      }
+      setDraft(String(isCustomActive ? value : 50));
+      setEditingCustom(true);
+      return;
+    }
+    setEditingCustom(false);
+    onChange(Number(next));
+  };
+
+  const applyCustom = (event: FormEvent) => {
+    event.preventDefault();
+    const parsed = Math.round(Number(draft));
+    if (!Number.isFinite(parsed)) return;
+    const clamped = Math.min(PRO_CUSTOM_ROUNDS_MAX, Math.max(PRO_CUSTOM_ROUNDS_MIN, parsed));
+    onChange(clamped);
+    setEditingCustom(false);
+  };
+
   return (
-    <SettingRow icon="copy" id="length" label={label}>
-      <SettingSelect
-        id="length"
-        label={label}
-        value={String(value)}
-        disabled={!editable}
-        options={counts.map((n) => ({ value: String(n), label: String(n) }))}
-        onChange={(next) => onChange(Number(next))}
-      />
-    </SettingRow>
+    <>
+      <SettingRow icon="copy" id="length" label={label}>
+        <SettingSelect
+          id="length"
+          label={label}
+          value={isCustomActive && isPro ? CUSTOM_VALUE : String(value)}
+          disabled={!editable}
+          options={options}
+          onChange={handleSelect}
+        />
+      </SettingRow>
+      {editable && isPro && editingCustom && (
+        <form className="custom-rounds-bar" onSubmit={applyCustom}>
+          <label className="sr-only" htmlFor="custom-rounds-input">
+            Custom {label.toLowerCase()} ({PRO_CUSTOM_ROUNDS_MIN} to {PRO_CUSTOM_ROUNDS_MAX})
+          </label>
+          <input
+            id="custom-rounds-input"
+            type="number"
+            inputMode="numeric"
+            min={PRO_CUSTOM_ROUNDS_MIN}
+            max={PRO_CUSTOM_ROUNDS_MAX}
+            value={draft}
+            placeholder={`1–${PRO_CUSTOM_ROUNDS_MAX}`}
+            autoFocus
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                e.stopPropagation();
+                setEditingCustom(false);
+              }
+            }}
+          />
+          <button type="submit" className="custom-rounds-set">
+            Set
+          </button>
+          <button
+            type="button"
+            className="custom-rounds-cancel"
+            aria-label="Cancel custom rounds"
+            onClick={() => setEditingCustom(false)}
+          >
+            <Icon name="close" size={16} />
+          </button>
+        </form>
+      )}
+      {showProModal && (
+        <ProCheckoutDialog
+          title="Unlock Custom Rounds with Pro"
+          onClose={() => setShowProModal(false)}
+        >
+          Play up to {PRO_CUSTOM_ROUNDS_MAX} custom rounds in any round-based game — plus larger
+          live rooms, your own question banks, and every Whizard Pro feature.
+        </ProCheckoutDialog>
+      )}
+    </>
   );
 }
 

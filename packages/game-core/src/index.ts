@@ -95,6 +95,12 @@ export {
 } from "./session";
 export { screenViewOf, type ScreenStanding, type ScreenView } from "./screen";
 export { GAMES, GAME_IDS, gameModule, isGameId, type GameId } from "./games/registry";
+export {
+  PRO_CUSTOM_ROUNDS_MAX,
+  PRO_CUSTOM_ROUNDS_MIN,
+  customRoundsSchema,
+} from "./games/customRounds";
+export { FREE_ROUND_PRESETS, usesCustomRounds } from "./games/roundPresets";
 export type {
   ContentRequest,
   GameModule,

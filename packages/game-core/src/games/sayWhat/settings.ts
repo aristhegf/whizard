@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { customRoundsSchema } from "../customRounds";
 import type { Level } from "../levels";
 import { levelChoiceSchema, roundsModeSchema } from "../rounds/rounds";
 import { levelsFor } from "../wordRush/settings";
@@ -28,7 +29,7 @@ export function sayWhatTypeName(id: string): string {
 export const sayWhatSettingsSchema = z.object({
   mode: roundsModeSchema,
   level: levelChoiceSchema,
-  rounds: z.literal(SAY_WHAT_ROUNDS),
+  rounds: customRoundsSchema,
   timeLimitSeconds: z.literal(SAY_WHAT_TIME_LIMITS_SECONDS),
   /** Not `category`: the server reads that as a quiz topic. */
   theme: z.enum(TYPE_IDS),

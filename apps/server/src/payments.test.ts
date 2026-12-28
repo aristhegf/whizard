@@ -161,12 +161,14 @@ describe("createBachsCheckout", () => {
       const res = await call(env, "/api/payments/bachs/checkout", {
         method: "POST",
         headers: { ...headers, "Content-Type": "application/json" },
-        body: JSON.stringify({ currency: "NGN", people: 100 }),
+        body: JSON.stringify({ currency: "NGN", people: 100, returnTo: "/room/ABC123" }),
       });
       expect(res.status).toBe(200);
       const sent = vi.mocked(globalThis.fetch).mock.calls[0]![1]!.body as string;
       expect(JSON.parse(sent)).toMatchObject({
         pricing: { amount: "10000.00", currency: "NGN" },
+        success_url: "http://localhost/room/ABC123?payment=success",
+        cancel_url: "http://localhost/room/ABC123?payment=cancelled",
         metadata: { people: "100" },
       });
       const body = (await res.json()) as { checkoutUrl: string };
