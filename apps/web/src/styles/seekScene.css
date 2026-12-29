@@ -1,0 +1,928 @@
+/* Seek & Find — Layered 2.5D Point-and-Click Hidden-Object Adventure (Phase 1 Prototype) */
+
+.seek2-root {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, #231547 0%, #100920 75%, #090513 100%);
+  color: #f8f5ff;
+  z-index: 25;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.room-page:has(.seek2-root) [aria-label="Room reactions"] {
+  display: none;
+}
+
+/* Interactive pan/zoom canvas container */
+.seek2-canvas-wrap {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+}
+
+.seek2-canvas-wrap.is-panning {
+  cursor: grabbing;
+}
+
+/* Fixed 1600x900 (16:9) coordinate stage transformed on GPU */
+.seek2-stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1600px;
+  height: 900px;
+  transform-origin: 0 0;
+  will-change: transform;
+  border-radius: 14px;
+  box-shadow:
+    0 24px 70px rgba(4, 2, 12, 0.85),
+    0 0 0 1px rgba(255, 214, 130, 0.14);
+  overflow: hidden;
+  background: #160e2c;
+}
+
+.seek2-stage.is-transitioning {
+  pointer-events: none;
+}
+
+/* Cross-fade wrapper when switching between overview and close-up viewpoints */
+.seek2-view-fade {
+  position: absolute;
+  inset: 0;
+  animation: seek2-fade-in 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes seek2-fade-in {
+  from {
+    opacity: 0.18;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.seek2-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 1600px;
+  height: 900px;
+  object-fit: cover;
+  pointer-events: none;
+  display: block;
+}
+
+/* Subtle atmospheric lighting pools & hearth/sunbeam mood */
+.seek2-atmosphere {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.seek2-atmosphere-warm {
+  background:
+    radial-gradient(circle at 82% 48%, rgba(255, 166, 48, 0.14), transparent 42%),
+    radial-gradient(circle at 15% 32%, rgba(165, 180, 252, 0.11), transparent 38%);
+  mix-blend-mode: screen;
+  animation: seek2-hearth-flicker 4.2s ease-in-out infinite alternate;
+}
+
+.seek2-root.is-still .seek2-atmosphere-warm {
+  animation: none;
+}
+
+@keyframes seek2-hearth-flicker {
+  0% {
+    opacity: 0.78;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.84;
+  }
+}
+
+/* Vignette framing the painted scene */
+.seek2-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 8;
+  box-shadow: inset 0 0 110px rgba(8, 4, 20, 0.56);
+}
+
+/* Floating magical dust motes */
+.seek2-mote {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fef08a 0%, rgba(253, 224, 71, 0) 72%);
+  opacity: 0.55;
+  pointer-events: none;
+  z-index: 7;
+  animation: seek2-float 7s ease-in-out infinite alternate;
+}
+
+.seek2-root.is-still .seek2-mote {
+  display: none;
+}
+
+@keyframes seek2-float {
+  from {
+    transform: translate3d(0, 0, 0) scale(0.85);
+    opacity: 0.3;
+  }
+  to {
+    transform: translate3d(16px, -22px, 0) scale(1.25);
+    opacity: 0.75;
+  }
+}
+
+/* Interactive Hotspots on Overview */
+.seek2-hotspot {
+  position: absolute;
+  border: 2px solid rgba(255, 208, 96, 0);
+  border-radius: 22px;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 198, 76, 0.04), transparent 72%);
+  cursor: zoom-in;
+  z-index: 4;
+  padding: 0;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.seek2-hotspot:hover,
+.seek2-hotspot:focus-visible {
+  outline: none;
+  border-color: rgba(255, 206, 84, 0.78);
+  background: radial-gradient(circle at 50% 50%, rgba(255, 198, 76, 0.16), rgba(91, 33, 182, 0.06));
+  box-shadow:
+    0 0 28px rgba(255, 191, 54, 0.34),
+    inset 0 0 22px rgba(255, 214, 102, 0.18);
+}
+
+/* Subtle pulsing inspection badge inside each hotspot */
+.seek2-hotspot-beacon {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: rgba(22, 13, 48, 0.82);
+  border: 1.5px solid rgba(255, 204, 84, 0.68);
+  color: #fef3c7;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  box-shadow: 0 8px 22px rgba(6, 3, 18, 0.65);
+  pointer-events: none;
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease,
+    border-color 180ms ease;
+}
+
+.seek2-hotspot-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #fbbf24;
+  box-shadow: 0 0 10px #fbbf24;
+  animation: seek2-pulse-dot 2.2s ease-in-out infinite;
+}
+
+.seek2-root.is-still .seek2-hotspot-dot {
+  animation: none;
+}
+
+.seek2-hotspot.is-cleared .seek2-hotspot-beacon {
+  background: rgba(18, 36, 34, 0.76);
+  border-color: rgba(52, 211, 153, 0.55);
+  color: rgba(209, 250, 229, 0.9);
+}
+
+.seek2-hotspot.is-cleared .seek2-hotspot-dot {
+  background: #34d399;
+  box-shadow: none;
+  animation: none;
+}
+
+.seek2-hotspot:hover .seek2-hotspot-beacon,
+.seek2-hotspot:focus-visible .seek2-hotspot-beacon {
+  transform: translate(-50%, -50%) scale(1.08);
+  background: linear-gradient(135deg, #ffb52c, #ff8c1a);
+  border-color: #fef08a;
+  color: #1f1104;
+}
+
+.seek2-hotspot:hover .seek2-hotspot-dot,
+.seek2-hotspot:focus-visible .seek2-hotspot-dot {
+  background: #1f1104;
+  box-shadow: none;
+}
+
+@keyframes seek2-pulse-dot {
+  0%,
+  100% {
+    transform: scale(0.9);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scale(1.3);
+    opacity: 1;
+  }
+}
+
+/* View-aware Magic Pulse hint glow on hotspot or container or item */
+.seek2-hotspot.is-hinted {
+  border-color: #fde047;
+  box-shadow:
+    0 0 0 4px rgba(253, 224, 71, 0.35),
+    0 0 42px rgba(251, 191, 36, 0.85);
+  animation: seek2-hint-ring 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes seek2-hint-ring {
+  from {
+    box-shadow:
+      0 0 0 2px rgba(253, 224, 71, 0.3),
+      0 0 24px rgba(251, 191, 36, 0.65);
+  }
+  to {
+    box-shadow:
+      0 0 0 7px rgba(253, 224, 71, 0.55),
+      0 0 48px rgba(251, 191, 36, 0.98);
+  }
+}
+
+/* Hidden Relic & Decoy Sprites integrated into scene */
+.seek2-item {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transform-origin: 50% 50%;
+  /* Layering: 2 = inside container cavity (under cover), 5 = surface prop */
+  z-index: 5;
+  transition: filter 160ms ease;
+}
+
+.seek2-item.in-cavity {
+  z-index: 2;
+}
+
+.seek2-item.is-covered {
+  pointer-events: none;
+  opacity: 0;
+}
+
+.seek2-item.is-revealed {
+  animation: seek2-item-reveal 280ms ease-out;
+}
+
+@keyframes seek2-item-reveal {
+  from {
+    opacity: 0.25;
+    transform: var(--item-transform) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: var(--item-transform) scale(1);
+  }
+}
+
+/* Grounded contact shadow beneath the object */
+.seek2-item-shadow {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: 3%;
+  height: 24%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(10, 5, 22, 0.72) 0%,
+    rgba(12, 6, 26, 0.38) 52%,
+    rgba(12, 6, 26, 0) 78%
+  );
+  transform: var(--shadow-offset, translate(4px, 5px));
+  pointer-events: none;
+}
+
+.seek2-item-img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: var(--item-filter, none);
+  clip-path: var(--item-clip, none);
+}
+
+/* Subtle tactile hover gleam without giving away targets trivially */
+.seek2-item:hover .seek2-item-img,
+.seek2-item:focus-visible .seek2-item-img {
+  outline: none;
+  filter: var(--item-filter, none) brightness(1.08);
+}
+
+/* Magic Pulse active shimmer on target item */
+.seek2-item.is-hinted::after {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  border: 3px solid #fde047;
+  background: radial-gradient(circle, rgba(253, 224, 71, 0.36) 0%, rgba(253, 224, 71, 0) 72%);
+  box-shadow: 0 0 28px rgba(251, 191, 36, 0.9);
+  pointer-events: none;
+  animation: seek2-hint-ring 0.9s ease-in-out infinite alternate;
+}
+
+/* Collected sparkle lift animation */
+.seek2-item.is-found {
+  pointer-events: none;
+  z-index: 9;
+  animation: seek2-collect 540ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.seek2-item.is-found::before {
+  content: "";
+  position: absolute;
+  inset: -22px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(254, 240, 138, 0.92) 0%,
+    rgba(251, 191, 36, 0.45) 42%,
+    rgba(251, 191, 36, 0) 72%
+  );
+  pointer-events: none;
+}
+
+@keyframes seek2-collect {
+  0% {
+    opacity: 1;
+    transform: var(--item-transform) scale(1);
+  }
+  42% {
+    opacity: 1;
+    transform: var(--item-transform) translateY(-22px) scale(1.34);
+  }
+  100% {
+    opacity: 0;
+    transform: var(--item-transform) translateY(-48px) scale(0.35);
+  }
+}
+
+/* Wrong-tap shake on decoy object */
+.seek2-item.is-shaking {
+  animation: seek2-decoy-shake 360ms ease;
+}
+
+@keyframes seek2-decoy-shake {
+  0%,
+  100% {
+    transform: var(--item-transform) translateX(0);
+  }
+  25% {
+    transform: var(--item-transform) translateX(-8px);
+  }
+  50% {
+    transform: var(--item-transform) translateX(8px);
+  }
+  75% {
+    transform: var(--item-transform) translateX(-5px);
+  }
+}
+
+/* Pixel-aligned Interactive Container Cover Layer + Hitbox */
+.seek2-cover-layer {
+  position: absolute;
+  pointer-events: none;
+  z-index: 3;
+  transition:
+    transform 460ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 420ms ease;
+}
+
+.seek2-cover-layer img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.seek2-cover-layer.mode-hinge-right {
+  transform-origin: 96% 50%;
+}
+
+.seek2-cover-layer.mode-hinge-right.is-open {
+  transform: perspective(950px) rotateY(105deg);
+  opacity: 0;
+}
+
+.seek2-cover-layer.mode-hinge-left {
+  transform-origin: 4% 50%;
+}
+
+.seek2-cover-layer.mode-hinge-left.is-open {
+  transform: perspective(950px) rotateY(-105deg);
+  opacity: 0;
+}
+
+.seek2-cover-layer.mode-morph.is-open {
+  transform: translateY(10px) scale(1.015);
+  opacity: 0;
+}
+
+/* Interactive Container Hitbox (only clickable area of the closed lid/drawer/door) */
+.seek2-cover-hitbox {
+  position: absolute;
+  z-index: 4;
+  border: 2px solid rgba(255, 206, 84, 0);
+  border-radius: 16px;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    background-color 180ms ease;
+}
+
+.seek2-cover-hitbox:hover,
+.seek2-cover-hitbox:focus-visible {
+  outline: none;
+  border-color: rgba(255, 206, 84, 0.85);
+  background: radial-gradient(circle, rgba(255, 198, 76, 0.16), transparent 72%);
+  box-shadow: 0 0 24px rgba(255, 191, 54, 0.42);
+}
+
+.seek2-cover-hitbox.is-hinted {
+  border-color: #fde047;
+  animation: seek2-hint-ring 1s ease-in-out infinite alternate;
+}
+
+.seek2-cover-badge {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(22, 13, 48, 0.86);
+  border: 1.5px solid rgba(255, 204, 84, 0.72);
+  color: #fef3c7;
+  font-size: 13.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 6px 18px rgba(6, 3, 18, 0.7);
+  transition:
+    transform 160ms ease,
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.seek2-cover-hitbox:hover .seek2-cover-badge,
+.seek2-cover-hitbox:focus-visible .seek2-cover-badge {
+  background: linear-gradient(135deg, #ffb52c, #ff8c1a);
+  color: #1f1104;
+  transform: translateX(-50%) scale(1.06);
+}
+
+/* Top HUD & Breadcrumb Navigation */
+.seek2-hud-top {
+  position: absolute;
+  top: max(10px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+  right: max(12px, env(safe-area-inset-right));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 30;
+}
+
+.seek2-hud-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  pointer-events: auto;
+}
+
+.seek2-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(20, 12, 46, 0.82);
+  backdrop-filter: blur(10px);
+  color: #f8f5ff;
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.seek2-pill strong {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+button.seek2-pill {
+  cursor: pointer;
+  transition:
+    transform 140ms ease,
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+
+button.seek2-pill:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: rgba(255, 206, 84, 0.55);
+}
+
+.seek2-pill-back {
+  background: linear-gradient(135deg, #ffb52c, #ff8c1a);
+  border-color: rgba(254, 240, 138, 0.75);
+  color: #1f1104;
+  font-weight: 800;
+  box-shadow: 0 6px 20px rgba(255, 149, 26, 0.36);
+}
+
+.seek2-pill-progress {
+  background: rgba(91, 47, 214, 0.88);
+  border-color: rgba(196, 181, 253, 0.32);
+}
+
+.seek2-pill-hint {
+  background: rgba(124, 58, 237, 0.88);
+  border-color: rgba(253, 224, 71, 0.48);
+  color: #fef3c7;
+}
+
+.seek2-pill-hint:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+
+.seek2-breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: rgba(16, 10, 38, 0.74);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: rgba(248, 245, 255, 0.86);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.seek2-breadcrumb-link {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: #fbbf24;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.seek2-breadcrumb-link:hover {
+  text-decoration: underline;
+}
+
+/* Floating zoom cluster (bottom-right above checklist strip) */
+.seek2-zoom-cluster {
+  position: absolute;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: calc(74px + env(safe-area-inset-bottom));
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(18, 11, 42, 0.82);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  z-index: 28;
+}
+
+.seek2-zoom-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: #f8f5ff;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.seek2-zoom-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* Toast banner */
+.seek2-toast {
+  position: absolute;
+  top: calc(max(10px, env(safe-area-inset-top)) + 48px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 800;
+  pointer-events: none;
+  z-index: 36;
+  white-space: nowrap;
+  max-width: calc(100vw - 24px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 10px 26px rgba(5, 2, 16, 0.6);
+}
+
+.seek2-toast.tone-good {
+  background: #10b981;
+  color: #042f2e;
+}
+
+.seek2-toast.tone-bad {
+  background: #ef4444;
+  color: #fff;
+}
+
+.seek2-toast.tone-info {
+  background: rgba(28, 17, 64, 0.94);
+  border: 1px solid rgba(253, 224, 71, 0.45);
+  color: #fde047;
+}
+
+/* Slim Bottom Checklist Bar with Miniature Painterly Relic Thumbnails */
+.seek2-checklist-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 10px max(12px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom))
+    max(12px, env(safe-area-inset-left));
+  background: linear-gradient(180deg, rgba(13, 8, 30, 0) 0%, rgba(13, 8, 30, 0.9) 32%);
+  z-index: 30;
+}
+
+.seek2-checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.seek2-checklist::-webkit-scrollbar {
+  display: none;
+}
+
+.seek2-chip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 13px 0 9px;
+  border-radius: 15px;
+  background: rgba(34, 21, 78, 0.9);
+  border: 1px solid rgba(196, 181, 253, 0.18);
+  color: #f8f5ff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition:
+    background-color 200ms ease,
+    opacity 200ms ease,
+    transform 200ms ease;
+}
+
+.seek2-chip-thumb {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.55));
+}
+
+.seek2-chip.is-silhouette .seek2-chip-thumb {
+  filter: brightness(0) invert(0.88) opacity(0.82);
+}
+
+.seek2-chip.is-found {
+  background: rgba(16, 185, 129, 0.22);
+  border-color: rgba(52, 211, 153, 0.42);
+  color: rgba(209, 250, 229, 0.82);
+  text-decoration: line-through;
+}
+
+.seek2-chip-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #10b981;
+  color: #052e1e;
+  flex-shrink: 0;
+}
+
+/* Completion modal overlay */
+.seek2-complete-modal {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(11, 6, 26, 0.72);
+  backdrop-filter: blur(8px);
+  z-index: 45;
+}
+
+.seek2-complete-card {
+  width: min(430px, 100%);
+  padding: 28px 24px;
+  border-radius: 26px;
+  background: #2d1a64;
+  border: 1px solid rgba(255, 206, 84, 0.35);
+  box-shadow: 0 24px 60px rgba(4, 2, 14, 0.75);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.seek2-complete-kicker {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fbbf24;
+}
+
+.seek2-complete-card h2 {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+
+.seek2-complete-stats {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 4px 0;
+}
+
+.seek2-stat-box {
+  padding: 10px 16px;
+  border-radius: 16px;
+  background: rgba(17, 10, 38, 0.55);
+  min-width: 100px;
+}
+
+.seek2-stat-box span {
+  display: block;
+  font-size: 0.74rem;
+  color: rgba(248, 245, 255, 0.7);
+}
+
+.seek2-stat-box strong {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #fef3c7;
+}
+
+.seek2-gold-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 24px;
+  border-radius: 999px;
+  border: 0;
+  background: linear-gradient(135deg, #ffb52c, #ff8c1a);
+  color: #1f1104;
+  font-size: 0.96rem;
+  font-weight: 800;
+  cursor: pointer;
+  margin-top: 6px;
+}
+
+@media (max-width: 720px) {
+  .seek2-hud-top {
+    left: max(8px, env(safe-area-inset-left));
+    right: max(8px, env(safe-area-inset-right));
+    gap: 4px;
+  }
+
+  .seek2-hud-group {
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+
+  .seek2-pill {
+    height: 31px;
+    padding: 0 8px;
+    font-size: 0.75rem;
+    gap: 4px;
+  }
+
+  .seek2-hud-top .seek-hud-icons {
+    padding: 2px 5px;
+    gap: 2px;
+  }
+
+  .seek2-hud-top .icon-btn {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    min-height: 28px;
+    padding: 0;
+  }
+
+  .seek2-hide-mobile {
+    display: none;
+  }
+
+  .seek2-breadcrumb {
+    display: none;
+  }
+
+  .seek2-toast {
+    top: calc(max(10px, env(safe-area-inset-top)) + 38px);
+    font-size: 0.8rem;
+    padding: 6px 13px;
+  }
+
+  .seek2-chip {
+    height: 38px;
+    padding: 0 10px 0 7px;
+    font-size: 0.78rem;
+    gap: 6px;
+  }
+
+  .seek2-chip-thumb {
+    width: 24px;
+    height: 24px;
+  }
+
+  .seek2-zoom-cluster {
+    bottom: calc(58px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 480px) {
+  .seek2-hide-xs {
+    display: none;
+  }
+}

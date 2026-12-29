@@ -81,6 +81,9 @@ const StaffInviteScreen = lazy(() =>
 const OrganisationsPage = lazy(() =>
   import("./pages/OrganisationsPage").then((m) => ({ default: m.OrganisationsPage })),
 );
+const SeekPrototypePage = lazy(() =>
+  import("./games/seekAndFind/SeekPrototypePage").then((m) => ({ default: m.SeekPrototypePage })),
+);
 
 /** Guests get the page that introduces Whizard; people signed in go straight to the games. Blank
  * for the moment it takes to find out, so neither flashes up first. */
@@ -94,7 +97,7 @@ export function App() {
   const route = useRoute();
   const page = pageOf(route);
   // A room, or a television showing one: nothing else belongs on screen.
-  const inRoom = route.name === "room" || route.name === "tv";
+  const inRoom = route.name === "room" || route.name === "tv" || route.name === "seekPrototype";
   // Someone taking a test isn't called away from it.
   const quiet = inRoom || route.name === "admin" || route.name === "takeTest";
   useEffect(() => reportPage(page), [page]);
@@ -117,6 +120,8 @@ export function App() {
             <RoomRoute code={route.code} />
           ) : route.name === "tv" ? (
             <TvScreen code={route.code} />
+          ) : route.name === "seekPrototype" ? (
+            <SeekPrototypePage />
           ) : route.name === "games" ? (
             <HomePage />
           ) : route.name === "topics" ? (
