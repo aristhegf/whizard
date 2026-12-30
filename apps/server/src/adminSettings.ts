@@ -1,6 +1,7 @@
 import {
   ANNOUNCEMENT_MAX,
   normalizeUsername,
+  SEASON_MODES,
   type AdminLogEntry,
   type AdminSettings,
 } from "@whizard/protocol";
@@ -81,6 +82,7 @@ const settingsSchema = z.object({
     .max(ANNOUNCEMENT_MAX, `Announcements can be up to ${ANNOUNCEMENT_MAX} characters.`)
     .nullable()
     .optional(),
+  seasonMode: z.enum(SEASON_MODES).optional(),
   roomsPaused: z.boolean().optional(),
   signupsPaused: z.boolean().optional(),
   quizDefaults: quizSettingsSchema.partial().optional(),
@@ -89,7 +91,7 @@ const settingsSchema = z.object({
   gamesOff: z.array(z.enum(GAME_IDS as unknown as [string, ...string[]])).optional(),
 });
 
-/** `PATCH /api/admin/settings` with any of `{ announcement, roomsPaused, signupsPaused }`. */
+/** `PATCH /api/admin/settings` with any of `{ announcement, seasonMode, roomsPaused, signupsPaused }`. */
 export async function updateSettings(context: RequestContext): Promise<Response> {
   requireSameOrigin(context);
   const { user } = await requireAdmin(context);
@@ -124,6 +126,7 @@ export async function updateSettings(context: RequestContext): Promise<Response>
   const now = Date.now();
   const values: [string, string][] = [];
   if (update.announcement !== undefined) values.push(["announcement", update.announcement ?? ""]);
+  if (update.seasonMode !== undefined) values.push(["season_mode", update.seasonMode]);
   if (update.roomsPaused !== undefined)
     values.push(["rooms_paused", update.roomsPaused ? "1" : "0"]);
   if (update.signupsPaused !== undefined) {

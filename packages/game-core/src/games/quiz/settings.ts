@@ -91,6 +91,13 @@ export const QUIZ_CATEGORIES = [
     colors: ["#22b4ff", "#0232a3"],
     art: "/art/topics/pop-culture.webp",
   },
+  {
+    id: "holiday",
+    name: "Holiday & Christmas",
+    tagline: "Carols, traditions and festive fun",
+    colors: ["#e11d48", "#14532d"],
+    art: "/art/topics/holiday.webp",
+  },
 ] as const;
 
 /** One of the twelve ids that ship with the game — for maps that are genuinely shipped-only. */

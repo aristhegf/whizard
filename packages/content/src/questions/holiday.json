@@ -1,0 +1,1822 @@
+[
+  {
+    "id": "holiday-001",
+    "category": "holiday",
+    "topic": "Festive Dates",
+    "difficulty": "easy",
+    "prompt": "On which December date is Christmas Day celebrated in most countries?",
+    "choices": ["25 December", "24 December", "26 December", "31 December"],
+    "explanation": "Christmas Day falls on 25 December across the Gregorian calendar."
+  },
+  {
+    "id": "holiday-002",
+    "category": "holiday",
+    "topic": "Festive Dates",
+    "difficulty": "easy",
+    "prompt": "What is 26 December—the day after Christmas—called across Nigeria and the Commonwealth?",
+    "choices": ["Boxing Day", "Gift Day", "Carol Day", "Lantern Day"],
+    "explanation": "26 December is observed as a public holiday called Boxing Day across the Commonwealth."
+  },
+  {
+    "id": "holiday-003",
+    "category": "holiday",
+    "topic": "Santa & Reindeer",
+    "difficulty": "easy",
+    "prompt": "Which red-nosed reindeer leads Santa's sleigh through foggy Christmas Eve skies?",
+    "choices": ["Rudolph", "Dasher", "Comet", "Blitzen"],
+    "explanation": "Rudolph's glowing red nose guides Santa's sleigh in the classic 1939 story and song."
+  },
+  {
+    "id": "holiday-004",
+    "category": "holiday",
+    "topic": "Santa & Reindeer",
+    "difficulty": "easy",
+    "prompt": "Through which part of a house does folklore say Santa enters on Christmas Eve?",
+    "choices": ["The chimney", "The cellar window", "The garage door", "The attic hatch"],
+    "explanation": "Traditional stories picture Santa descending down the chimney to fill stockings."
+  },
+  {
+    "id": "holiday-005",
+    "category": "holiday",
+    "topic": "Santa & Reindeer",
+    "difficulty": "easy",
+    "prompt": "At which icy pole is Santa's toy workshop traditionally located?",
+    "choices": ["The North Pole", "The South Pole", "Mount Everest", "Greenland's tip"],
+    "explanation": "Folklore places Santa Claus, Mrs. Claus and the elves at the North Pole."
+  },
+  {
+    "id": "holiday-006",
+    "category": "holiday",
+    "topic": "Decorations",
+    "difficulty": "easy",
+    "prompt": "Which red-and-white striped sweet is hooked like a shepherd's staff?",
+    "choices": ["Candy cane", "Ginger snap", "Marzipan bar", "Toffee twist"],
+    "explanation": "Peppermint candy canes are curved like a shepherd's crook and hung on trees."
+  },
+  {
+    "id": "holiday-007",
+    "category": "holiday",
+    "topic": "Decorations",
+    "difficulty": "easy",
+    "prompt": "Under which festive plant do people traditionally share a holiday kiss?",
+    "choices": ["Mistletoe", "Poinsettia", "Rosemary", "Pinecone"],
+    "explanation": "Hanging mistletoe in doorways for a festive kiss dates back to 18th-century England."
+  },
+  {
+    "id": "holiday-008",
+    "category": "holiday",
+    "topic": "Decorations",
+    "difficulty": "easy",
+    "prompt": "What ornament is most traditionally placed at the top of a Christmas tree?",
+    "choices": ["A star or angel", "A wooden boot", "A brass teapot", "A pumpkin"],
+    "explanation": "A star representing Bethlehem or a winged angel traditionally crowns the tree."
+  },
+  {
+    "id": "holiday-009",
+    "category": "holiday",
+    "topic": "Decorations",
+    "difficulty": "easy",
+    "prompt": "What oversized sock is hung by the fireplace or bed on Christmas Eve for small gifts?",
+    "choices": ["A stocking", "A pillowcase", "A wool scarf", "A winter mitten"],
+    "explanation": "Children hang Christmas stockings hoping to wake up to sweets, fruit and small toys."
+  },
+  {
+    "id": "holiday-010",
+    "category": "holiday",
+    "topic": "Decorations",
+    "difficulty": "easy",
+    "prompt": "Which ring of evergreen branches is traditionally hung on a front door?",
+    "choices": ["A wreath", "A bunting", "A corsage", "A tassel"],
+    "explanation": "Evergreen door wreaths symbolise warmth, welcome and enduring life through winter."
+  },
+  {
+    "id": "holiday-011",
+    "category": "holiday",
+    "topic": "Holiday Movies",
+    "difficulty": "easy",
+    "prompt": "In 'Elf', what is the name of Will Ferrell's human character raised at the North Pole?",
+    "choices": ["Buddy", "Barney", "Buster", "Benny"],
+    "explanation": "Buddy the Elf travels from the North Pole to New York City to find his father."
+  },
+  {
+    "id": "holiday-012",
+    "category": "holiday",
+    "topic": "Holiday Movies",
+    "difficulty": "easy",
+    "prompt": "Which green Dr. Seuss character tries to steal Christmas from Whoville?",
+    "choices": ["The Grinch", "The Lorax", "Horton", "Yertle"],
+    "explanation": "The Grinch disguises himself as Santa before his heart grows three sizes."
+  },
+  {
+    "id": "holiday-013",
+    "category": "holiday",
+    "topic": "Holiday Movies",
+    "difficulty": "easy",
+    "prompt": "In 'The Polar Express', what hot drink do dancing waiters serve aboard the train?",
+    "choices": ["Hot chocolate", "Mulled cider", "Peppermint tea", "Warm milk"],
+    "explanation": "The train's chefs perform an energetic dance routine while serving hot chocolate."
+  },
+  {
+    "id": "holiday-014",
+    "category": "holiday",
+    "topic": "Holiday Movies",
+    "difficulty": "easy",
+    "prompt": "Which snowy animated character comes to life when a magic silk hat is put on his head?",
+    "choices": ["Frosty the Snowman", "Jack Frost", "Olaf", "Yukon Cornelius"],
+    "explanation": "Frosty springs to life as soon as the children place the old silk hat on his head."
+  },
+  {
+    "id": "holiday-015",
+    "category": "holiday",
+    "topic": "Holiday Movies",
+    "difficulty": "easy",
+    "prompt": "In 'Home Alone', to which city does Kevin's family fly when he is left behind?",
+    "choices": ["Paris", "Rome", "Madrid", "Vienna"],
+    "explanation": "The McCallisters rush onto their flight to Paris before realising Kevin is still home."
+  },
+  {
+    "id": "holiday-016",
+    "category": "holiday",
+    "topic": "Carols & Songs",
+    "difficulty": "easy",
+    "prompt": "Complete the lyric: 'Dashing through the snow, in a one-horse open...'",
+    "choices": ["Sleigh", "Cart", "Carriage", "Wagon"],
+    "explanation": "'Jingle Bells' opens with a winter ride in a one-horse open sleigh."
+  },
+  {
+    "id": "holiday-017",
+    "category": "holiday",
+    "topic": "Carols & Songs",
+    "difficulty": "easy",
+    "prompt": "In 'The Twelve Days of Christmas', what gift arrives on the first day?",
+    "choices": [
+      "A partridge in a pear tree",
+      "Two turtle doves",
+      "Three French hens",
+      "Four calling birds"
+    ],
+    "explanation": "Every verse concludes with 'a partridge in a pear tree' from the first day."
+  },
+  {
+    "id": "holiday-018",
+    "category": "holiday",
+    "topic": "Carols & Songs",
+    "difficulty": "easy",
+    "prompt": "In 'The Twelve Days of Christmas', how many gold rings are given?",
+    "choices": ["Five", "Four", "Six", "Seven"],
+    "explanation": "The fifth day's famous drawn-out refrain celebrates five gold rings."
+  },
+  {
+    "id": "holiday-019",
+    "category": "holiday",
+    "topic": "Carols & Songs",
+    "difficulty": "easy",
+    "prompt": "Complete the carol lyric: 'Silent night, holy night, all is calm, all is...'",
+    "choices": ["Bright", "White", "Light", "Right"],
+    "explanation": "'Silent Night' continues with 'all is calm, all is bright'."
+  },
+  {
+    "id": "holiday-020",
+    "category": "holiday",
+    "topic": "Carols & Songs",
+    "difficulty": "easy",
+    "prompt": "Which bilingual Spanish-and-English Christmas song has a title meaning 'Merry Christmas'?",
+    "choices": ["Feliz Navidad", "Noche de Paz", "Blanca Navidad", "Cascabel"],
+    "explanation": "José Feliciano released the holiday classic 'Feliz Navidad' in 1970."
+  },
+  {
+    "id": "holiday-021",
+    "category": "holiday",
+    "topic": "Carols & Songs",
+    "difficulty": "easy",
+    "prompt": "In 'We Wish You a Merry Christmas', what dessert do the singers demand before leaving?",
+    "choices": ["Figgy pudding", "Mince tart", "Apple strudel", "Plum cake"],
+    "explanation": "The playful verse insists, 'Now bring us some figgy pudding... we won't go until we get some.'"
+  },
+  {
+    "id": "holiday-022",
+    "category": "holiday",
+    "topic": "Carols & Songs",
+    "difficulty": "easy",
+    "prompt": "Which 1994 Mariah Carey festive anthem returns to global charts every December?",
+    "choices": [
+      "All I Want for Christmas Is You",
+      "Last Christmas",
+      "Santa Baby",
+      "Underneath the Tree"
+    ],
+    "explanation": "Mariah Carey's 1994 hit has become a modern December staple worldwide."
+  },
+  {
+    "id": "holiday-023",
+    "category": "holiday",
+    "topic": "Nigerian Festive",
+    "difficulty": "easy",
+    "prompt": "What Nigerian slang phrase names the packed December season of concerts, weddings and parties?",
+    "choices": ["Detty December", "Jolly Harmattan", "Mega Yuletide", "Festive Fever"],
+    "explanation": "'Detty December' describes Nigeria's vibrant stretch of year-end concerts and reunions."
+  },
+  {
+    "id": "holiday-024",
+    "category": "holiday",
+    "topic": "Nigerian Festive",
+    "difficulty": "easy",
+    "prompt": "Which cool, dry, dusty wind blows across Nigeria during the Christmas season?",
+    "choices": ["Harmattan", "Monsoon", "Mistral", "Chinook"],
+    "explanation": "The northeast Harmattan breeze brings crisp mornings and hazy skies every December."
+  },
+  {
+    "id": "holiday-025",
+    "category": "holiday",
+    "topic": "Nigerian Festive",
+    "difficulty": "easy",
+    "prompt": "Which smoky party rice dish sits at the centre of almost every Nigerian Christmas feast?",
+    "choices": ["Jollof rice", "Risotto", "Paella", "Biryani"],
+    "explanation": "Nigerian Christmas feasts famously feature smoky party Jollof rice and fried chicken."
+  },
+  {
+    "id": "holiday-026",
+    "category": "holiday",
+    "topic": "Nigerian Festive",
+    "difficulty": "easy",
+    "prompt": "When visiting elders at Christmas in Nigeria, what festive treat or cash gift do kids ask for?",
+    "choices": ["Their Christmas box", "A transport levy", "A market token", "A school voucher"],
+    "explanation": "Visiting children cheerfully greet aunties and uncles hoping for a festive Christmas gift."
+  },
+  {
+    "id": "holiday-027",
+    "category": "holiday",
+    "topic": "Nigerian Festive",
+    "difficulty": "easy",
+    "prompt": "What annual December trip sees millions leave cities like Lagos and Abuja for ancestral towns?",
+    "choices": [
+      "Travelling home for Christmas",
+      "Summer camping",
+      "Harvest trekking",
+      "Coastline cruising"
+    ],
+    "explanation": "Families travel back to their hometowns every December for reunions, weddings and masquerades."
+  },
+  {
+    "id": "holiday-028",
+    "category": "holiday",
+    "topic": "Festive Food",
+    "difficulty": "easy",
+    "prompt": "What spiced biscuit dough is baked and iced to build edible Christmas houses?",
+    "choices": ["Gingerbread", "Shortbread", "Oatmeal", "Sourdough"],
+    "explanation": "Gingerbread houses decorated with icing and sweets became popular in 19th-century Germany."
+  },
+  {
+    "id": "holiday-029",
+    "category": "holiday",
+    "topic": "Festive Food",
+    "difficulty": "easy",
+    "prompt": "What snack and drink are traditionally left out for Santa on Christmas Eve?",
+    "choices": ["Cookies and milk", "Toast and coffee", "Crackers and soup", "Pretzels and tea"],
+    "explanation": "Children often leave cookies and milk for Santa alongside a carrot for the reindeer."
+  },
+  {
+    "id": "holiday-030",
+    "category": "holiday",
+    "topic": "Festive Food",
+    "difficulty": "easy",
+    "prompt": "Which creamy holiday drink is made with milk, cream, sugar, eggs and grated nutmeg?",
+    "choices": ["Eggnog", "Buttermilk", "Horchata", "Ginger beer"],
+    "explanation": "Chilled eggnog dusted with nutmeg or cinnamon is a classic festive drink."
+  },
+  {
+    "id": "holiday-031",
+    "category": "holiday",
+    "topic": "Festive Food",
+    "difficulty": "easy",
+    "prompt": "Which bird is the classic centrepiece of a traditional British or American Christmas roast?",
+    "choices": ["Roast turkey", "Roast pheasant", "Roast quail", "Roast pigeon"],
+    "explanation": "Roast turkey with stuffing and gravy became the standard Western Christmas roast."
+  },
+  {
+    "id": "holiday-032",
+    "category": "holiday",
+    "topic": "Festive Food",
+    "difficulty": "easy",
+    "prompt": "Sweet British Christmas 'mince pies' are filled with dried fruit and spices rather than what?",
+    "choices": ["Meat", "Sugar", "Cinnamon", "Raisins"],
+    "explanation": "Modern sweet mincemeat is packed with raisins, currants, apples and warm spices."
+  },
+  {
+    "id": "holiday-033",
+    "category": "holiday",
+    "topic": "Stories & Folklore",
+    "difficulty": "easy",
+    "prompt": "In Charles Dickens's 'A Christmas Carol', what is miserly Ebenezer's surname?",
+    "choices": ["Scrooge", "Marley", "Cratchit", "Fezziwig"],
+    "explanation": "Ebenezer Scrooge reforms after Christmas Eve visits from three spirits."
+  },
+  {
+    "id": "holiday-034",
+    "category": "holiday",
+    "topic": "Stories & Folklore",
+    "difficulty": "easy",
+    "prompt": "What famous two-word exclamation does Scrooge use to dismiss Christmas cheer?",
+    "choices": ["Bah! Humbug!", "Good grief!", "No thanks!", "Pure folly!"],
+    "explanation": "Scrooge scoffs 'Bah! Humbug!' whenever anyone wishes him a Merry Christmas."
+  },
+  {
+    "id": "holiday-035",
+    "category": "holiday",
+    "topic": "Stories & Folklore",
+    "difficulty": "easy",
+    "prompt": "Who are the small pointy-eared helpers crafting toys in Santa's workshop?",
+    "choices": ["Elves", "Goblins", "Trolls", "Centaurs"],
+    "explanation": "Christmas elves build toys, care for the reindeer and keep the nice list."
+  },
+  {
+    "id": "holiday-036",
+    "category": "holiday",
+    "topic": "Stories & Folklore",
+    "difficulty": "easy",
+    "prompt": "What black fuel is traditionally placed in the stocking of someone on Santa's naughty list?",
+    "choices": ["Coal", "Limestone", "Peat", "Obsidian"],
+    "explanation": "Folklore warns misbehaving children that Santa might leave a lump of coal."
+  },
+  {
+    "id": "holiday-037",
+    "category": "holiday",
+    "topic": "Stories & Folklore",
+    "difficulty": "easy",
+    "prompt": "Which festive table tube snaps with a bang when two people pull its ends?",
+    "choices": ["A Christmas cracker", "A party horn", "A fortune scroll", "A confetti wand"],
+    "explanation": "Christmas crackers pop open to reveal a paper crown, a small gift and a joke."
+  },
+  {
+    "id": "holiday-038",
+    "category": "holiday",
+    "topic": "Decorations",
+    "difficulty": "easy",
+    "prompt": "Which Mexican holiday plant is prized for its star-shaped bright red leaves?",
+    "choices": ["Poinsettia", "Hibiscus", "Marigold", "Lavender"],
+    "explanation": "Poinsettias turn crimson in winter and are known in Mexico as Flores de Nochebuena."
+  },
+  {
+    "id": "holiday-039",
+    "category": "holiday",
+    "topic": "Decorations",
+    "difficulty": "easy",
+    "prompt": "Which spiky-leaved evergreen shrub with bright red berries adorns holiday wreaths?",
+    "choices": ["Holly", "Boxwood", "Eucalyptus", "Fern"],
+    "explanation": "Glossy green holly leaves and red berries are iconic winter decorations."
+  },
+  {
+    "id": "holiday-040",
+    "category": "holiday",
+    "topic": "Decorations",
+    "difficulty": "easy",
+    "prompt": "What 24-door December countdown calendar opens one window each day before Christmas?",
+    "choices": ["Advent calendar", "Solstice chart", "Lunar planner", "Jubilee board"],
+    "explanation": "Advent calendars reveal a picture or chocolate behind doors numbered 1 to 24."
+  },
+  {
+    "id": "holiday-041",
+    "category": "holiday",
+    "topic": "New Year & World",
+    "difficulty": "easy",
+    "prompt": "Which date marks New Year's Eve on the Gregorian calendar?",
+    "choices": ["31 December", "30 December", "1 January", "29 December"],
+    "explanation": "New Year's Eve falls on 31 December, culminating in the midnight countdown."
+  },
+  {
+    "id": "holiday-042",
+    "category": "holiday",
+    "topic": "New Year & World",
+    "difficulty": "easy",
+    "prompt": "In which New York square does a glittering crystal ball drop at midnight on New Year's Eve?",
+    "choices": ["Times Square", "Madison Square", "Union Square", "Herald Square"],
+    "explanation": "The Times Square Ball Drop has welcomed the New Year since December 1907."
+  },
+  {
+    "id": "holiday-043",
+    "category": "holiday",
+    "topic": "New Year & World",
+    "difficulty": "easy",
+    "prompt": "In Nigeria, what is the 31 December midnight church service welcoming 1 January called?",
+    "choices": ["Crossover Night", "Harvest Vigil", "Sunrise Matins", "Palm Vespers"],
+    "explanation": "Millions attend Crossover Night services on 31 December to pray and sing into the New Year."
+  },
+  {
+    "id": "holiday-044",
+    "category": "holiday",
+    "topic": "New Year & World",
+    "difficulty": "easy",
+    "prompt": "Which eight-day Jewish winter Festival of Lights features nightly menorah candle-lighting?",
+    "choices": ["Hanukkah", "Purim", "Sukkot", "Shavuot"],
+    "explanation": "Hanukkah celebrates the rededication of the Second Temple with an eight-branched menorah."
+  },
+  {
+    "id": "holiday-045",
+    "category": "holiday",
+    "topic": "New Year & World",
+    "difficulty": "easy",
+    "prompt": "Which week-long African-American cultural holiday runs from 26 December to 1 January?",
+    "choices": ["Kwanzaa", "Juneteenth", "Yule", "Boxing Week"],
+    "explanation": "Founded in 1966, Kwanzaa celebrates seven community principles around the Kinara."
+  },
+  {
+    "id": "holiday-046",
+    "category": "holiday",
+    "topic": "Santa & Reindeer",
+    "difficulty": "easy",
+    "prompt": "What cheerful three-beat laugh is Santa Claus famous for calling out?",
+    "choices": ["Ho, ho, ho!", "Ha, ha, ha!", "Tee, hee, hee!", "Yo, ho, ho!"],
+    "explanation": "Santa's booming belly laugh is universally written as 'Ho, ho, ho!'"
+  },
+  {
+    "id": "holiday-047",
+    "category": "holiday",
+    "topic": "Santa & Reindeer",
+    "difficulty": "easy",
+    "prompt": "What main colour is Santa Claus's modern fur-trimmed winter suit?",
+    "choices": ["Red", "Royal blue", "Forest green", "Deep purple"],
+    "explanation": "Modern illustrations universally dress Santa in a crimson coat trimmed with white fur."
+  },
+  {
+    "id": "holiday-048",
+    "category": "holiday",
+    "topic": "Santa & Reindeer",
+    "difficulty": "easy",
+    "prompt": "Excluding Rudolph, how many reindeer pull Santa's sleigh in 'A Visit from St. Nicholas'?",
+    "choices": ["Eight", "Six", "Ten", "Twelve"],
+    "explanation": "Dasher, Dancer, Prancer, Vixen, Comet, Cupid, Donner and Blitzen form the original eight."
+  },
+  {
+    "id": "holiday-049",
+    "category": "holiday",
+    "topic": "Holiday Movies",
+    "difficulty": "easy",
+    "prompt": "In Disney's 'Frozen', what is the name of the cheerful snowman who loves warm hugs?",
+    "choices": ["Olaf", "Sven", "Kristoff", "Marshmallow"],
+    "explanation": "Olaf is the optimistic enchanted snowman brought to life by Elsa."
+  },
+  {
+    "id": "holiday-050",
+    "category": "holiday",
+    "topic": "Holiday Movies",
+    "difficulty": "easy",
+    "prompt": "What does eight-year-old Kevin rig around his house to stop the burglars in 'Home Alone'?",
+    "choices": ["Booby traps", "Hired guards", "Guard dogs", "Laser beams"],
+    "explanation": "Kevin sets up paint cans, icy steps and toy cars to outwit Harry and Marv."
+  },
+  {
+    "id": "holiday-051",
+    "category": "holiday",
+    "topic": "Carols & Songs",
+    "difficulty": "easy",
+    "prompt": "Which traditional Welsh air provides the melody for the carol 'Deck the Halls'?",
+    "choices": ["Nos Galan", "Men of Harlech", "Ar Hyd y Nos", "Cwm Rhondda"],
+    "explanation": "'Deck the Halls' uses the 16th-century Welsh New Year's Eve tune 'Nos Galan'."
+  },
+  {
+    "id": "holiday-052",
+    "category": "holiday",
+    "topic": "Carols & Songs",
+    "difficulty": "easy",
+    "prompt": "In the song 'Frosty the Snowman', what object formed Frosty's nose?",
+    "choices": ["A button", "A walnut", "A strawberry", "A cork"],
+    "explanation": "Frosty sports 'a corncob pipe and a button nose, and two eyes made out of coal'."
+  },
+  {
+    "id": "holiday-053",
+    "category": "holiday",
+    "topic": "Carols & Songs",
+    "difficulty": "easy",
+    "prompt": "Which classic holiday tune begins with 'Chestnuts roasting on an open fire'?",
+    "choices": ["The Christmas Song", "Silver Bells", "Sleigh Ride", "Winter Wonderland"],
+    "explanation": "Mel Tormé and Bob Wells wrote 'The Christmas Song', famously sung by Nat King Cole."
+  },
+  {
+    "id": "holiday-054",
+    "category": "holiday",
+    "topic": "Decorations",
+    "difficulty": "easy",
+    "prompt": "What class of trees—like fir, pine and spruce—keep their needles all winter?",
+    "choices": ["Evergreen", "Deciduous", "Mangrove", "Banyan"],
+    "explanation": "Evergreen conifers keep green foliage all winter, making them classic Christmas trees."
+  },
+  {
+    "id": "holiday-055",
+    "category": "holiday",
+    "topic": "Decorations",
+    "difficulty": "easy",
+    "prompt": "What shimmering metallic strands are draped over tree branches to mimic icicles?",
+    "choices": ["Tinsel", "Raffia", "Twine", "Burlap"],
+    "explanation": "Sparkling tinsel strips catch fairy lights across Christmas tree branches."
+  },
+  {
+    "id": "holiday-056",
+    "category": "holiday",
+    "topic": "Decorations",
+    "difficulty": "easy",
+    "prompt": "What round shiny ornaments are hung from hooks on Christmas tree branches?",
+    "choices": ["Baubles", "Coasters", "Thimbles", "Marbles"],
+    "explanation": "Colourful glass and shatterproof baubles brighten Christmas trees worldwide."
+  },
+  {
+    "id": "holiday-057",
+    "category": "holiday",
+    "topic": "Festive Activities",
+    "difficulty": "easy",
+    "prompt": "What is going door to door singing festive songs in December called?",
+    "choices": ["Carolling", "Yodelling", "Busking", "Chanting"],
+    "explanation": "Christmas carolling brings neighbours together with seasonal songs."
+  },
+  {
+    "id": "holiday-058",
+    "category": "holiday",
+    "topic": "Festive Activities",
+    "difficulty": "easy",
+    "prompt": "In an office or family 'Secret Santa' gift exchange, what remains anonymous?",
+    "choices": ["Who bought your gift", "The wrapping paper", "The gift budget", "The party date"],
+    "explanation": "Everyone draws a name in secret and guesses who their mystery giver was."
+  },
+  {
+    "id": "holiday-059",
+    "category": "holiday",
+    "topic": "Festive Activities",
+    "difficulty": "easy",
+    "prompt": "What crinkly wearable item usually tumbles out of a pulled Christmas cracker?",
+    "choices": ["A tissue-paper crown", "A pirate tricorn", "A bowler hat", "A sun visor"],
+    "explanation": "Wearing the paper crown around the dinner table is a classic holiday custom."
+  },
+  {
+    "id": "holiday-060",
+    "category": "holiday",
+    "topic": "Festive Food",
+    "difficulty": "easy",
+    "prompt": "What warm drink is made by simmering apple juice with cinnamon, cloves and orange peel?",
+    "choices": ["Mulled cider", "Iced green tea", "Soda water", "Coconut milk"],
+    "explanation": "Hot spiced apple cider fills the house with a warm festive aroma."
+  },
+  {
+    "id": "holiday-061",
+    "category": "holiday",
+    "topic": "Festive Food",
+    "difficulty": "easy",
+    "prompt": "What snowy white powder is dusted generously over Christmas stollen and panettone?",
+    "choices": ["Icing sugar", "Sea salt", "Cornmeal", "Cocoa nibs"],
+    "explanation": "Powdered icing sugar gives festive loaves the look of fresh snowfall."
+  },
+  {
+    "id": "holiday-062",
+    "category": "holiday",
+    "topic": "Festive Dates",
+    "difficulty": "easy",
+    "prompt": "What is the day and evening of 24 December known as?",
+    "choices": ["Christmas Eve", "Boxing Eve", "Yule Noon", "Advent Morning"],
+    "explanation": "Christmas Eve on 24 December is marked by carol services, dinners and gift wrapping."
+  },
+  {
+    "id": "holiday-063",
+    "category": "holiday",
+    "topic": "New Year & World",
+    "difficulty": "easy",
+    "prompt": "In Australia and South Africa, during which meteorological season does Christmas arrive?",
+    "choices": ["Summer", "Winter", "Autumn", "Spring"],
+    "explanation": "December is summer in the Southern Hemisphere, inspiring beach picnics and barbecues."
+  },
+  {
+    "id": "holiday-064",
+    "category": "holiday",
+    "topic": "Stories & Folklore",
+    "difficulty": "easy",
+    "prompt": "In 'A Christmas Carol', which child delivers the blessing 'God bless us, every one!'?",
+    "choices": ["Tiny Tim", "Oliver Twist", "David Copperfield", "Little Nell"],
+    "explanation": "Bob Cratchit's gentle son Tiny Tim speaks the novella's best-known line."
+  },
+  {
+    "id": "holiday-065",
+    "category": "holiday",
+    "topic": "Festive Activities",
+    "difficulty": "easy",
+    "prompt": "What winter figure do people build by stacking three large rolled balls of snow?",
+    "choices": ["A snowman", "An igloo", "A toboggan", "A snow fort"],
+    "explanation": "Three stacked snowballs topped with a scarf, hat and stick arms form a snowman."
+  },
+  {
+    "id": "holiday-066",
+    "category": "holiday",
+    "topic": "History & Origins",
+    "difficulty": "medium",
+    "prompt": "In which European country did decorating indoor evergreen Christmas trees originate?",
+    "choices": ["Germany", "Spain", "Greece", "Portugal"],
+    "explanation": "16th-century German families pioneered bringing decorated fir trees indoors."
+  },
+  {
+    "id": "holiday-067",
+    "category": "holiday",
+    "topic": "History & Origins",
+    "difficulty": "medium",
+    "prompt": "Which British Queen and Prince Albert popularised Christmas trees across Britain in 1848?",
+    "choices": ["Queen Victoria", "Queen Elizabeth I", "Queen Anne", "Queen Mary"],
+    "explanation": "An 1848 Windsor Castle illustration of Victoria and Albert sparked a nationwide trend."
+  },
+  {
+    "id": "holiday-068",
+    "category": "holiday",
+    "topic": "History & Origins",
+    "difficulty": "medium",
+    "prompt": "Which London confectioner invented the snapping Christmas cracker in the late 1840s?",
+    "choices": ["Tom Smith", "Charles Cadbury", "Henry Heinz", "Arthur Guinness"],
+    "explanation": "Tom Smith added a friction-snap strip to wrapped sweets after hearing a crackling fire."
+  },
+  {
+    "id": "holiday-069",
+    "category": "holiday",
+    "topic": "History & Origins",
+    "difficulty": "medium",
+    "prompt": "In which World War I year did soldiers lay down arms for the famous Christmas Truce?",
+    "choices": ["1914", "1916", "1917", "1918"],
+    "explanation": "On Christmas 1914, troops along the Western Front sang carols across No Man's Land."
+  },
+  {
+    "id": "holiday-070",
+    "category": "holiday",
+    "topic": "History & Origins",
+    "difficulty": "medium",
+    "prompt": "Which fourth-century bishop of Myra inspired Santa Claus through secret gift-giving?",
+    "choices": ["Saint Nicholas", "Saint Patrick", "Saint Valentine", "Saint George"],
+    "explanation": "Saint Nicholas of Myra (modern Turkey) was famed for leaving secret coins for the poor."
+  },
+  {
+    "id": "holiday-071",
+    "category": "holiday",
+    "topic": "History & Origins",
+    "difficulty": "medium",
+    "prompt": "From which Dutch name for Saint Nicholas does 'Santa Claus' directly derive?",
+    "choices": ["Sinterklaas", "Kerstman", "Vader Vorst", "Sint Maarten"],
+    "explanation": "Dutch settlers brought traditions of 'Sinterklaas', which became 'Santa Claus'."
+  },
+  {
+    "id": "holiday-072",
+    "category": "holiday",
+    "topic": "Carols & Songs",
+    "difficulty": "medium",
+    "prompt": "In which country was 'Silent Night' ('Stille Nacht') first performed on Christmas Eve 1818?",
+    "choices": ["Austria", "Norway", "Italy", "Belgium"],
+    "explanation": "Joseph Mohr and Franz Xaver Gruber debuted 'Stille Nacht' near Salzburg, Austria."
+  },
+  {
+    "id": "holiday-073",
+    "category": "holiday",
+    "topic": "Carols & Songs",
+    "difficulty": "medium",
+    "prompt": "Which famous holiday choral piece was adapted from the Ukrainian chant 'Shchedryk'?",
+    "choices": ["Carol of the Bells", "O Holy Night", "Silver Bells", "Jingle Bell Rock"],
+    "explanation": "Mykola Leontovych composed the four-note ostinato later given English bell lyrics."
+  },
+  {
+    "id": "holiday-074",
+    "category": "holiday",
+    "topic": "Carols & Songs",
+    "difficulty": "medium",
+    "prompt": "Which 1984 Wham! festive hit laments giving one's heart away at Christmas?",
+    "choices": [
+      "Last Christmas",
+      "Driving Home for Christmas",
+      "Step Into Christmas",
+      "Stay Another Day"
+    ],
+    "explanation": "George Michael wrote, sang and produced Wham!'s 1984 classic 'Last Christmas'."
+  },
+  {
+    "id": "holiday-075",
+    "category": "holiday",
+    "topic": "Carols & Songs",
+    "difficulty": "medium",
+    "prompt": "Which famous sleigh-riding song did James Lord Pierpont publish in 1857 without mentioning Christmas?",
+    "choices": ["Jingle Bells", "White Christmas", "Joy to the World", "Silver Bells"],
+    "explanation": "Published as 'The One Horse Open Sleigh', 'Jingle Bells' never mentions Christmas."
+  },
+  {
+    "id": "holiday-076",
+    "category": "holiday",
+    "topic": "Carols & Songs",
+    "difficulty": "medium",
+    "prompt": "Which Bing Crosby holiday song holds the Guinness record as best-selling physical single ever?",
+    "choices": ["White Christmas", "Blue Christmas", "Let It Snow!", "Winter Wonderland"],
+    "explanation": "Irving Berlin's 'White Christmas' sold an estimated 50 million physical copies."
+  },
+  {
+    "id": "holiday-077",
+    "category": "holiday",
+    "topic": "Carols & Songs",
+    "difficulty": "medium",
+    "prompt": "On the seventh day of 'The Twelve Days of Christmas', how many swans a-swimming arrive?",
+    "choices": ["Seven", "Six", "Eight", "Nine"],
+    "explanation": "Day 7 adds 'seven swans a-swimming' above six geese a-laying."
+  },
+  {
+    "id": "holiday-078",
+    "category": "holiday",
+    "topic": "Carols & Songs",
+    "difficulty": "medium",
+    "prompt": "Which Scottish song penned by Robert Burns is sung worldwide at midnight on New Year's Eve?",
+    "choices": ["Auld Lang Syne", "Loch Lomond", "Skye Boat Song", "Annie Laurie"],
+    "explanation": "Burns transcribed 'Auld Lang Syne' in 1788, toasting old friendship at the year's turn."
+  },
+  {
+    "id": "holiday-079",
+    "category": "holiday",
+    "topic": "Holiday Movies",
+    "difficulty": "medium",
+    "prompt": "In 'Home Alone', what nickname do burglars Harry and Marv give their duo?",
+    "choices": ["The Wet Bandits", "The Snow Raiders", "The Chimney Crew", "The Ice Foxes"],
+    "explanation": "Marv floods sinks at every house they rob, branding them the Wet Bandits."
+  },
+  {
+    "id": "holiday-080",
+    "category": "holiday",
+    "topic": "Holiday Movies",
+    "difficulty": "medium",
+    "prompt": "Which 1946 Frank Capra film stars James Stewart alongside guardian angel Clarence?",
+    "choices": [
+      "It's a Wonderful Life",
+      "Miracle on 34th Street",
+      "Holiday Inn",
+      "White Christmas"
+    ],
+    "explanation": "Clarence shows George Bailey what life would look like if he had never been born."
+  },
+  {
+    "id": "holiday-081",
+    "category": "holiday",
+    "topic": "Holiday Movies",
+    "difficulty": "medium",
+    "prompt": "Who is the Pumpkin King of Halloween Town in 'The Nightmare Before Christmas'?",
+    "choices": ["Jack Skellington", "Oogie Boogie", "Victor Van Dort", "Zero"],
+    "explanation": "Jack Skellington stumbles into Christmas Town and decides to play Sandy Claws."
+  },
+  {
+    "id": "holiday-082",
+    "category": "holiday",
+    "topic": "Holiday Movies",
+    "difficulty": "medium",
+    "prompt": "Which famed Manhattan hotel does Kevin stay at in 'Home Alone 2: Lost in New York'?",
+    "choices": ["The Plaza Hotel", "The Waldorf Astoria", "The Ritz-Carlton", "The St. Regis"],
+    "explanation": "Kevin uses his father's credit card to book a luxury suite at New York's Plaza Hotel."
+  },
+  {
+    "id": "holiday-083",
+    "category": "holiday",
+    "topic": "Holiday Movies",
+    "difficulty": "medium",
+    "prompt": "In 'A Christmas Story', what gift does young Ralphie campaign for despite eye-injury warnings?",
+    "choices": ["A Red Ryder BB gun", "A Schwinn bicycle", "An electric train", "A leather mitt"],
+    "explanation": "Every adult warns Ralphie, 'You'll shoot your eye out!'"
+  },
+  {
+    "id": "holiday-084",
+    "category": "holiday",
+    "topic": "Holiday Movies",
+    "difficulty": "medium",
+    "prompt": "Which 2003 British ensemble rom-com follows ten London stories in the weeks before Christmas?",
+    "choices": ["Love Actually", "The Holiday", "About a Boy", "Notting Hill"],
+    "explanation": "Richard Curtis's 'Love Actually' interweaves ten festive relationships across London."
+  },
+  {
+    "id": "holiday-085",
+    "category": "holiday",
+    "topic": "Literature & Stage",
+    "difficulty": "medium",
+    "prompt": "Which Russian composer wrote the classic 1892 Christmas ballet 'The Nutcracker'?",
+    "choices": [
+      "Pyotr Ilyich Tchaikovsky",
+      "Igor Stravinsky",
+      "Sergei Prokofiev",
+      "Modest Mussorgsky"
+    ],
+    "explanation": "Tchaikovsky's score includes 'Dance of the Sugar Plum Fairy' and 'Waltz of the Flowers'."
+  },
+  {
+    "id": "holiday-086",
+    "category": "holiday",
+    "topic": "Literature & Stage",
+    "difficulty": "medium",
+    "prompt": "In 'A Christmas Carol', which late business partner visits Scrooge wearing heavy chains?",
+    "choices": ["Jacob Marley", "Bob Cratchit", "Fred Anderson", "Mr. Fezziwig"],
+    "explanation": "Jacob Marley's ghost warns Scrooge that three spirits will visit him."
+  },
+  {
+    "id": "holiday-087",
+    "category": "holiday",
+    "topic": "Literature & Stage",
+    "difficulty": "medium",
+    "prompt": "Which multi-headed villain battles the title hero beneath the tree in 'The Nutcracker'?",
+    "choices": ["The Mouse King", "The Rat Baron", "The Mole General", "The Ferret Duke"],
+    "explanation": "Clara throws her slipper to distract the Mouse King during the midnight battle."
+  },
+  {
+    "id": "holiday-088",
+    "category": "holiday",
+    "topic": "Literature & Stage",
+    "difficulty": "medium",
+    "prompt": "What is the formal title of the 1823 poem beginning 'Twas the night before Christmas'?",
+    "choices": ["A Visit from St. Nicholas", "Winter-Time", "The Snow-Storm", "Christmas Bells"],
+    "explanation": "Attributed to Clement Clarke Moore, the poem named Santa's eight reindeer."
+  },
+  {
+    "id": "holiday-089",
+    "category": "holiday",
+    "topic": "Literature & Stage",
+    "difficulty": "medium",
+    "prompt": "What is the name of the Grinch's loyal dog whom he disguises with one antler?",
+    "choices": ["Max", "Rex", "Toby", "Buster"],
+    "explanation": "The Grinch ties a single horn onto poor Max's head to pull his sleigh."
+  },
+  {
+    "id": "holiday-090",
+    "category": "holiday",
+    "topic": "Nigerian & African Festive",
+    "difficulty": "medium",
+    "prompt": "Which December street parade in Cross River State is billed as 'Africa's Biggest Street Party'?",
+    "choices": ["Calabar Carnival", "Argungu Festival", "Durbar Parade", "Osun Procession"],
+    "explanation": "Launched in 2004, Calabar Carnival fills December with costumed bands and floats."
+  },
+  {
+    "id": "holiday-091",
+    "category": "holiday",
+    "topic": "Nigerian & African Festive",
+    "difficulty": "medium",
+    "prompt": "Which ruby-red Nigerian mocktail with bitters, citrus soda and cucumber headlines Christmas parties?",
+    "choices": ["Chapman", "Zobo", "Kunu", "Palm fizz"],
+    "explanation": "Chilled Chapman garnished with orange and cucumber is a Nigerian festive favourite."
+  },
+  {
+    "id": "holiday-092",
+    "category": "holiday",
+    "topic": "Nigerian & African Festive",
+    "difficulty": "medium",
+    "prompt": "Which crunchy fried diced dough snack fills jars on Nigerian tables for Christmas guests?",
+    "choices": ["Chin chin", "Puff-puff", "Akara", "Masa"],
+    "explanation": "Nutmeg-scented crunchy chin chin is fried in large batches for holiday visitors."
+  },
+  {
+    "id": "holiday-093",
+    "category": "holiday",
+    "topic": "Nigerian & African Festive",
+    "difficulty": "medium",
+    "prompt": "In eastern Nigeria, costumed masked dancers entertaining town squares at Christmas are called what?",
+    "choices": ["Masquerades", "Troubadours", "Harlequins", "Mimes"],
+    "explanation": "Vibrant community masquerades perform across village squares during December homecomings."
+  },
+  {
+    "id": "holiday-094",
+    "category": "holiday",
+    "topic": "World Traditions",
+    "difficulty": "medium",
+    "prompt": "In Japan, eating Christmas Eve fried chicken from which chain became a custom after 1974?",
+    "choices": ["KFC", "McDonald's", "Burger King", "Popeyes"],
+    "explanation": "The 1974 'Kentucky for Christmas!' ad campaign sparked a lasting Japanese tradition."
+  },
+  {
+    "id": "holiday-095",
+    "category": "holiday",
+    "topic": "World Traditions",
+    "difficulty": "medium",
+    "prompt": "Which tall dome-shaped Milanese Christmas sweet bread is studded with candied fruit?",
+    "choices": ["Panettone", "Focaccia", "Ciabatta", "Grissini"],
+    "explanation": "Boxed loaves of airy panettone are gifted across Italy and Latin America every December."
+  },
+  {
+    "id": "holiday-096",
+    "category": "holiday",
+    "topic": "World Traditions",
+    "difficulty": "medium",
+    "prompt": "In France, what rolled sponge cake iced like fireplace bark is served at Christmas?",
+    "choices": ["Bûche de Noël", "Croquembouche", "Mille-feuille", "Tarte Tatin"],
+    "explanation": "'Bûche de Noël' means 'Yule log' and mimics a snow-dusted log."
+  },
+  {
+    "id": "holiday-097",
+    "category": "holiday",
+    "topic": "World Traditions",
+    "difficulty": "medium",
+    "prompt": "In Spain, twelve of which fruit are eaten—one per chime—at midnight on New Year's Eve?",
+    "choices": ["Grapes", "Strawberries", "Figs", "Cherries"],
+    "explanation": "Eating twelve lucky grapes at midnight symbolises good fortune for all twelve months."
+  },
+  {
+    "id": "holiday-098",
+    "category": "holiday",
+    "topic": "World Traditions",
+    "difficulty": "medium",
+    "prompt": "In Mexico, what star-shaped candy-filled vessel is broken blindfolded at Las Posadas?",
+    "choices": ["A piñata", "A sombrero", "A luminaria", "A calavera"],
+    "explanation": "Traditional seven-pointed posada piñatas burst open to shower fruit and sweets."
+  },
+  {
+    "id": "holiday-099",
+    "category": "holiday",
+    "topic": "World Traditions",
+    "difficulty": "medium",
+    "prompt": "In Germany and Austria, what hot spiced red wine is served at outdoor Christmas markets?",
+    "choices": ["Glühwein", "Riesling spritz", "Eiswein", "Kirschwasser"],
+    "explanation": "Steaming mugs of cinnamon-and-clove Glühwein warm visitors at Christkindlmärkte."
+  },
+  {
+    "id": "holiday-100",
+    "category": "holiday",
+    "topic": "World Traditions",
+    "difficulty": "medium",
+    "prompt": "In Gävle, Sweden, a giant Christmas landmark built each December is a straw version of which animal?",
+    "choices": ["A goat", "A horse", "A sheep", "A rooster"],
+    "explanation": "The giant Gävle Goat magnifies the traditional Scandinavian Yule straw goat."
+  },
+  {
+    "id": "holiday-101",
+    "category": "holiday",
+    "topic": "World Traditions",
+    "difficulty": "medium",
+    "prompt": "In Iceland, gifting books on Christmas Eve to read with chocolate is known by what name?",
+    "choices": ["Jólabókaflóð", "Midsommar", "Vappu", "Fastelavn"],
+    "explanation": "Jólabókaflóð ('Christmas Book Flood') turns Christmas Eve into a cosy reading night."
+  },
+  {
+    "id": "holiday-102",
+    "category": "holiday",
+    "topic": "World Traditions",
+    "difficulty": "medium",
+    "prompt": "In Italian folklore, which broom-riding old woman delivers Epiphany treats on 5 January?",
+    "choices": ["La Befana", "Frau Holle", "Baba Yaga", "Cinderella"],
+    "explanation": "La Befana fills children's stockings with sweets on Epiphany Eve."
+  },
+  {
+    "id": "holiday-103",
+    "category": "holiday",
+    "topic": "World Traditions",
+    "difficulty": "medium",
+    "prompt": "In Caracas, Venezuela, how do crowds famously travel closed streets to dawn Christmas mass?",
+    "choices": ["On roller skates", "On unicycles", "In hot-air balloons", "On stilts"],
+    "explanation": "Streets close early so families can roller-skate together to Misa de Aguinaldo."
+  },
+  {
+    "id": "holiday-104",
+    "category": "holiday",
+    "topic": "Santa & Reindeer",
+    "difficulty": "medium",
+    "prompt": "Which US department store created Rudolph the Red-Nosed Reindeer in 1939 as a giveaway book?",
+    "choices": ["Montgomery Ward", "Macy's", "Sears", "Woolworth's"],
+    "explanation": "Copywriter Robert L. May wrote Rudolph's story for Montgomery Ward in 1939."
+  },
+  {
+    "id": "holiday-105",
+    "category": "holiday",
+    "topic": "Santa & Reindeer",
+    "difficulty": "medium",
+    "prompt": "Which two reindeer have names derived from the German words for thunder and lightning?",
+    "choices": ["Donner and Blitzen", "Dasher and Dancer", "Comet and Cupid", "Prancer and Vixen"],
+    "explanation": "'Donner' means thunder and 'Blitz' (Blitzen) means lightning in German."
+  },
+  {
+    "id": "holiday-106",
+    "category": "holiday",
+    "topic": "Santa & Reindeer",
+    "difficulty": "medium",
+    "prompt": "Which US-Canadian aerospace defence agency operates an annual Christmas Eve Santa Tracker?",
+    "choices": ["NORAD", "NASA", "NATO", "INTERPOL"],
+    "explanation": "NORAD's Santa Tracker began in 1955 after a misprinted newspaper phone number."
+  },
+  {
+    "id": "holiday-107",
+    "category": "holiday",
+    "topic": "Science & Nature",
+    "difficulty": "medium",
+    "prompt": "Biologically, why would Santa's antlered reindeer on 25 December almost certainly be female?",
+    "choices": [
+      "Males shed antlers before late December",
+      "Only females can trot on ice",
+      "Males hibernate all December",
+      "Males never grow antlers"
+    ],
+    "explanation": "Adult male reindeer shed their antlers in late autumn, while females keep theirs all winter."
+  },
+  {
+    "id": "holiday-108",
+    "category": "holiday",
+    "topic": "Science & Nature",
+    "difficulty": "medium",
+    "prompt": "Around 21 December, the Northern Hemisphere marks its shortest day of the year, called what?",
+    "choices": ["The winter solstice", "The vernal equinox", "The aphelion", "The autumn zenith"],
+    "explanation": "The December solstice brings the shortest daylight hours to the Northern Hemisphere."
+  },
+  {
+    "id": "holiday-109",
+    "category": "holiday",
+    "topic": "Science & Nature",
+    "difficulty": "medium",
+    "prompt": "How many main branches or sides does a natural hexagonal snowflake crystal possess?",
+    "choices": ["Six", "Five", "Eight", "Ten"],
+    "explanation": "Water molecules freeze in a hexagonal lattice, giving snow crystals six-fold symmetry."
+  },
+  {
+    "id": "holiday-110",
+    "category": "holiday",
+    "topic": "Decorations",
+    "difficulty": "medium",
+    "prompt": "Which 19th-century US envoy to Mexico introduced the red holiday plant named after him?",
+    "choices": ["Joel Roberts Poinsett", "James Monroe", "John Jay", "Cordell Hull"],
+    "explanation": "Diplomat and botanist Joel Poinsett sent poinsettia cuttings from Mexico in 1828."
+  },
+  {
+    "id": "holiday-111",
+    "category": "holiday",
+    "topic": "Decorations",
+    "difficulty": "medium",
+    "prompt": "Before electric lights, what hazardous light source illuminated 19th-century Christmas trees?",
+    "choices": ["Lit wax candles", "Kerosene torches", "Phosphorus paint", "Carbide lamps"],
+    "explanation": "Wax candles clipped onto dry branches required water buckets nearby for safety."
+  },
+  {
+    "id": "holiday-112",
+    "category": "holiday",
+    "topic": "Decorations",
+    "difficulty": "medium",
+    "prompt": "Whose business partner Edward H. Johnson wired the first electric Christmas tree lights in 1882?",
+    "choices": ["Thomas Edison", "Nikola Tesla", "Alexander Graham Bell", "Guglielmo Marconi"],
+    "explanation": "Edison colleague Edward Johnson wired 80 red, white and blue electric bulbs in New York."
+  },
+  {
+    "id": "holiday-113",
+    "category": "holiday",
+    "topic": "Festive Dates",
+    "difficulty": "medium",
+    "prompt": "Which Christian feast on 6 January traditionally marks the end of the Twelve Days of Christmas?",
+    "choices": ["Epiphany", "Candlemas", "Pentecost", "Ascension"],
+    "explanation": "The Twelve Days of Christmas span 25 December to Epiphany (Three Kings' Day) on 6 January."
+  },
+  {
+    "id": "holiday-114",
+    "category": "holiday",
+    "topic": "Festive Dates",
+    "difficulty": "medium",
+    "prompt": "What is the four-Sunday Christian liturgical season of preparation before Christmas called?",
+    "choices": ["Advent", "Lent", "Ordinary Time", "Trinity"],
+    "explanation": "Derived from Latin for 'coming', Advent spans the four Sundays leading to Christmas."
+  },
+  {
+    "id": "holiday-115",
+    "category": "holiday",
+    "topic": "Festive Food",
+    "difficulty": "medium",
+    "prompt": "What powdered-sugar German Christmas fruit bread often hides a log of marzipan inside?",
+    "choices": ["Stollen", "Pumpernickel", "Brioche", "Pretzel loaf"],
+    "explanation": "Dresden Christstollen has been baked for German Christmas tables since the 1400s."
+  },
+  {
+    "id": "holiday-116",
+    "category": "holiday",
+    "topic": "Festive Food",
+    "difficulty": "medium",
+    "prompt": "Hiding a silver sixpence coin inside a British Christmas pudding promised the finder what?",
+    "choices": ["Good luck and wealth", "Washing-up duty", "An extra dessert", "A trip to York"],
+    "explanation": "Finding the silver coin in your slice of pudding foretold prosperity in the new year."
+  },
+  {
+    "id": "holiday-117",
+    "category": "holiday",
+    "topic": "Festive Food",
+    "difficulty": "medium",
+    "prompt": "Which whole dried spice buds are pressed into whole oranges to make fragrant Christmas pomanders?",
+    "choices": ["Cloves", "Cardamom pods", "Mustard seeds", "Capers"],
+    "explanation": "Ribbon-tied oranges studded with cloves perfume rooms throughout the holidays."
+  },
+  {
+    "id": "holiday-118",
+    "category": "holiday",
+    "topic": "Carols & Songs",
+    "difficulty": "medium",
+    "prompt": "Which former Beatle played every instrument on the 1979 synth hit 'Wonderful Christmastime'?",
+    "choices": ["Paul McCartney", "Ringo Starr", "George Harrison", "Pete Best"],
+    "explanation": "Paul McCartney recorded all vocals, synths and sleigh bells solo in 1979."
+  },
+  {
+    "id": "holiday-119",
+    "category": "holiday",
+    "topic": "Carols & Songs",
+    "difficulty": "medium",
+    "prompt": "Which former Beatle and Yoko Ono recorded 'Happy Xmas (War Is Over)' in 1971?",
+    "choices": ["John Lennon", "Eric Clapton", "Elton John", "David Bowie"],
+    "explanation": "John Lennon and Yoko Ono recorded the song with the Harlem Community Choir."
+  },
+  {
+    "id": "holiday-120",
+    "category": "holiday",
+    "topic": "Carols & Songs",
+    "difficulty": "medium",
+    "prompt": "In 'Winter Wonderland', who do the singers pretend the meadow snowman is?",
+    "choices": ["Parson Brown", "Mayor Green", "Captain White", "Doctor Frost"],
+    "explanation": "They build a snowman in the meadow and pretend that he is Parson Brown."
+  },
+  {
+    "id": "holiday-121",
+    "category": "holiday",
+    "topic": "Holiday Movies",
+    "difficulty": "medium",
+    "prompt": "In 1947's 'Miracle on 34th Street', which flagship Manhattan store hires Kris Kringle?",
+    "choices": ["Macy's", "Bloomingdale's", "Saks Fifth Avenue", "Gimbel's"],
+    "explanation": "Kris Kringle works as store Santa at Macy's Herald Square in New York."
+  },
+  {
+    "id": "holiday-122",
+    "category": "holiday",
+    "topic": "Holiday Movies",
+    "difficulty": "medium",
+    "prompt": "Which 1988 Bruce Willis action film set at a Christmas Eve office party sparks annual holiday debates?",
+    "choices": ["Die Hard", "Lethal Weapon 3", "Cliffhanger", "Speed"],
+    "explanation": "John McClane battles Hans Gruber at Nakatomi Plaza's Christmas Eve party."
+  },
+  {
+    "id": "holiday-123",
+    "category": "holiday",
+    "topic": "Holiday Movies",
+    "difficulty": "medium",
+    "prompt": "Which Oscar winner plays Scrooge opposite Kermit the Frog in 'The Muppet Christmas Carol'?",
+    "choices": ["Michael Caine", "Anthony Hopkins", "Patrick Stewart", "Ian McKellen"],
+    "explanation": "Michael Caine played Scrooge with complete dramatic gravity alongside the Muppets."
+  },
+  {
+    "id": "holiday-124",
+    "category": "holiday",
+    "topic": "New Year & World",
+    "difficulty": "medium",
+    "prompt": "Which Pacific island nation (UTC+14) is the first country on Earth to enter each New Year?",
+    "choices": ["Kiribati", "Fiji", "New Zealand", "Samoa"],
+    "explanation": "Kiribati's Line Islands—including Christmas Island—greet 1 January first."
+  },
+  {
+    "id": "holiday-125",
+    "category": "holiday",
+    "topic": "New Year & World",
+    "difficulty": "medium",
+    "prompt": "What is the traditional Scots name for New Year's Eve celebrations and 'first-footing'?",
+    "choices": ["Hogmanay", "Beltane", "Samhain", "Burns Night"],
+    "explanation": "Scotland's Hogmanay welcomes the first visitor across the threshold after midnight."
+  },
+  {
+    "id": "holiday-126",
+    "category": "holiday",
+    "topic": "New Year & World",
+    "difficulty": "medium",
+    "prompt": "On Rio's Copacabana beach on New Year's Eve, revellers dress in which colour for peace?",
+    "choices": ["White", "Crimson", "Emerald", "Black"],
+    "explanation": "Millions wear white during Brazil's Réveillon and jump seven waves for luck."
+  },
+  {
+    "id": "holiday-127",
+    "category": "holiday",
+    "topic": "History & Origins",
+    "difficulty": "medium",
+    "prompt": "Which artist painted Coca-Cola's iconic 1930s Santa Claus advertisements?",
+    "choices": ["Haddon Sundblom", "Norman Rockwell", "Walt Disney", "Maxfield Parrish"],
+    "explanation": "Haddon Sundblom's warm oil paintings from 1931 shaped Santa's modern image."
+  },
+  {
+    "id": "holiday-128",
+    "category": "holiday",
+    "topic": "History & Origins",
+    "difficulty": "medium",
+    "prompt": "Which British civil servant commissioned the first commercial Christmas card in 1843?",
+    "choices": ["Sir Henry Cole", "Rowland Hill", "Isambard Brunel", "Charles Babbage"],
+    "explanation": "Henry Cole worked with illustrator John Horsley to print 1,000 cards in London."
+  },
+  {
+    "id": "holiday-129",
+    "category": "holiday",
+    "topic": "Stories & Folklore",
+    "difficulty": "medium",
+    "prompt": "Which horned Alpine folklore figure accompanies Saint Nicholas to frighten naughty children?",
+    "choices": ["Krampus", "Rumpelstiltskin", "Pied Piper", "Sandman"],
+    "explanation": "Krampusnacht parades fill Austrian and Bavarian towns every 5 December."
+  },
+  {
+    "id": "holiday-130",
+    "category": "holiday",
+    "topic": "Decorations",
+    "difficulty": "medium",
+    "prompt": "Which Canadian province gifts Boston a giant Christmas tree annually for 1917 disaster aid?",
+    "choices": ["Nova Scotia", "Manitoba", "Saskatchewan", "Alberta"],
+    "explanation": "Nova Scotia thanks Boston every December for medical aid after the 1917 Halifax Explosion."
+  },
+  {
+    "id": "holiday-131",
+    "category": "holiday",
+    "topic": "History & Origins",
+    "difficulty": "hard",
+    "prompt": "In 1647, whose Puritan-led English Parliament outlawed public Christmas celebrations?",
+    "choices": [
+      "Oliver Cromwell's Parliament",
+      "Robert Walpole's Cabinet",
+      "Thomas Wolsey's Council",
+      "William Pitt's Ministry"
+    ],
+    "explanation": "Parliament banned Christmas services and feasts until the 1660 Restoration."
+  },
+  {
+    "id": "holiday-132",
+    "category": "holiday",
+    "topic": "History & Origins",
+    "difficulty": "hard",
+    "prompt": "Which ancient Roman December festival featured gift-giving and master-servant role reversals?",
+    "choices": ["Saturnalia", "Lupercalia", "Floralia", "Vestalia"],
+    "explanation": "Held 17–23 December for Saturn, Saturnalia filled Rome with banquets and gifts."
+  },
+  {
+    "id": "holiday-133",
+    "category": "holiday",
+    "topic": "History & Origins",
+    "difficulty": "hard",
+    "prompt": "Which AD 354 Roman almanac holds the earliest surviving record of 25 December as a Christian feast?",
+    "choices": [
+      "The Chronography of 354",
+      "The Domesday Book",
+      "The Edict of Milan",
+      "The Verona Codex"
+    ],
+    "explanation": "Also called the Philocalian Calendar, it records 25 December in fourth-century Rome."
+  },
+  {
+    "id": "holiday-134",
+    "category": "holiday",
+    "topic": "History & Origins",
+    "difficulty": "hard",
+    "prompt": "Which American colony imposed a five-shilling fine in 1659 for celebrating Christmas?",
+    "choices": ["Massachusetts Bay Colony", "Virginia Colony", "Maryland Colony", "Georgia Colony"],
+    "explanation": "Puritan lawmakers in Boston fined Christmas revellers between 1659 and 1681."
+  },
+  {
+    "id": "holiday-135",
+    "category": "holiday",
+    "topic": "History & Origins",
+    "difficulty": "hard",
+    "prompt": "Which US state became the first to declare Christmas an official legal holiday in 1836?",
+    "choices": ["Alabama", "New York", "California", "Vermont"],
+    "explanation": "Alabama led in 1836, 34 years before Christmas became a US federal holiday."
+  },
+  {
+    "id": "holiday-136",
+    "category": "holiday",
+    "topic": "History & Origins",
+    "difficulty": "hard",
+    "prompt": "In 1610 Nuremberg, early Christmas tinsel was hammered and shredded from which real metal?",
+    "choices": ["Silver", "Platinum", "Titanium", "Cobalt"],
+    "explanation": "Genuine extruded silver strips gleamed in candlelight before tarnishing from smoke."
+  },
+  {
+    "id": "holiday-137",
+    "category": "holiday",
+    "topic": "History & Origins",
+    "difficulty": "hard",
+    "prompt": "Which German glassblowing town pioneered mouth-blown glass tree baubles in the late 1840s?",
+    "choices": ["Lauscha", "Meissen", "Solingen", "Lübeck"],
+    "explanation": "Lauscha's glassblowers created thin silvered-glass kugeln exported around the globe."
+  },
+  {
+    "id": "holiday-138",
+    "category": "holiday",
+    "topic": "History & Origins",
+    "difficulty": "hard",
+    "prompt": "On Christmas Eve 1906, pioneer Reginald Fessenden broadcast which carol on violin over AM radio?",
+    "choices": ["O Holy Night", "Deck the Halls", "Good King Wenceslas", "Sussex Carol"],
+    "explanation": "Ship radio operators were stunned to hear Fessenden play 'O Holy Night' over the air."
+  },
+  {
+    "id": "holiday-139",
+    "category": "holiday",
+    "topic": "History & Origins",
+    "difficulty": "hard",
+    "prompt": "Which mission's astronauts broadcast live to Earth from lunar orbit on Christmas Eve 1968?",
+    "choices": ["Apollo 8", "Apollo 11", "Gemini 7", "Skylab 2"],
+    "explanation": "Borman, Lovell and Anders transmitted live views of lunar sunrise on 24 December 1968."
+  },
+  {
+    "id": "holiday-140",
+    "category": "holiday",
+    "topic": "History & Origins",
+    "difficulty": "hard",
+    "prompt": "Which Frankish king did Pope Leo III crown Emperor in Rome on Christmas Day in AD 800?",
+    "choices": ["Charlemagne", "Clovis I", "Otto the Great", "Pepin the Short"],
+    "explanation": "Charlemagne's Christmas Day coronation laid foundations for the Holy Roman Empire."
+  },
+  {
+    "id": "holiday-141",
+    "category": "holiday",
+    "topic": "History & Origins",
+    "difficulty": "hard",
+    "prompt": "Which monarch was crowned King of England in Westminster Abbey on Christmas Day 1066?",
+    "choices": ["William the Conqueror", "Henry II", "Richard I", "Edward the Confessor"],
+    "explanation": "Two months after Hastings, William of Normandy was crowned on 25 December 1066."
+  },
+  {
+    "id": "holiday-142",
+    "category": "holiday",
+    "topic": "History & Origins",
+    "difficulty": "hard",
+    "prompt": "On Christmas night 1776, George Washington led troops across which ice-choked river?",
+    "choices": ["The Delaware River", "The Potomac River", "The Hudson River", "The James River"],
+    "explanation": "Crossing the icy Delaware on 25 December 1776 enabled a surprise victory at Trenton."
+  },
+  {
+    "id": "holiday-143",
+    "category": "holiday",
+    "topic": "Carols & Songs",
+    "difficulty": "hard",
+    "prompt": "Which 10th-century Duke of Bohemia inspired a Boxing Day carol about aiding a poor peasant?",
+    "choices": ["Good King Wenceslas", "King Canute", "King Matthias", "Duke Vladislav"],
+    "explanation": "John Mason Neale wrote 'Good King Wenceslas' in 1853 about Václav I of Bohemia."
+  },
+  {
+    "id": "holiday-144",
+    "category": "holiday",
+    "topic": "Carols & Songs",
+    "difficulty": "hard",
+    "prompt": "Which haunting 16th-century minor-key English carol comes from a Coventry mystery play?",
+    "choices": ["Coventry Carol", "Sussex Carol", "Wexford Carol", "Sans Day Carol"],
+    "explanation": "Sung in a medieval guild pageant, 'Coventry Carol' repeats 'Lully, lullay'."
+  },
+  {
+    "id": "holiday-145",
+    "category": "holiday",
+    "topic": "Carols & Songs",
+    "difficulty": "hard",
+    "prompt": "Which French composer wrote the 1847 melody for 'Cantique de Noël' ('O Holy Night')?",
+    "choices": ["Adolphe Adam", "Hector Berlioz", "Camille Saint-Saëns", "Georges Bizet"],
+    "explanation": "Adolphe Adam—composer of the ballet 'Giselle'—set Placide Cappeau's poem to music."
+  },
+  {
+    "id": "holiday-146",
+    "category": "holiday",
+    "topic": "Carols & Songs",
+    "difficulty": "hard",
+    "prompt": "Summing every gift across all twelve verses of 'The Twelve Days of Christmas' gives how many items?",
+    "choices": ["364", "78", "144", "365"],
+    "explanation": "Adding each day's cumulative gifts from Day 1 through Day 12 totals 364 presents."
+  },
+  {
+    "id": "holiday-147",
+    "category": "holiday",
+    "topic": "Carols & Songs",
+    "difficulty": "hard",
+    "prompt": "Which 1987 Pogues and Kirsty MacColl duet is set in an NYPD cell on Christmas Eve?",
+    "choices": ["Fairytale of New York", "Stop the Cavalry", "2000 Miles", "Pipes of Peace"],
+    "explanation": "'Fairytale of New York' regularly tops UK polls of all-time favourite Christmas songs."
+  },
+  {
+    "id": "holiday-148",
+    "category": "holiday",
+    "topic": "Carols & Songs",
+    "difficulty": "hard",
+    "prompt": "Which songwriter wrote 'Rudolph the Red-Nosed Reindeer' and 'Rockin' Around the Christmas Tree'?",
+    "choices": ["Johnny Marks", "Sammy Cahn", "Jule Styne", "Irving Caesar"],
+    "explanation": "Johnny Marks adapted his brother-in-law Robert May's story into Gene Autry's 1949 hit."
+  },
+  {
+    "id": "holiday-149",
+    "category": "holiday",
+    "topic": "Carols & Songs",
+    "difficulty": "hard",
+    "prompt": "How old was Brenda Lee when she recorded 'Rockin' Around the Christmas Tree' in 1958?",
+    "choices": ["Thirteen", "Nineteen", "Twenty-four", "Thirty-one"],
+    "explanation": "Brenda Lee recorded the classic rockabilly Christmas vocal at just 13 years old."
+  },
+  {
+    "id": "holiday-150",
+    "category": "holiday",
+    "topic": "Carols & Songs",
+    "difficulty": "hard",
+    "prompt": "Which American composer wrote the orchestral holiday piece 'Sleigh Ride' during a 1946 heatwave?",
+    "choices": ["Leroy Anderson", "Aaron Copland", "Leonard Bernstein", "Ferde Grofé"],
+    "explanation": "Leroy Anderson scored 'Sleigh Ride' complete with slapstick whip cracks and trumpet whinny."
+  },
+  {
+    "id": "holiday-151",
+    "category": "holiday",
+    "topic": "Carols & Songs",
+    "difficulty": "hard",
+    "prompt": "What is the original Latin title of the 18th-century hymn 'O Come, All Ye Faithful'?",
+    "choices": ["Adeste Fideles", "Gaudete", "In Dulci Jubilo", "Veni Emmanuel"],
+    "explanation": "Attributed to John Francis Wade, 'Adeste Fideles' was later translated into English."
+  },
+  {
+    "id": "holiday-152",
+    "category": "holiday",
+    "topic": "Carols & Songs",
+    "difficulty": "hard",
+    "prompt": "Which Gemini 6A astronauts played 'Jingle Bells' on harmonica and bells in orbit in December 1965?",
+    "choices": [
+      "Wally Schirra and Tom Stafford",
+      "Neil Armstrong and Dave Scott",
+      "Pete Conrad and Gordon Cooper",
+      "Alan Shepard and Ed Mitchell"
+    ],
+    "explanation": "Their miniature harmonica and sleigh bells were the first instruments played in space."
+  },
+  {
+    "id": "holiday-153",
+    "category": "holiday",
+    "topic": "Literature & Stage",
+    "difficulty": "hard",
+    "prompt": "In what year did Charles Dickens publish the first edition of 'A Christmas Carol'?",
+    "choices": ["1843", "1837", "1851", "1862"],
+    "explanation": "Published on 19 December 1843, all 6,000 copies sold out by Christmas Eve."
+  },
+  {
+    "id": "holiday-154",
+    "category": "holiday",
+    "topic": "Literature & Stage",
+    "difficulty": "hard",
+    "prompt": "Which German author wrote the 1816 tale 'The Nutcracker and the Mouse King'?",
+    "choices": ["E. T. A. Hoffmann", "Johann Wolfgang von Goethe", "Heinrich Heine", "Novalis"],
+    "explanation": "Hoffmann's 1816 story inspired Tchaikovsky and Petipa's 1892 ballet."
+  },
+  {
+    "id": "holiday-155",
+    "category": "holiday",
+    "topic": "Literature & Stage",
+    "difficulty": "hard",
+    "prompt": "In O. Henry's 'The Gift of the Magi', what does Della sell to buy Jim a watch chain?",
+    "choices": ["Her long hair", "Her silver locket", "Her sewing machine", "Her winter coat"],
+    "explanation": "Jim simultaneously sells his pocket watch to buy combs for Della's hair."
+  },
+  {
+    "id": "holiday-156",
+    "category": "holiday",
+    "topic": "Literature & Stage",
+    "difficulty": "hard",
+    "prompt": "Which newspaper published the 1897 editorial 'Yes, Virginia, there is a Santa Claus'?",
+    "choices": [
+      "The New York Sun",
+      "The Boston Globe",
+      "The Chicago Tribune",
+      "The Washington Post"
+    ],
+    "explanation": "Francis Pharcellus Church answered eight-year-old Virginia O'Hanlon in The Sun."
+  },
+  {
+    "id": "holiday-157",
+    "category": "holiday",
+    "topic": "Literature & Stage",
+    "difficulty": "hard",
+    "prompt": "Which poet wrote the New Year lines 'Ring out, wild bells' in his 1850 poem 'In Memoriam'?",
+    "choices": ["Alfred, Lord Tennyson", "William Wordsworth", "Robert Browning", "Matthew Arnold"],
+    "explanation": "Tennyson's 'Ring Out, Wild Bells' is recited every New Year's Eve in several countries."
+  },
+  {
+    "id": "holiday-158",
+    "category": "holiday",
+    "topic": "Literature & Stage",
+    "difficulty": "hard",
+    "prompt": "Which fantasy author wrote illustrated 'Father Christmas Letters' to his children from 1920 to 1943?",
+    "choices": ["J. R. R. Tolkien", "C. S. Lewis", "Roald Dahl", "Kenneth Grahame"],
+    "explanation": "Tolkien painted shaky handwriting from a North Polar Bear on custom-stamped envelopes."
+  },
+  {
+    "id": "holiday-159",
+    "category": "holiday",
+    "topic": "Literature & Stage",
+    "difficulty": "hard",
+    "prompt": "In Hans Christian Andersen's New Year's Eve tale, what does a freezing child light for warm visions?",
+    "choices": ["Matches", "Flint stones", "Sparklers", "Pine cones"],
+    "explanation": "'The Little Match Girl' (1845) sees visions of a feast and Christmas tree in each flame."
+  },
+  {
+    "id": "holiday-160",
+    "category": "holiday",
+    "topic": "World Traditions",
+    "difficulty": "hard",
+    "prompt": "In Icelandic folklore, how many mischievous 'Yule Lads' visit towns in the nights before Christmas?",
+    "choices": ["Thirteen", "Seven", "Nine", "Sixteen"],
+    "explanation": "Iceland's 13 Yule Lads arrive one per night to leave treats—or potatoes—in shoes."
+  },
+  {
+    "id": "holiday-161",
+    "category": "holiday",
+    "topic": "World Traditions",
+    "difficulty": "hard",
+    "prompt": "In Catalonia, what smiling blanketed wooden log do children tap with sticks to drop nougat?",
+    "choices": ["Tió de Nadal", "Olentzero", "El Cuco", "Ratoncito"],
+    "explanation": "Children sing while tapping the red-capped Tió de Nadal to uncover turrón sweets."
+  },
+  {
+    "id": "holiday-162",
+    "category": "holiday",
+    "topic": "World Traditions",
+    "difficulty": "hard",
+    "prompt": "In Oaxaca, Mexico, every 23 December artisans carve festive scenes out of which giant vegetable?",
+    "choices": ["Radishes", "Turnips", "Artichokes", "Aubergines"],
+    "explanation": "Noche de Rábanos ('Night of the Radishes') has been held in Oaxaca since 1897."
+  },
+  {
+    "id": "holiday-163",
+    "category": "holiday",
+    "topic": "World Traditions",
+    "difficulty": "hard",
+    "prompt": "In the Philippines, what are the glowing star-shaped lanterns hung outside homes at Christmas called?",
+    "choices": ["Parol", "Tinghoy", "Capiz", "Balangay"],
+    "explanation": "The illuminated star parol symbolises the Star of Bethlehem across the Philippines."
+  },
+  {
+    "id": "holiday-164",
+    "category": "holiday",
+    "topic": "World Traditions",
+    "difficulty": "hard",
+    "prompt": "On which December date do candle-crowned choirs celebrate St. Lucia's Day across Sweden?",
+    "choices": ["13 December", "6 December", "19 December", "22 December"],
+    "explanation": "Sweden celebrates Sankta Lucia on 13 December with saffron buns and choral processions."
+  },
+  {
+    "id": "holiday-165",
+    "category": "holiday",
+    "topic": "World Traditions",
+    "difficulty": "hard",
+    "prompt": "In Ukraine, good-luck folklore inspires sparkling Christmas tree ornaments shaped like what?",
+    "choices": ["Spiders and webs", "Grasshoppers", "Dragonflies", "Ladybirds"],
+    "explanation": "Folk legend tells of spider webs on a poor family's tree turning to gold on Christmas morning."
+  },
+  {
+    "id": "holiday-166",
+    "category": "holiday",
+    "topic": "World Traditions",
+    "difficulty": "hard",
+    "prompt": "In Norway, what cleaning tools do some households hide on Christmas Eve to foil roaming witches?",
+    "choices": ["Brooms", "Mops", "Dustpans", "Washboards"],
+    "explanation": "Hiding every broom on Julaften is an old Norwegian Christmas Eve superstition."
+  },
+  {
+    "id": "holiday-167",
+    "category": "holiday",
+    "topic": "World Traditions",
+    "difficulty": "hard",
+    "prompt": "In Ethiopia and Eritrea, Orthodox Christians celebrate Christmas (`Genna`) mainly on which date?",
+    "choices": ["7 January", "3 January", "12 January", "19 January"],
+    "explanation": "Following their ancient liturgical calendar, Genna is celebrated on 7 January."
+  },
+  {
+    "id": "holiday-168",
+    "category": "holiday",
+    "topic": "World Traditions",
+    "difficulty": "hard",
+    "prompt": "In coastal Greece, besides trees, what miniature models are traditionally strung with holiday lights?",
+    "choices": ["Wooden boats", "Lighthouses", "Windmills", "Chariots"],
+    "explanation": "Illuminated model boats (`karavaki`) honour Greece's seafarers and Saint Nicholas."
+  },
+  {
+    "id": "holiday-169",
+    "category": "holiday",
+    "topic": "World Traditions",
+    "difficulty": "hard",
+    "prompt": "Which Welsh winter folk custom carries a ribboned horse skull door to door in rhyming contests?",
+    "choices": ["Mari Lwyd", "Wassail Horn", "Mummers' Plough", "Eisteddfod"],
+    "explanation": "Mari Lwyd troupes trade improvised Welsh verse challenges at front doors."
+  },
+  {
+    "id": "holiday-170",
+    "category": "holiday",
+    "topic": "World Traditions",
+    "difficulty": "hard",
+    "prompt": "In Austria and Bavaria, which golden-haired angelic figure traditionally brings gifts on 24 December?",
+    "choices": ["The Christkind", "Knecht Ruprecht", "Hans Trapp", "Belsnickel"],
+    "explanation": "The winged Christkind also lends its name to German-speaking Christkindlmärkte."
+  },
+  {
+    "id": "holiday-171",
+    "category": "holiday",
+    "topic": "Holiday Movies",
+    "difficulty": "hard",
+    "prompt": "In 'It's a Wonderful Life', what is the name of George Bailey's snowy hometown?",
+    "choices": ["Bedford Falls", "Kingston Springs", "Maple Ridge", "Pine Hollow"],
+    "explanation": "Without George Bailey, cosy Bedford Falls becomes Mr. Potter's 'Pottersville'."
+  },
+  {
+    "id": "holiday-172",
+    "category": "holiday",
+    "topic": "Holiday Movies",
+    "difficulty": "hard",
+    "prompt": "Which animation studio produced the 1964 stop-motion TV classic 'Rudolph the Red-Nosed Reindeer'?",
+    "choices": ["Rankin/Bass Productions", "Aardman Animations", "Laika Studios", "Hanna-Barbera"],
+    "explanation": "Rankin/Bass used 'Animagic' puppets to craft the longest-running holiday TV special."
+  },
+  {
+    "id": "holiday-173",
+    "category": "holiday",
+    "topic": "Holiday Movies",
+    "difficulty": "hard",
+    "prompt": "In 'A Christmas Story', what kitschy prize does Ralphie's father proudly place in the front window?",
+    "choices": ["A leg lamp", "A crystal chandelier", "A brass mannequin", "A neon flamingo"],
+    "explanation": "The Old Man beams over his lampshade atop a mannequin leg from a crate marked 'FRAGILE'."
+  },
+  {
+    "id": "holiday-174",
+    "category": "holiday",
+    "topic": "Holiday Movies",
+    "difficulty": "hard",
+    "prompt": "Who directed the 1993 stop-motion film 'The Nightmare Before Christmas' from Tim Burton's story?",
+    "choices": ["Henry Selick", "Brad Bird", "Pete Docter", "Chris Sanders"],
+    "explanation": "Stop-motion pioneer Henry Selick directed the film produced by Tim Burton."
+  },
+  {
+    "id": "holiday-175",
+    "category": "holiday",
+    "topic": "Holiday Movies",
+    "difficulty": "hard",
+    "prompt": "In 'Home Alone', what fake gangster movie does Kevin play to scare away intruders?",
+    "choices": [
+      "Angels with Filthy Souls",
+      "Bullets Over Broadway",
+      "Public Enemy Nine",
+      "Chicago Shadows"
+    ],
+    "explanation": "Filmed just for 'Home Alone', it delivers 'Keep the change, ya filthy animal!'"
+  },
+  {
+    "id": "holiday-176",
+    "category": "holiday",
+    "topic": "Festive Food",
+    "difficulty": "hard",
+    "prompt": "A traditional Polish Christmas Eve (`Wigilia`) supper serves how many meatless dishes?",
+    "choices": ["Twelve", "Seven", "Nine", "Fifteen"],
+    "explanation": "The twelve Wigilia dishes represent the twelve apostles and months of the year."
+  },
+  {
+    "id": "holiday-177",
+    "category": "holiday",
+    "topic": "Festive Food",
+    "difficulty": "hard",
+    "prompt": "Finding which whole nut hidden in Danish `Risalamande` rice pudding wins a marzipan prize?",
+    "choices": ["A whole almond", "A Brazil nut", "A hazelnut", "A pistachio"],
+    "explanation": "Diners keep eating cherry-topped Risalamande until someone uncovers the single whole almond."
+  },
+  {
+    "id": "holiday-178",
+    "category": "holiday",
+    "topic": "Festive Food",
+    "difficulty": "hard",
+    "prompt": "Which tall, eight-pointed star-shaped golden holiday cake hails from Verona, Italy?",
+    "choices": ["Pandoro", "Panforte", "Struffoli", "Cannoli"],
+    "explanation": "Verona's fruit-free 'Pandoro' ('golden bread') is dusted like an Alpine peak."
+  },
+  {
+    "id": "holiday-179",
+    "category": "holiday",
+    "topic": "Festive Food",
+    "difficulty": "hard",
+    "prompt": "What is warm spiced mulled drink served with almonds and raisins called across Sweden?",
+    "choices": ["Glögg", "Kvass", "Kefir", "Sima"],
+    "explanation": "Nordic Glögg is ladled hot over blanched almonds and plump raisins."
+  },
+  {
+    "id": "holiday-180",
+    "category": "holiday",
+    "topic": "Festive Food",
+    "difficulty": "hard",
+    "prompt": "Italian-American Christmas Eve seafood dinners are famously called the Feast of the Seven what?",
+    "choices": ["Fishes", "Loaves", "Herbs", "Cheeses"],
+    "explanation": "The Feast of the Seven Fishes celebrates Christmas Eve Vigilia with seafood courses."
+  },
+  {
+    "id": "holiday-181",
+    "category": "holiday",
+    "topic": "Science & Nature",
+    "difficulty": "hard",
+    "prompt": "Which astronomer wrote a 1611 New Year treatise first exploring why snowflakes are six-sided?",
+    "choices": ["Johannes Kepler", "Tycho Brahe", "Christiaan Huygens", "Edmond Halley"],
+    "explanation": "Kepler gifted his essay 'On the Six-Cornered Snowflake' to his patron at New Year 1611."
+  },
+  {
+    "id": "holiday-182",
+    "category": "holiday",
+    "topic": "Science & Nature",
+    "difficulty": "hard",
+    "prompt": "In January 1885, Vermont's Wilson Bentley became the first person to photograph what under a microscope?",
+    "choices": ["A single snowflake", "Melting icicles", "Indoor frost", "Hail radar"],
+    "explanation": "Wilson 'Snowflake' Bentley captured over 5,000 snow crystals on black velvet."
+  },
+  {
+    "id": "holiday-183",
+    "category": "holiday",
+    "topic": "Science & Nature",
+    "difficulty": "hard",
+    "prompt": "Because mistletoe photosynthesises yet taps water from host branches, what is it biologically?",
+    "choices": ["A hemiparasite", "A saprophyte", "A lichen", "A bryophyte"],
+    "explanation": "Mistletoe uses haustoria roots to draw water and minerals from its host tree."
+  },
+  {
+    "id": "holiday-184",
+    "category": "holiday",
+    "topic": "Science & Nature",
+    "difficulty": "hard",
+    "prompt": "In the abbreviation 'Xmas', the 'X' comes from which Greek letter beginning Christos?",
+    "choices": ["Chi", "Xi", "Kappa", "Sigma"],
+    "explanation": "The Greek letter Chi (Χ) has abbreviated Christ in manuscripts for over a thousand years."
+  },
+  {
+    "id": "holiday-185",
+    "category": "holiday",
+    "topic": "Nigerian & African Festive",
+    "difficulty": "hard",
+    "prompt": "Which Afro-Brazilian carnival parade dances through Lagos Island's Popo Aguda quarter at Christmas?",
+    "choices": ["Fanti Carnival", "Eyo Masquerade", "Ojude Oba", "Ofala Procession"],
+    "explanation": "Lagos Island's colourful Fanti and Caretta parades trace back to 19th-century returnees."
+  },
+  {
+    "id": "holiday-186",
+    "category": "holiday",
+    "topic": "Nigerian & African Festive",
+    "difficulty": "hard",
+    "prompt": "Which acrobatic southeastern Nigerian dance often headlines festive December village homecomings?",
+    "choices": ["Atilogwu dance", "Gumboot dance", "Indlamu dance", "Eskista dance"],
+    "explanation": "High-energy Atilogwu troupes thrill crowds at year-end festivals across Igboland."
+  },
+  {
+    "id": "holiday-187",
+    "category": "holiday",
+    "topic": "New Year & World",
+    "difficulty": "hard",
+    "prompt": "Which Pope's 1582 calendar reform established 1 January as New Year's Day across Catholic Europe?",
+    "choices": ["Pope Gregory XIII", "Pope Urban VIII", "Pope Pius V", "Pope Sixtus V"],
+    "explanation": "Pope Gregory XIII introduced the Gregorian calendar in October 1582."
+  },
+  {
+    "id": "holiday-188",
+    "category": "holiday",
+    "topic": "New Year & World",
+    "difficulty": "hard",
+    "prompt": "In Japan on New Year's Eve, Buddhist temple bells are struck how many times at midnight?",
+    "choices": ["108 times", "60 times", "99 times", "365 times"],
+    "explanation": "Joya no Kane rings giant temple bells 108 times to shed worldly temptations."
+  },
+  {
+    "id": "holiday-189",
+    "category": "holiday",
+    "topic": "New Year & World",
+    "difficulty": "hard",
+    "prompt": "In Denmark, revellers sometimes smash old what against friends' front doors on New Year's Eve for luck?",
+    "choices": ["Plates and dishes", "Wooden clogs", "Clay flowerpots", "Wicker baskets"],
+    "explanation": "A heap of friendly broken crockery outside on 1 January signals good fortune."
+  },
+  {
+    "id": "holiday-190",
+    "category": "holiday",
+    "topic": "New Year & World",
+    "difficulty": "hard",
+    "prompt": "In Ecuador, families burn stuffed effigies at midnight on 31 December known by what name?",
+    "choices": ["Año Viejo", "Judas Tadeo", "Torito Pinto", "Mojiganga"],
+    "explanation": "Burning the 'Año Viejo' ('Old Year') dummy sweeps away the past year's troubles."
+  },
+  {
+    "id": "holiday-191",
+    "category": "holiday",
+    "topic": "Literature & Stage",
+    "difficulty": "hard",
+    "prompt": "In 'The Lion, the Witch and the Wardrobe', how did the White Witch curse Narnia's seasons?",
+    "choices": [
+      "Always winter and never Christmas",
+      "Endless night without stars",
+      "Frozen seas and silent winds",
+      "Snow in July without thaw"
+    ],
+    "explanation": "Narnia suffers 'always winter and never Christmas' until Aslan's return weakens the spell."
+  },
+  {
+    "id": "holiday-192",
+    "category": "holiday",
+    "topic": "History & Origins",
+    "difficulty": "hard",
+    "prompt": "Which US President lit the first National Christmas Tree near the White House in 1923?",
+    "choices": ["Calvin Coolidge", "Woodrow Wilson", "Herbert Hoover", "Warren Harding"],
+    "explanation": "Calvin Coolidge lit a 48-foot Vermont fir on Christmas Eve 1923."
+  },
+  {
+    "id": "holiday-193",
+    "category": "holiday",
+    "topic": "Carols & Songs",
+    "difficulty": "hard",
+    "prompt": "Who wrote both words and music to the 1857 carol 'We Three Kings of Orient Are'?",
+    "choices": ["John Henry Hopkins Jr.", "Phillips Brooks", "Edmund Sears", "Lowell Mason"],
+    "explanation": "New York rector John Henry Hopkins Jr. composed 'We Three Kings' for an 1857 pageant."
+  },
+  {
+    "id": "holiday-194",
+    "category": "holiday",
+    "topic": "Decorations",
+    "difficulty": "hard",
+    "prompt": "What Danish woven paper tree basket—linked to Hans Christian Andersen—is shaped like a heart?",
+    "choices": ["Julehjerte", "Dala horse", "Himmeli", "Tomte cone"],
+    "explanation": "Pleated red-and-white paper hearts (`julehjerter`) hold nuts and sweets on Danish trees."
+  },
+  {
+    "id": "holiday-195",
+    "category": "holiday",
+    "topic": "World Traditions",
+    "difficulty": "hard",
+    "prompt": "Which Austrian Alpine city hosts a Swarovski crystal tree beside its Golden Roof market?",
+    "choices": ["Innsbruck", "Graz", "Linz", "Bregenz"],
+    "explanation": "Innsbruck's Old Town Christmas market gleams beneath the medieval Goldenes Dachl."
+  }
+]

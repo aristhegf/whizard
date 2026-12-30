@@ -1,7 +1,14 @@
-import { ANNOUNCEMENT_MAX, type AdminLogEntry, type SiteSettings } from "@whizard/protocol";
+import {
+  ANNOUNCEMENT_MAX,
+  resolveActiveSeason,
+  type AdminLogEntry,
+  type SeasonMode,
+  type SiteSettings,
+} from "@whizard/protocol";
 import { useState } from "react";
 import { fetchAdminSettings, grantAdmin, revokeAdmin, updateSettings } from "../api";
 import { timeAgo } from "../format";
+import { invalidateSite } from "../site";
 import { Avatar } from "../ui/Avatar";
 import { useLoaded } from "../ui/common";
 import { PanelHead } from "./parts";
@@ -25,6 +32,7 @@ const ACTIONS: Record<string, string> = {
   "name:remove": "removed a player from",
   "name:reset": "reset the name of",
   "setting:announcement": "set the announcement",
+  "setting:season_mode": "set the seasonal theme to",
   "setting:rooms_paused": "set new rooms paused to",
   "setting:signups_paused": "set sign-ups paused to",
   "setting:quiz_defaults": "changed new room defaults",
@@ -129,12 +137,22 @@ function Site({ settings, onSaved }: { settings: SiteSettings; onSaved: () => vo
     setMessage(null);
     try {
       await updateSettings(update);
+      invalidateSite();
       setMessage(done);
       onSaved();
     } catch (e) {
       setProblem(e instanceof Error ? e.message : "Couldn’t save that.");
     }
   };
+
+  const seasonMode: SeasonMode = settings.seasonMode ?? "auto";
+  const activeSeason = resolveActiveSeason(seasonMode);
+  const activeSeasonLabel =
+    activeSeason === "holiday"
+      ? "Christmas & Holiday is live now."
+      : activeSeason === "new_year"
+        ? "New Year sparkle is live now."
+        : "No seasonal theme is showing right now.";
 
   return (
     <section className="admin-panel span-6" aria-labelledby="site-title">
@@ -171,6 +189,35 @@ function Site({ settings, onSaved }: { settings: SiteSettings; onSaved: () => vo
           <button className="btn btn-small btn-primary">Save announcement</button>
         </div>
       </form>
+      <div className="question-form">
+        <label className="form-field">
+          <span className="form-label">Seasonal theme</span>
+          <select
+            value={seasonMode}
+            onChange={(e) => {
+              const next = e.target.value as SeasonMode;
+              const label =
+                next === "auto"
+                  ? "Seasonal theme set to automatic calendar."
+                  : next === "off"
+                    ? "Seasonal theme turned off."
+                    : next === "holiday"
+                      ? "Christmas & Holiday theme turned on."
+                      : "New Year sparkle theme turned on.";
+              void save({ seasonMode: next }, label);
+            }}
+          >
+            <option value="auto">Automatic calendar (Dec 1 – Jan 4)</option>
+            <option value="holiday">Always Christmas &amp; Holiday</option>
+            <option value="new_year">Always New Year sparkle</option>
+            <option value="off">Off</option>
+          </select>
+          <span className="form-hint">
+            Dresses the logo, browse pages and reactions without touching active gameplay.{" "}
+            {activeSeasonLabel}
+          </span>
+        </label>
+      </div>
       <ul className="switch-list">
         <Switch
           label="Pause new rooms"

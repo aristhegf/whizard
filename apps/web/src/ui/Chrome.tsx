@@ -6,6 +6,7 @@ import { useAccount } from "../account";
 import { createRoom, ServerRefusal } from "../api";
 import { linkTo, navigate, roomPath } from "../router";
 import { AccountMenu } from "./AccountMenu";
+import { FestiveTopTrim } from "./Festive";
 import { Icon } from "./Icon";
 import { JoinRoomBox } from "./JoinRoomBox";
 import { LogoMark } from "./Logo";
@@ -19,6 +20,7 @@ import {
 } from "./SidePanel";
 import { useToast } from "./toast";
 import { usePageReveal } from "./usePageReveal";
+import { useActiveSeason } from "../site";
 
 export type Section =
   | "home"
@@ -46,9 +48,22 @@ export function Backdrop() {
 }
 
 export function Brand() {
+  const season = useActiveSeason();
+  const title =
+    season === "holiday"
+      ? "Happy Holidays from Whizard ✨"
+      : season === "new_year"
+        ? "Happy New Year from Whizard ✨"
+        : undefined;
   return (
-    <a className="brand" translate="no" {...linkTo("/")} aria-label="Whizard home">
-      <LogoMark />
+    <a
+      className={season ? "brand is-festive" : "brand"}
+      translate="no"
+      title={title}
+      {...linkTo("/")}
+      aria-label="Whizard home"
+    >
+      <LogoMark season={season} />
       <span>Whizard</span>
     </a>
   );
@@ -149,12 +164,14 @@ export function TopNav() {
   const account = useAccount();
   const signedIn = account.status === "ready" && !!account.user;
   const phone = usePhoneNav();
+  const season = useActiveSeason();
   return (
     <header className="topnav app-bar">
       <div className="topnav-start">
         <MenuButton />
         <Brand />
       </div>
+      <FestiveTopTrim season={season} />
       <div className="topnav-end">
         <JoinRoomBox />
         {!phone && (

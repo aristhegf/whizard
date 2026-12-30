@@ -61,6 +61,7 @@ import football from "./questions/football.json";
 import generalKnowledge from "./questions/general-knowledge.json";
 import geography from "./questions/geography.json";
 import history from "./questions/history.json";
+import holiday from "./questions/holiday.json";
 import movies from "./questions/movies.json";
 import music from "./questions/music.json";
 import nigerianCulture from "./questions/nigerian-culture.json";
@@ -182,6 +183,7 @@ export const QUESTION_FILES: Record<ShippedTopicId, unknown> = {
   "nigerian-culture": nigerianCulture,
   "general-knowledge": generalKnowledge,
   "pop-culture": popCulture,
+  holiday,
 };
 
 export const QUESTIONS: readonly StoredQuestion[] = Object.values(QUESTION_FILES).flatMap((file) =>

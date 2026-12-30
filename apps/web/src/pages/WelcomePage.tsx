@@ -2,6 +2,7 @@ import { useState, type CSSProperties } from "react";
 import { CATALOG, isPlayable, type CatalogGame } from "../catalog";
 import { linkTo } from "../router";
 import { CreateRoomButton, createFailed, startRoom, TopLayout } from "../ui/Chrome";
+import { HolidayWelcomePill } from "../ui/Festive";
 import { Icon } from "../ui/Icon";
 import { LiveCount } from "../ui/LiveCount";
 import { RoomGlow } from "../ui/RoomGlow";
@@ -21,6 +22,7 @@ export function WelcomePage() {
       <RoomGlow game={null} />
       <section className="welcome-hero" aria-labelledby="welcome-title">
         <div className="welcome-copy">
+          <HolidayWelcomePill onStartRoom={startRoom} formatError={createFailed} />
           <h1 id="welcome-title" className="poster welcome-title">
             Games are better <span className="gold-text">together</span>
           </h1>

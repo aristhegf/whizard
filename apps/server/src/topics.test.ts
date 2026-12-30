@@ -43,17 +43,26 @@ const fs = (await import(fsModule)) as {
   readFileSync(path: URL, encoding: "utf8"): string;
   readFileSync(path: URL): Uint8Array;
 };
-const sql = fs.readFileSync(
-  new URL("../migrations/0020_topics.sql", (import.meta as ImportMeta & { url: string }).url),
-  "utf8",
-);
+const sql = [
+  fs.readFileSync(
+    new URL("../migrations/0020_topics.sql", (import.meta as ImportMeta & { url: string }).url),
+    "utf8",
+  ),
+  fs.readFileSync(
+    new URL(
+      "../migrations/0041_holiday_topic.sql",
+      (import.meta as ImportMeta & { url: string }).url,
+    ),
+    "utf8",
+  ),
+].join("\n");
 
 describe("the topics migration", () => {
-  it("seeds exactly the shipped twelve, in order, with taglines and colours", () => {
+  it("seeds exactly the shipped topics, in order, with taglines and colours", () => {
     const rows = [
       ...sql.matchAll(/\('([^']+)', '((?:[^']|'')*)', '((?:[^']|'')*)', '(\[[^\]]*\])', (\d+)\)/g),
     ].map((m) => ({ id: m[1]!, name: m[2]!, tagline: m[3]!, colors: m[4]!, sort: Number(m[5]) }));
-    expect(rows).toHaveLength(12);
+    expect(rows).toHaveLength(QUIZ_CATEGORIES.length);
     expect(rows.map((r) => r.id)).toEqual(QUIZ_CATEGORIES.map((c) => c.id));
     rows.forEach((row, i) => {
       const shipped = QUIZ_CATEGORIES[i]!;
@@ -135,7 +144,7 @@ describe("the topic catalogue", () => {
     expect(topics.every((topic) => topic.tagline.length > 0)).toBe(true);
   });
 
-  it("falls back to the whole shipped twelve when the database fails", async () => {
+  it("falls back to the whole shipped list when the database fails", async () => {
     const failing = {
       DB: {
         prepare: () => ({
@@ -146,7 +155,7 @@ describe("the topic catalogue", () => {
       },
     } as unknown as Env;
     const topics = await getTopics(failing);
-    expect(topics).toHaveLength(12);
+    expect(topics).toHaveLength(QUIZ_CATEGORIES.length);
     expect(topics.map((topic) => topic.id)).toEqual(QUIZ_CATEGORIES.map((category) => category.id));
     topics.forEach((topic, i) => {
       const shipped = QUIZ_CATEGORIES[i]!;
@@ -159,8 +168,10 @@ describe("the topic catalogue", () => {
   });
 
   it("falls back when the table is empty or every row is malformed", async () => {
-    expect(await getTopics(envWith([]))).toHaveLength(12);
-    expect(await getTopics(envWith([{ ...d1Row, colors: "not json" }]))).toHaveLength(12);
+    expect(await getTopics(envWith([]))).toHaveLength(QUIZ_CATEGORIES.length);
+    expect(await getTopics(envWith([{ ...d1Row, colors: "not json" }]))).toHaveLength(
+      QUIZ_CATEGORIES.length,
+    );
   });
 
   it("never merges D1 rows with the fallback", async () => {
@@ -268,6 +279,7 @@ describe("the public endpoints", () => {
       "nigerian-culture",
       "general-knowledge",
       "pop-culture",
+      "holiday",
     ]);
     expect(Object.keys(categories[1]!).sort()).toEqual([
       "art",
@@ -478,7 +490,7 @@ describe("admin topics", () => {
       name: "Biology",
       tagline: "",
       colors: ["#6d5bff", "#1a1747"],
-      sortOrder: 13,
+      sortOrder: QUIZ_CATEGORIES.length + 1,
       art: "/art/games/quiz.webp",
       artVersion: 0,
       off: false,

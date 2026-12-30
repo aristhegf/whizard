@@ -7,6 +7,7 @@ import { WelcomePage } from "./pages/WelcomePage";
 import { pageOf, reportPage } from "./presence";
 import { useRoute } from "./router";
 import { Announcement } from "./ui/Announcement";
+import { FestiveAmbient } from "./ui/Festive";
 import { GoogleResult } from "./ui/GoogleResult";
 import { Backdrop } from "./ui/Chrome";
 import { RingFieldBackdrop } from "./ui/RingFieldBackdrop";
@@ -109,6 +110,7 @@ export function App() {
       <Backdrop />
       {/* Nothing moves behind the admin pages' tables. */}
       {route.name !== "admin" && <RingFieldBackdrop />}
+      {!quiet && route.name !== "bankExam" && <FestiveAmbient />}
       {!inRoom && route.name !== "takeTest" && <Announcement />}
       <GoogleResult />
       <main>

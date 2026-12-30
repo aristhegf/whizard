@@ -188,6 +188,7 @@ import { Avatar } from "./ui/Avatar";
 import { BottomSheet } from "./ui/BottomSheet";
 import { AvatarPicker, openAvatarCreator } from "./ui/AvatarPicker";
 import { Brand } from "./ui/Chrome";
+import { FestiveAmbient } from "./ui/Festive";
 import { useMediaQuery } from "./ui/common";
 import { useConfirm } from "./ui/ConfirmDialog";
 import { ChatPanel } from "./ui/chat/ChatPanel";
@@ -504,15 +505,18 @@ export function RoomScreen({ code }: { code: string }) {
             ) : view ? (
               <QuizScreen {...gameProps} view={view} />
             ) : joined ? (
-              <Lobby
-                client={client}
-                state={state}
-                room={room!}
-                playerId={state.playerId!}
-                sittingOut={sittingOut}
-                onLeave={leave}
-                onEndGame={endGame}
-              />
+              <>
+                <FestiveAmbient />
+                <Lobby
+                  client={client}
+                  state={state}
+                  room={room!}
+                  playerId={state.playerId!}
+                  sittingOut={sittingOut}
+                  onLeave={leave}
+                  onEndGame={endGame}
+                />
+              </>
             ) : (
               <JoinScreen code={code} state={state} client={client} />
             )}
