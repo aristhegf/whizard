@@ -1,6 +1,7 @@
-import { REACTION_EMOJIS, type ReactionEmoji } from "@whizard/protocol";
+import { reactionsForSeason, type ReactionEmoji } from "@whizard/protocol";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { RoomClient, RoomReaction } from "../roomClient";
+import { useActiveSeason } from "../site";
 import { play } from "../sounds";
 import { ChatButton } from "./chat/ChatButton";
 
@@ -35,6 +36,9 @@ export function LiveReactions({
   const [cooling, setCooling] = useState(false);
   const laneCursor = useRef(0);
   const timers = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
+  const season = useActiveSeason();
+  const trayEmojis = reactionsForSeason(season);
+  const closedIcon = season === "holiday" ? "🎄" : season === "new_year" ? "🥂" : "🔥";
 
   useEffect(() => {
     const activeTimers = timers.current;
@@ -102,7 +106,7 @@ export function LiveReactions({
       >
         {open && (
           <div className="react-tray" role="group" aria-label="Send a reaction">
-            {REACTION_EMOJIS.map((emoji) => (
+            {trayEmojis.map((emoji) => (
               <button
                 key={emoji}
                 type="button"
@@ -124,7 +128,7 @@ export function LiveReactions({
           aria-label={open ? "Hide reactions" : "Open reactions"}
           onClick={() => setOpen((v) => !v)}
         >
-          <span aria-hidden="true">{open ? "✕" : "🔥"}</span>
+          <span aria-hidden="true">{open ? "✕" : closedIcon}</span>
         </button>
       </div>
     </>

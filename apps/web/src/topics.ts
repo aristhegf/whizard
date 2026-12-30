@@ -229,6 +229,7 @@ const TOPIC_COVER_IDS = new Set([
   "african-culture",
   "general-knowledge",
   "pop-culture",
+  "holiday",
 ]);
 
 /** Full-bleed cover URL for a topic with bundled artwork, unless an admin uploaded custom art. */

@@ -1,13 +1,45 @@
 import { z } from "zod";
 import { CUSTOM_AVATAR_MAX_LENGTH } from "./accounts";
 import { CHAT_MAX_LENGTH, chatEmojiSchema, chatMessageSchema } from "./chat";
+import type { ActiveSeason } from "./moderation";
 
 export const PROTOCOL_VERSION = 10;
 
-/** Live emoji reactions players can throw in a room (lobby, mid-game, or results). */
-export const REACTION_EMOJIS = ["🔥", "😂", "💀", "😱", "🧢", "👏", "❤️", "🤯"] as const;
+export const YEAR_ROUND_REACTION_EMOJIS = ["🔥", "😂", "💀", "😱", "🧢", "👏", "❤️", "🤯"] as const;
+
+/** Live emoji reactions players can throw in a room (including seasonal festive bursts). */
+export const REACTION_EMOJIS = [...YEAR_ROUND_REACTION_EMOJIS, "🎄", "🎁", "✨", "🥂"] as const;
 export type ReactionEmoji = (typeof REACTION_EMOJIS)[number];
 const reactionEmojiSchema = z.enum(REACTION_EMOJIS);
+
+const HOLIDAY_REACTION_TRAY: readonly ReactionEmoji[] = [
+  "🎄",
+  "🎁",
+  "✨",
+  "🔥",
+  "😂",
+  "💀",
+  "👏",
+  "❤️",
+];
+
+const NEW_YEAR_REACTION_TRAY: readonly ReactionEmoji[] = [
+  "🥂",
+  "✨",
+  "🔥",
+  "😂",
+  "💀",
+  "😱",
+  "👏",
+  "❤️",
+];
+
+/** Returns the 8-emoji quick tray tailored to the active festive season (or year-round defaults). */
+export function reactionsForSeason(season: ActiveSeason): readonly ReactionEmoji[] {
+  if (season === "holiday") return HOLIDAY_REACTION_TRAY;
+  if (season === "new_year") return NEW_YEAR_REACTION_TRAY;
+  return YEAR_ROUND_REACTION_EMOJIS;
+}
 
 /** The most a player may send in one message. Server messages can be far bigger: a finished
  * game's review or a full lobby easily passes this, so they have their own, looser cap. */

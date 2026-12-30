@@ -16,11 +16,13 @@ import { isComingSoon } from "../topicTiles";
 import { artSrc, topicCover, useTopics, type TopicInfo } from "../topics";
 import { CardCover, CardLandscape } from "../ui/CardLandscape";
 import { createFailed, startRoom, TopLayout } from "../ui/Chrome";
+import { HolidaySpotlight } from "../ui/Festive";
 import { RoomGlow } from "../ui/RoomGlow";
 import { Icon } from "../ui/Icon";
 import { LiveCount } from "../ui/LiveCount";
 import { errorText } from "../ui/common";
 import { useToast } from "../ui/toast";
+import { useActiveSeason } from "../site";
 
 /**
  * The Games page, after CrazyGames: a big title, then a section for each kind of game, each one
@@ -33,6 +35,7 @@ export function HomePage() {
   const picked = GAME_GROUPS.find((g) => g.id === kind && g.id !== "all");
   // The game the room glows for: the one under the mouse.
   const [hovered, setHovered] = useState<string | null>(null);
+  const season = useActiveSeason();
 
   // Playable games first, then the catalogue's own order.
   const gamesOf = (id: string) =>
@@ -42,7 +45,12 @@ export function HomePage() {
   // The quiz's topics are games of their own in the Quiz section: Bible, Quran, History and the
   // rest, each starting a quiz on it. Topics with no questions yet stay out.
   const { topics, loading } = useTopics("public");
-  const quizTopics = topics.filter((topic) => !isComingSoon(topic, loading));
+  const quizTopics = topics
+    .filter((topic) => !isComingSoon(topic, loading))
+    .sort((a, b) => {
+      if (!season) return 0;
+      return Number(b.id === "holiday") - Number(a.id === "holiday");
+    });
   const tilesOf = (id: string): ReactNode[] =>
     id === "quiz"
       ? quizTopics.map((topic, i) => (
@@ -84,6 +92,7 @@ export function HomePage() {
             </a>
           )}
         </header>
+        {!picked && <HolidaySpotlight onStartRoom={startRoom} formatError={createFailed} />}
         {picked ? (
           <ul className="game-grid" aria-label={picked.name}>
             {tilesOf(picked.id)}

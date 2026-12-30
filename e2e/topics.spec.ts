@@ -26,6 +26,7 @@ const SHIPPED: string[] = [
   "nigerian-culture",
   "general-knowledge",
   "pop-culture",
+  "holiday",
 ];
 
 const ADDED_NOTE = "Added. It’s in the question editor’s topic list already.";

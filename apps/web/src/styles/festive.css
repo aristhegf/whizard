@@ -1,0 +1,460 @@
+/* Festive & Seasonal Experience (Christmas / Holiday & New Year Sparkle)
+   Designed for zero layout shift (CLS = 0), zero gameplay disruption, and GPU-only compositing. */
+
+/* 1. Delicate Fairy-Light / Starlight Trim along the bottom seam of the fixed top bar */
+.festive-top-trim {
+  position: fixed;
+  top: calc(var(--bar-h) + env(safe-area-inset-top) - 1px);
+  left: 0;
+  right: 0;
+  height: 12px;
+  pointer-events: none;
+  z-index: 46;
+  overflow: hidden;
+}
+
+.festive-top-wire {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1.5px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(255 196 77 / 32%) 12%,
+    rgb(52 211 153 / 34%) 35%,
+    rgb(244 63 94 / 36%) 55%,
+    rgb(255 212 102 / 36%) 78%,
+    transparent 100%
+  );
+}
+
+.festive-top-trim.is-new-year .festive-top-wire {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(253 224 71 / 38%) 20%,
+    rgb(196 181 253 / 38%) 50%,
+    rgb(251 191 36 / 40%) 80%,
+    transparent 100%
+  );
+}
+
+.festive-bulbs {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  padding: 0 24px;
+}
+
+.festive-bulb {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  margin-top: -1px;
+  background: var(--bulb-color, #fbbf24);
+  box-shadow:
+    0 0 7px var(--bulb-color, #fbbf24),
+    0 0 13px var(--bulb-glow, rgb(251 191 36 / 55%));
+  opacity: 0.78;
+  animation: festive-twinkle 4.4s ease-in-out infinite alternate;
+  animation-delay: var(--bulb-delay, 0s);
+}
+
+@keyframes festive-twinkle {
+  0% {
+    opacity: 0.42;
+    transform: scale(0.88);
+  }
+  100% {
+    opacity: 0.92;
+    transform: scale(1.12);
+  }
+}
+
+/* 2. Layered GPU Snowfall & Twinkling Glitter Backdrop (replaces RingFieldBackdrop in season) */
+.festive-ambient {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  overflow: hidden;
+  contain: strict;
+}
+
+.festive-drop {
+  position: absolute;
+  top: -28px;
+  left: var(--drop-x, 50%);
+  width: var(--drop-size, 6px);
+  height: var(--drop-size, 6px);
+  opacity: var(--drop-opacity, 0.72);
+  will-change: transform;
+  animation: festive-fall var(--drop-dur, 16s) linear infinite;
+  animation-delay: var(--drop-delay, 0s);
+}
+
+.festive-particle {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+/* Far layer: soft winter bokeh snow */
+.festive-drop.is-soft .festive-particle {
+  background: radial-gradient(
+    circle,
+    rgb(255 255 255 / 92%) 0%,
+    rgb(219 234 254 / 45%) 48%,
+    rgb(255 255 255 / 0%) 100%
+  );
+}
+
+.festive-drop.is-soft.tone-champagne .festive-particle,
+.festive-drop.is-soft.tone-gold .festive-particle {
+  background: radial-gradient(
+    circle,
+    rgb(254 243 199 / 90%) 0%,
+    rgb(251 191 36 / 42%) 48%,
+    rgb(251 191 36 / 0%) 100%
+  );
+}
+
+.festive-drop.is-soft.tone-lilac .festive-particle {
+  background: radial-gradient(
+    circle,
+    rgb(237 233 254 / 90%) 0%,
+    rgb(167 139 250 / 42%) 48%,
+    rgb(167 139 250 / 0%) 100%
+  );
+}
+
+/* Mid/Foreground layer: crisp snowflakes */
+.festive-drop.is-flake .festive-particle {
+  background: radial-gradient(circle, #ffffff 25%, rgb(224 242 254 / 85%) 70%, transparent 100%);
+  box-shadow: 0 0 6px rgb(224 242 254 / 65%);
+}
+
+.festive-drop.is-flake.tone-champagne .festive-particle {
+  background: radial-gradient(circle, #fffbeb 25%, rgb(253 230 138 / 82%) 72%, transparent 100%);
+  box-shadow: 0 0 7px rgb(253 224 71 / 55%);
+}
+
+.festive-drop.is-flake.tone-gold .festive-particle {
+  background: radial-gradient(circle, #fef9c3 25%, rgb(251 191 36 / 86%) 72%, transparent 100%);
+  box-shadow: 0 0 7px rgb(251 191 36 / 60%);
+}
+
+.festive-drop.is-flake.tone-lilac .festive-particle {
+  background: radial-gradient(circle, #f5f3ff 25%, rgb(196 181 253 / 84%) 72%, transparent 100%);
+  box-shadow: 0 0 7px rgb(167 139 250 / 60%);
+}
+
+/* Foreground 4-point twinkling diamond glitters */
+.festive-drop.is-glitter .festive-particle {
+  border-radius: 0;
+  clip-path: polygon(50% 0%, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0% 50%, 39% 39%);
+  background: #fde68a;
+  filter: drop-shadow(0 0 4px rgb(251 191 36 / 75%));
+  will-change: transform, opacity;
+  animation: festive-glint var(--twinkle-dur, 2.8s) ease-in-out infinite alternate;
+  animation-delay: var(--drop-delay, 0s);
+}
+
+.festive-drop.is-glitter.tone-champagne .festive-particle {
+  background: #fffbeb;
+  filter: drop-shadow(0 0 4px rgb(254 240 138 / 78%));
+}
+
+.festive-drop.is-glitter.tone-snow .festive-particle {
+  background: #f0f9ff;
+  filter: drop-shadow(0 0 4px rgb(186 230 253 / 78%));
+}
+
+.festive-drop.is-glitter.tone-lilac .festive-particle {
+  background: #ede9fe;
+  filter: drop-shadow(0 0 4px rgb(196 181 253 / 78%));
+}
+
+@keyframes festive-fall {
+  0% {
+    transform: translate3d(0, -24px, 0);
+  }
+  25% {
+    transform: translate3d(calc(var(--drop-sway, 22px) + var(--drop-drift, 16px) * 0.25), 27vh, 0);
+  }
+  50% {
+    transform: translate3d(calc(var(--drop-drift, 16px) * 0.5), 54vh, 0);
+  }
+  75% {
+    transform: translate3d(
+      calc(var(--drop-sway, 22px) * -0.8 + var(--drop-drift, 16px) * 0.75),
+      81vh,
+      0
+    );
+  }
+  100% {
+    transform: translate3d(var(--drop-drift, 16px), 108vh, 0);
+  }
+}
+
+@keyframes festive-glint {
+  0% {
+    opacity: 0.35;
+    transform: scale(0.72) rotate(-14deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.16) rotate(8deg);
+  }
+  100% {
+    opacity: 0.45;
+    transform: scale(0.8) rotate(22deg);
+  }
+}
+
+/* 3. Festive Brand Wordmark Shimmer */
+.brand.is-festive span {
+  background: linear-gradient(180deg, #fff8d6 0%, #ffd25a 50%, #ff9b26 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* 4. Welcome Page Seasonal Pill */
+.festive-welcome-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  margin-bottom: 12px;
+  padding: 6px 14px 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgb(255 204 102 / 32%);
+  background: linear-gradient(
+    135deg,
+    rgb(190 24 60 / 24%) 0%,
+    rgb(48 22 98 / 72%) 55%,
+    rgb(20 83 45 / 32%) 100%
+  );
+  color: #fef3c7;
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+
+.festive-welcome-pill.is-new-year {
+  background: linear-gradient(135deg, rgb(245 158 11 / 24%) 0%, rgb(59 27 118 / 78%) 100%);
+}
+
+.festive-welcome-pill:hover,
+.festive-welcome-pill:focus-visible {
+  transform: translateY(-1px);
+  border-color: rgb(254 240 138 / 65%);
+}
+
+.festive-welcome-dot {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+/* 5. Games Page "Holiday Game Night" Spotlight Tray */
+.festive-spotlight {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+  margin: 0 0 24px;
+  padding: 20px 24px;
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 92% 18%, rgb(225 29 72 / 22%), transparent 44%),
+    radial-gradient(circle at 14% 88%, rgb(16 185 129 / 16%), transparent 44%),
+    linear-gradient(135deg, #321b6d 0%, #241353 58%, #1c1042 100%);
+  box-shadow:
+    0 16px 38px rgb(8 4 22 / 42%),
+    inset 0 1px 0 rgb(255 232 178 / 18%);
+  overflow: hidden;
+}
+
+.festive-spotlight.is-new-year {
+  background:
+    radial-gradient(circle at 90% 20%, rgb(251 191 36 / 24%), transparent 45%),
+    radial-gradient(circle at 15% 85%, rgb(139 92 246 / 24%), transparent 45%),
+    linear-gradient(135deg, #351d75 0%, #231250 60%, #190d3c 100%);
+}
+
+.festive-spotlight-main {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.festive-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgb(255 196 68 / 16%);
+  color: #fde68a;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.festive-spotlight-title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(1.25rem, 2.1vw, 1.6rem);
+  font-weight: 800;
+  line-height: 1.15;
+  color: #fff;
+}
+
+.festive-spotlight-copy {
+  margin: 0;
+  color: rgb(243 238 255 / 84%);
+  font-size: 0.92rem;
+  line-height: 1.45;
+  max-width: 58ch;
+}
+
+.festive-spotlight-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.festive-cta-gold {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 0;
+  background: linear-gradient(180deg, #ffd35c 0%, #ffb024 100%);
+  color: #1f1104;
+  font-size: 0.9rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgb(255 166 26 / 32%);
+  transition: transform 150ms ease;
+}
+
+.festive-cta-gold:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.festive-cta-gold:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.festive-pick-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 0;
+  background: rgb(255 255 255 / 9%);
+  color: #f5f0ff;
+  font-size: 0.83rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    transform 150ms ease;
+}
+
+.festive-pick-chip:hover:not(:disabled) {
+  background: rgb(255 255 255 / 16%);
+  transform: translateY(-1px);
+}
+
+.festive-spotlight-art {
+  width: 112px;
+  height: 112px;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 22px rgb(9 4 24 / 52%));
+  pointer-events: none;
+}
+
+.festive-spotlight-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 0;
+  background: rgb(255 255 255 / 8%);
+  color: rgb(248 245 255 / 72%);
+  font-size: 1.05rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.festive-spotlight-close:hover {
+  background: rgb(255 255 255 / 16%);
+  color: #fff;
+}
+
+@media (max-width: 799px) {
+  .festive-drop.desktop-only,
+  .festive-bulb.desktop-only {
+    display: none;
+  }
+
+  .festive-bulbs {
+    padding: 0 12px;
+  }
+
+  .festive-spotlight {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px 16px 18px;
+    margin-bottom: 18px;
+    border-radius: 20px;
+  }
+
+  .festive-spotlight-art {
+    display: none;
+  }
+
+  .festive-spotlight-copy {
+    font-size: 0.86rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .festive-bulb {
+    animation: none;
+    opacity: 0.72;
+  }
+
+  .festive-ambient {
+    display: none;
+  }
+}

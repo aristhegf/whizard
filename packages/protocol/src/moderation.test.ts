@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { blockedWordIn } from "./moderation";
+import { reactionsForSeason } from "./index";
+import { blockedWordIn, resolveActiveSeason } from "./moderation";
 
 const words = [
   { word: "troll", anywhere: false },
@@ -26,5 +27,29 @@ describe("blocked words in names", () => {
       expect(blockedWordIn(name, words), name).toBeNull();
     }
     expect(blockedWordIn("anything", [])).toBeNull();
+  });
+});
+
+describe("resolveActiveSeason", () => {
+  it("activates holiday mode Dec 1–30, new_year Dec 31–Jan 4, and null outside in auto mode", () => {
+    expect(resolveActiveSeason("auto", new Date(2026, 10, 30))).toBeNull();
+    expect(resolveActiveSeason("auto", new Date(2026, 11, 1))).toBe("holiday");
+    expect(resolveActiveSeason("auto", new Date(2026, 11, 25))).toBe("holiday");
+    expect(resolveActiveSeason("auto", new Date(2026, 11, 30))).toBe("holiday");
+    expect(resolveActiveSeason("auto", new Date(2026, 11, 31))).toBe("new_year");
+    expect(resolveActiveSeason("auto", new Date(2027, 0, 1))).toBe("new_year");
+    expect(resolveActiveSeason("auto", new Date(2027, 0, 4))).toBe("new_year");
+    expect(resolveActiveSeason("auto", new Date(2027, 0, 5))).toBeNull();
+  });
+
+  it("honours explicit admin overrides regardless of calendar date", () => {
+    const midJuly = new Date(2026, 6, 15);
+    const christmasDay = new Date(2026, 11, 25);
+    expect(resolveActiveSeason("holiday", midJuly)).toBe("holiday");
+    expect(resolveActiveSeason("new_year", midJuly)).toBe("new_year");
+    expect(resolveActiveSeason("off", christmasDay)).toBeNull();
+    expect(reactionsForSeason("holiday")).toContain("🎄");
+    expect(reactionsForSeason("new_year")).toContain("🥂");
+    expect(reactionsForSeason(null)).not.toContain("🎄");
   });
 });

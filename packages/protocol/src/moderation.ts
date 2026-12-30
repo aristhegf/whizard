@@ -91,9 +91,40 @@ export type NameAction = (typeof NAME_ACTIONS)[number];
 
 // Settings -------------------------------------------------------------------------------------
 
+export const SEASON_MODES = ["auto", "holiday", "new_year", "off"] as const;
+export type SeasonMode = (typeof SEASON_MODES)[number];
+export type ActiveSeason = "holiday" | "new_year" | null;
+
+export function isSeasonMode(value: unknown): value is SeasonMode {
+  return typeof value === "string" && (SEASON_MODES as readonly string[]).includes(value);
+}
+
+/**
+ * Resolves which festive experience is live:
+ * - `"auto"` runs Christmas & Holiday mode Dec 1–30, shifts to New Year sparkle Dec 31–Jan 4,
+ *   and stays off the rest of the year.
+ * - Explicit admin overrides (`"holiday"`, `"new_year"`, `"off"`) take immediate precedence.
+ */
+export function resolveActiveSeason(
+  mode: SeasonMode = "auto",
+  now: Date = new Date(),
+): ActiveSeason {
+  if (mode === "off") return null;
+  if (mode === "holiday") return "holiday";
+  if (mode === "new_year") return "new_year";
+
+  const month = now.getMonth(); // 0 = Jan, 11 = Dec
+  const day = now.getDate();
+  if (month === 11 && day <= 30) return "holiday";
+  if ((month === 11 && day === 31) || (month === 0 && day <= 4)) return "new_year";
+  return null;
+}
+
 export interface SiteSettings {
   /** A short message shown across the top of every page, or null. */
   announcement: string | null;
+  /** Seasonal site dressing: automatic calendar window or an explicit admin override. */
+  seasonMode?: SeasonMode;
   /** Nobody can make a new room; rooms already open keep going. */
   roomsPaused: boolean;
   /** Nobody can create an account; signing in still works. */

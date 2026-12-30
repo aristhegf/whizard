@@ -1,9 +1,10 @@
-import type { SiteSettings } from "@whizard/protocol";
+import { isSeasonMode, type SiteSettings } from "@whizard/protocol";
 import type { Env } from "./env";
 import type { RequestContext } from "./http";
 
 export const DEFAULT_SETTINGS: SiteSettings = {
   announcement: null,
+  seasonMode: "auto",
   roomsPaused: false,
   signupsPaused: false,
   quizDefaults: {},
@@ -39,8 +40,10 @@ export async function siteSettings(env: Env, now = Date.now()): Promise<SiteSett
       value: string;
     }>();
     const values = new Map(results.map((r) => [r.key, r.value]));
+    const rawSeason = values.get("season_mode");
     const settings: SiteSettings = {
       announcement: values.get("announcement") || null,
+      seasonMode: isSeasonMode(rawSeason) ? rawSeason : "auto",
       roomsPaused: values.get("rooms_paused") === "1",
       signupsPaused: values.get("signups_paused") === "1",
       quizDefaults: json(values.get("quiz_defaults"), {}, (v) => typeof v === "object" && !!v),
