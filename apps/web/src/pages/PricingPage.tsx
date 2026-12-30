@@ -165,7 +165,13 @@ export function PricingPage() {
             </a>
           </li>
           <li className="plan plan-pro">
-            <img className="plan-art" src="/art/pricing/pro.webp" alt="" width={900} height={447} />
+            <img
+              className="plan-art"
+              src="/art/pricing/pro.webp"
+              alt="Whizard Pro plan features for large rooms and question banks"
+              width={900}
+              height={447}
+            />
             <h2 className="plan-name">Pro</h2>
             <p className="plan-price">
               <strong>{money(proPrice(people, currency), currency)}</strong>

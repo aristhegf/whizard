@@ -117,7 +117,7 @@ export function ExamView({
       </header>
 
       <div className="exam-body">
-        <main className="exam-main">
+        <div className="exam-main">
           <button
             type="button"
             className="exam-strip"
@@ -204,7 +204,7 @@ export function ExamView({
               <Icon name="chevronRight" size={18} stroke={2.2} />
             </button>
           </div>
-        </main>
+        </div>
 
         <aside className="exam-rail" aria-label="All questions">
           <p className="exam-map-summary">{summary}</p>

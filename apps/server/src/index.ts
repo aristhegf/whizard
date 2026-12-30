@@ -163,6 +163,14 @@ import { checkDailyGuess, getDaily } from "./daily";
 import { listPublicRooms, roomOf } from "./liveRooms";
 import { currentSession, hasSessionCookie } from "./sessions";
 import { createBachsCheckout, getGeo, handleBachsWebhook } from "./payments";
+import {
+  handleCatalogJson,
+  handleLlmsFullTxt,
+  handleLlmsTxt,
+  handlePageRequest,
+  handleRobotsTxt,
+  handleSitemapXml,
+} from "./seo";
 
 export { Presence } from "./presence";
 export { Room } from "./room";
@@ -563,6 +571,35 @@ const ROUTES: [Method, RegExp, Handler][] = [
 
 async function route(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const url = new URL(request.url);
+  if (!url.pathname.startsWith("/api/")) {
+    const isRead = request.method === "GET" || request.method === "HEAD";
+    if (url.pathname === "/robots.txt") {
+      return isRead
+        ? handleRobotsTxt(request, url)
+        : new Response("Method Not Allowed", { status: 405 });
+    }
+    if (url.pathname === "/sitemap.xml") {
+      return isRead
+        ? handleSitemapXml(request, env)
+        : new Response("Method Not Allowed", { status: 405 });
+    }
+    if (url.pathname === "/llms.txt") {
+      return isRead
+        ? handleLlmsTxt(request, env)
+        : new Response("Method Not Allowed", { status: 405 });
+    }
+    if (url.pathname === "/llms-full.txt") {
+      return isRead
+        ? handleLlmsFullTxt(request, env)
+        : new Response("Method Not Allowed", { status: 405 });
+    }
+    if (url.pathname === "/catalog.json") {
+      return isRead
+        ? handleCatalogJson(request, env)
+        : new Response("Method Not Allowed", { status: 405 });
+    }
+    return handlePageRequest(request, env, url);
+  }
   let pathMatched = false;
   for (const [method, pattern, handler] of ROUTES) {
     const match = pattern.exec(url.pathname);

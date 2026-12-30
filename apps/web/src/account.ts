@@ -59,7 +59,28 @@ export type AccountState = { status: "loading" } | { status: "ready"; user: Acco
 let state: AccountState = { status: "loading" };
 const listeners = new Set<() => void>();
 
+const SIGNED_IN_HINT_KEY = "whizard:signedInHint";
+
+function updateSignedInHint(signedIn: boolean): void {
+  try {
+    if (signedIn) localStorage.setItem(SIGNED_IN_HINT_KEY, "1");
+    else localStorage.removeItem(SIGNED_IN_HINT_KEY);
+  } catch {
+    // Storage unavailable; fall back to normal loading behavior.
+  }
+}
+
+/** Non-secret hint telling `HomeRoute` whether this browser recently had a signed-in account. */
+export function hadSignedInHint(): boolean {
+  try {
+    return localStorage.getItem(SIGNED_IN_HINT_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 function setUser(user: AccountUser | null) {
+  updateSignedInHint(user !== null);
   state = { status: "ready", user };
   for (const listener of listeners) listener();
 }

@@ -47,7 +47,7 @@ export function OrganisationsPage() {
           <img
             className="tray-art is-wide"
             src="/art/pricing/org.webp"
-            alt=""
+            alt="Schools, churches, and teams hosting live Whizard quizzes and tests"
             width={180}
             height={90}
           />
@@ -55,8 +55,8 @@ export function OrganisationsPage() {
             <a className="s-btn gold big" {...linkTo("/tests/new")}>
               Give a test
             </a>
-            <a className="s-btn big" {...linkTo("/games?kind=quiz")}>
-              Run a live quiz
+            <a className="s-btn big" {...linkTo("/study-and-exams")}>
+              Study & exams guide
             </a>
           </div>
         </section>

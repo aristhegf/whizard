@@ -96,10 +96,50 @@ export function HomePage() {
               </GameRow>
             )}
             {sections.map(({ group, tiles }) => (
-              <GameRow key={group.id} group={group}>
+              <GameRow key={group.id} group={group} href={group.path}>
                 {tiles}
               </GameRow>
             ))}
+            <section className="seo-below-panel" aria-labelledby="game-guides-title">
+              <h2 id="game-guides-title">Game guides & categories</h2>
+              <ul className="seo-chips">
+                <li>
+                  <a className="seo-chip-link" {...linkTo("/play-with-friends")}>
+                    Play with friends
+                  </a>
+                </li>
+                <li>
+                  <a className="seo-chip-link" {...linkTo("/study-and-exams")}>
+                    Study & exams
+                  </a>
+                </li>
+                {GAME_GROUPS.filter((g) => g.id !== "all").map((g) => (
+                  <li key={g.id}>
+                    <a className="seo-chip-link" {...linkTo(g.path)}>
+                      {g.name}
+                    </a>
+                  </li>
+                ))}
+                {CATALOG.filter((g) =>
+                  [
+                    "logic",
+                    "impostor",
+                    "connections",
+                    "draw-and-guess",
+                    "how-well",
+                    "most-likely-to",
+                    "whose-eyes",
+                    "word-rush",
+                  ].includes(g.id),
+                ).map((g) => (
+                  <li key={g.id}>
+                    <a className="seo-chip-link" {...linkTo(g.landingPath)}>
+                      {g.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
           </div>
         )}
       </section>
@@ -116,11 +156,14 @@ export function HomePage() {
 function GameRow({
   group,
   title = group.name,
+  href,
   children,
 }: {
   group: { id: string; name: string };
   /** The row's heading, when it isn't just the group's name. */
   title?: string;
+  /** Canonical category hub URL when this row represents a fixed game category. */
+  href?: string;
   /** Its tiles. */
   children: ReactNode;
 }) {
@@ -216,7 +259,13 @@ function GameRow({
       onTouchStart={() => setTouched(true)}
     >
       <h2 id={titleId} className="game-row-title">
-        {title}
+        {href ? (
+          <a className="row-title-link" {...linkTo(href)}>
+            {title}
+          </a>
+        ) : (
+          title
+        )}
       </h2>
       <div className="game-row-track">
         <ul

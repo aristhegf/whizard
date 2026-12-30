@@ -4,8 +4,18 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-09-01",
   "assets": {
-    "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"],
+    "binding": "ASSETS",
+    "not_found_handling": "none",
+    "run_worker_first": [
+      "/",
+      "/index.html",
+      "/api/*",
+      "/robots.txt",
+      "/sitemap.xml",
+      "/llms.txt",
+      "/llms-full.txt",
+      "/catalog.json",
+    ],
   },
   "durable_objects": {
     "bindings": [

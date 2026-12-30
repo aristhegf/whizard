@@ -114,8 +114,12 @@ jobs:
             echo "::error::Preview deploy finished but no URL was printed."
             exit 1
           fi
-          curl -fsS --retry 5 --retry-delay 3 --retry-all-errors "$url/" | grep -c "<title>Whizard</title>" >/dev/null
+          curl -fsS --retry 5 --retry-delay 3 --retry-all-errors "$url/" | grep -c "<title>Whizard" >/dev/null
           curl -fsS --retry 3 --retry-delay 3 --retry-all-errors "$url/api/health" | grep -c '"ok":true' >/dev/null
+          curl -fsS "$url/robots.txt" | grep -c "Disallow: /" >/dev/null
+          curl -fsS "$url/sitemap.xml" | grep -c "https://whizard.xyz/games" >/dev/null
+          curl -fsS "$url/llms.txt" | grep -c "Base URL: https://whizard.xyz/" >/dev/null
+          curl -fsS "$url/catalog.json" | grep -c '"games"' >/dev/null
           echo "Preview live at $url"
       # The worker was just recreated, so its secrets are given again each time.
       - name: Give the preview its Google sign-in secret
@@ -244,7 +248,11 @@ jobs:
           URL: ${{ steps.deploy.outputs.url }}
         run: |
           set -x
-          curl -fsS --retry 5 --retry-delay 3 --retry-all-errors "$URL/" | grep -c "<title>Whizard</title>" >/dev/null
+          curl -fsS --retry 5 --retry-delay 3 --retry-all-errors "$URL/" | grep -c "<title>Whizard" >/dev/null
+          curl -fsS "$URL/robots.txt" | grep -c "Sitemap: https://whizard.xyz/sitemap.xml" >/dev/null
+          curl -fsS "$URL/sitemap.xml" | grep -c "https://whizard.xyz/games" >/dev/null
+          curl -fsS "$URL/llms.txt" | grep -c "Base URL: https://whizard.xyz/" >/dev/null
+          curl -fsS "$URL/catalog.json" | grep -c '"games"' >/dev/null
           curl -fsS "$URL/api/health" | grep -c '"ok":true' >/dev/null
           curl -fsS "$URL/api/quiz/categories" | grep -c '"id":"bible"' >/dev/null
           curl -fsS -X POST -H "X-Whizard-Smoke-Test: 1" "$URL/api/rooms" | grep -cE '"code":"[A-Z0-9]{6}"' >/dev/null

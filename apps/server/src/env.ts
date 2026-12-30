@@ -5,6 +5,8 @@ export interface Env {
   ROOMS: DurableObjectNamespace<Room>;
   PRESENCE: DurableObjectNamespace<Presence>;
   DB: D1Database;
+  /** Static SPA assets binding for fetching the HTML template shell. */
+  ASSETS?: Fetcher;
   /** Per address: presence connections, and rooms created. */
   PRESENCE_LIMIT: RateLimit;
   ROOM_LIMIT: RateLimit;

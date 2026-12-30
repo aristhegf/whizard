@@ -82,6 +82,12 @@ export function WelcomePage() {
             </li>
           ))}
         </ol>
+        <div className="seo-inline-links" aria-label="Explore Whizard guides">
+          <a {...linkTo("/games")}>All 23 games</a>
+          <a {...linkTo("/games/quiz")}>Quiz topics</a>
+          <a {...linkTo("/play-with-friends")}>Play with friends</a>
+          <a {...linkTo("/study-and-exams")}>Study & exams</a>
+        </div>
       </section>
     </TopLayout>
   );

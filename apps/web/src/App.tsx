@@ -1,11 +1,12 @@
 import { normalizeRoomCode } from "@whizard/game-core";
 import { lazy, Suspense, useEffect } from "react";
-import { useAccount } from "./account";
+import { hadSignedInHint, useAccount } from "./account";
 import { Notice } from "./Notice";
 import { HomePage } from "./pages/HomePage";
 import { WelcomePage } from "./pages/WelcomePage";
 import { pageOf, reportPage } from "./presence";
-import { useRoute } from "./router";
+import { useLocationSearch, usePathname, useRoute } from "./router";
+import { useRouteSeo } from "./seo";
 import { Announcement } from "./ui/Announcement";
 import { GoogleResult } from "./ui/GoogleResult";
 import { Backdrop } from "./ui/Chrome";
@@ -41,6 +42,24 @@ const LeaderboardPage = lazy(() =>
 );
 const TopicsPage = lazy(() =>
   import("./pages/TopicsPage").then((m) => ({ default: m.TopicsPage })),
+);
+const GameLandingPage = lazy(() =>
+  import("./pages/GameLandingPage").then((m) => ({ default: m.GameLandingPage })),
+);
+const CategoryHubPage = lazy(() =>
+  import("./pages/CategoryHubPage").then((m) => ({ default: m.CategoryHubPage })),
+);
+const QuizTopicPage = lazy(() =>
+  import("./pages/QuizTopicPage").then((m) => ({ default: m.QuizTopicPage })),
+);
+const PlayWithFriendsPage = lazy(() =>
+  import("./pages/PlayWithFriendsPage").then((m) => ({ default: m.PlayWithFriendsPage })),
+);
+const StudyExamsPage = lazy(() =>
+  import("./pages/StudyExamsPage").then((m) => ({ default: m.StudyExamsPage })),
+);
+const NotFoundPage = lazy(() =>
+  import("./pages/NotFoundPage").then((m) => ({ default: m.NotFoundPage })),
 );
 const PrivacyScreen = lazy(() =>
   import("./PrivacyScreen").then((m) => ({ default: m.PrivacyScreen })),
@@ -82,17 +101,19 @@ const OrganisationsPage = lazy(() =>
   import("./pages/OrganisationsPage").then((m) => ({ default: m.OrganisationsPage })),
 );
 
-/** Guests get the page that introduces Whizard; people signed in go straight to the games. Blank
- * for the moment it takes to find out, so neither flashes up first. */
+/** Guests render WelcomePage immediately for instant LCP; returning signed-in browsers wait briefly. */
 function HomeRoute() {
   const account = useAccount();
-  if (account.status === "loading") return null;
+  if (account.status === "loading") return hadSignedInHint() ? null : <WelcomePage />;
   return account.user ? <HomePage /> : <WelcomePage />;
 }
 
 export function App() {
   const route = useRoute();
+  const pathname = usePathname();
+  const search = useLocationSearch();
   const page = pageOf(route);
+  useRouteSeo(pathname, search);
   // A room, or a television showing one: nothing else belongs on screen.
   const inRoom = route.name === "room" || route.name === "tv";
   // Someone taking a test isn't called away from it.
@@ -123,6 +144,20 @@ export function App() {
             <TopicsPage />
           ) : route.name === "jigsaw" ? (
             <JigsawPage />
+          ) : route.name === "game" ? (
+            <GameLandingPage slug={route.slug} />
+          ) : route.name === "category" ? (
+            <CategoryHubPage slug={route.slug} />
+          ) : route.name === "quizTopic" ? (
+            <QuizTopicPage topicId={route.topic} />
+          ) : route.name === "guide" ? (
+            route.slug === "play-with-friends" ? (
+              <PlayWithFriendsPage />
+            ) : (
+              <StudyExamsPage />
+            )
+          ) : route.name === "notFound" ? (
+            <NotFoundPage />
           ) : route.name === "account" ? (
             <AccountScreen />
           ) : route.name === "settings" ? (

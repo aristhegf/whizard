@@ -34,6 +34,11 @@ export const PAGE_NAMES = [
   "tests",
   "takeTest",
   "organisations",
+  "game",
+  "category",
+  "quizTopic",
+  "guide",
+  "notFound",
   "other",
 ] as const;
 

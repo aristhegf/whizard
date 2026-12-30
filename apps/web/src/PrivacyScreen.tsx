@@ -11,8 +11,9 @@ export function PrivacyScreen() {
         </header>
         <article className="panel prose">
           <p>
-            Whizard is a free quiz game. This page explains, in plain words, what it stores and why.
-            It doesn’t show ads, sell data or use tracking cookies.
+            Whizard is a free live multiplayer party games and quiz platform. This page explains, in
+            plain words, what it stores and why. It doesn’t show ads, sell data or use tracking
+            cookies.
           </p>
 
           <h2>Playing as a guest</h2>

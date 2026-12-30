@@ -4,12 +4,14 @@ import {
   JIGSAW_LEVELS,
   JIGSAW_PICTURES,
   JIGSAW_THEMES,
+  gameBySlug,
   type JigsawLevel,
   type JigsawPictureId,
 } from "@whizard/game-core";
 import { useRef, useState } from "react";
 import { levelName } from "../games/jigsaw/JigsawSettingsPanel";
 import { setPendingPhoto } from "../games/jigsaw/PhotoCropper";
+import { linkTo } from "../router";
 import { createFailed, TopLayout, startRoom } from "../ui/Chrome";
 import { HeadingHint } from "../ui/HeadingHint";
 import { Icon } from "../ui/Icon";
@@ -150,6 +152,56 @@ export function JigsawPage() {
           </ul>
         </section>
       ))}
+
+      <JigsawSeoFooter />
     </TopLayout>
+  );
+}
+
+function JigsawSeoFooter() {
+  const jigsaw = gameBySlug("jigsaw");
+  if (!jigsaw) return null;
+  return (
+    <div className="seo-below">
+      <section className="seo-below-panel" aria-labelledby="jigsaw-howto-title">
+        <h2 id="jigsaw-howto-title">How to play Jigsaw</h2>
+        <ol className="seo-steps">
+          {jigsaw.howToPlay.map((step) => (
+            <li key={step}>{step}</li>
+          ))}
+        </ol>
+        <ul className="seo-chips">
+          <li>
+            <a className="seo-chip-link" {...linkTo("/games/puzzles")}>
+              More Puzzles
+            </a>
+          </li>
+          <li>
+            <a className="seo-chip-link" {...linkTo("/games/sudoku")}>
+              Sudoku
+            </a>
+          </li>
+          <li>
+            <a className="seo-chip-link" {...linkTo("/games/connections")}>
+              Connections
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      {jigsaw.faqs.length > 0 && (
+        <section className="seo-below-panel" aria-labelledby="jigsaw-faq-title">
+          <h2 id="jigsaw-faq-title">Frequently asked questions</h2>
+          <div className="seo-faq">
+            {jigsaw.faqs.map((faq) => (
+              <details key={faq.q}>
+                <summary>{faq.q}</summary>
+                <p>{faq.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
   );
 }

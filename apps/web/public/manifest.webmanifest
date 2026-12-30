@@ -1,7 +1,7 @@
 {
   "name": "Whizard",
   "short_name": "Whizard",
-  "description": "Quick quiz games with friends, wherever they are.",
+  "description": "Play 23 free live multiplayer party games, brain games, puzzles, and trivia quizzes with friends in your browser — no sign-up or download required.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0d0b30",

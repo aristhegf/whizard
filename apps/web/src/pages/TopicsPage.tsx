@@ -1,6 +1,8 @@
 import { TiltCard } from "@/components/motion/tilt-card";
+import { gameBySlug } from "@whizard/game-core";
 import { useState, type CSSProperties } from "react";
 import { cardWash, coverSmall, coverSrcSet } from "../catalog";
+import { linkTo, quizTopicPath } from "../router";
 import { artSrc, topicCover, useTopics } from "../topics";
 import { createFailed, TopLayout, startRoom } from "../ui/Chrome";
 import { HeadingHint } from "../ui/HeadingHint";
@@ -14,6 +16,8 @@ export function TopicsPage() {
   const [error, setError] = useState<string | null>(null);
 
   const topics = browseRows(rows, query);
+  const playableRows = rows.filter((row) => !isComingSoon(row, loading));
+  const quizMeta = gameBySlug("quiz");
 
   const start = async (category: string) => {
     setStarting(category);
@@ -98,6 +102,37 @@ export function TopicsPage() {
             );
           })}
         </ul>
+      </div>
+
+      <div className="seo-below">
+        {playableRows.length > 0 && (
+          <section className="seo-below-panel" aria-labelledby="topic-guides-title">
+            <h2 id="topic-guides-title">Quiz topic guides</h2>
+            <ul className="seo-chips">
+              {playableRows.map((row) => (
+                <li key={row.id}>
+                  <a className="seo-chip-link" {...linkTo(quizTopicPath(row.id))}>
+                    {row.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {quizMeta && quizMeta.faqs.length > 0 && (
+          <section className="seo-below-panel" aria-labelledby="quiz-faq-title">
+            <h2 id="quiz-faq-title">Frequently asked questions</h2>
+            <div className="seo-faq">
+              {quizMeta.faqs.map((faq) => (
+                <details key={faq.q}>
+                  <summary>{faq.q}</summary>
+                  <p>{faq.a}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
     </TopLayout>
   );

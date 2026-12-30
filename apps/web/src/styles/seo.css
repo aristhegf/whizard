@@ -1,0 +1,385 @@
+/* Crawlable game, category, quiz topic, guide, and 404 pages.
+   Uses the existing .site-page room-screen tokens (solid purple .tray, flat night tiles, zero outlines). */
+
+.seo-page .screen,
+.seo-column {
+  display: grid;
+  gap: 16px;
+  width: 100%;
+  max-width: 980px;
+  margin-inline: auto;
+}
+
+.seo-crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.seo-crumbs li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.seo-crumbs a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.seo-crumbs a:hover,
+.seo-crumbs a:focus-visible {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.seo-crumbs [aria-current="page"] {
+  color: #fff;
+  font-weight: 600;
+}
+
+.seo-tray-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.seo-tray-meta span {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--tray-tile);
+  color: #f4eeff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.seo-panel {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  border-radius: 22px;
+}
+
+.seo-panel h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(1.15rem, 2.2vw, 1.4rem);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.seo-panel p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.seo-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.seo-facts div {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--night-tile);
+}
+
+.seo-facts dt {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.seo-facts dd {
+  margin: 4px 0 0;
+  font-weight: 600;
+  color: #fff;
+  line-height: 1.35;
+}
+
+.seo-steps {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding-left: 1.35rem;
+  color: #f0ebff;
+  line-height: 1.5;
+}
+
+.seo-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.seo-chip-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--night-tile);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.seo-chip-link:hover,
+.seo-chip-link:focus-visible {
+  background: var(--night-lift);
+}
+
+.seo-chip-static {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--night-tile);
+  color: #e8e0ff;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.seo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.seo-card {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--night);
+  min-width: 0;
+}
+
+.seo-card-media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--night-tile);
+}
+
+.seo-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.seo-card-body {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+}
+
+.seo-card-body h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #fff;
+}
+
+.seo-card-body p {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.seo-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.seo-card-actions .btn {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 0.85rem;
+}
+
+.seo-faq {
+  display: grid;
+  gap: 8px;
+}
+
+.seo-faq details {
+  border-radius: 14px;
+  background: var(--night-tile);
+  padding: 12px 16px;
+}
+
+.seo-faq summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: #fff;
+  list-style-position: inside;
+}
+
+.seo-faq details p {
+  margin: 8px 0 0;
+  color: #e4ddfb;
+  line-height: 1.5;
+  font-size: 0.9375rem;
+}
+
+.seo-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 14px;
+  background: var(--night-tile);
+}
+
+.seo-table {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.seo-table th,
+.seo-table td {
+  padding: 10px 14px;
+  text-align: left;
+  border-bottom: 1px solid rgb(255 255 255 / 8%);
+}
+
+.seo-table th {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.seo-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.seo-table a {
+  color: var(--gold);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.seo-table a:hover,
+.seo-table a:focus-visible {
+  text-decoration: underline;
+}
+
+.seo-below {
+  display: grid;
+  gap: 16px;
+  margin-top: 28px;
+}
+
+.seo-below-panel {
+  display: grid;
+  gap: 12px;
+  padding: 18px 20px;
+  border-radius: 20px;
+  background: var(--night);
+}
+
+.seo-below-panel h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.seo-inline-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 12px;
+  font-size: 0.875rem;
+}
+
+.seo-inline-links a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.seo-inline-links a:hover,
+.seo-inline-links a:focus-visible {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.row-title-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.row-title-link:hover,
+.row-title-link:focus-visible {
+  text-decoration: underline;
+}
+
+.seo-error-note {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgb(225 29 72 / 22%);
+  color: #ffe4e6;
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .seo-page .tray {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 18px;
+  }
+
+  .seo-page .tray-art {
+    display: none;
+  }
+
+  .seo-page .tray-actions {
+    flex-wrap: wrap;
+  }
+
+  .seo-page .tray-actions > * {
+    flex: 1 1 auto;
+    white-space: nowrap;
+  }
+
+  .seo-panel {
+    padding: 16px;
+    border-radius: 18px;
+  }
+
+  .seo-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

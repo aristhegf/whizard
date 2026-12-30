@@ -79,8 +79,7 @@ export function AboutPage() {
           <img
             className="about-hero-art"
             src="/art/about/hero.webp"
-            alt=""
-            aria-hidden="true"
+            alt="Whizard mascot surrounded by multiplayer quiz and party game cards"
             width={1100}
             height={858}
             fetchPriority="high"
@@ -100,6 +99,9 @@ export function AboutPage() {
             </p>
             <a className="btn about-btn" {...linkTo("/organisations")}>
               For schools, churches and teams
+            </a>
+            <a className="btn about-btn" {...linkTo("/play-with-friends")}>
+              Game night guide
             </a>
           </div>
           <img

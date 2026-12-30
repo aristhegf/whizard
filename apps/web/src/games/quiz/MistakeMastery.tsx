@@ -91,7 +91,7 @@ export function MistakeMastery({
           <BackButton onClick={onDone}>Results</BackButton>
         </header>
         <div className="exam-body">
-          <main className="exam-main drill-done">
+          <div className="exam-main drill-done">
             <p className="exam-count">{categoryName}</p>
             <h1 className="exam-prompt">
               All {totalItems} {totalItems === 1 ? "mistake" : "mistakes"} fixed
@@ -100,7 +100,7 @@ export function MistakeMastery({
             <button type="button" className="s-btn gold big" onClick={onDone}>
               Back to results
             </button>
-          </main>
+          </div>
         </div>
       </div>
     );
@@ -129,7 +129,7 @@ export function MistakeMastery({
       </header>
 
       <div className="exam-body">
-        <main className="exam-main">
+        <div className="exam-main">
           <p className="exam-count">Missed question · {categoryName}</p>
           <h1 className="exam-prompt">{current.prompt}</h1>
 
@@ -185,7 +185,7 @@ export function MistakeMastery({
               </button>
             </div>
           )}
-        </main>
+        </div>
       </div>
     </div>
   );
