@@ -366,6 +366,31 @@ test("an admin adds a famous person from a photo, and takes them out again", asy
   await expect(page.getByText("Names saved.")).toBeVisible();
   await expect(row).toContainText("Mr Test");
 
+  // They can be moved to another category, photos and all, and back.
+  const category = `Moves ${username.slice(-6)}`;
+  await page.getByRole("button", { name: "New person" }).click();
+  await page.getByRole("button", { name: "New category" }).click();
+  await page.getByLabel("New category’s name").fill(category);
+  await page.getByRole("button", { name: "Create" }).click();
+  await page.getByRole("button", { name: /^Football/ }).click();
+  const moveTo = async (to: string) => {
+    await row.getByRole("button", { name: `Add photos of ${name}` }).click();
+    await page.getByRole("combobox", { name: "Category" }).selectOption({ label: to });
+    await page.getByRole("button", { name: "Move", exact: true }).click();
+    await expect(page.getByText(`Moved to ${to}, with all their photos.`)).toBeVisible();
+    await expect(row).toContainText("2 photos");
+  };
+  await moveTo(category);
+  await expect(page.getByRole("button", { name: `${category} · 1` })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await moveTo("Football");
+  await page.getByRole("button", { name: `${category} · 0` }).click();
+  await page.getByRole("button", { name: "Delete category" }).click();
+  await expect(page.getByRole("button", { name: `${category} · 0` })).toHaveCount(0);
+  await page.getByRole("button", { name: /^Football/ }).click();
+
   await row.getByRole("button", { name: `Remove ${name}` }).click();
   await row.getByRole("button", { name: "Remove", exact: true }).click();
   await expect(page.locator(".eyes-admin-row", { hasText: name })).toHaveCount(0);
@@ -375,8 +400,10 @@ test("an admin adds a famous person from a photo, and takes them out again", asy
   const osimhen = page.locator(".eyes-admin-row", { hasText: "Victor Osimhen" });
   await osimhen.getByRole("button", { name: "Add photos of Victor Osimhen" }).click();
   await expect(page.getByRole("heading", { name: "Victor Osimhen", exact: true })).toBeVisible();
-  // Only the photo to pick: no topic or names to fill in.
-  await expect(page.getByRole("combobox", { name: "Category" })).toHaveCount(0);
+  // Only the photo to pick: no names to fill in. A starter's first photo can be resized too.
+  await page.getByRole("button", { name: "Resize Victor Osimhen’s first photo" }).click();
+  await expect(page.getByRole("dialog", { name: "Resize photo" })).toBeVisible();
+  await page.getByRole("button", { name: "Cancel" }).click();
   await expect(page.getByLabel("Name", { exact: true })).toHaveCount(0);
   await page
     .locator('input[type="file"]')

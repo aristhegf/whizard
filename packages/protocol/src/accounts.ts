@@ -13,6 +13,7 @@ export const STAFF_PERMISSIONS = [
   "whose-eyes:categories",
   "whose-eyes:rename",
   "whose-eyes:difficulty",
+  "whose-eyes:move",
   "whose-eyes:names",
   "whose-eyes:remove",
   "analytics",

@@ -180,6 +180,18 @@ describe("staff", () => {
     expect(left.results).toHaveLength(1);
   });
 
+  it("lets only those who may move people do it, and lists it", async () => {
+    const { boss, helper, staff } = await setUp();
+    const move = () => helper("PATCH", `whose-eyes/${STARTER}/category`, { topic: "football" });
+    expect((await move()).status).toBe(403);
+    await boss("PATCH", "staff/helper", { can: ["whose-eyes:move"] });
+    expect((await move()).status).toBe(200);
+    const member = (await staff()).staff.find((m) => m.username === "helper")!;
+    expect(member.activity).toContainEqual(
+      expect.objectContaining({ what: "move", name: "Tiwa Savage", to: "Football" }),
+    );
+  });
+
   it("lets staff add people and photos, but not change anyone's names", async () => {
     const { env, helper } = await setUp();
     expect((await helper("POST", "whose-eyes", person("Ada Test-Star"))).status).toBe(201);

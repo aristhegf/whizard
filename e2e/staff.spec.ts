@@ -74,9 +74,10 @@ test("staff can add Whose Eyes? photos and read analytics, and an admin sees wha
   await admin.page.getByRole("button", { name: "Delete category" }).click();
   await expect(admin.page.getByRole("button", { name: `${category} · 0` })).toHaveCount(0);
 
-  // Renaming and difficulty come with their tick boxes.
+  // Moving, renaming and difficulty come with their tick boxes.
   await expect(page.getByRole("group", { name: /^Difficulty of/ })).toHaveCount(0);
   await expect(page.getByRole("button", { name: /^Rename/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Move", exact: true })).toHaveCount(0);
   await admin.page.goto("/admin/staff");
   const row = admin.page.locator(".staff-member", { hasText: `@${staff.username}` });
   await row.getByLabel("Rename categories").check();

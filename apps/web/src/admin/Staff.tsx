@@ -141,6 +141,7 @@ const PERMISSIONS: { part: string; choices: Partial<Record<StaffPermission, stri
       "whose-eyes:categories": "Create categories",
       "whose-eyes:rename": "Rename categories",
       "whose-eyes:difficulty": "Set how hard people are",
+      "whose-eyes:move": "Move people to another category",
       "whose-eyes:names": "Change people’s names",
       "whose-eyes:remove": "Remove photos, people and empty categories",
     },
@@ -303,7 +304,7 @@ function Invites({ invites, onChange }: { invites: StaffInvite[]; onChange: () =
   );
 }
 
-function inWords({ what, name, level }: StaffAction): string {
+function inWords({ what, name, level, to }: StaffAction): string {
   if (what === "joined") return "Joined the staff";
   if (what === "left") return "Left the staff";
   if (what === "category") return `Created the category ${name}`;
@@ -312,6 +313,10 @@ function inWords({ what, name, level }: StaffAction): string {
   if (what === "difficulty") {
     const who = name ?? "someone since removed";
     return level ? `Set ${who} to ${level}` : `Cleared the difficulty of ${who}`;
+  }
+  if (what === "move") {
+    const who = name ?? "someone since removed";
+    return to ? `Moved ${who} to ${to}` : `Moved ${who} to another category`;
   }
   if (what === "names")
     return `Changed the names that count for ${name ?? "someone since removed"}`;
