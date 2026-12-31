@@ -223,7 +223,8 @@
     "difficulty": "medium",
     "prompt": "Which 2018 Nollywood film was directed by and starred Genevieve Nnaji?",
     "choices": ["Lionheart", "The Wedding Party", "King of Boys", "Chief Daddy"],
-    "explanation": "Genevieve Nnaji directed and starred in Lionheart, which Netflix acquired in 2018."
+    "explanation": "Genevieve Nnaji directed and starred in Lionheart, which Netflix acquired in 2018.",
+    "countries": ["NG"]
   },
   {
     "id": "movies-025",
@@ -332,7 +333,8 @@
     "difficulty": "medium",
     "prompt": "Which actor played the title character in the 2003 Nollywood comedy Osuofia in London?",
     "choices": ["Nkem Owoh", "Osita Iheme", "Ramsey Nouah", "Pete Edochie"],
-    "explanation": "Nkem Owoh starred as Osuofia, a villager who travels to London to claim an inheritance."
+    "explanation": "Nkem Owoh starred as Osuofia, a villager who travels to London to claim an inheritance.",
+    "countries": ["NG"]
   },
   {
     "id": "movies-036",
@@ -395,7 +397,8 @@
     "difficulty": "hard",
     "prompt": "Which 1992 film is widely credited with launching Nigeria's home-video boom?",
     "choices": ["Living in Bondage", "Glamour Girls", "Rattlesnake", "Domitilla"],
-    "explanation": "Living in Bondage, produced by Kenneth Nnebue, is often called the film that sparked Nollywood."
+    "explanation": "Living in Bondage, produced by Kenneth Nnebue, is often called the film that sparked Nollywood.",
+    "countries": ["NG"]
   },
   {
     "id": "movies-043",
@@ -404,7 +407,8 @@
     "difficulty": "hard",
     "prompt": "Who directed the 2016 Nollywood romantic comedy The Wedding Party?",
     "choices": ["Kemi Adetiba", "Kunle Afolayan", "Niyi Akinmolayan", "Tunde Kelani"],
-    "explanation": "Kemi Adetiba directed The Wedding Party; Niyi Akinmolayan directed its 2017 sequel."
+    "explanation": "Kemi Adetiba directed The Wedding Party; Niyi Akinmolayan directed its 2017 sequel.",
+    "countries": ["NG"]
   },
   {
     "id": "movies-044",
@@ -413,7 +417,8 @@
     "difficulty": "hard",
     "prompt": "Which 2009 Kunle Afolayan thriller is also known by its Yoruba title, Araromire?",
     "choices": ["The Figurine", "October 1", "Phone Swap", "Citation"],
-    "explanation": "The Figurine (Araromire) is a supernatural thriller about a cursed statue."
+    "explanation": "The Figurine (Araromire) is a supernatural thriller about a cursed statue.",
+    "countries": ["NG"]
   },
   {
     "id": "movies-045",
@@ -431,7 +436,8 @@
     "difficulty": "hard",
     "prompt": "Which 2002 Nollywood comedy made Osita Iheme and Chinedu Ikedieze household names?",
     "choices": ["Aki na Ukwa", "Glamour Girls", "Rattlesnake", "Domitilla"],
-    "explanation": "Aki na Ukwa made the duo famous as the mischievous Aki and Pawpaw."
+    "explanation": "Aki na Ukwa made the duo famous as the mischievous Aki and Pawpaw.",
+    "countries": ["NG"]
   },
   {
     "id": "movies-047",
@@ -440,7 +446,8 @@
     "difficulty": "hard",
     "prompt": "Which Nollywood actor was famous for playing the comic character Mr. Ibu?",
     "choices": ["John Okafor", "Nkem Owoh", "Pete Edochie", "Zack Orji"],
-    "explanation": "John Okafor became famous for playing the bumbling Mr. Ibu in many Nollywood comedies."
+    "explanation": "John Okafor became famous for playing the bumbling Mr. Ibu in many Nollywood comedies.",
+    "countries": ["NG"]
   },
   {
     "id": "movies-048",
@@ -1678,5 +1685,370 @@
     "prompt": "Who directed Pather Panchali (1955), the first film of the Apu Trilogy?",
     "choices": ["Satyajit Ray", "Raj Kapoor", "Guru Dutt", "Mrinal Sen"],
     "explanation": "Bengali film-maker Satyajit Ray made Pather Panchali, and received an honorary Oscar in 1992."
+  },
+  {
+    "id": "movies-us-001",
+    "category": "movies",
+    "topic": "Family",
+    "difficulty": "easy",
+    "prompt": "In 'The Sandlot', which sport do the boys play all summer?",
+    "choices": ["Baseball", "Basketball", "American football", "Soccer"],
+    "explanation": "The 1993 film is set in the summer of 1962.",
+    "countries": ["US"]
+  },
+  {
+    "id": "movies-us-002",
+    "category": "movies",
+    "topic": "Comedies",
+    "difficulty": "easy",
+    "prompt": "Which actor played Buddy in the 2003 comedy 'Elf'?",
+    "choices": ["Will Ferrell", "Jim Carrey", "Adam Sandler", "Ben Stiller"],
+    "explanation": "Ferrell plays a human raised by Santa's elves.",
+    "countries": ["US"]
+  },
+  {
+    "id": "movies-us-003",
+    "category": "movies",
+    "topic": "Sport",
+    "difficulty": "easy",
+    "prompt": "Rocky Balboa runs up the museum steps in which American city?",
+    "choices": ["Philadelphia", "Boston", "Chicago", "Detroit"],
+    "explanation": "The steps lead to the Philadelphia Museum of Art.",
+    "countries": ["US"]
+  },
+  {
+    "id": "movies-us-004",
+    "category": "movies",
+    "topic": "Comedies",
+    "difficulty": "easy",
+    "prompt": "In 'Ferris Bueller's Day Off', what is Ferris skipping?",
+    "choices": ["School", "Work", "A wedding", "Jury duty"],
+    "explanation": "Ferris fakes an illness to enjoy a day in Chicago.",
+    "countries": ["US"]
+  },
+  {
+    "id": "movies-us-005",
+    "category": "movies",
+    "topic": "Sport",
+    "difficulty": "medium",
+    "prompt": "'If you build it, he will come' is heard in a cornfield in which 1989 film?",
+    "choices": ["Field of Dreams", "Bull Durham", "The Natural", "Major League"],
+    "explanation": "Kevin Costner plays an Iowa farmer who builds a baseball field.",
+    "countries": ["US"]
+  },
+  {
+    "id": "movies-us-006",
+    "category": "movies",
+    "topic": "Comedies",
+    "difficulty": "medium",
+    "prompt": "Which holiday does Bill Murray's weatherman live through again and again?",
+    "choices": ["Groundhog Day", "Thanksgiving", "Independence Day", "Labor Day"],
+    "explanation": "The 1993 film is set in Punxsutawney, Pennsylvania.",
+    "countries": ["US"]
+  },
+  {
+    "id": "movies-us-007",
+    "category": "movies",
+    "topic": "Drama",
+    "difficulty": "medium",
+    "prompt": "Which high school sport is at the heart of the 2004 film 'Friday Night Lights'?",
+    "choices": ["American football", "Basketball", "Wrestling", "Baseball"],
+    "explanation": "It follows a team in Odessa, Texas.",
+    "countries": ["US"]
+  },
+  {
+    "id": "movies-us-008",
+    "category": "movies",
+    "topic": "Drama",
+    "difficulty": "medium",
+    "prompt": "Which 1986 film stars Gene Hackman as a small-town Indiana basketball coach?",
+    "choices": ["Hoosiers", "Rudy", "Glory Road", "White Men Can't Jump"],
+    "explanation": "It was inspired by the Milan High School champions of 1954.",
+    "countries": ["US"]
+  },
+  {
+    "id": "movies-us-009",
+    "category": "movies",
+    "topic": "Drama",
+    "difficulty": "hard",
+    "prompt": "Which college football team does the title character dream of joining in 'Rudy' (1993)?",
+    "choices": ["Notre Dame", "Michigan", "Alabama", "Ohio State"],
+    "explanation": "The film is based on the life of Daniel 'Rudy' Ruettiger.",
+    "countries": ["US"]
+  },
+  {
+    "id": "movies-us-010",
+    "category": "movies",
+    "topic": "Comedies",
+    "difficulty": "hard",
+    "prompt": "Which 1980 comedy is set at the Bushwood Country Club?",
+    "choices": ["Caddyshack", "Animal House", "Stripes", "Airplane!"],
+    "explanation": "Harold Ramis directed Chevy Chase, Bill Murray and Rodney Dangerfield.",
+    "countries": ["US"]
+  },
+  {
+    "id": "movies-us-011",
+    "category": "movies",
+    "topic": "Comedies",
+    "difficulty": "hard",
+    "prompt": "In 'Office Space' (1999), what colour is Milton's treasured stapler?",
+    "choices": ["Red", "Blue", "Black", "Green"],
+    "explanation": "The film's red Swingline became so popular that the company began selling one.",
+    "countries": ["US"]
+  },
+  {
+    "id": "movies-us-012",
+    "category": "movies",
+    "topic": "Classics",
+    "difficulty": "hard",
+    "prompt": "Which 1962 film stars Gregory Peck as the Alabama lawyer Atticus Finch?",
+    "choices": [
+      "To Kill a Mockingbird",
+      "Inherit the Wind",
+      "12 Angry Men",
+      "In the Heat of the Night"
+    ],
+    "explanation": "Peck won an Academy Award for the role.",
+    "countries": ["US"]
+  },
+  {
+    "id": "movies-gb-001",
+    "category": "movies",
+    "topic": "Harry Potter",
+    "difficulty": "easy",
+    "prompt": "From which London station does the Hogwarts Express leave?",
+    "choices": ["King's Cross", "Paddington", "Euston", "Waterloo"],
+    "explanation": "Harry catches it from Platform Nine and Three-Quarters.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "movies-gb-002",
+    "category": "movies",
+    "topic": "Family",
+    "difficulty": "easy",
+    "prompt": "What does Paddington Bear keep under his hat?",
+    "choices": ["A marmalade sandwich", "A map", "A jar of honey", "A fish"],
+    "explanation": "He travelled to London from Peru.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "movies-gb-003",
+    "category": "movies",
+    "topic": "Animation",
+    "difficulty": "easy",
+    "prompt": "In 'Chicken Run', what do the chickens build to escape the farm?",
+    "choices": ["A flying machine", "A tunnel", "A boat", "A rocket"],
+    "explanation": "Aardman's film came out in 2000.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "movies-gb-004",
+    "category": "movies",
+    "topic": "Bond",
+    "difficulty": "easy",
+    "prompt": "Which Scottish actor first played James Bond on the big screen, in 'Dr. No'?",
+    "choices": ["Sean Connery", "Roger Moore", "Timothy Dalton", "David Niven"],
+    "explanation": "The film came out in 1962.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "movies-gb-005",
+    "category": "movies",
+    "topic": "Comedy",
+    "difficulty": "medium",
+    "prompt": "In 'The Full Monty', in which city do the men put on their strip show?",
+    "choices": ["Sheffield", "Leeds", "Hull", "Manchester"],
+    "explanation": "The 1997 film follows men who lost jobs in the steel industry.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "movies-gb-006",
+    "category": "movies",
+    "topic": "Drama",
+    "difficulty": "medium",
+    "prompt": "What does Billy Elliot give up to take ballet lessons?",
+    "choices": ["Boxing", "Rugby", "Football", "Judo"],
+    "explanation": "The 2000 film is set during the miners' strike of 1984-85.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "movies-gb-007",
+    "category": "movies",
+    "topic": "Animation",
+    "difficulty": "medium",
+    "prompt": "What are the names of Aardman's cheese-loving inventor and his dog?",
+    "choices": ["Wallace and Gromit", "Morph and Chas", "Pat and Jess", "Bill and Ben"],
+    "explanation": "Nick Park created them, and Wallace loves Wensleydale.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "movies-gb-008",
+    "category": "movies",
+    "topic": "Comedy",
+    "difficulty": "medium",
+    "prompt": "Which actor plays the foul-mouthed rock star Billy Mack in 'Love Actually'?",
+    "choices": ["Bill Nighy", "Alan Rickman", "Colin Firth", "Martin Freeman"],
+    "explanation": "He turns 'Love Is All Around' into a Christmas single.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "movies-gb-009",
+    "category": "movies",
+    "topic": "Drama",
+    "difficulty": "hard",
+    "prompt": "Which 1981 film tells of British runners at the 1924 Olympics?",
+    "choices": ["Chariots of Fire", "The Four Minute Mile", "Personal Best", "Gregory's Girl"],
+    "explanation": "Its music by Vangelis won an Academy Award.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "movies-gb-010",
+    "category": "movies",
+    "topic": "Classics",
+    "difficulty": "hard",
+    "prompt": "Which director made the 1969 film 'Kes', about a boy and his kestrel?",
+    "choices": ["Ken Loach", "Mike Leigh", "Alan Parker", "Lindsay Anderson"],
+    "explanation": "It was filmed around Barnsley in South Yorkshire.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "movies-gb-011",
+    "category": "movies",
+    "topic": "Cult",
+    "difficulty": "hard",
+    "prompt": "In 'The Wicker Man' (1973), on which fictional Scottish island does a policeman search for a girl?",
+    "choices": ["Summerisle", "Craggy Island", "Todday", "St Kilda"],
+    "explanation": "Edward Woodward plays Sergeant Howie.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "movies-gb-012",
+    "category": "movies",
+    "topic": "Comedy",
+    "difficulty": "hard",
+    "prompt": "Which London studio made comedies such as 'The Ladykillers' and 'Passport to Pimlico'?",
+    "choices": ["Ealing Studios", "Pinewood Studios", "Shepperton Studios", "Elstree Studios"],
+    "explanation": "Its comedies of the 1940s and 1950s are among Britain's best loved.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "movies-ca-001",
+    "category": "movies",
+    "topic": "Actors",
+    "difficulty": "easy",
+    "prompt": "Which Canadian actor plays Deadpool?",
+    "choices": ["Ryan Reynolds", "Ryan Gosling", "Seth Rogen", "Michael Cera"],
+    "explanation": "He was born in Vancouver.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "movies-ca-002",
+    "category": "movies",
+    "topic": "Actors",
+    "difficulty": "easy",
+    "prompt": "Which Canadian actor starred with Emma Stone in 'La La Land'?",
+    "choices": ["Ryan Gosling", "Ryan Reynolds", "Seth Rogen", "Michael Cera"],
+    "explanation": "He was born in London, Ontario.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "movies-ca-003",
+    "category": "movies",
+    "topic": "Actors",
+    "difficulty": "easy",
+    "prompt": "Which comic actor from Newmarket, Ontario, starred in 'The Mask'?",
+    "choices": ["Jim Carrey", "Mike Myers", "Dan Aykroyd", "Martin Short"],
+    "explanation": "He began in Toronto's comedy clubs.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "movies-ca-004",
+    "category": "movies",
+    "topic": "Animation",
+    "difficulty": "easy",
+    "prompt": "In 'Turning Red', what does Toronto schoolgirl Mei turn into?",
+    "choices": ["A giant red panda", "A red fox", "A dragon", "A bear"],
+    "explanation": "The Pixar film is set in Toronto in 2002.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "movies-ca-005",
+    "category": "movies",
+    "topic": "Directors",
+    "difficulty": "medium",
+    "prompt": "Which director from Quebec made 'Arrival' and 'Dune' (2021)?",
+    "choices": ["Denis Villeneuve", "Xavier Dolan", "Jean-Marc Vallee", "Denys Arcand"],
+    "explanation": "His French-language film 'Incendies' was nominated for an Oscar.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "movies-ca-006",
+    "category": "movies",
+    "topic": "Comedy",
+    "difficulty": "medium",
+    "prompt": "Which Toronto-raised comedian played Wayne in 'Wayne's World'?",
+    "choices": ["Mike Myers", "John Candy", "Rick Moranis", "Eugene Levy"],
+    "explanation": "He first created Wayne Campbell for Canadian television.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "movies-ca-007",
+    "category": "movies",
+    "topic": "Actors",
+    "difficulty": "medium",
+    "prompt": "Which Canadian played the father, Noah Levenstein, in the 'American Pie' films?",
+    "choices": ["Eugene Levy", "John Candy", "Leslie Nielsen", "Dan Aykroyd"],
+    "explanation": "He is also known for 'Schitt's Creek'.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "movies-ca-008",
+    "category": "movies",
+    "topic": "Settings",
+    "difficulty": "medium",
+    "prompt": "'Scott Pilgrim vs. the World' (2010) is set in which Canadian city?",
+    "choices": ["Toronto", "Vancouver", "Montreal", "Ottawa"],
+    "explanation": "It is based on Bryan Lee O'Malley's graphic novels.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "movies-ca-009",
+    "category": "movies",
+    "topic": "Directors",
+    "difficulty": "hard",
+    "prompt": "Which Toronto director made 'The Fly' (1986) and 'Videodrome'?",
+    "choices": ["David Cronenberg", "Atom Egoyan", "Ivan Reitman", "Bob Clark"],
+    "explanation": "He is known as a master of body horror.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "movies-ca-010",
+    "category": "movies",
+    "topic": "Awards",
+    "difficulty": "hard",
+    "prompt": "What are Canada's main film and television awards called?",
+    "choices": ["Canadian Screen Awards", "Maple Awards", "Juno Awards", "Northern Lights Awards"],
+    "explanation": "They replaced the Genie and Gemini Awards.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "movies-ca-011",
+    "category": "movies",
+    "topic": "Awards",
+    "difficulty": "hard",
+    "prompt": "Which film won Canada its first Oscar for Best Foreign Language Film?",
+    "choices": ["The Barbarian Invasions", "Incendies", "Mon oncle Antoine", "Jesus of Montreal"],
+    "explanation": "Denys Arcand's film won at the 2004 ceremony.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "movies-ca-012",
+    "category": "movies",
+    "topic": "Inuit film",
+    "difficulty": "hard",
+    "prompt": "Which 2001 film was the first feature made entirely in Inuktitut?",
+    "choices": ["Atanarjuat: The Fast Runner", "Nanook of the North", "Maliglutit", "Black Robe"],
+    "explanation": "Zacharias Kunuk's film won the Camera d'Or at Cannes.",
+    "countries": ["CA"]
   }
 ]

@@ -12,6 +12,12 @@ export const playableTotal = (questions: TopicInfo["questions"]): number =>
 export const isComingSoon = (row: TopicInfo, loading: boolean): boolean =>
   !loading && playableTotal(row.questions) === 0;
 
+/** Whether a topic, or a Whose Eyes? category, is one for these countries: nearly all are for everyone. */
+export const topicFits = (
+  row: Pick<TopicInfo, "countries">,
+  countries: readonly (string | null)[],
+): boolean => !row.countries || row.countries.some((c) => countries.includes(c));
+
 /**
  * Whether the quiz picker disables an option: coming soon, except the topic a lobby has already
  * chosen — its questions may be gone, but the lobby is already sitting on it.

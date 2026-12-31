@@ -229,6 +229,8 @@ export interface PublicTopic {
   colors: readonly [string, string];
   art: string;
   questions: Record<QuizDifficulty, number>;
+  /** For a topic with nothing General in it: the countries it's for, the only ones shown it. */
+  countries?: string[];
 }
 
 /**
@@ -258,6 +260,14 @@ export async function categoriesPayload(
     outOfPlay(env, bank),
   ]);
   const counts = playableCounts(bank, new Set(out.keys()));
+  const only = new Map<string, Set<string>>();
+  const general = new Set<string>();
+  for (const { id, category, countries } of bank.questions) {
+    if (out.has(id)) continue;
+    if (!countries?.length) general.add(category);
+    else only.set(category, new Set([...(only.get(category) ?? []), ...countries]));
+  }
+  for (const category of general) only.delete(category);
   const categories = topics
     .filter((topic) => !settings.topicsOff.includes(topic.id))
     .map((topic) => ({
@@ -267,6 +277,7 @@ export async function categoriesPayload(
       colors: topic.colors,
       art: artUrl(topic),
       questions: counts[topic.id] ?? { easy: 0, medium: 0, hard: 0 },
+      ...(only.has(topic.id) && { countries: [...only.get(topic.id)!] }),
     }));
   return { categories };
 }

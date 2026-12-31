@@ -186,7 +186,8 @@
     "difficulty": "medium",
     "prompt": "Who hosted every season of Big Brother Naija from 2017 to 2023?",
     "choices": ["Ebuka Obi-Uchendu", "Denrele Edun", "Toke Makinwa", "IK Osakioduwa"],
-    "explanation": "Ebuka Obi-Uchendu hosted every season from 2017's 'See Gobbe' to the 2023 All Stars edition."
+    "explanation": "Ebuka Obi-Uchendu hosted every season from 2017's 'See Gobbe' to the 2023 All Stars edition.",
+    "countries": ["NG"]
   },
   {
     "id": "pop-culture-024",
@@ -195,7 +196,8 @@
     "difficulty": "medium",
     "prompt": "Who won Big Brother Naija 'Lockdown' in 2020?",
     "choices": ["Laycon", "Erica", "Nengi", "Dorathy"],
-    "explanation": "Laycon won the fifth season, with Dorathy as runner-up."
+    "explanation": "Laycon won the fifth season, with Dorathy as runner-up.",
+    "countries": ["NG"]
   },
   {
     "id": "pop-culture-025",
@@ -267,7 +269,8 @@
     "difficulty": "medium",
     "prompt": "Which actor played Aki alongside Osita Iheme's Pawpaw in Nollywood comedies?",
     "choices": ["Chinedu Ikedieze", "Nkem Owoh", "John Okafor", "Zubby Michael"],
-    "explanation": "Chinedu Ikedieze and Osita Iheme became famous as the mischievous duo in Aki na Ukwa."
+    "explanation": "Chinedu Ikedieze and Osita Iheme became famous as the mischievous duo in Aki na Ukwa.",
+    "countries": ["NG"]
   },
   {
     "id": "pop-culture-033",
@@ -276,7 +279,8 @@
     "difficulty": "medium",
     "prompt": "Which producer founded Mavin Records in 2012?",
     "choices": ["Don Jazzy", "D'banj", "Olamide", "2Baba"],
-    "explanation": "Don Jazzy started Mavin Records in 2012 after the Mo' Hits label split up."
+    "explanation": "Don Jazzy started Mavin Records in 2012 after the Mo' Hits label split up.",
+    "countries": ["NG"]
   },
   {
     "id": "pop-culture-034",
@@ -344,7 +348,8 @@
     "difficulty": "medium",
     "prompt": "Which Nigerian singer is nicknamed 'Starboy'?",
     "choices": ["Wizkid", "Davido", "Burna Boy", "Olamide"],
-    "explanation": "Wizkid is known as Starboy and named his record label Starboy Entertainment."
+    "explanation": "Wizkid is known as Starboy and named his record label Starboy Entertainment.",
+    "countries": ["NG"]
   },
   {
     "id": "pop-culture-041",
@@ -353,7 +358,8 @@
     "difficulty": "hard",
     "prompt": "Who won the first Big Brother Nigeria, in 2006?",
     "choices": ["Katung Aduwak", "Efe Ejeba", "Miracle Ikechukwu", "Mercy Eke"],
-    "explanation": "Katung Aduwak won the 2006 edition; the show returned as Big Brother Naija in 2017."
+    "explanation": "Katung Aduwak won the 2006 edition; the show returned as Big Brother Naija in 2017.",
+    "countries": ["NG"]
   },
   {
     "id": "pop-culture-042",
@@ -362,7 +368,8 @@
     "difficulty": "hard",
     "prompt": "Who became the first woman to win Big Brother Naija, in 2019?",
     "choices": ["Mercy Eke", "Tacha", "Cee-C", "Erica"],
-    "explanation": "Mercy Eke won the 'Pepper Dem' season in 2019, the first female winner."
+    "explanation": "Mercy Eke won the 'Pepper Dem' season in 2019, the first female winner.",
+    "countries": ["NG"]
   },
   {
     "id": "pop-culture-043",
@@ -371,7 +378,8 @@
     "difficulty": "hard",
     "prompt": "Who won Big Brother Naija 'Shine Ya Eye' in 2021?",
     "choices": ["Whitemoney", "Liquorose", "Pere", "Angel"],
-    "explanation": "Whitemoney won the sixth season of Big Brother Naija in October 2021."
+    "explanation": "Whitemoney won the sixth season of Big Brother Naija in October 2021.",
+    "countries": ["NG"]
   },
   {
     "id": "pop-culture-044",
@@ -493,7 +501,8 @@
     "difficulty": "hard",
     "prompt": "Who founded the Nigerian online forum Nairaland in 2005?",
     "choices": ["Seun Osewa", "Linda Ikeji", "Jason Njoku", "Iyinoluwa Aboyeji"],
-    "explanation": "Seun Osewa launched Nairaland in 2005 as a forum for Nigerians at home and abroad."
+    "explanation": "Seun Osewa launched Nairaland in 2005 as a forum for Nigerians at home and abroad.",
+    "countries": ["NG"]
   },
   {
     "id": "pop-culture-058",
@@ -898,7 +907,8 @@
     "difficulty": "easy",
     "prompt": "On Big Brother Naija, what is the room where housemates talk privately to Big Brother called?",
     "choices": ["The Diary Room", "The Whisper Room", "The Quiet Room", "The Truth Room"],
-    "explanation": "Housemates go to the Diary Room to speak privately with Big Brother."
+    "explanation": "Housemates go to the Diary Room to speak privately with Big Brother.",
+    "countries": ["NG"]
   },
   {
     "id": "pop-culture-103",
@@ -1155,7 +1165,8 @@
     "difficulty": "medium",
     "prompt": "Indomie instant noodles, hugely popular in Nigeria, originally come from which country?",
     "choices": ["Indonesia", "China", "Japan", "Malaysia"],
-    "explanation": "Indomie was launched in Indonesia in 1972; its name comes from 'Indonesian mie' (noodles)."
+    "explanation": "Indomie was launched in Indonesia in 1972; its name comes from 'Indonesian mie' (noodles).",
+    "countries": ["NG"]
   },
   {
     "id": "pop-culture-131",
@@ -1209,7 +1220,8 @@
     "difficulty": "medium",
     "prompt": "Nigeria's Agbani Darego won the Miss World title in which year?",
     "choices": ["2001", "1999", "2003", "2005"],
-    "explanation": "Agbani Darego became the first Black African woman to win Miss World, in 2001."
+    "explanation": "Agbani Darego became the first Black African woman to win Miss World, in 2001.",
+    "countries": ["NG"]
   },
   {
     "id": "pop-culture-137",
@@ -1263,7 +1275,8 @@
     "difficulty": "medium",
     "prompt": "Who was the long-time host of Who Wants to Be a Millionaire? in Nigeria?",
     "choices": ["Frank Edoho", "Ebuka Obi-Uchendu", "IK Osakioduwa", "Olisa Adibua"],
-    "explanation": "Frank Edoho hosted Who Wants to Be a Millionaire? Nigeria from its launch in 2004 for over a decade."
+    "explanation": "Frank Edoho hosted Who Wants to Be a Millionaire? Nigeria from its launch in 2004 for over a decade.",
+    "countries": ["NG"]
   },
   {
     "id": "pop-culture-143",
@@ -1588,7 +1601,8 @@
     "difficulty": "hard",
     "prompt": "Which Nigerian won Big Brother Africa All Stars in 2010?",
     "choices": ["Uti Nwachukwu", "Katung Aduwak", "Efe Ejeba", "Frank Edoho"],
-    "explanation": "Uti Nwachukwu won the All Stars season of Big Brother Africa in 2010."
+    "explanation": "Uti Nwachukwu won the All Stars season of Big Brother Africa in 2010.",
+    "countries": ["NG"]
   },
   {
     "id": "pop-culture-178",
@@ -1606,7 +1620,8 @@
     "difficulty": "hard",
     "prompt": "Who won Big Brother Naija 'Double Wahala' in 2018?",
     "choices": ["Miracle", "Cee-C", "Tobi", "Alex"],
-    "explanation": "Miracle Igbokwe won the 2018 Double Wahala season, with Cee-C as runner-up."
+    "explanation": "Miracle Igbokwe won the 2018 Double Wahala season, with Cee-C as runner-up.",
+    "countries": ["NG"]
   },
   {
     "id": "pop-culture-180",
@@ -1615,7 +1630,8 @@
     "difficulty": "hard",
     "prompt": "Who won Big Brother Naija 'Level Up' in 2022?",
     "choices": ["Phyna", "Bella", "Groovy", "Chichi"],
-    "explanation": "Phyna won the 2022 Level Up season, becoming the second woman to win the Nigerian show."
+    "explanation": "Phyna won the 2022 Level Up season, becoming the second woman to win the Nigerian show.",
+    "countries": ["NG"]
   },
   {
     "id": "pop-culture-181",
@@ -1633,7 +1649,8 @@
     "difficulty": "hard",
     "prompt": "Which film-maker created the hit 1990s Nigerian TV drama Checkmate?",
     "choices": ["Amaka Igwe", "Wale Adenuga", "Zeb Ejiro", "Tunde Kelani"],
-    "explanation": "Amaka Igwe created Checkmate, an NTA drama about a wealthy family facing enemies inside and outside the home."
+    "explanation": "Amaka Igwe created Checkmate, an NTA drama about a wealthy family facing enemies inside and outside the home.",
+    "countries": ["NG"]
   },
   {
     "id": "pop-culture-183",
@@ -1642,6 +1659,367 @@
     "difficulty": "hard",
     "prompt": "What is the real name of the Nigerian comedian known as Ali Baba?",
     "choices": ["Atunyota Alleluya Akpobome", "Bright Okpocha", "Ayo Makun", "Julius Agwu"],
-    "explanation": "Ali Baba, born Atunyota Alleluya Akpobome, is one of the pioneers of stand-up comedy in Nigeria."
+    "explanation": "Ali Baba, born Atunyota Alleluya Akpobome, is one of the pioneers of stand-up comedy in Nigeria.",
+    "countries": ["NG"]
+  },
+  {
+    "id": "pop-culture-us-001",
+    "category": "pop-culture",
+    "topic": "TV",
+    "difficulty": "easy",
+    "prompt": "In 'The Simpsons', what is the family's hometown called?",
+    "choices": ["Springfield", "Shelbyville", "Quahog", "South Park"],
+    "explanation": "Homer works at the Springfield nuclear power plant.",
+    "countries": ["US"]
+  },
+  {
+    "id": "pop-culture-us-002",
+    "category": "pop-culture",
+    "topic": "TV",
+    "difficulty": "easy",
+    "prompt": "Which TV host gave away cars, shouting 'You get a car!'?",
+    "choices": ["Oprah Winfrey", "Ellen DeGeneres", "Rosie O'Donnell", "Tyra Banks"],
+    "explanation": "Every member of her studio audience got a Pontiac in 2004.",
+    "countries": ["US"]
+  },
+  {
+    "id": "pop-culture-us-003",
+    "category": "pop-culture",
+    "topic": "TV",
+    "difficulty": "easy",
+    "prompt": "In which Pennsylvania city is the US version of 'The Office' set?",
+    "choices": ["Scranton", "Pittsburgh", "Allentown", "Erie"],
+    "explanation": "Dunder Mifflin's branch there is run by Michael Scott.",
+    "countries": ["US"]
+  },
+  {
+    "id": "pop-culture-us-004",
+    "category": "pop-culture",
+    "topic": "Food",
+    "difficulty": "easy",
+    "prompt": "Which fast-food chain sells a burger called the Whopper?",
+    "choices": ["Burger King", "Wendy's", "McDonald's", "Arby's"],
+    "explanation": "The Whopper has been on the menu since 1957.",
+    "countries": ["US"]
+  },
+  {
+    "id": "pop-culture-us-005",
+    "category": "pop-culture",
+    "topic": "TV",
+    "difficulty": "medium",
+    "prompt": "Who hosted the game show 'Jeopardy!' from 1984 to 2020?",
+    "choices": ["Alex Trebek", "Pat Sajak", "Bob Barker", "Regis Philbin"],
+    "explanation": "Trebek presented more than 8,000 episodes.",
+    "countries": ["US"]
+  },
+  {
+    "id": "pop-culture-us-006",
+    "category": "pop-culture",
+    "topic": "TV",
+    "difficulty": "medium",
+    "prompt": "Which children's TV host put on a cardigan and sneakers at the start of each show?",
+    "choices": ["Fred Rogers", "Bob Keeshan", "Bill Nye", "LeVar Burton"],
+    "explanation": "He hosted 'Mister Rogers' Neighborhood' and was also a minister.",
+    "countries": ["US"]
+  },
+  {
+    "id": "pop-culture-us-007",
+    "category": "pop-culture",
+    "topic": "TV",
+    "difficulty": "medium",
+    "prompt": "Which New York comedy show did Lorne Michaels create in 1975?",
+    "choices": ["Saturday Night Live", "MADtv", "In Living Color", "The Tonight Show"],
+    "explanation": "It is broadcast from Studio 8H at Rockefeller Center.",
+    "countries": ["US"]
+  },
+  {
+    "id": "pop-culture-us-008",
+    "category": "pop-culture",
+    "topic": "TV",
+    "difficulty": "medium",
+    "prompt": "Who was the painter with the permed hair on 'The Joy of Painting'?",
+    "choices": ["Bob Ross", "Norman Rockwell", "Andy Warhol", "Thomas Kinkade"],
+    "explanation": "He was known for his 'happy little trees'.",
+    "countries": ["US"]
+  },
+  {
+    "id": "pop-culture-us-009",
+    "category": "pop-culture",
+    "topic": "TV",
+    "difficulty": "hard",
+    "prompt": "Which TV sitcom's 1983 finale was watched by over 100 million Americans?",
+    "choices": ["M*A*S*H", "Cheers", "Happy Days", "Taxi"],
+    "explanation": "'Goodbye, Farewell and Amen' aired in February 1983.",
+    "countries": ["US"]
+  },
+  {
+    "id": "pop-culture-us-010",
+    "category": "pop-culture",
+    "topic": "Toys",
+    "difficulty": "hard",
+    "prompt": "Which doll craze of 1983 had shoppers fighting in American stores?",
+    "choices": ["Cabbage Patch Kids", "Beanie Babies", "Care Bears", "Troll dolls"],
+    "explanation": "Each doll came with its own adoption papers.",
+    "countries": ["US"]
+  },
+  {
+    "id": "pop-culture-us-011",
+    "category": "pop-culture",
+    "topic": "TV",
+    "difficulty": "hard",
+    "prompt": "In 'Seinfeld', what is the name of the friends' usual diner?",
+    "choices": ["Monk's Cafe", "Central Perk", "Arnold's", "Luke's"],
+    "explanation": "The outside shots show Tom's Restaurant in Manhattan.",
+    "countries": ["US"]
+  },
+  {
+    "id": "pop-culture-us-012",
+    "category": "pop-culture",
+    "topic": "TV",
+    "difficulty": "hard",
+    "prompt": "Who asked 'Is that your final answer?' as the first US host of 'Who Wants to Be a Millionaire'?",
+    "choices": ["Regis Philbin", "Alex Trebek", "Chuck Woolery", "Bob Barker"],
+    "explanation": "Philbin's version began on ABC in 1999.",
+    "countries": ["US"]
+  },
+  {
+    "id": "pop-culture-gb-001",
+    "category": "pop-culture",
+    "topic": "TV",
+    "difficulty": "easy",
+    "prompt": "Which soap is set in the fictional London borough of Walford?",
+    "choices": ["EastEnders", "Coronation Street", "Emmerdale", "Hollyoaks"],
+    "explanation": "Its pub is the Queen Vic.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "pop-culture-gb-002",
+    "category": "pop-culture",
+    "topic": "TV",
+    "difficulty": "easy",
+    "prompt": "What do the Doctor's enemies the Daleks shout?",
+    "choices": ["Exterminate!", "Eliminate!", "Destroy!", "Terminate!"],
+    "explanation": "The Daleks first appeared in 'Doctor Who' in 1963.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "pop-culture-gb-003",
+    "category": "pop-culture",
+    "topic": "TV",
+    "difficulty": "easy",
+    "prompt": "What is the Doctor's time machine called in 'Doctor Who'?",
+    "choices": ["The TARDIS", "The Orb", "The Vortex", "The Portal"],
+    "explanation": "From outside it looks like a blue police box.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "pop-culture-gb-004",
+    "category": "pop-culture",
+    "topic": "TV",
+    "difficulty": "easy",
+    "prompt": "In 'The Great British Bake Off', what does a contestant dream of getting from Paul Hollywood?",
+    "choices": ["A handshake", "A gold spoon", "A hug", "An apron"],
+    "explanation": "His 'Hollywood handshake' marks an outstanding bake.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "pop-culture-gb-005",
+    "category": "pop-culture",
+    "topic": "TV",
+    "difficulty": "medium",
+    "prompt": "In 'Only Fools and Horses', where do Del Boy and Rodney live?",
+    "choices": ["Peckham", "Walford", "Brixton", "Tooting"],
+    "explanation": "Their flat is in Nelson Mandela House.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "pop-culture-gb-006",
+    "category": "pop-culture",
+    "topic": "TV",
+    "difficulty": "medium",
+    "prompt": "What is the name of the pub in 'Coronation Street'?",
+    "choices": ["The Rovers Return", "The Queen Vic", "The Woolpack", "The Nag's Head"],
+    "explanation": "The soap has been on ITV since 1960.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "pop-culture-gb-007",
+    "category": "pop-culture",
+    "topic": "TV",
+    "difficulty": "medium",
+    "prompt": "Which duo present 'I'm a Celebrity... Get Me Out of Here!'?",
+    "choices": ["Ant and Dec", "Dick and Dom", "Mel and Sue", "Richard and Judy"],
+    "explanation": "Anthony McPartlin and Declan Donnelly met on 'Byker Grove'.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "pop-culture-gb-008",
+    "category": "pop-culture",
+    "topic": "TV",
+    "difficulty": "medium",
+    "prompt": "What is the name of the rude Torquay hotel owner played by John Cleese?",
+    "choices": ["Basil Fawlty", "Victor Meldrew", "Norman Fletcher", "Arkwright"],
+    "explanation": "'Fawlty Towers' ran for only twelve episodes.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "pop-culture-gb-009",
+    "category": "pop-culture",
+    "topic": "TV",
+    "difficulty": "hard",
+    "prompt": "Who was the original presenter of 'Desert Island Discs' on BBC radio?",
+    "choices": ["Roy Plomley", "Michael Parkinson", "Sue Lawley", "Terry Wogan"],
+    "explanation": "He created the programme in 1942.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "pop-culture-gb-010",
+    "category": "pop-culture",
+    "topic": "TV",
+    "difficulty": "hard",
+    "prompt": "In 'Blackadder Goes Forth', who plays Captain Darling?",
+    "choices": ["Tim McInnerny", "Hugh Laurie", "Stephen Fry", "Tony Robinson"],
+    "explanation": "He had played Lord Percy in the first two series.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "pop-culture-gb-011",
+    "category": "pop-culture",
+    "topic": "TV",
+    "difficulty": "hard",
+    "prompt": "Which children's programme had presenters John Noakes, Peter Purves and Valerie Singleton?",
+    "choices": ["Blue Peter", "Magpie", "Jackanory", "Play School"],
+    "explanation": "John Noakes often appeared with his dog Shep.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "pop-culture-gb-012",
+    "category": "pop-culture",
+    "topic": "Radio",
+    "difficulty": "hard",
+    "prompt": "In which fictional village is the radio drama 'The Archers' set?",
+    "choices": ["Ambridge", "Emmerdale", "Royston Vasey", "Cranford"],
+    "explanation": "The BBC serial has run nationally since 1951.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "pop-culture-ca-001",
+    "category": "pop-culture",
+    "topic": "Food",
+    "difficulty": "easy",
+    "prompt": "Which Canadian coffee chain sells Timbits?",
+    "choices": ["Tim Hortons", "Second Cup", "Country Style", "Robin's"],
+    "explanation": "It is named after a hockey player who co-founded it.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "pop-culture-ca-002",
+    "category": "pop-culture",
+    "topic": "Food",
+    "difficulty": "easy",
+    "prompt": "What dish is made of fries, cheese curds and gravy?",
+    "choices": ["Poutine", "Tourtiere", "Butter tart", "Bannock"],
+    "explanation": "It comes from rural Quebec in the 1950s.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "pop-culture-ca-003",
+    "category": "pop-culture",
+    "topic": "TV",
+    "difficulty": "easy",
+    "prompt": "In 'Schitt's Creek', who plays Moira Rose?",
+    "choices": ["Catherine O'Hara", "Annie Murphy", "Emily Hampshire", "Andrea Martin"],
+    "explanation": "She won an Emmy for the role in 2020.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "pop-culture-ca-004",
+    "category": "pop-culture",
+    "topic": "Money",
+    "difficulty": "easy",
+    "prompt": "What is Canada's one-dollar coin called?",
+    "choices": ["The loonie", "The toonie", "The beaver", "The maple"],
+    "explanation": "It is named after the bird on it.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "pop-culture-ca-005",
+    "category": "pop-culture",
+    "topic": "TV",
+    "difficulty": "medium",
+    "prompt": "Which show follows Ricky, Julian and Bubbles in a Nova Scotia trailer park?",
+    "choices": ["Trailer Park Boys", "Letterkenny", "Corner Gas", "The Red Green Show"],
+    "explanation": "The fictional park is called Sunnyvale.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "pop-culture-ca-006",
+    "category": "pop-culture",
+    "topic": "TV",
+    "difficulty": "medium",
+    "prompt": "Which sitcom is set in Dog River, Saskatchewan?",
+    "choices": ["Corner Gas", "Letterkenny", "Kim's Convenience", "Little Mosque on the Prairie"],
+    "explanation": "Brent Butt created it and starred in it.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "pop-culture-ca-007",
+    "category": "pop-culture",
+    "topic": "TV",
+    "difficulty": "medium",
+    "prompt": "In the sitcom starring Paul Sun-Hyung Lee as 'Appa', what does the family run?",
+    "choices": ["A convenience store", "A restaurant", "A dry cleaner's", "A bakery"],
+    "explanation": "'Kim's Convenience' is set in Toronto.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "pop-culture-ca-008",
+    "category": "pop-culture",
+    "topic": "Books",
+    "difficulty": "medium",
+    "prompt": "Which red-haired orphan lives at Green Gables?",
+    "choices": ["Anne Shirley", "Emily Starr", "Pippi Longstocking", "Sara Crewe"],
+    "explanation": "L. M. Montgomery's novel came out in 1908.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "pop-culture-ca-009",
+    "category": "pop-culture",
+    "topic": "Comics",
+    "difficulty": "hard",
+    "prompt": "Which Marvel hero wears a costume based on the Canadian flag and leads Alpha Flight?",
+    "choices": ["Guardian", "Wolverine", "Northstar", "Sasquatch"],
+    "explanation": "His real name is James MacDonald Hudson.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "pop-culture-ca-010",
+    "category": "pop-culture",
+    "topic": "TV",
+    "difficulty": "hard",
+    "prompt": "Which commentator with colourful suits co-hosted 'Coach's Corner' until 2019?",
+    "choices": ["Don Cherry", "Ron MacLean", "Bob Cole", "Foster Hewitt"],
+    "explanation": "It was part of 'Hockey Night in Canada'.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "pop-culture-ca-011",
+    "category": "pop-culture",
+    "topic": "Fun",
+    "difficulty": "hard",
+    "prompt": "Which board game was created in Montreal in 1979 by Chris Haney and Scott Abbott?",
+    "choices": ["Trivial Pursuit", "Balderdash", "Scattergories", "Pictionary"],
+    "explanation": "The two journalists came up with it over a game of Scrabble.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "pop-culture-ca-012",
+    "category": "pop-culture",
+    "topic": "TV",
+    "difficulty": "hard",
+    "prompt": "Which children's entertainer's show had puppets called Casey and Finnegan?",
+    "choices": ["Mr. Dressup", "Fred Penner", "The Friendly Giant", "Raffi"],
+    "explanation": "Ernie Coombs played him on CBC for almost 30 years.",
+    "countries": ["CA"]
   }
 ]

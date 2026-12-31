@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { browseRows, isComingSoon, isPickerSoon } from "./topicTiles";
+import { browseRows, isComingSoon, isPickerSoon, topicFits } from "./topicTiles";
 import type { TopicInfo } from "./topics";
 
 /** One live row as the catalogue serves it: tagline, colours, art and playable counts. */
@@ -19,6 +19,14 @@ const CATALOGUE = [
 ];
 
 describe("the browse grid", () => {
+  it("offers a topic for certain countries only there, and any other everywhere", () => {
+    const nigerian = { countries: ["NG"] };
+    expect(topicFits(nigerian, ["NG", "US"])).toBe(true);
+    expect(topicFits(nigerian, ["US"])).toBe(false);
+    expect(topicFits(nigerian, [null])).toBe(false);
+    expect(topicFits({}, [])).toBe(true);
+  });
+
   it("shows every live row in the catalogue's own order, taglines and art included", () => {
     const shown = browseRows(CATALOGUE, "");
 

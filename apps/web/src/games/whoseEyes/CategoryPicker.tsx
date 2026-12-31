@@ -1,19 +1,25 @@
 import { useEffect, useState } from "react";
 import { BottomSheet } from "../../ui/BottomSheet";
 import { Icon } from "../../ui/Icon";
+import { topicFits } from "../../topicTiles";
 import { refreshCategories, useCategories } from "./categories";
 
 /** The pop-up where the host ticks the categories to play; nothing changes until it's confirmed. */
 export function CategoryPicker({
+  countries,
   picked,
   onPick,
   onClose,
 }: {
+  /** The room's; categories with nobody for them aren't offered. None set offers them all. */
+  countries: readonly string[] | undefined;
   picked: readonly string[];
   onPick: (ids: string[]) => void;
   onClose: () => void;
 }) {
-  const categories = useCategories();
+  const categories = useCategories().filter(
+    (c) => !countries || picked.includes(c.id) || topicFits(c, countries),
+  );
   const [chosen, setChosen] = useState<readonly string[]>(picked);
   useEffect(refreshCategories, []);
   // One deleted since it was picked isn't on the list, so it can't be left ticked unseen.

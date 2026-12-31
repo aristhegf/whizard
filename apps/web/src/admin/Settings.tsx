@@ -52,6 +52,7 @@ const ACTIONS: Record<string, string> = {
   "whose-eyes:category-rename": "renamed the Whose Eyes? category",
   "whose-eyes:category-delete": "deleted the Whose Eyes? category",
   "whose-eyes:names": "changed someone’s names in Whose Eyes?",
+  "whose-eyes:country": "changed which countries someone in Whose Eyes? is for",
   "whose-eyes:photo-delete": "removed a photo from Whose Eyes?",
   "whose-eyes:delete": "removed someone from Whose Eyes?",
   "admin:grant": "made an admin:",

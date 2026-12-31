@@ -7,11 +7,12 @@ import {
   repeatsAcrossCategories,
   type StoredQuestion,
 } from "@whizard/content";
-import { QUIZ_DIFFICULTIES } from "@whizard/game-core";
+import { COUNTRY_CODES, QUIZ_DIFFICULTIES, isCountryList } from "@whizard/game-core";
 import type { ImportNote, QuestionImportResult } from "@whizard/protocol";
 import { logAdmin, requireAdmin } from "./admin";
 import { idAllocator, insertQuestion, plainProblems } from "./adminQuestions";
 import { forgetBank, loadBank } from "./bank";
+import { savingCountries } from "./countries";
 import { HttpError, requireSameOrigin, type RequestContext } from "./http";
 import { getTopics } from "./topics";
 
@@ -213,6 +214,7 @@ function canonicalRow(row: Record<string, unknown>): Record<string, unknown> {
     choices: [row.correct_answer, row.wrong_answer_1, row.wrong_answer_2, row.wrong_answer_3],
     explanation: row.explanation,
     reference: row.verse_reference,
+    countries: row.countries ?? row.country,
   };
 }
 
@@ -256,6 +258,12 @@ export function rowToQuestion(
   const difficulty = levelOf(level);
   if (!difficulty) return { error: `Unknown level “${level}”. Use Easy, Medium or Hard.` };
   const reference = cell(row.reference) ?? "";
+  const countries = countriesOf(row.countries ?? row.country);
+  if (!countries) {
+    return {
+      error: "Unknown country. Use names or two-letter codes, like Nigeria or NG, or General.",
+    };
+  }
   if (reference.length > 60) return { error: "The reference can be up to 60 characters." };
   const question: StoredQuestion = {
     // Filled in by planImport, continuing the category's numbering.
@@ -267,6 +275,7 @@ export function rowToQuestion(
     choices: choices.map((choice) => cell(choice)!),
     explanation: cell(row.explanation)!,
     ...(reference ? { reference } : {}),
+    ...(countries.length > 0 ? { countries } : {}),
   };
   const wrong = plainProblems(question);
   if (wrong.length > 0) return { error: wrong.join(" ") };
@@ -279,6 +288,28 @@ export function categoryOf(value: string, topics: readonly TopicLabel[]): string
   return (
     topics.find((topic) => normalize(topic.id) === key || normalize(topic.name) === key)?.id ?? null
   );
+}
+
+const countryNames = new Map<string, string>();
+
+/**
+ * The countries a file's cell means, by name or code, several with commas or semicolons between.
+ * Blank and "General" are none; null is something that isn't a country.
+ */
+export function countriesOf(value: unknown): string[] | null {
+  if (countryNames.size === 0) {
+    const names = new Intl.DisplayNames(["en"], { type: "region" });
+    for (const code of COUNTRY_CODES) {
+      countryNames.set(normalize(names.of(code) ?? code), code);
+    }
+    for (const code of COUNTRY_CODES) countryNames.set(code.toLowerCase(), code);
+    countryNames.set("usa", "US").set("uk", "GB");
+  }
+  const parts = Array.isArray(value) ? value : (cell(value) ?? "").split(/[,;]/);
+  const keys = parts.map((part) => normalize(cell(part) ?? "")).filter(Boolean);
+  if (keys.every((key) => key === "general")) return [];
+  const codes = [...new Set(keys.map((key) => countryNames.get(key)))];
+  return isCountryList(codes) ? codes : null;
 }
 
 /** The level a file's difficulty means. Blank means Easy, as the single-question form starts. */
@@ -399,6 +430,9 @@ export async function importQuestions(context: RequestContext): Promise<Response
     const now = Date.now();
     await db.batch([
       ...add.map((question) => insertQuestion(db, question, user.id, now)),
+      ...add.flatMap(({ id, category, countries }) =>
+        countries ? [savingCountries(db, { id, scope: category, countries }, user.id)] : [],
+      ),
       logAdmin(db, user.id, "question:import", logTarget(add, topics)),
     ]);
     forgetBank();

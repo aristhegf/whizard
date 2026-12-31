@@ -8,7 +8,7 @@ import {
   repeatsAcrossCategories,
   type StoredQuestion,
 } from "@whizard/content";
-import { QUIZ_DIFFICULTIES, topicIdSchema } from "@whizard/game-core";
+import { QUIZ_DIFFICULTIES, isCountryList, playsIn, topicIdSchema } from "@whizard/game-core";
 import {
   QUESTION_FILTERS,
   QUESTION_SORTS,
@@ -24,6 +24,7 @@ import {
 import { z } from "zod";
 import { logAdmin, requireAdmin } from "./admin";
 import { forgetBank, loadBank, shippedQuestion, type Bank } from "./bank";
+import { forgettingCountries, savingCountries } from "./countries";
 import type { Env } from "./env";
 import { HttpError, requireSameOrigin, type RequestContext } from "./http";
 import { outOfPlay, type OutOfPlay } from "./reports";
@@ -100,6 +101,7 @@ function toAdmin(q: StoredQuestion, all: Everything): AdminQuestion {
     choices: [...q.choices],
     explanation: q.explanation,
     reference: q.reference ?? null,
+    countries: q.countries ?? [],
     origin: all.bank.origin(q.id),
     play: all.out.get(q.id) ?? "in_play",
     reports: all.reports.get(q.id) ?? 0,
@@ -169,12 +171,14 @@ export async function getQuestionsSummary(context: RequestContext): Promise<Resp
 const pick = <T extends string>(options: readonly T[], value: string | null, fallback: T): T =>
   (options as readonly string[]).includes(value ?? "") ? (value as T) : fallback;
 
-/** `GET /api/admin/questions?category=&difficulty=&q=&filter=&sort=&offset=` */
+/** `GET /api/admin/questions?category=&difficulty=&country=&q=&filter=&sort=&offset=` */
 export async function listQuestions(context: RequestContext): Promise<Response> {
   await requireAdmin(context);
   const { url } = context;
   const category = url.searchParams.get("category") ?? "";
   const difficulty = url.searchParams.get("difficulty") ?? "";
+  // A country's code, or "general".
+  const country = url.searchParams.get("country") ?? "";
   const q = (url.searchParams.get("q") ?? "").trim().toLowerCase();
   const filter = pick<QuestionFilter>(QUESTION_FILTERS, url.searchParams.get("filter"), "all");
   const sort = pick<QuestionSort>(QUESTION_SORTS, url.searchParams.get("sort"), "id");
@@ -187,6 +191,10 @@ export async function listQuestions(context: RequestContext): Promise<Response> 
       (x) =>
         (!category || x.category === category) &&
         (!difficulty || x.difficulty === difficulty) &&
+        (!country ||
+          (country === "general"
+            ? x.countries.length === 0
+            : x.countries.length > 0 && playsIn(x, [country]))) &&
         (filter === "all" || (filter === "out" ? x.play !== "in_play" : x.origin === filter)) &&
         (!q ||
           x.id.includes(q) ||
@@ -205,6 +213,7 @@ export async function listQuestions(context: RequestContext): Promise<Response> 
     questions: sorted.slice(offset, offset + PAGE),
     total: sorted.length,
     more: sorted.length > offset + PAGE,
+    countries: [...new Set(all.bank.questions.flatMap((x) => x.countries ?? []))].sort(),
   };
   return Response.json(body, { headers: { "Cache-Control": "no-store" } });
 }
@@ -217,6 +226,7 @@ function inputOf(q: StoredQuestion): QuestionInput {
     choices: [...q.choices],
     explanation: q.explanation,
     reference: q.reference ?? null,
+    countries: q.countries ?? [],
   };
 }
 
@@ -253,6 +263,8 @@ const inputSchema = z.object({
     .max(60, "The reference can be up to 60 characters.")
     .nullable()
     .transform((v) => (v ? v : null)),
+  /** None is General. Left out, they stay as they are. */
+  countries: z.array(z.string()).refine(isCountryList, "Pick countries from the list.").optional(),
 });
 
 // Shape only: membership is checked against the live catalogue in the handler, so a
@@ -382,6 +394,7 @@ async function save(
   question: StoredQuestion,
   userId: string,
   created: boolean,
+  countries: string[] | undefined,
 ): Promise<Response> {
   const { env } = context;
   forgetBank();
@@ -392,11 +405,16 @@ async function save(
   const shipped = shippedQuestion(question.id);
   const db = env.DB;
   // Saving a shipped question back to how it ships just removes the edit.
-  const same = shipped && JSON.stringify(inputOf(shipped)) === JSON.stringify(inputOf(question));
+  // Its countries are kept apart from its wording, so changing those alone is no edit.
+  const wording = (q: StoredQuestion) => JSON.stringify({ ...inputOf(q), countries: null });
+  const same = shipped && wording(shipped) === wording(question);
   await db.batch([
     same
       ? db.prepare("DELETE FROM custom_questions WHERE id = ?").bind(question.id)
       : insertQuestion(db, question, userId, now),
+    ...(countries
+      ? [savingCountries(db, { id: question.id, scope: question.category, countries }, userId)]
+      : []),
     logAdmin(db, userId, created ? "question:add" : "question:edit", question.id),
   ]);
   forgetBank();
@@ -409,14 +427,14 @@ export async function updateQuestion(context: RequestContext): Promise<Response>
   const { user } = await requireAdmin(context);
   const existing = (await loadBank(context.env)).find(decodeURIComponent(context.params[0] ?? ""));
   if (!existing) throw new HttpError(404, "not_found", "That question doesn’t exist.");
-  const { reference, ...input } = await readInput(context.request, inputSchema);
+  const { reference, countries, ...input } = await readInput(context.request, inputSchema);
   const question: StoredQuestion = {
     ...input,
     id: existing.id,
     category: existing.category,
     ...(reference ? { reference } : {}),
   };
-  return save(context, question, user.id, false);
+  return save(context, question, user.id, false, countries);
 }
 
 /** `POST /api/admin/questions`: a new question. */
@@ -431,14 +449,14 @@ export async function addQuestion(context: RequestContext): Promise<Response> {
   }
   const bank = await loadBank(context.env);
   const id = idAllocator(bank.questions)(input.category, input.difficulty);
-  const { reference, category, ...rest } = input;
+  const { reference, category, countries, ...rest } = input;
   const question: StoredQuestion = {
     ...rest,
     id,
     category,
     ...(reference ? { reference } : {}),
   };
-  return save(context, question, user.id, true);
+  return save(context, question, user.id, true, countries);
 }
 
 /**
@@ -455,6 +473,7 @@ export async function revertQuestion(context: RequestContext): Promise<Response>
     throw new HttpError(400, "not_custom", "That question hasn’t been edited.");
   await env.DB.batch([
     env.DB.prepare("DELETE FROM custom_questions WHERE id = ?").bind(id),
+    ...(origin === "added" ? [forgettingCountries(env.DB, id)] : []),
     logAdmin(env.DB, user.id, origin === "edited" ? "question:revert" : "question:delete", id),
   ]);
   forgetBank();

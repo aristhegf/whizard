@@ -264,7 +264,12 @@ export class RoomClient {
   readonly serverNow = (): number => Date.now() + this.clockOffset;
 
   /** Host only: who can join, late join, and whether the room is listed publicly. */
-  configureRoom(settings: { maxPlayers?: number; lateJoin?: boolean; isPublic?: boolean }): void {
+  configureRoom(settings: {
+    maxPlayers?: number;
+    lateJoin?: boolean;
+    isPublic?: boolean;
+    countries?: string[];
+  }): void {
     this.update({ notice: null });
     this.deliver({ type: "roomSettings", settings });
   }

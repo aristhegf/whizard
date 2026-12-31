@@ -141,6 +141,7 @@ const PERMISSIONS: { part: string; choices: Partial<Record<StaffPermission, stri
       "whose-eyes:categories": "Create categories",
       "whose-eyes:rename": "Rename categories",
       "whose-eyes:difficulty": "Set how hard people are",
+      "whose-eyes:country": "Set which countries people are for",
       "whose-eyes:move": "Move people to another category",
       "whose-eyes:names": "Change people’s names",
       "whose-eyes:remove": "Remove photos, people and empty categories",

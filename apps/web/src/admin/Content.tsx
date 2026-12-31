@@ -23,7 +23,8 @@ import { formatNumber, formatPercent } from "../format";
 import { linkTo, navigate } from "../router";
 import { useTopics } from "../topics";
 import { Icon } from "../ui/Icon";
-import { PanelHead, StatBox } from "./parts";
+import { CountryButton, countriesLabel } from "../ui/CountryPicker";
+import { CountryFilter, PanelHead, StatBox } from "./parts";
 import {
   answersOf,
   editPath,
@@ -69,6 +70,7 @@ function Browser() {
   const artOf = (id: string) => catalogue.find((c) => c.id === id)?.art ?? topicArt(id);
   const [category, setCategory] = useState(initial.get("category") ?? "");
   const [difficulty, setDifficulty] = useState(initial.get("difficulty") ?? "");
+  const [country, setCountry] = useState("");
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<QuestionFilter>("all");
@@ -103,6 +105,7 @@ function Browser() {
           const next = await fetchAdminQuestions({
             category,
             difficulty,
+            country,
             q: search,
             filter,
             sort,
@@ -121,7 +124,7 @@ function Browser() {
     return () => {
       live = false;
     };
-  }, [category, difficulty, search, filter, sort, pages, reload]);
+  }, [category, difficulty, country, search, filter, sort, pages, reload]);
 
   /** Reads a JSON or CSV file of questions and sends it to be checked and added, row by row. */
   const importFile = async (file: File | null) => {
@@ -296,6 +299,11 @@ function Browser() {
               ))}
             </select>
           </label>
+          <CountryFilter
+            value={country}
+            countries={data?.countries ?? []}
+            onChange={reset(setCountry)}
+          />
           <label>
             <span className="sr-only">Order</span>
             <select value={sort} onChange={(e) => reset(setSort)(e.target.value as QuestionSort)}>
@@ -404,7 +412,8 @@ function Browser() {
                   <strong>{q.prompt}</strong>
                   <span className="report-answer">✓ {q.choices[0]}</span>
                   <span className="content-meta">
-                    {q.id} · {nameOf(q.category)} · {LEVEL_NAMES[q.difficulty]} · {q.topic}
+                    {q.id} · {nameOf(q.category)} · {LEVEL_NAMES[q.difficulty]} · {q.topic} ·{" "}
+                    {countriesLabel(q.countries)}
                   </span>
                 </span>
                 <span className="content-share">
@@ -460,6 +469,7 @@ const EMPTY: QuestionInput = {
   choices: ["", "", "", ""],
   explanation: "",
   reference: null,
+  countries: [],
 };
 
 /** Categories whose questions must say where the answer can be checked. */
@@ -500,6 +510,7 @@ function Editor({ id }: { id: string | null }) {
           choices: [...q.choices],
           explanation: q.explanation,
           reference: q.reference,
+          countries: q.countries,
         });
       },
       (e: unknown) => live && setLoadError(e instanceof Error ? e.message : String(e)),
@@ -617,6 +628,17 @@ function Editor({ id }: { id: string | null }) {
                 required
               />
             </Field>
+          </div>
+
+          <div className="form-field">
+            <span className="form-label">Countries</span>
+            <CountryButton
+              className="btn btn-small country-pick"
+              title="Who should get this question?"
+              label="Countries"
+              countries={form.countries}
+              onPick={(countries) => set("countries", countries)}
+            />
           </div>
 
           <Field label="Question" count={[form.prompt.length, PROMPT_MAX]}>

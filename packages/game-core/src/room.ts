@@ -1,3 +1,4 @@
+import { isCountryList } from "./countries";
 import type { GameSummary } from "./games/types";
 import { normalizeNickname, sameNickname } from "./nickname";
 import {
@@ -56,6 +57,11 @@ export interface RoomSettings {
   lateJoin: boolean;
   /** Whether the room appears on the Open Rooms page so anyone can join. */
   isPublic: boolean;
+  /**
+   * The countries the room's questions lean to, starting with the host's; none is General only.
+   * Rooms from before countries have none set, and draw from everything.
+   */
+  countries?: string[];
 }
 
 export const DEFAULT_ROOM_SETTINGS: RoomSettings = {
@@ -264,7 +270,8 @@ export function configureRoom(
   if (
     !Number.isInteger(next.maxPlayers) ||
     next.maxPlayers < MIN_ROOM_CAPACITY ||
-    next.maxPlayers > roomLimit(state)
+    next.maxPlayers > roomLimit(state) ||
+    (next.countries !== undefined && !isCountryList(next.countries))
   ) {
     return { ok: false, error: "bad_settings" };
   }

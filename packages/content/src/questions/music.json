@@ -155,7 +155,8 @@
     "difficulty": "easy",
     "prompt": "Which Nigerian singer is known by the nickname 'OBO'?",
     "choices": ["Davido", "Wizkid", "Olamide", "Burna Boy"],
-    "explanation": "Davido calls himself OBO, short for Omo Baba Olowo, meaning 'son of a rich man'."
+    "explanation": "Davido calls himself OBO, short for Omo Baba Olowo, meaning 'son of a rich man'.",
+    "countries": ["NG"]
   },
   {
     "id": "music-018",
@@ -218,7 +219,8 @@
     "difficulty": "medium",
     "prompt": "Which Nigerian gospel singer wrote and first recorded 'Way Maker'?",
     "choices": ["Sinach", "Frank Edwards", "Nathaniel Bassey", "Tope Alabi"],
-    "explanation": "Sinach wrote and first recorded 'Way Maker', which churches around the world now sing."
+    "explanation": "Sinach wrote and first recorded 'Way Maker', which churches around the world now sing.",
+    "countries": ["NG"]
   },
   {
     "id": "music-025",
@@ -245,7 +247,8 @@
     "difficulty": "medium",
     "prompt": "King Sunny Adé is a star of which Nigerian music genre?",
     "choices": ["Juju", "Fuji", "Apala", "Highlife"],
-    "explanation": "King Sunny Adé is a juju bandleader known for talking drums and layered electric guitars."
+    "explanation": "King Sunny Adé is a juju bandleader known for talking drums and layered electric guitars.",
+    "countries": ["NG"]
   },
   {
     "id": "music-028",
@@ -291,7 +294,8 @@
     "difficulty": "medium",
     "prompt": "What name did Fela Kuti give his Lagos commune, which he declared independent of Nigeria?",
     "choices": ["Kalakuta Republic", "Afrika Shrine", "Zombie Republic", "Ikeja Commune"],
-    "explanation": "Fela declared his home the Kalakuta Republic; soldiers raided and burned it in 1977."
+    "explanation": "Fela declared his home the Kalakuta Republic; soldiers raided and burned it in 1977.",
+    "countries": ["NG"]
   },
   {
     "id": "music-032",
@@ -363,7 +367,8 @@
     "difficulty": "medium",
     "prompt": "Which Nigerian singer released the 2004 love song 'African Queen'?",
     "choices": ["2Face Idibia", "D'banj", "Wande Coal", "Timaya"],
-    "explanation": "'African Queen' was on 2Face Idibia's 2004 debut album 'Face 2 Face'; he now goes by 2Baba."
+    "explanation": "'African Queen' was on 2Face Idibia's 2004 debut album 'Face 2 Face'; he now goes by 2Baba.",
+    "countries": ["NG"]
   },
   {
     "id": "music-040",
@@ -381,7 +386,8 @@
     "difficulty": "hard",
     "prompt": "Which musician is credited with creating Fuji music?",
     "choices": ["Sikiru Ayinde Barrister", "Haruna Ishola", "Ebenezer Obey", "Yusuf Olatunji"],
-    "explanation": "Sikiru Ayinde Barrister developed Fuji in the 1960s and 70s from Yoruba were music."
+    "explanation": "Sikiru Ayinde Barrister developed Fuji in the 1960s and 70s from Yoruba were music.",
+    "countries": ["NG"]
   },
   {
     "id": "music-042",
@@ -390,7 +396,8 @@
     "difficulty": "hard",
     "prompt": "What was the band Fela Kuti led in the 1960s, before renaming it Nigeria 70?",
     "choices": ["Koola Lobitos", "Egypt 80", "The Cool Cats", "The Ramblers"],
-    "explanation": "Fela formed Koola Lobitos in the early 1960s; it later became Nigeria 70, then Africa 70."
+    "explanation": "Fela formed Koola Lobitos in the early 1960s; it later became Nigeria 70, then Africa 70.",
+    "countries": ["NG"]
   },
   {
     "id": "music-043",
@@ -399,7 +406,8 @@
     "difficulty": "hard",
     "prompt": "Fela Kuti said Afrobeat would not exist without which drummer?",
     "choices": ["Tony Allen", "Ginger Baker", "Femi Kuti", "Lekan Babalola"],
-    "explanation": "Fela famously said, 'Without Tony Allen, there would be no Afrobeat.'"
+    "explanation": "Fela famously said, 'Without Tony Allen, there would be no Afrobeat.'",
+    "countries": ["NG"]
   },
   {
     "id": "music-044",
@@ -408,7 +416,8 @@
     "difficulty": "hard",
     "prompt": "Fela Kuti's mother was which famous Nigerian women's rights activist?",
     "choices": ["Funmilayo Ransome-Kuti", "Margaret Ekpo", "Gambo Sawaba", "Alimotu Pelewura"],
-    "explanation": "Funmilayo Ransome-Kuti led the Abeokuta Women's Union and campaigned for women's rights and independence."
+    "explanation": "Funmilayo Ransome-Kuti led the Abeokuta Women's Union and campaigned for women's rights and independence.",
+    "countries": ["NG"]
   },
   {
     "id": "music-045",
@@ -417,7 +426,8 @@
     "difficulty": "hard",
     "prompt": "Which juju bandleader was made an MBE by the British Crown in 1963?",
     "choices": ["I.K. Dairo", "King Sunny Adé", "Ebenezer Obey", "Tunde Nightingale"],
-    "explanation": "I.K. Dairo, a juju star with his Blue Spots band, was made an MBE in 1963."
+    "explanation": "I.K. Dairo, a juju star with his Blue Spots band, was made an MBE in 1963.",
+    "countries": ["NG"]
   },
   {
     "id": "music-046",
@@ -435,7 +445,8 @@
     "difficulty": "hard",
     "prompt": "Which Nigerian bandleader was nicknamed 'the Evil Genius of Highlife'?",
     "choices": ["Victor Olaiya", "Bobby Benson", "Rex Lawson", "Roy Chicago"],
-    "explanation": "Trumpeter Victor Olaiya, leader of the Cool Cats, was known as the Evil Genius of Highlife."
+    "explanation": "Trumpeter Victor Olaiya, leader of the Cool Cats, was known as the Evil Genius of Highlife.",
+    "countries": ["NG"]
   },
   {
     "id": "music-048",
@@ -512,7 +523,8 @@
     "difficulty": "hard",
     "prompt": "Which Nigerian gospel singer released the song 'Excess Love'?",
     "choices": ["Mercy Chinwo", "Ada Ehi", "Sinach", "Tope Alabi"],
-    "explanation": "'Excess Love' is one of Mercy Chinwo's best-known worship songs."
+    "explanation": "'Excess Love' is one of Mercy Chinwo's best-known worship songs.",
+    "countries": ["NG"]
   },
   {
     "id": "music-056",
@@ -553,7 +565,8 @@
     "difficulty": "hard",
     "prompt": "Which Nigerian singer-songwriter recorded the 2007 song 'Jailer'?",
     "choices": ["Asa", "Nneka", "Simi", "Waje"],
-    "explanation": "'Jailer' was on Asa's self-titled debut album, released in 2007."
+    "explanation": "'Jailer' was on Asa's self-titled debut album, released in 2007.",
+    "countries": ["NG"]
   },
   {
     "id": "music-060",
@@ -562,7 +575,8 @@
     "difficulty": "hard",
     "prompt": "Which Nigerian singer is known as 'the Elegant Stallion'?",
     "choices": ["Onyeka Onwenu", "Christy Essien-Igbokwe", "Stella Monye", "Salawa Abeni"],
-    "explanation": "Onyeka Onwenu, a singer, actress and journalist, was widely known as the Elegant Stallion."
+    "explanation": "Onyeka Onwenu, a singer, actress and journalist, was widely known as the Elegant Stallion.",
+    "countries": ["NG"]
   },
   {
     "id": "music-061",
@@ -859,7 +873,8 @@
     "difficulty": "easy",
     "prompt": "In which city did Fela Kuti run his famous club, the Afrika Shrine?",
     "choices": ["Lagos", "Ibadan", "Abeokuta", "Accra"],
-    "explanation": "Fela's Afrika Shrine was in Lagos, where he played long all-night shows."
+    "explanation": "Fela's Afrika Shrine was in Lagos, where he played long all-night shows.",
+    "countries": ["NG"]
   },
   {
     "id": "music-094",
@@ -868,7 +883,8 @@
     "difficulty": "easy",
     "prompt": "Femi Kuti and Seun Kuti are sons of which musician?",
     "choices": ["Fela Kuti", "King Sunny Adé", "Tony Allen", "Ebenezer Obey"],
-    "explanation": "Femi and Seun Kuti are sons of Afrobeat pioneer Fela Kuti and have carried on his music."
+    "explanation": "Femi and Seun Kuti are sons of Afrobeat pioneer Fela Kuti and have carried on his music.",
+    "countries": ["NG"]
   },
   {
     "id": "music-095",
@@ -877,7 +893,8 @@
     "difficulty": "easy",
     "prompt": "Which Nigerian singer released the 2017 hit 'Fall'?",
     "choices": ["Davido", "Wizkid", "Mr Eazi", "Kizz Daniel"],
-    "explanation": "'Fall' is a 2017 single by the Nigerian singer Davido."
+    "explanation": "'Fall' is a 2017 single by the Nigerian singer Davido.",
+    "countries": ["NG"]
   },
   {
     "id": "music-096",
@@ -886,7 +903,8 @@
     "difficulty": "easy",
     "prompt": "Which Nigerian twin-brother duo recorded 'Personally' and 'Beautiful Onyinye'?",
     "choices": ["P-Square", "Bracket", "Styl-Plus", "Plantashun Boiz"],
-    "explanation": "P-Square is made up of the twin brothers Peter and Paul Okoye."
+    "explanation": "P-Square is made up of the twin brothers Peter and Paul Okoye.",
+    "countries": ["NG"]
   },
   {
     "id": "music-097",
@@ -895,7 +913,8 @@
     "difficulty": "easy",
     "prompt": "Which Nigerian singer had a hit with 'Johnny', a song about a cheating lover?",
     "choices": ["Yemi Alade", "Tiwa Savage", "Seyi Shay", "Simi"],
-    "explanation": "Yemi Alade's hit 'Johnny' is about an unfaithful boyfriend named Johnny."
+    "explanation": "Yemi Alade's hit 'Johnny' is about an unfaithful boyfriend named Johnny.",
+    "countries": ["NG"]
   },
   {
     "id": "music-098",
@@ -904,7 +923,8 @@
     "difficulty": "easy",
     "prompt": "Which Nigerian rapper, nicknamed 'Baddo', founded the record label YBNL?",
     "choices": ["Olamide", "Phyno", "Reminisce", "Zlatan"],
-    "explanation": "Olamide, known as Baddo, set up his record label YBNL in 2012."
+    "explanation": "Olamide, known as Baddo, set up his record label YBNL in 2012.",
+    "countries": ["NG"]
   },
   {
     "id": "music-099",
@@ -1239,7 +1259,8 @@
     "difficulty": "medium",
     "prompt": "Which Fela Kuti song mocked Nigerian soldiers for blindly obeying orders?",
     "choices": ["Zombie", "Water No Get Enemy", "Lady", "Shakara"],
-    "explanation": "Fela's 'Zombie' compared soldiers to mindless zombies, which angered the military government."
+    "explanation": "Fela's 'Zombie' compared soldiers to mindless zombies, which angered the military government.",
+    "countries": ["NG"]
   },
   {
     "id": "music-134",
@@ -1248,7 +1269,8 @@
     "difficulty": "medium",
     "prompt": "What is Burna Boy's real name?",
     "choices": ["Damini Ogulu", "David Adeleke", "Ayodeji Balogun", "Divine Ikubor"],
-    "explanation": "Burna Boy was born Damini Ebunoluwa Ogulu; the others are Davido, Wizkid and Rema."
+    "explanation": "Burna Boy was born Damini Ebunoluwa Ogulu; the others are Davido, Wizkid and Rema.",
+    "countries": ["NG"]
   },
   {
     "id": "music-135",
@@ -1257,7 +1279,8 @@
     "difficulty": "medium",
     "prompt": "Which Nigerian singer broke through with the 2019 song 'Dumebi'?",
     "choices": ["Rema", "Fireboy DML", "Omah Lay", "Joeboy"],
-    "explanation": "Rema's 'Dumebi' came out in 2019 and made him a star."
+    "explanation": "Rema's 'Dumebi' came out in 2019 and made him a star.",
+    "countries": ["NG"]
   },
   {
     "id": "music-136",
@@ -1266,7 +1289,8 @@
     "difficulty": "medium",
     "prompt": "Which Nigerian singer released the 2013 debut album 'Once Upon a Time'?",
     "choices": ["Tiwa Savage", "Yemi Alade", "Seyi Shay", "Waje"],
-    "explanation": "Tiwa Savage's first album, 'Once Upon a Time', was released in 2013."
+    "explanation": "Tiwa Savage's first album, 'Once Upon a Time', was released in 2013.",
+    "countries": ["NG"]
   },
   {
     "id": "music-137",
@@ -1280,7 +1304,8 @@
       "Olamide and Phyno",
       "Wizkid and Banky W"
     ],
-    "explanation": "Producer Don Jazzy and singer D'banj started Mo' Hits Records in 2004."
+    "explanation": "Producer Don Jazzy and singer D'banj started Mo' Hits Records in 2004.",
+    "countries": ["NG"]
   },
   {
     "id": "music-138",
@@ -1298,7 +1323,8 @@
     "difficulty": "medium",
     "prompt": "Which rapper, known for rapping in Igbo, recorded 'Fada Fada' with Olamide?",
     "choices": ["Phyno", "Ice Prince", "Vector", "Reminisce"],
-    "explanation": "Phyno raps mostly in Igbo, and 'Fada Fada' features Olamide."
+    "explanation": "Phyno raps mostly in Igbo, and 'Fada Fada' features Olamide.",
+    "countries": ["NG"]
   },
   {
     "id": "music-140",
@@ -1307,7 +1333,8 @@
     "difficulty": "medium",
     "prompt": "Chief Commander Ebenezer Obey is best known for which style of music?",
     "choices": ["Juju", "Fuji", "Apala", "Highlife"],
-    "explanation": "Ebenezer Obey is one of the great stars of juju, the Yoruba guitar-and-drum music."
+    "explanation": "Ebenezer Obey is one of the great stars of juju, the Yoruba guitar-and-drum music.",
+    "countries": ["NG"]
   },
   {
     "id": "music-141",
@@ -1652,7 +1679,8 @@
       "Royal College of Music",
       "Guildhall School of Music"
     ],
-    "explanation": "Fela went to London in 1958 and studied at Trinity College of Music."
+    "explanation": "Fela went to London in 1958 and studied at Trinity College of Music.",
+    "countries": ["NG"]
   },
   {
     "id": "music-176",
@@ -1666,7 +1694,8 @@
       "People's Redemption Party",
       "Action Group"
     ],
-    "explanation": "Fela founded the Movement of the People (MOP) in 1979 and hoped to run for president."
+    "explanation": "Fela founded the Movement of the People (MOP) in 1979 and hoped to run for president.",
+    "countries": ["NG"]
   },
   {
     "id": "music-177",
@@ -1675,7 +1704,8 @@
     "difficulty": "hard",
     "prompt": "Which band did Fela Kuti lead after Africa 70, until his death in 1997?",
     "choices": ["Egypt 80", "Nigeria 70", "Koola Lobitos", "Positive Force"],
-    "explanation": "Egypt 80 followed Africa 70 as Fela's band and played with him until his death in 1997."
+    "explanation": "Egypt 80 followed Africa 70 as Fela's band and played with him until his death in 1997.",
+    "countries": ["NG"]
   },
   {
     "id": "music-178",
@@ -1684,7 +1714,8 @@
     "difficulty": "hard",
     "prompt": "Which Nigerian singer released the 2011 debut album 'Superstar'?",
     "choices": ["Wizkid", "Davido", "Ice Prince", "Banky W"],
-    "explanation": "'Superstar', with songs like 'Holla at Your Boy', was Wizkid's first album, released in 2011."
+    "explanation": "'Superstar', with songs like 'Holla at Your Boy', was Wizkid's first album, released in 2011.",
+    "countries": ["NG"]
   },
   {
     "id": "music-179",
@@ -1693,7 +1724,8 @@
     "difficulty": "hard",
     "prompt": "Which Nigerian rapper released the 2008 debut album 'Talk About It'?",
     "choices": ["M.I Abaga", "Ice Prince", "Olamide", "Modenine"],
-    "explanation": "M.I Abaga released his debut album, 'Talk About It', in 2008."
+    "explanation": "M.I Abaga released his debut album, 'Talk About It', in 2008.",
+    "countries": ["NG"]
   },
   {
     "id": "music-180",
@@ -1702,6 +1734,377 @@
     "difficulty": "hard",
     "prompt": "Which Benin City musician recorded the highlife hit 'Joromi'?",
     "choices": ["Victor Uwaifo", "Oliver De Coque", "Rex Lawson", "Celestine Ukwu"],
-    "explanation": "Sir Victor Uwaifo's 'Joromi', based on a Benin legend, was a huge hit in the 1960s."
+    "explanation": "Sir Victor Uwaifo's 'Joromi', based on a Benin legend, was a huge hit in the 1960s.",
+    "countries": ["NG"]
+  },
+  {
+    "id": "music-us-001",
+    "category": "music",
+    "topic": "Country",
+    "difficulty": "easy",
+    "prompt": "Which singer and actress owns a theme park called Dollywood?",
+    "choices": ["Dolly Parton", "Loretta Lynn", "Reba McEntire", "Shania Twain"],
+    "explanation": "The park is in Pigeon Forge, Tennessee, near where she grew up.",
+    "countries": ["US"]
+  },
+  {
+    "id": "music-us-002",
+    "category": "music",
+    "topic": "Cities",
+    "difficulty": "easy",
+    "prompt": "Which US city is known as Music City?",
+    "choices": ["Nashville", "Memphis", "Austin", "Atlanta"],
+    "explanation": "Nashville, Tennessee, is the home of country music.",
+    "countries": ["US"]
+  },
+  {
+    "id": "music-us-003",
+    "category": "music",
+    "topic": "Anthem",
+    "difficulty": "easy",
+    "prompt": "What is the title of the US national anthem?",
+    "choices": [
+      "The Star-Spangled Banner",
+      "America the Beautiful",
+      "God Bless America",
+      "My Country, 'Tis of Thee"
+    ],
+    "explanation": "Its words were written by Francis Scott Key in 1814.",
+    "countries": ["US"]
+  },
+  {
+    "id": "music-us-004",
+    "category": "music",
+    "topic": "Jazz",
+    "difficulty": "easy",
+    "prompt": "New Orleans is known as the birthplace of which style of music?",
+    "choices": ["Jazz", "Hip-hop", "Grunge", "Techno"],
+    "explanation": "Jazz grew up in the city's Black communities around 1900.",
+    "countries": ["US"]
+  },
+  {
+    "id": "music-us-005",
+    "category": "music",
+    "topic": "Venues",
+    "difficulty": "medium",
+    "prompt": "Which Harlem theatre is famous for its Amateur Night?",
+    "choices": ["Apollo Theater", "Cotton Club", "Carnegie Hall", "Radio City Music Hall"],
+    "explanation": "Ella Fitzgerald was an early winner, in 1934.",
+    "countries": ["US"]
+  },
+  {
+    "id": "music-us-006",
+    "category": "music",
+    "topic": "Country",
+    "difficulty": "medium",
+    "prompt": "Which singer, known as the Man in Black, recorded 'Ring of Fire'?",
+    "choices": ["Johnny Cash", "Willie Nelson", "Waylon Jennings", "Merle Haggard"],
+    "explanation": "Johnny Cash released the song in 1963.",
+    "countries": ["US"]
+  },
+  {
+    "id": "music-us-007",
+    "category": "music",
+    "topic": "Rock",
+    "difficulty": "medium",
+    "prompt": "Grunge bands such as Pearl Jam came out of which US city?",
+    "choices": ["Seattle", "Portland", "Los Angeles", "Minneapolis"],
+    "explanation": "Seattle's scene also gave the world Soundgarden and Alice in Chains.",
+    "countries": ["US"]
+  },
+  {
+    "id": "music-us-008",
+    "category": "music",
+    "topic": "Folk",
+    "difficulty": "medium",
+    "prompt": "Who wrote the folk song 'This Land Is Your Land'?",
+    "choices": ["Woody Guthrie", "Pete Seeger", "Bob Dylan", "Joan Baez"],
+    "explanation": "Guthrie wrote it in 1940 as an answer to 'God Bless America'.",
+    "countries": ["US"]
+  },
+  {
+    "id": "music-us-009",
+    "category": "music",
+    "topic": "Venues",
+    "difficulty": "hard",
+    "prompt": "What is the name of Nashville's 'Mother Church of Country Music'?",
+    "choices": ["Ryman Auditorium", "Bluebird Cafe", "Apollo Theater", "Fillmore"],
+    "explanation": "The Ryman was the home of the Grand Ole Opry from 1943 to 1974.",
+    "countries": ["US"]
+  },
+  {
+    "id": "music-us-010",
+    "category": "music",
+    "topic": "Labels",
+    "difficulty": "hard",
+    "prompt": "Elvis Presley made his first commercial recordings at which Memphis studio?",
+    "choices": ["Sun Studio", "Stax", "Muscle Shoals", "RCA Studio B"],
+    "explanation": "Sam Phillips recorded 'That's All Right' there in 1954.",
+    "countries": ["US"]
+  },
+  {
+    "id": "music-us-011",
+    "category": "music",
+    "topic": "Marches",
+    "difficulty": "hard",
+    "prompt": "Which composer, the 'March King', wrote 'The Stars and Stripes Forever'?",
+    "choices": ["John Philip Sousa", "Aaron Copland", "George M. Cohan", "Scott Joplin"],
+    "explanation": "Sousa led the US Marine Band before forming his own.",
+    "countries": ["US"]
+  },
+  {
+    "id": "music-us-012",
+    "category": "music",
+    "topic": "Jazz",
+    "difficulty": "hard",
+    "prompt": "Which composer wrote the piano piece 'Maple Leaf Rag'?",
+    "choices": ["Scott Joplin", "Jelly Roll Morton", "Fats Waller", "Duke Ellington"],
+    "explanation": "Published in 1899, it made Joplin the best-known ragtime composer.",
+    "countries": ["US"]
+  },
+  {
+    "id": "music-gb-001",
+    "category": "music",
+    "topic": "Bands",
+    "difficulty": "easy",
+    "prompt": "Which band had hits with 'Wonderwall' and 'Don't Look Back in Anger'?",
+    "choices": ["Oasis", "Blur", "Pulp", "The Verve"],
+    "explanation": "The Gallagher brothers' band came from Manchester.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "music-gb-002",
+    "category": "music",
+    "topic": "Pop",
+    "difficulty": "easy",
+    "prompt": "Which Spice Girl was known as Posh Spice?",
+    "choices": ["Victoria Beckham", "Geri Halliwell", "Emma Bunton", "Melanie Chisholm"],
+    "explanation": "She was Victoria Adams when the group began.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "music-gb-003",
+    "category": "music",
+    "topic": "Festivals",
+    "difficulty": "easy",
+    "prompt": "Which huge music festival is held at Worthy Farm in Somerset?",
+    "choices": ["Glastonbury", "Reading", "Download", "Isle of Wight"],
+    "explanation": "Farmer Michael Eavis held the first one in 1970.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "music-gb-004",
+    "category": "music",
+    "topic": "Singers",
+    "difficulty": "easy",
+    "prompt": "Which singer from Camden's music scene released the album 'Back to Black'?",
+    "choices": ["Amy Winehouse", "Adele", "Duffy", "Lily Allen"],
+    "explanation": "It came out in 2006, and she won five Grammy Awards in 2008.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "music-gb-005",
+    "category": "music",
+    "topic": "Bands",
+    "difficulty": "medium",
+    "prompt": "Which band, fronted by Jarvis Cocker, released 'Common People'?",
+    "choices": ["Pulp", "Suede", "Blur", "Supergrass"],
+    "explanation": "The Sheffield band's song reached number two in 1995.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "music-gb-006",
+    "category": "music",
+    "topic": "Bands",
+    "difficulty": "medium",
+    "prompt": "Which city are Arctic Monkeys from?",
+    "choices": ["Sheffield", "Leeds", "Manchester", "Nottingham"],
+    "explanation": "Their first album came out in 2006.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "music-gb-007",
+    "category": "music",
+    "topic": "Classical",
+    "difficulty": "medium",
+    "prompt": "'Land of Hope and Glory' uses a tune by which English composer?",
+    "choices": ["Edward Elgar", "Gustav Holst", "Hubert Parry", "Benjamin Britten"],
+    "explanation": "The tune comes from his 'Pomp and Circumstance March No. 1'.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "music-gb-008",
+    "category": "music",
+    "topic": "Grime",
+    "difficulty": "medium",
+    "prompt": "Which grime artist from Croydon headlined Glastonbury in 2019?",
+    "choices": ["Stormzy", "Skepta", "Dizzee Rascal", "Wiley"],
+    "explanation": "He wore a stab-proof vest designed by Banksy.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "music-gb-009",
+    "category": "music",
+    "topic": "Classical",
+    "difficulty": "hard",
+    "prompt": "Who composed the music for the hymn 'Jerusalem'?",
+    "choices": ["Hubert Parry", "Edward Elgar", "Ralph Vaughan Williams", "Arthur Sullivan"],
+    "explanation": "He set William Blake's words to music in 1916.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "music-gb-010",
+    "category": "music",
+    "topic": "Awards",
+    "difficulty": "hard",
+    "prompt": "Which act won the first Mercury Prize, in 1992?",
+    "choices": ["Primal Scream", "Suede", "Portishead", "M People"],
+    "explanation": "They won with the album 'Screamadelica'.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "music-gb-011",
+    "category": "music",
+    "topic": "Clubs",
+    "difficulty": "hard",
+    "prompt": "Which Manchester nightclub was owned by Factory Records and New Order?",
+    "choices": ["The Hacienda", "The Cavern", "The Wigan Casino", "Ministry of Sound"],
+    "explanation": "It opened in 1982 and closed in 1997.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "music-gb-012",
+    "category": "music",
+    "topic": "Eurovision",
+    "difficulty": "hard",
+    "prompt": "Who won Eurovision for the UK in 1967, singing barefoot?",
+    "choices": ["Sandie Shaw", "Lulu", "Cilla Black", "Dusty Springfield"],
+    "explanation": "'Puppet on a String' was the UK's first winner.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "music-ca-001",
+    "category": "music",
+    "topic": "Singers",
+    "difficulty": "easy",
+    "prompt": "Which singer from Quebec sang 'My Heart Will Go On'?",
+    "choices": ["Celine Dion", "Shania Twain", "Sarah McLachlan", "Alanis Morissette"],
+    "explanation": "She is the youngest of 14 children from Charlemagne.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "music-ca-002",
+    "category": "music",
+    "topic": "Singers",
+    "difficulty": "easy",
+    "prompt": "Which singer from Stratford, Ontario, was discovered on YouTube?",
+    "choices": ["Justin Bieber", "Shawn Mendes", "The Weeknd", "Michael Buble"],
+    "explanation": "His debut single, 'One Time', came out in 2009.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "music-ca-003",
+    "category": "music",
+    "topic": "Rap",
+    "difficulty": "easy",
+    "prompt": "Which Toronto rapper once played Jimmy Brooks in 'Degrassi: The Next Generation'?",
+    "choices": ["Drake", "Tory Lanez", "Kardinal Offishall", "NAV"],
+    "explanation": "His album 'Views' has the CN Tower on its cover.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "music-ca-004",
+    "category": "music",
+    "topic": "Singers",
+    "difficulty": "easy",
+    "prompt": "Which singer from Timmins, Ontario, recorded 'Man! I Feel Like a Woman!'?",
+    "choices": ["Shania Twain", "Celine Dion", "Anne Murray", "k.d. lang"],
+    "explanation": "It is on her 1997 album 'Come On Over'.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "music-ca-005",
+    "category": "music",
+    "topic": "Rock",
+    "difficulty": "medium",
+    "prompt": "Which Canadian singer released 'Summer of '69'?",
+    "choices": ["Bryan Adams", "Neil Young", "Corey Hart", "Tom Cochrane"],
+    "explanation": "The song is on his 1984 album 'Reckless'.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "music-ca-006",
+    "category": "music",
+    "topic": "Awards",
+    "difficulty": "medium",
+    "prompt": "What are Canada's national music awards called?",
+    "choices": ["The Juno Awards", "The Maple Awards", "The Genie Awards", "The Polaris Awards"],
+    "explanation": "They are named after Pierre Juneau, first head of the CRTC.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "music-ca-007",
+    "category": "music",
+    "topic": "Rock",
+    "difficulty": "medium",
+    "prompt": "Which band was fronted by Gord Downie, from Kingston, Ontario?",
+    "choices": ["The Tragically Hip", "Blue Rodeo", "Barenaked Ladies", "Sloan"],
+    "explanation": "Their farewell concert in 2016 was broadcast across the country.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "music-ca-008",
+    "category": "music",
+    "topic": "Songwriters",
+    "difficulty": "medium",
+    "prompt": "Which Montreal poet and songwriter wrote 'Hallelujah'?",
+    "choices": ["Leonard Cohen", "Gordon Lightfoot", "Rufus Wainwright", "Neil Young"],
+    "explanation": "It appeared on his 1984 album 'Various Positions'.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "music-ca-009",
+    "category": "music",
+    "topic": "Folk",
+    "difficulty": "hard",
+    "prompt": "Gordon Lightfoot sang about the 1975 wreck of which ship?",
+    "choices": [
+      "The Edmund Fitzgerald",
+      "The Bluenose",
+      "The Empress of Ireland",
+      "The Mont-Blanc"
+    ],
+    "explanation": "The freighter sank in a storm on Lake Superior.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "music-ca-010",
+    "category": "music",
+    "topic": "Rock",
+    "difficulty": "hard",
+    "prompt": "Geddy Lee, Alex Lifeson and Neil Peart made up which Toronto band?",
+    "choices": ["Rush", "Triumph", "Max Webster", "The Guess Who"],
+    "explanation": "Their album 'Moving Pictures' includes 'Tom Sawyer'.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "music-ca-011",
+    "category": "music",
+    "topic": "Rock",
+    "difficulty": "hard",
+    "prompt": "Which Winnipeg band had a 1970 hit with 'American Woman'?",
+    "choices": ["The Guess Who", "Bachman-Turner Overdrive", "Crash Test Dummies", "Steppenwolf"],
+    "explanation": "Burton Cummings sang it and Randy Bachman played guitar.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "music-ca-012",
+    "category": "music",
+    "topic": "Classical",
+    "difficulty": "hard",
+    "prompt": "Which Toronto pianist became famous for Bach's 'Goldberg Variations'?",
+    "choices": ["Glenn Gould", "Oscar Peterson", "Angela Hewitt", "Marc-Andre Hamelin"],
+    "explanation": "He recorded the work in 1955 and again in 1981.",
+    "countries": ["CA"]
   }
 ]

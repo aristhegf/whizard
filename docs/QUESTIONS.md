@@ -21,6 +21,7 @@ Quiz questions live in `packages/content/src/questions/`, one JSON file per cate
 - **`difficulty`:** `easy` (most adults know it), `medium` (someone who enjoys the subject knows it), `hard` (a real fan might still miss it).
 - **`explanation`:** one plain sentence saying why the answer is right. Players see it in the end-of-game review.
 - **`reference`:** Bible and Quran questions only. The verse that contains the answer, such as `"Genesis 6:13-14"` or `"Al-Baqarah 2:127"`; when the answer isn't in an ayah, a named source such as `"Ibn Ishaq, Sirat Rasul Allah"`.
+- **`countries`:** for a question mostly people of one country would know, its two-letter codes, such as `["NG"]`. Leave it out for General, which every country gets: world-famous facts about one country (Lionel Messi, the Eiffel Tower) are General. Batches written for one country are numbered apart, as in `geography-us-001`, so they can't take a number an imported question already has.
 - **Limits:** prompt at most 120 characters, each choice at most 40, explanation at most 160.
 
 ## Rules for every question
@@ -78,7 +79,7 @@ The same **Content** page takes a whole file of new questions: **Import file**, 
 ```
 
 - **`category`** may be the category's id or its name, in any case: `bible`, `Bible` and `POP CULTURE` all work. The list is the live topic catalogue, so a topic an admin has added works the same way. **`difficulty`** is `easy`, `medium` or `hard`, and blank means easy.
-- **`choices`** is exactly four, the first correct. **`reference`** may be left out. Any **`id`** in the file is ignored: each question is numbered where that topic's and level's own sequence left off — skipping numbers other levels of the topic already use — so imports join the bank's numbering (`bible-511`, `bible-512`, …) instead of restarting it, and the next import continues after that. Questions added one by hand continue the same sequence.
-- **CSV** carries the same fields as columns: `id,category,topic,difficulty,prompt,choice_1,choice_2,choice_3,choice_4,explanation,reference`, with `reference` optional and any `id` column ignored.
+- **`choices`** is exactly four, the first correct. **`reference`** may be left out. **`countries`** (or `country`) may be left out too, which is General; otherwise names or two-letter codes, with commas or semicolons between. Any **`id`** in the file is ignored: each question is numbered where that topic's and level's own sequence left off — skipping numbers other levels of the topic already use — so imports join the bank's numbering (`bible-511`, `bible-512`, …) instead of restarting it, and the next import continues after that. Questions added one by hand continue the same sequence.
+- **CSV** carries the same fields as columns: `id,category,topic,difficulty,prompt,choice_1,choice_2,choice_3,choice_4,explanation,reference`, with `reference` and a further `countries` column optional and any `id` column ignored.
 - Every row runs through the same checks as a question typed by hand. Rows that fail come back numbered ("Row 7: …") with what to fix; rows that repeat a question the bank or an earlier row in the file already asks are skipped rather than refused, so one repeat doesn't hold up the rest. One file may carry up to 1,000 questions.
 - Imported questions live in the database beside single additions, so the same advice holds: anything lasting goes into the category's file through a pull request.

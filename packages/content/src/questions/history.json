@@ -6,7 +6,8 @@
     "difficulty": "easy",
     "prompt": "In which year did Nigeria gain independence from Britain?",
     "choices": ["1960", "1957", "1963", "1966"],
-    "explanation": "Nigeria became independent from Britain on 1 October 1960."
+    "explanation": "Nigeria became independent from Britain on 1 October 1960.",
+    "countries": ["NG"]
   },
   {
     "id": "history-002",
@@ -201,7 +202,8 @@
     "difficulty": "medium",
     "prompt": "Who was Nigeria's Prime Minister when the country gained independence?",
     "choices": ["Abubakar Tafawa Balewa", "Nnamdi Azikiwe", "Obafemi Awolowo", "Ahmadu Bello"],
-    "explanation": "Sir Abubakar Tafawa Balewa was Nigeria's Prime Minister at independence in 1960."
+    "explanation": "Sir Abubakar Tafawa Balewa was Nigeria's Prime Minister at independence in 1960.",
+    "countries": ["NG"]
   },
   {
     "id": "history-022",
@@ -210,7 +212,8 @@
     "difficulty": "medium",
     "prompt": "Who became Nigeria's first President when the country became a republic in 1963?",
     "choices": ["Nnamdi Azikiwe", "Obafemi Awolowo", "Ahmadu Bello", "Yakubu Gowon"],
-    "explanation": "Nnamdi Azikiwe became Nigeria's first President when it became a republic on 1 October 1963."
+    "explanation": "Nnamdi Azikiwe became Nigeria's first President when it became a republic on 1 October 1963.",
+    "countries": ["NG"]
   },
   {
     "id": "history-023",
@@ -237,7 +240,8 @@
     "difficulty": "medium",
     "prompt": "What title is held by the traditional ruler of the Benin Kingdom?",
     "choices": ["Oba", "Alaafin", "Ooni", "Emir"],
-    "explanation": "The ruler of the Benin Kingdom, based in Benin City, is known as the Oba of Benin."
+    "explanation": "The ruler of the Benin Kingdom, based in Benin City, is known as the Oba of Benin.",
+    "countries": ["NG"]
   },
   {
     "id": "history-026",
@@ -386,7 +390,8 @@
     "difficulty": "hard",
     "prompt": "In which year did Nigeria's capital officially move from Lagos to Abuja?",
     "choices": ["1991", "1976", "1986", "1999"],
-    "explanation": "The decision was made in 1976, but the capital officially moved to Abuja on 12 December 1991."
+    "explanation": "The decision was made in 1976, but the capital officially moved to Abuja on 12 December 1991.",
+    "countries": ["NG"]
   },
   {
     "id": "history-042",
@@ -404,7 +409,8 @@
     "difficulty": "hard",
     "prompt": "In which year were the Northern and Southern Protectorates joined to form a single Nigeria?",
     "choices": ["1914", "1900", "1906", "1922"],
-    "explanation": "Frederick Lugard oversaw the amalgamation of the two protectorates on 1 January 1914."
+    "explanation": "Frederick Lugard oversaw the amalgamation of the two protectorates on 1 January 1914.",
+    "countries": ["NG"]
   },
   {
     "id": "history-044",
@@ -431,7 +437,8 @@
     "difficulty": "hard",
     "prompt": "The military strength of the Oyo Empire rested mainly on which kind of force?",
     "choices": ["Cavalry", "War elephants", "Chariots", "Canoe fleets"],
-    "explanation": "Oyo's power was built on a strong cavalry, helped by its location in the open savanna."
+    "explanation": "Oyo's power was built on a strong cavalry, helped by its location in the open savanna.",
+    "countries": ["NG"]
   },
   {
     "id": "history-047",
@@ -440,7 +447,8 @@
     "difficulty": "hard",
     "prompt": "Who led the jihad that began in 1804 and created the Sokoto Caliphate?",
     "choices": ["Usman dan Fodio", "Muhammad al-Kanemi", "Ahmadu Bello", "Samori Touré"],
-    "explanation": "Usman dan Fodio's jihad, begun in 1804, united much of northern Nigeria into the Sokoto Caliphate."
+    "explanation": "Usman dan Fodio's jihad, begun in 1804, united much of northern Nigeria into the Sokoto Caliphate.",
+    "countries": ["NG"]
   },
   {
     "id": "history-048",
@@ -919,7 +927,8 @@
       "Abdulsalami Abubakar",
       "Goodluck Jonathan"
     ],
-    "explanation": "Olusegun Obasanjo was sworn in on 29 May 1999, ending years of military rule."
+    "explanation": "Olusegun Obasanjo was sworn in on 29 May 1999, ending years of military rule.",
+    "countries": ["NG"]
   },
   {
     "id": "history-099",
@@ -928,7 +937,8 @@
     "difficulty": "easy",
     "prompt": "Who became Nigeria's president in 2010 after Umaru Musa Yar'Adua died in office?",
     "choices": ["Goodluck Jonathan", "Olusegun Obasanjo", "Muhammadu Buhari", "Atiku Abubakar"],
-    "explanation": "Vice President Goodluck Jonathan was sworn in as president in May 2010 after Yar'Adua's death."
+    "explanation": "Vice President Goodluck Jonathan was sworn in as president in May 2010 after Yar'Adua's death.",
+    "countries": ["NG"]
   },
   {
     "id": "history-100",
@@ -937,7 +947,8 @@
     "difficulty": "easy",
     "prompt": "Who was Nigeria's head of state throughout the civil war of 1967–1970?",
     "choices": ["Yakubu Gowon", "Murtala Mohammed", "Olusegun Obasanjo", "Johnson Aguiyi-Ironsi"],
-    "explanation": "General Yakubu Gowon led Nigeria's federal military government from 1966 to 1975, through the whole civil war."
+    "explanation": "General Yakubu Gowon led Nigeria's federal military government from 1966 to 1975, through the whole civil war.",
+    "countries": ["NG"]
   },
   {
     "id": "history-101",
@@ -946,7 +957,8 @@
     "difficulty": "medium",
     "prompt": "Which military officer declared the Republic of Biafra in May 1967?",
     "choices": ["Odumegwu Ojukwu", "Yakubu Gowon", "Johnson Aguiyi-Ironsi", "Philip Effiong"],
-    "explanation": "Lieutenant Colonel Odumegwu Ojukwu, military governor of the Eastern Region, declared Biafra on 30 May 1967."
+    "explanation": "Lieutenant Colonel Odumegwu Ojukwu, military governor of the Eastern Region, declared Biafra on 30 May 1967.",
+    "countries": ["NG"]
   },
   {
     "id": "history-102",
@@ -955,7 +967,8 @@
     "difficulty": "medium",
     "prompt": "Who became Nigeria's first military head of state, in January 1966?",
     "choices": ["Johnson Aguiyi-Ironsi", "Yakubu Gowon", "Chukwuma Nzeogwu", "Murtala Mohammed"],
-    "explanation": "Major General Johnson Aguiyi-Ironsi, the army commander, took power after the coup of January 1966 and was killed that July."
+    "explanation": "Major General Johnson Aguiyi-Ironsi, the army commander, took power after the coup of January 1966 and was killed that July.",
+    "countries": ["NG"]
   },
   {
     "id": "history-103",
@@ -964,7 +977,8 @@
     "difficulty": "medium",
     "prompt": "Which Nigerian head of state was killed in a failed coup attempt in February 1976?",
     "choices": ["Murtala Mohammed", "Johnson Aguiyi-Ironsi", "Yakubu Gowon", "Sani Abacha"],
-    "explanation": "General Murtala Mohammed was killed in Lagos on 13 February 1976 during a coup attempt that failed."
+    "explanation": "General Murtala Mohammed was killed in Lagos on 13 February 1976 during a coup attempt that failed.",
+    "countries": ["NG"]
   },
   {
     "id": "history-104",
@@ -973,7 +987,8 @@
     "difficulty": "medium",
     "prompt": "Which candidate was leading the results of Nigeria's 12 June 1993 presidential election when it was annulled?",
     "choices": ["Moshood Abiola", "Bashir Tofa", "Ernest Shonekan", "Olu Falae"],
-    "explanation": "Early results showed Moshood Abiola ahead of Bashir Tofa, but Ibrahim Babangida's military government annulled the election."
+    "explanation": "Early results showed Moshood Abiola ahead of Bashir Tofa, but Ibrahim Babangida's military government annulled the election.",
+    "countries": ["NG"]
   },
   {
     "id": "history-105",
@@ -982,7 +997,8 @@
     "difficulty": "medium",
     "prompt": "Who became the first Governor-General of Nigeria after the 1914 amalgamation?",
     "choices": ["Frederick Lugard", "George Goldie", "Hugh Clifford", "Arthur Richards"],
-    "explanation": "Frederick Lugard oversaw the joining of the North and South and served as Governor-General until 1919."
+    "explanation": "Frederick Lugard oversaw the joining of the North and South and served as Governor-General until 1919.",
+    "countries": ["NG"]
   },
   {
     "id": "history-106",
@@ -1018,7 +1034,8 @@
     "difficulty": "medium",
     "prompt": "Which Scottish missionary campaigned against the killing of twins in Calabar?",
     "choices": ["Mary Slessor", "Mary Kingsley", "Florence Nightingale", "Flora Shaw"],
-    "explanation": "Mary Slessor worked in the Calabar area from 1876 and rescued many twins who would have been abandoned."
+    "explanation": "Mary Slessor worked in the Calabar area from 1876 and rescued many twins who would have been abandoned.",
+    "countries": ["NG"]
   },
   {
     "id": "history-110",
@@ -1326,7 +1343,8 @@
     "difficulty": "hard",
     "prompt": "Which Oba of Lagos was driven out when British forces attacked the town in 1851?",
     "choices": ["Kosoko", "Akitoye", "Dosunmu", "Adele"],
-    "explanation": "The British attacked Lagos in December 1851, drove out Oba Kosoko and put his rival Akitoye back on the throne."
+    "explanation": "The British attacked Lagos in December 1851, drove out Oba Kosoko and put his rival Akitoye back on the throne.",
+    "countries": ["NG"]
   },
   {
     "id": "history-142",
@@ -1335,7 +1353,8 @@
     "difficulty": "hard",
     "prompt": "Who was Premier of Nigeria's Northern Region from 1954 until he was killed in January 1966?",
     "choices": ["Ahmadu Bello", "Abubakar Tafawa Balewa", "Aminu Kano", "Shehu Shagari"],
-    "explanation": "Ahmadu Bello, the Sardauna of Sokoto, led the Northern Region government and was killed in the coup of 15 January 1966."
+    "explanation": "Ahmadu Bello, the Sardauna of Sokoto, led the Northern Region government and was killed in the coup of 15 January 1966.",
+    "countries": ["NG"]
   },
   {
     "id": "history-143",
@@ -1344,7 +1363,8 @@
     "difficulty": "hard",
     "prompt": "Which nationalist founded the West African Pilot newspaper in Lagos in 1937?",
     "choices": ["Nnamdi Azikiwe", "Herbert Macaulay", "Obafemi Awolowo", "Ernest Ikoli"],
-    "explanation": "Nnamdi Azikiwe started the West African Pilot in 1937 and used it to campaign for Nigerian independence."
+    "explanation": "Nnamdi Azikiwe started the West African Pilot in 1937 and used it to campaign for Nigerian independence.",
+    "countries": ["NG"]
   },
   {
     "id": "history-144",
@@ -1353,7 +1373,8 @@
     "difficulty": "hard",
     "prompt": "In 1967, Nigeria's regions were replaced by how many states?",
     "choices": ["12", "19", "21", "36"],
-    "explanation": "In May 1967 Yakubu Gowon's government divided Nigeria's four regions into 12 states."
+    "explanation": "In May 1967 Yakubu Gowon's government divided Nigeria's four regions into 12 states.",
+    "countries": ["NG"]
   },
   {
     "id": "history-145",
@@ -1362,7 +1383,8 @@
     "difficulty": "hard",
     "prompt": "Which son of Usman dan Fodio succeeded him as leader of the Sokoto Caliphate in 1817?",
     "choices": ["Muhammad Bello", "Abdullahi dan Fodio", "Ahmadu Bello", "Aliyu Babba"],
-    "explanation": "Muhammad Bello, who founded the city of Sokoto, led the caliphate from 1817 until his death in 1837."
+    "explanation": "Muhammad Bello, who founded the city of Sokoto, led the caliphate from 1817 until his death in 1837.",
+    "countries": ["NG"]
   },
   {
     "id": "history-146",
@@ -1371,7 +1393,8 @@
     "difficulty": "hard",
     "prompt": "Which Oba of Benin was sent into exile in Calabar by the British after 1897?",
     "choices": ["Ovonramwen", "Ewuare", "Akenzua II", "Eweka II"],
-    "explanation": "Oba Ovonramwen was exiled to Calabar after the British expedition of 1897 and died there in 1914."
+    "explanation": "Oba Ovonramwen was exiled to Calabar after the British expedition of 1897 and died there in 1914.",
+    "countries": ["NG"]
   },
   {
     "id": "history-147",
@@ -1713,5 +1736,370 @@
     "prompt": "Which Roman general defeated Hannibal at the Battle of Zama in 202 BC?",
     "choices": ["Scipio Africanus", "Fabius Maximus", "Marcus Claudius Marcellus", "Gaius Marius"],
     "explanation": "Scipio beat Hannibal at Zama in North Africa, ending the Second Punic War in Rome's favour."
+  },
+  {
+    "id": "history-us-001",
+    "category": "history",
+    "topic": "Founding",
+    "difficulty": "easy",
+    "prompt": "In which city was the Declaration of Independence adopted?",
+    "choices": ["Philadelphia", "Boston", "New York", "Washington, D.C."],
+    "explanation": "Congress adopted it in the Pennsylvania State House, now Independence Hall.",
+    "countries": ["US"]
+  },
+  {
+    "id": "history-us-002",
+    "category": "history",
+    "topic": "Presidents",
+    "difficulty": "easy",
+    "prompt": "Which US president appears on the front of the five-dollar bill?",
+    "choices": ["Abraham Lincoln", "George Washington", "Thomas Jefferson", "Andrew Jackson"],
+    "explanation": "Lincoln's portrait is on the front and his memorial is on the back.",
+    "countries": ["US"]
+  },
+  {
+    "id": "history-us-003",
+    "category": "history",
+    "topic": "Presidents",
+    "difficulty": "easy",
+    "prompt": "How many US states were there when the country declared independence?",
+    "choices": ["Thirteen", "Ten", "Fifty", "Twenty"],
+    "explanation": "The thirteen stripes on the flag stand for them.",
+    "countries": ["US"]
+  },
+  {
+    "id": "history-us-004",
+    "category": "history",
+    "topic": "Colonies",
+    "difficulty": "easy",
+    "prompt": "What did American colonists throw into Boston Harbor in December 1773?",
+    "choices": ["Tea", "Coffee", "Sugar", "Cotton"],
+    "explanation": "The Boston Tea Party protested against Britain's tax on tea.",
+    "countries": ["US"]
+  },
+  {
+    "id": "history-us-005",
+    "category": "history",
+    "topic": "Expansion",
+    "difficulty": "medium",
+    "prompt": "Which explorers led the 1804 expedition across the Louisiana Purchase to the Pacific?",
+    "choices": ["Lewis and Clark", "Boone and Crockett", "Hudson and Cabot", "Pike and Fremont"],
+    "explanation": "President Jefferson sent Meriwether Lewis and William Clark.",
+    "countries": ["US"]
+  },
+  {
+    "id": "history-us-006",
+    "category": "history",
+    "topic": "Civil War",
+    "difficulty": "medium",
+    "prompt": "At which Virginia village did Robert E. Lee surrender to Ulysses S. Grant in 1865?",
+    "choices": ["Appomattox Court House", "Gettysburg", "Bull Run", "Fredericksburg"],
+    "explanation": "Lee's surrender on 9 April 1865 effectively ended the Civil War.",
+    "countries": ["US"]
+  },
+  {
+    "id": "history-us-007",
+    "category": "history",
+    "topic": "Presidents",
+    "difficulty": "medium",
+    "prompt": "Who became US president after John F. Kennedy was assassinated?",
+    "choices": ["Lyndon B. Johnson", "Richard Nixon", "Gerald Ford", "Dwight D. Eisenhower"],
+    "explanation": "Vice President Johnson was sworn in aboard Air Force One.",
+    "countries": ["US"]
+  },
+  {
+    "id": "history-us-008",
+    "category": "history",
+    "topic": "Constitution",
+    "difficulty": "medium",
+    "prompt": "Which amendment to the US Constitution gave women the right to vote?",
+    "choices": ["19th", "13th", "15th", "21st"],
+    "explanation": "The 19th Amendment was ratified in August 1920.",
+    "countries": ["US"]
+  },
+  {
+    "id": "history-us-009",
+    "category": "history",
+    "topic": "Presidents",
+    "difficulty": "hard",
+    "prompt": "Which US president won in 1884, lost in 1888 and won again in 1892?",
+    "choices": ["Grover Cleveland", "Benjamin Harrison", "William McKinley", "Chester Arthur"],
+    "explanation": "Cleveland was both the 22nd and the 24th president.",
+    "countries": ["US"]
+  },
+  {
+    "id": "history-us-010",
+    "category": "history",
+    "topic": "Colonies",
+    "difficulty": "hard",
+    "prompt": "What was the first permanent English settlement in North America, founded in 1607?",
+    "choices": ["Jamestown", "Plymouth", "Roanoke", "Salem"],
+    "explanation": "Jamestown, Virginia, was founded thirteen years before Plymouth.",
+    "countries": ["US"]
+  },
+  {
+    "id": "history-us-011",
+    "category": "history",
+    "topic": "Presidents",
+    "difficulty": "hard",
+    "prompt": "Which president set up the New Deal to fight the Great Depression?",
+    "choices": ["Franklin D. Roosevelt", "Herbert Hoover", "Harry S. Truman", "Calvin Coolidge"],
+    "explanation": "Its programmes began in 1933, soon after he took office.",
+    "countries": ["US"]
+  },
+  {
+    "id": "history-us-012",
+    "category": "history",
+    "topic": "Expansion",
+    "difficulty": "hard",
+    "prompt": "Which US Secretary of State arranged the purchase of Alaska in 1867?",
+    "choices": ["William Seward", "Henry Clay", "John Hay", "Daniel Webster"],
+    "explanation": "Critics mocked the deal with Russia as 'Seward's Folly'.",
+    "countries": ["US"]
+  },
+  {
+    "id": "history-gb-001",
+    "category": "history",
+    "topic": "Tudors",
+    "difficulty": "easy",
+    "prompt": "How many wives did Henry VIII have?",
+    "choices": ["Six", "Four", "Five", "Eight"],
+    "explanation": "The rhyme goes: divorced, beheaded, died, divorced, beheaded, survived.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "history-gb-002",
+    "category": "history",
+    "topic": "Plots",
+    "difficulty": "easy",
+    "prompt": "What did Guy Fawkes and his fellow plotters try to blow up in 1605?",
+    "choices": [
+      "The Houses of Parliament",
+      "The Tower of London",
+      "Windsor Castle",
+      "London Bridge"
+    ],
+    "explanation": "The failed Gunpowder Plot is remembered every 5 November.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "history-gb-003",
+    "category": "history",
+    "topic": "Second World War",
+    "difficulty": "easy",
+    "prompt": "Who was Britain's prime minister when the Second World War ended in Europe?",
+    "choices": ["Winston Churchill", "Neville Chamberlain", "Clement Attlee", "Anthony Eden"],
+    "explanation": "He lost the general election held that July.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "history-gb-004",
+    "category": "history",
+    "topic": "Disasters",
+    "difficulty": "easy",
+    "prompt": "In which year was the Great Fire of London?",
+    "choices": ["1666", "1605", "1566", "1766"],
+    "explanation": "It began in a bakery on Pudding Lane.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "history-gb-005",
+    "category": "history",
+    "topic": "Tudors",
+    "difficulty": "medium",
+    "prompt": "Which ship did Henry VIII lose in the Solent in 1545?",
+    "choices": ["Mary Rose", "Golden Hinde", "Cutty Sark", "HMS Victory"],
+    "explanation": "The wreck was raised in 1982 and is on show in Portsmouth.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "history-gb-006",
+    "category": "history",
+    "topic": "Politics",
+    "difficulty": "medium",
+    "prompt": "Which future prime minister founded the Metropolitan Police in 1829?",
+    "choices": ["Robert Peel", "William Pitt", "Lord Palmerston", "Benjamin Disraeli"],
+    "explanation": "He was Home Secretary, and officers were nicknamed 'Bobbies' after him.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "history-gb-007",
+    "category": "history",
+    "topic": "Health",
+    "difficulty": "medium",
+    "prompt": "Which minister led the creation of the National Health Service in 1948?",
+    "choices": ["Aneurin Bevan", "Ernest Bevin", "Herbert Morrison", "William Beveridge"],
+    "explanation": "The Welsh politician was Minister of Health in Attlee's government.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "history-gb-008",
+    "category": "history",
+    "topic": "Stuarts",
+    "difficulty": "medium",
+    "prompt": "Which king was executed in London in January 1649?",
+    "choices": ["Charles I", "James I", "Charles II", "James II"],
+    "explanation": "He was beheaded outside the Banqueting House in Whitehall.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "history-gb-009",
+    "category": "history",
+    "topic": "Medieval",
+    "difficulty": "hard",
+    "prompt": "At which 1297 battle did William Wallace and Andrew Moray beat an English army?",
+    "choices": ["Stirling Bridge", "Falkirk", "Culloden", "Flodden"],
+    "explanation": "The English were caught while crossing the River Forth.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "history-gb-010",
+    "category": "history",
+    "topic": "Politics",
+    "difficulty": "hard",
+    "prompt": "Who was the only British prime minister to be assassinated?",
+    "choices": ["Spencer Perceval", "Lord Liverpool", "George Canning", "William Pitt"],
+    "explanation": "He was shot in the lobby of the House of Commons in 1812.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "history-gb-011",
+    "category": "history",
+    "topic": "Protest",
+    "difficulty": "hard",
+    "prompt": "In which year did the Peterloo Massacre take place in Manchester?",
+    "choices": ["1819", "1832", "1848", "1789"],
+    "explanation": "Cavalry charged a crowd calling for the reform of Parliament.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "history-gb-012",
+    "category": "history",
+    "topic": "Royals",
+    "difficulty": "hard",
+    "prompt": "Who was the last monarch of the House of Stuart?",
+    "choices": ["Queen Anne", "William III", "James II", "George I"],
+    "explanation": "She died in 1714 and was succeeded by George I of Hanover.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "history-ca-001",
+    "category": "history",
+    "topic": "Confederation",
+    "difficulty": "easy",
+    "prompt": "In which year did Canadian Confederation take place?",
+    "choices": ["1867", "1812", "1901", "1931"],
+    "explanation": "Canada Day, on 1 July, marks the date.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "history-ca-002",
+    "category": "history",
+    "topic": "Politics",
+    "difficulty": "easy",
+    "prompt": "Who was Canada's first prime minister?",
+    "choices": ["John A. Macdonald", "Wilfrid Laurier", "Alexander Mackenzie", "Robert Borden"],
+    "explanation": "He took office on 1 July 1867.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "history-ca-003",
+    "category": "history",
+    "topic": "Terry Fox",
+    "difficulty": "easy",
+    "prompt": "What was the name of Terry Fox's 1980 run across Canada?",
+    "choices": ["Marathon of Hope", "Run for Life", "Man in Motion", "Trail of Courage"],
+    "explanation": "He ran on one leg and an artificial one to raise money for cancer research.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "history-ca-004",
+    "category": "history",
+    "topic": "Medicine",
+    "difficulty": "easy",
+    "prompt": "Which drug did Frederick Banting and Charles Best help discover in Toronto?",
+    "choices": ["Insulin", "Penicillin", "Aspirin", "Morphine"],
+    "explanation": "Their work in 1921 made it possible to treat diabetes.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "history-ca-005",
+    "category": "history",
+    "topic": "Symbols",
+    "difficulty": "medium",
+    "prompt": "In which year did Canada's maple leaf flag first fly officially?",
+    "choices": ["1965", "1867", "1945", "1982"],
+    "explanation": "It was raised on Parliament Hill on 15 February 1965.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "history-ca-006",
+    "category": "history",
+    "topic": "Wars",
+    "difficulty": "medium",
+    "prompt": "Canadians captured which French ridge in April 1917?",
+    "choices": ["Vimy Ridge", "Hill 70", "Messines Ridge", "Pozieres Ridge"],
+    "explanation": "All four divisions of the Canadian Corps fought there together.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "history-ca-007",
+    "category": "history",
+    "topic": "Railways",
+    "difficulty": "medium",
+    "prompt": "In which year was the 'Last Spike' of the Canadian Pacific Railway driven?",
+    "choices": ["1885", "1867", "1901", "1849"],
+    "explanation": "It was driven at Craigellachie, British Columbia.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "history-ca-008",
+    "category": "history",
+    "topic": "Gold",
+    "difficulty": "medium",
+    "prompt": "The Klondike Gold Rush of the 1890s was in which part of Canada?",
+    "choices": ["Yukon", "Alberta", "Nunavut", "Ontario"],
+    "explanation": "Gold was found at Bonanza Creek in 1896.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "history-ca-009",
+    "category": "history",
+    "topic": "Politics",
+    "difficulty": "hard",
+    "prompt": "Who became Canada's first female prime minister, in 1993?",
+    "choices": ["Kim Campbell", "Audrey McLaughlin", "Agnes Macphail", "Sheila Copps"],
+    "explanation": "She led the country from June to November 1993.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "history-ca-010",
+    "category": "history",
+    "topic": "New France",
+    "difficulty": "hard",
+    "prompt": "Who founded Quebec City in 1608?",
+    "choices": ["Samuel de Champlain", "Jacques Cartier", "Louis Jolliet", "Jean Talon"],
+    "explanation": "He is often called the 'Father of New France'.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "history-ca-011",
+    "category": "history",
+    "topic": "Territories",
+    "difficulty": "hard",
+    "prompt": "In which year did Nunavut become a territory?",
+    "choices": ["1999", "1982", "1967", "2005"],
+    "explanation": "It was separated from the Northwest Territories on 1 April 1999.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "history-ca-012",
+    "category": "history",
+    "topic": "Disasters",
+    "difficulty": "hard",
+    "prompt": "Which city was devastated when a munitions ship blew up in its harbour in 1917?",
+    "choices": ["Halifax", "Vancouver", "Saint John", "Quebec City"],
+    "explanation": "The French ship Mont-Blanc caught fire after a collision.",
+    "countries": ["CA"]
   }
 ]

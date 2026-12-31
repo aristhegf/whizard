@@ -45,10 +45,10 @@ export const categoryName = (id: string): string =>
     (_, dash: string, letter: string) => `${dash && " "}${letter.toUpperCase()}`,
   );
 
-/** The categories being played: "All categories", "Football", "Football & Nollywood", "3 categories". */
+/** The categories being played: "All categories", "Football", "Music and Football", "3 categories". */
 export function categoriesLabel(ids: readonly string[]): string {
   if (ids.length === 0) return "All categories";
-  return ids.length <= 2 ? ids.map(categoryName).join(" & ") : `${ids.length} categories`;
+  return ids.length <= 2 ? ids.map(categoryName).join(" and ") : `${ids.length} categories`;
 }
 
 const DIFFICULTY_NAMES: Record<WhoseEyesDifficultyChoice, string> = {

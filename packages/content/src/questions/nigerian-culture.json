@@ -6,7 +6,8 @@
     "difficulty": "easy",
     "prompt": "Which city became Nigeria's capital in 1991?",
     "choices": ["Abuja", "Lagos", "Ibadan", "Kaduna"],
-    "explanation": "The federal capital officially moved from Lagos to Abuja in December 1991."
+    "explanation": "The federal capital officially moved from Lagos to Abuja in December 1991.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-003",
@@ -15,7 +16,8 @@
     "difficulty": "easy",
     "prompt": "What is one-hundredth of a naira called?",
     "choices": ["Kobo", "Pesewa", "Cent", "Shilling"],
-    "explanation": "The naira is divided into 100 kobo."
+    "explanation": "The naira is divided into 100 kobo.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-004",
@@ -24,7 +26,8 @@
     "difficulty": "easy",
     "prompt": "What two colours are on the Nigerian flag?",
     "choices": ["Green and white", "Green and yellow", "Red and white", "Green and black"],
-    "explanation": "The flag has three vertical stripes: green, white and green."
+    "explanation": "The flag has three vertical stripes: green, white and green.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-005",
@@ -33,7 +36,8 @@
     "difficulty": "easy",
     "prompt": "Egusi soup gets its name from which ground seeds?",
     "choices": ["Melon seeds", "Groundnuts", "Sesame seeds", "Locust beans"],
-    "explanation": "Egusi are protein-rich melon seeds, which are ground and used to thicken the soup."
+    "explanation": "Egusi are protein-rich melon seeds, which are ground and used to thicken the soup.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-006",
@@ -42,7 +46,8 @@
     "difficulty": "easy",
     "prompt": "Eba is made by mixing hot water with which food?",
     "choices": ["Garri", "Yam flour", "Plantain flour", "Semolina"],
-    "explanation": "Eba is a swallow made by stirring garri, which comes from cassava, into hot water."
+    "explanation": "Eba is a swallow made by stirring garri, which comes from cassava, into hot water.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-007",
@@ -51,7 +56,8 @@
     "difficulty": "easy",
     "prompt": "Zobo drink is made from the dried flowers of which plant?",
     "choices": ["Hibiscus", "Rose", "Moringa", "Baobab"],
-    "explanation": "Zobo is brewed from dried roselle hibiscus, which gives it its deep red colour."
+    "explanation": "Zobo is brewed from dried roselle hibiscus, which gives it its deep red colour.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-008",
@@ -60,7 +66,8 @@
     "difficulty": "easy",
     "prompt": "Which Nigerian writer won the Nobel Prize in Literature in 1986?",
     "choices": ["Wole Soyinka", "Chinua Achebe", "Chimamanda Ngozi Adichie", "Ben Okri"],
-    "explanation": "Wole Soyinka became the first Black African to win the Nobel Prize in Literature in 1986."
+    "explanation": "Wole Soyinka became the first Black African to win the Nobel Prize in Literature in 1986.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-009",
@@ -69,7 +76,8 @@
     "difficulty": "easy",
     "prompt": "Who wrote the classic novel 'Things Fall Apart'?",
     "choices": ["Chinua Achebe", "Wole Soyinka", "Cyprian Ekwensi", "Buchi Emecheta"],
-    "explanation": "Chinua Achebe published Things Fall Apart in 1958."
+    "explanation": "Chinua Achebe published Things Fall Apart in 1958.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-010",
@@ -78,7 +86,8 @@
     "difficulty": "easy",
     "prompt": "Who wrote the novel 'Half of a Yellow Sun'?",
     "choices": ["Chimamanda Ngozi Adichie", "Buchi Emecheta", "Flora Nwapa", "Sefi Atta"],
-    "explanation": "Chimamanda Ngozi Adichie's Half of a Yellow Sun, set during the civil war, came out in 2006."
+    "explanation": "Chimamanda Ngozi Adichie's Half of a Yellow Sun, set during the civil war, came out in 2006.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-011",
@@ -87,7 +96,8 @@
     "difficulty": "easy",
     "prompt": "What is Nigeria's film industry popularly called?",
     "choices": ["Nollywood", "Bollywood", "Hollywood", "Riverwood"],
-    "explanation": "Nollywood is the popular name for Nigeria's film industry."
+    "explanation": "Nollywood is the popular name for Nigeria's film industry.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-012",
@@ -96,7 +106,8 @@
     "difficulty": "easy",
     "prompt": "Which musician is credited as the pioneer of Afrobeat?",
     "choices": ["Fela Anikulapo-Kuti", "King Sunny Ade", "Ebenezer Obey", "Osita Osadebe"],
-    "explanation": "Fela Anikulapo-Kuti created Afrobeat by blending highlife, jazz and funk with political lyrics."
+    "explanation": "Fela Anikulapo-Kuti created Afrobeat by blending highlife, jazz and funk with political lyrics.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-013",
@@ -105,7 +116,8 @@
     "difficulty": "easy",
     "prompt": "Which giant monolith by the Abuja–Kaduna road is called the 'Gateway to Abuja'?",
     "choices": ["Zuma Rock", "Olumo Rock", "Aso Rock", "Idanre Hill"],
-    "explanation": "Zuma Rock rises near Madalla in Niger State, just outside the Federal Capital Territory."
+    "explanation": "Zuma Rock rises near Madalla in Niger State, just outside the Federal Capital Territory.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-014",
@@ -114,7 +126,8 @@
     "difficulty": "easy",
     "prompt": "What is the capital of Lagos State?",
     "choices": ["Ikeja", "Victoria Island", "Lagos Island", "Epe"],
-    "explanation": "Ikeja is the capital of Lagos State."
+    "explanation": "Ikeja is the capital of Lagos State.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-015",
@@ -123,7 +136,8 @@
     "difficulty": "easy",
     "prompt": "'Na gode' means 'thank you' in which language?",
     "choices": ["Hausa", "Yoruba", "Igbo", "Kanuri"],
-    "explanation": "'Na gode' is how you say thank you in Hausa."
+    "explanation": "'Na gode' is how you say thank you in Hausa.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-016",
@@ -132,7 +146,8 @@
     "difficulty": "easy",
     "prompt": "What is the Yoruba name for a woman's elaborate head-tie?",
     "choices": ["Gele", "Agbada", "Iro", "Buba"],
-    "explanation": "A gele is the tied headwrap; iro is the wrapper, buba the blouse and agbada a man's robe."
+    "explanation": "A gele is the tied headwrap; iro is the wrapper, buba the blouse and agbada a man's robe.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-017",
@@ -141,7 +156,8 @@
     "difficulty": "easy",
     "prompt": "Which festival in Kebbi State is famous for its fishing competition?",
     "choices": ["Argungu Festival", "Eyo Festival", "Osun-Osogbo Festival", "Calabar Carnival"],
-    "explanation": "At the Argungu Fishing Festival, thousands of fishermen race into the river to catch the biggest fish."
+    "explanation": "At the Argungu Fishing Festival, thousands of fishermen race into the river to catch the biggest fish.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-018",
@@ -150,7 +166,8 @@
     "difficulty": "easy",
     "prompt": "The Igbo Iri Ji festival celebrates the harvest of which crop?",
     "choices": ["Yam", "Cassava", "Cocoyam", "Maize"],
-    "explanation": "Iri Ji means 'eating new yam' and marks the start of the yam harvest."
+    "explanation": "Iri Ji means 'eating new yam' and marks the start of the yam harvest.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-019",
@@ -159,7 +176,8 @@
     "difficulty": "easy",
     "prompt": "What is Nigeria's official language?",
     "choices": ["English", "French", "Portuguese", "Arabic"],
-    "explanation": "English has been Nigeria's official language since colonial times."
+    "explanation": "English has been Nigeria's official language since colonial times.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-020",
@@ -168,7 +186,8 @@
     "difficulty": "easy",
     "prompt": "How many states does Nigeria have, not counting the FCT?",
     "choices": ["36", "30", "37", "32"],
-    "explanation": "Nigeria has 36 states plus the Federal Capital Territory, Abuja."
+    "explanation": "Nigeria has 36 states plus the Federal Capital Territory, Abuja.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-021",
@@ -177,7 +196,8 @@
     "difficulty": "medium",
     "prompt": "Which city hosts a December carnival billed as 'Africa's biggest street party'?",
     "choices": ["Calabar", "Uyo", "Enugu", "Owerri"],
-    "explanation": "The Calabar Carnival in Cross River State is held every December."
+    "explanation": "The Calabar Carnival in Cross River State is held every December.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-022",
@@ -186,7 +206,8 @@
     "difficulty": "medium",
     "prompt": "What title is held by the traditional ruler of Ile-Ife?",
     "choices": ["Ooni", "Alaafin", "Awujale", "Olubadan"],
-    "explanation": "The Ooni rules Ile-Ife; the Alaafin rules Oyo, the Awujale Ijebuland and the Olubadan Ibadan."
+    "explanation": "The Ooni rules Ile-Ife; the Alaafin rules Oyo, the Awujale Ijebuland and the Olubadan Ibadan.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-023",
@@ -195,7 +216,8 @@
     "difficulty": "medium",
     "prompt": "Which state is known as the 'Food Basket of the Nation'?",
     "choices": ["Benue", "Kogi", "Niger", "Kwara"],
-    "explanation": "Benue State uses the slogan 'Food Basket of the Nation' for its rich farmland."
+    "explanation": "Benue State uses the slogan 'Food Basket of the Nation' for its rich farmland.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-024",
@@ -209,7 +231,8 @@
       "Peace, Justice and Progress",
       "Freedom and Unity"
     ],
-    "explanation": "The motto 'Unity and Faith, Peace and Progress' appears on the coat of arms."
+    "explanation": "The motto 'Unity and Faith, Peace and Progress' appears on the coat of arms.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-025",
@@ -218,7 +241,8 @@
     "difficulty": "medium",
     "prompt": "What is the horse-riding parade held in Kano, Katsina and Zaria at Sallah called?",
     "choices": ["Durbar", "Argungu", "Eyo", "Egungun"],
-    "explanation": "Durbar festivals feature richly dressed horsemen saluting the emir during Sallah celebrations."
+    "explanation": "Durbar festivals feature richly dressed horsemen saluting the emir during Sallah celebrations.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-026",
@@ -227,7 +251,8 @@
     "difficulty": "medium",
     "prompt": "Isiagu, the patterned top often showing lion heads, is traditional wear of which group?",
     "choices": ["Igbo", "Yoruba", "Hausa", "Tiv"],
-    "explanation": "Isiagu is worn by Igbo men, especially titled chiefs, often with a red cap."
+    "explanation": "Isiagu is worn by Igbo men, especially titled chiefs, often with a red cap.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-027",
@@ -236,7 +261,8 @@
     "difficulty": "medium",
     "prompt": "Which river joins the River Niger at Lokoja?",
     "choices": ["Benue", "Kaduna", "Sokoto", "Cross"],
-    "explanation": "The Niger and Benue meet at Lokoja in Kogi State, forming a Y-shaped confluence."
+    "explanation": "The Niger and Benue meet at Lokoja in Kogi State, forming a Y-shaped confluence.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-028",
@@ -245,7 +271,8 @@
     "difficulty": "medium",
     "prompt": "In which city is the Eyo festival, with masqueraders in white robes, held?",
     "choices": ["Lagos", "Ibadan", "Abeokuta", "Ijebu-Ode"],
-    "explanation": "The Eyo festival is unique to Lagos, where masqueraders in white parade through Lagos Island."
+    "explanation": "The Eyo festival is unique to Lagos, where masqueraders in white parade through Lagos Island.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-029",
@@ -254,7 +281,8 @@
     "difficulty": "medium",
     "prompt": "Yankari Game Reserve is in which state?",
     "choices": ["Bauchi", "Plateau", "Gombe", "Taraba"],
-    "explanation": "Yankari, famous for its elephants and Wikki Warm Spring, is in Bauchi State."
+    "explanation": "Yankari, famous for its elephants and Wikki Warm Spring, is in Bauchi State.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-030",
@@ -263,7 +291,8 @@
     "difficulty": "medium",
     "prompt": "What colour is the eagle on top of Nigeria's coat of arms?",
     "choices": ["Red", "Black", "Gold", "White"],
-    "explanation": "A red eagle stands on top of the shield, representing the nation's strength."
+    "explanation": "A red eagle stands on top of the shield, representing the nation's strength.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-031",
@@ -272,7 +301,8 @@
     "difficulty": "medium",
     "prompt": "What is the capital of Anambra State?",
     "choices": ["Awka", "Onitsha", "Nnewi", "Enugu"],
-    "explanation": "Awka is the capital of Anambra State, though Onitsha is its best-known commercial city."
+    "explanation": "Awka is the capital of Anambra State, though Onitsha is its best-known commercial city.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-032",
@@ -281,7 +311,8 @@
     "difficulty": "medium",
     "prompt": "Which Nigerian city is nicknamed the 'Garden City'?",
     "choices": ["Port Harcourt", "Jos", "Enugu", "Ibadan"],
-    "explanation": "Port Harcourt, capital of Rivers State, has long been called the Garden City."
+    "explanation": "Port Harcourt, capital of Rivers State, has long been called the Garden City.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-033",
@@ -290,7 +321,8 @@
     "difficulty": "medium",
     "prompt": "Tuwo shinkafa, popular in the North, is made from which grain?",
     "choices": ["Rice", "Millet", "Maize", "Sorghum"],
-    "explanation": "Shinkafa is the Hausa word for rice, and tuwo shinkafa is a soft rice swallow."
+    "explanation": "Shinkafa is the Hausa word for rice, and tuwo shinkafa is a soft rice swallow.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-034",
@@ -299,7 +331,8 @@
     "difficulty": "medium",
     "prompt": "Banga soup is made from the pulp of which fruit?",
     "choices": ["Palm fruit", "Coconut", "African pear", "Breadfruit"],
-    "explanation": "Banga soup, loved by the Urhobo and Isoko, is cooked with the extract of palm fruits."
+    "explanation": "Banga soup, loved by the Urhobo and Isoko, is cooked with the extract of palm fruits.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-035",
@@ -308,7 +341,8 @@
     "difficulty": "medium",
     "prompt": "'Ndewo' is a greeting in which Nigerian language?",
     "choices": ["Igbo", "Yoruba", "Hausa", "Efik"],
-    "explanation": "'Ndewo' is a common Igbo greeting meaning hello."
+    "explanation": "'Ndewo' is a common Igbo greeting meaning hello.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-036",
@@ -317,7 +351,8 @@
     "difficulty": "medium",
     "prompt": "Who is the main character in Chinua Achebe's 'Things Fall Apart'?",
     "choices": ["Okonkwo", "Ezeulu", "Obi", "Unoka"],
-    "explanation": "Okonkwo is the proud Umuofia wrestler and warrior at the heart of the novel."
+    "explanation": "Okonkwo is the proud Umuofia wrestler and warrior at the heart of the novel.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-040",
@@ -326,7 +361,8 @@
     "difficulty": "medium",
     "prompt": "The famous Benin Bronzes come from a kingdom in which present-day state?",
     "choices": ["Edo", "Delta", "Ondo", "Kogi"],
-    "explanation": "The Benin Bronzes were made by guild artists of the Benin Kingdom, centred in Benin City, Edo State."
+    "explanation": "The Benin Bronzes were made by guild artists of the Benin Kingdom, centred in Benin City, Edo State.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-041",
@@ -340,7 +376,8 @@
       "The Trials of Brother Jero",
       "Kongi's Harvest"
     ],
-    "explanation": "Death and the King's Horseman (1975) is based on a real 1946 incident in Oyo under colonial rule."
+    "explanation": "Death and the King's Horseman (1975) is based on a real 1946 incident in Oyo under colonial rule.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-042",
@@ -349,7 +386,8 @@
     "difficulty": "hard",
     "prompt": "Which Nigerian author won the Booker Prize in 1991 for 'The Famished Road'?",
     "choices": ["Ben Okri", "Wole Soyinka", "Chinua Achebe", "Helon Habila"],
-    "explanation": "Ben Okri won the 1991 Booker Prize for The Famished Road."
+    "explanation": "Ben Okri won the 1991 Booker Prize for The Famished Road.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-045",
@@ -358,7 +396,8 @@
     "difficulty": "hard",
     "prompt": "Who is credited with suggesting the name 'Nigeria'?",
     "choices": ["Flora Shaw", "Frederick Lugard", "Mungo Park", "Queen Victoria"],
-    "explanation": "Journalist Flora Shaw, later Lord Lugard's wife, proposed the name in The Times in 1897."
+    "explanation": "Journalist Flora Shaw, later Lord Lugard's wife, proposed the name in The Times in 1897.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-047",
@@ -367,7 +406,8 @@
     "difficulty": "hard",
     "prompt": "In the Bayajidda legend, he killed a snake in a well in which town?",
     "choices": ["Daura", "Kano", "Katsina", "Zaria"],
-    "explanation": "In the Hausa legend, Bayajidda slew the snake in the Kusugu well at Daura and married its queen."
+    "explanation": "In the Hausa legend, Bayajidda slew the snake in the Kusugu well at Daura and married its queen.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-048",
@@ -376,7 +416,8 @@
     "difficulty": "hard",
     "prompt": "The ancient Igbo-Ukwu bronzes were found in which present-day state?",
     "choices": ["Anambra", "Enugu", "Imo", "Abia"],
-    "explanation": "The Igbo-Ukwu bronzes, dating to around the 9th century, were found in Anambra State."
+    "explanation": "The Igbo-Ukwu bronzes, dating to around the 9th century, were found in Anambra State.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-049",
@@ -385,7 +426,8 @@
     "difficulty": "hard",
     "prompt": "The historic Kofar Mata dye pits are found in which city?",
     "choices": ["Kano", "Zaria", "Katsina", "Sokoto"],
-    "explanation": "At Kofar Mata in Kano, cloth has been dyed with indigo in pits in the ground for centuries."
+    "explanation": "At Kofar Mata in Kano, cloth has been dyed with indigo in pits in the ground for centuries.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-050",
@@ -394,7 +436,8 @@
     "difficulty": "hard",
     "prompt": "Akwete, a hand-woven cloth, is named after a town in which state?",
     "choices": ["Abia", "Imo", "Rivers", "Anambra"],
-    "explanation": "Akwete cloth is hand-woven by women in the town of Akwete in Abia State."
+    "explanation": "Akwete cloth is hand-woven by women in the town of Akwete in Abia State.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-051",
@@ -403,7 +446,8 @@
     "difficulty": "hard",
     "prompt": "Nsibidi, from south-eastern Nigeria, is an ancient system of what?",
     "choices": ["Written symbols", "Drum rhythms", "Weaving patterns", "Counting stones"],
-    "explanation": "Nsibidi is a set of symbols used for writing and communication among the Ekoi, Efik and Igbo."
+    "explanation": "Nsibidi is a set of symbols used for writing and communication among the Ekoi, Efik and Igbo.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-052",
@@ -412,7 +456,8 @@
     "difficulty": "hard",
     "prompt": "What is Hausa written in Arabic script called?",
     "choices": ["Ajami", "Nsibidi", "Boko", "Tifinagh"],
-    "explanation": "Ajami is Hausa written in Arabic script, while Boko is Hausa written in the Latin alphabet."
+    "explanation": "Ajami is Hausa written in Arabic script, while Boko is Hausa written in the Latin alphabet.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-053",
@@ -421,7 +466,8 @@
     "difficulty": "hard",
     "prompt": "Which state was carved out of Rivers State in 1996?",
     "choices": ["Bayelsa", "Akwa Ibom", "Ebonyi", "Delta"],
-    "explanation": "Bayelsa State was created from part of Rivers State on 1 October 1996."
+    "explanation": "Bayelsa State was created from part of Rivers State on 1 October 1996.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-054",
@@ -430,7 +476,8 @@
     "difficulty": "hard",
     "prompt": "What is the capital of Zamfara State?",
     "choices": ["Gusau", "Talata Mafara", "Kaura Namoda", "Birnin Kebbi"],
-    "explanation": "Gusau is the capital of Zamfara State."
+    "explanation": "Gusau is the capital of Zamfara State.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-055",
@@ -444,7 +491,8 @@
       "Yankari Game Reserve",
       "Old Oyo National Park"
     ],
-    "explanation": "Sukur Cultural Landscape became Nigeria's first UNESCO World Heritage Site in 1999."
+    "explanation": "Sukur Cultural Landscape became Nigeria's first UNESCO World Heritage Site in 1999.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-056",
@@ -453,7 +501,8 @@
     "difficulty": "hard",
     "prompt": "The Mambilla Plateau, known for its tea farms, is in which state?",
     "choices": ["Taraba", "Plateau", "Adamawa", "Benue"],
-    "explanation": "The Mambilla Plateau in Taraba State sits high enough to have a cool climate that suits tea growing."
+    "explanation": "The Mambilla Plateau in Taraba State sits high enough to have a cool climate that suits tea growing.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-057",
@@ -462,7 +511,8 @@
     "difficulty": "hard",
     "prompt": "Sharo, where young men endure flogging to prove their manhood, is a tradition of which people?",
     "choices": ["Fulani", "Tiv", "Ijaw", "Nupe"],
-    "explanation": "Sharo is a Fulani test of bravery in which young men take lashes without flinching."
+    "explanation": "Sharo is a Fulani test of bravery in which young men take lashes without flinching.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-058",
@@ -471,7 +521,8 @@
     "difficulty": "hard",
     "prompt": "The Ofala festival is famously held by the Obi of which city?",
     "choices": ["Onitsha", "Owerri", "Enugu", "Aba"],
-    "explanation": "During Ofala, the Obi of Onitsha appears in full regalia to receive homage from his people."
+    "explanation": "During Ofala, the Obi of Onitsha appears in full regalia to receive homage from his people.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-059",
@@ -480,7 +531,8 @@
     "difficulty": "hard",
     "prompt": "Ewedu soup is made from the leaves of which plant?",
     "choices": ["Jute", "Spinach", "Bitterleaf", "Waterleaf"],
-    "explanation": "Ewedu is made from jute leaves (Corchorus), which give the soup its slippery texture."
+    "explanation": "Ewedu is made from jute leaves (Corchorus), which give the soup its slippery texture.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-060",
@@ -489,7 +541,8 @@
     "difficulty": "hard",
     "prompt": "What is the spicy groundnut-based seasoning on suya called?",
     "choices": ["Yaji", "Iru", "Ogiri", "Uziza"],
-    "explanation": "Yaji, or suya pepper, is a mix of ground groundnuts, chilli and spices."
+    "explanation": "Yaji, or suya pepper, is a mix of ground groundnuts, chilli and spices.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-061",
@@ -498,7 +551,8 @@
     "difficulty": "easy",
     "prompt": "What is the capital of Borno State?",
     "choices": ["Maiduguri", "Damaturu", "Yola", "Bauchi"],
-    "explanation": "Maiduguri, in the far north-east, is the capital of Borno State."
+    "explanation": "Maiduguri, in the far north-east, is the capital of Borno State.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-062",
@@ -507,7 +561,8 @@
     "difficulty": "easy",
     "prompt": "What is the capital of Edo State?",
     "choices": ["Benin City", "Asaba", "Auchi", "Warri"],
-    "explanation": "Benin City, seat of the ancient Benin Kingdom, is the capital of Edo State."
+    "explanation": "Benin City, seat of the ancient Benin Kingdom, is the capital of Edo State.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-063",
@@ -516,7 +571,8 @@
     "difficulty": "easy",
     "prompt": "What is the capital of Delta State?",
     "choices": ["Asaba", "Warri", "Sapele", "Ughelli"],
-    "explanation": "Asaba, on the west bank of the River Niger, is the capital of Delta State."
+    "explanation": "Asaba, on the west bank of the River Niger, is the capital of Delta State.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-064",
@@ -525,7 +581,8 @@
     "difficulty": "easy",
     "prompt": "What is the capital of Ogun State?",
     "choices": ["Abeokuta", "Ijebu-Ode", "Sagamu", "Ota"],
-    "explanation": "Abeokuta has been the capital of Ogun State since the state was created in 1976."
+    "explanation": "Abeokuta has been the capital of Ogun State since the state was created in 1976.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-065",
@@ -534,7 +591,8 @@
     "difficulty": "easy",
     "prompt": "What is the capital of Cross River State?",
     "choices": ["Calabar", "Uyo", "Ogoja", "Ikom"],
-    "explanation": "Calabar, on the Calabar River, is the capital of Cross River State."
+    "explanation": "Calabar, on the Calabar River, is the capital of Cross River State.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-066",
@@ -543,7 +601,8 @@
     "difficulty": "easy",
     "prompt": "What is the capital of Imo State?",
     "choices": ["Owerri", "Umuahia", "Orlu", "Okigwe"],
-    "explanation": "Owerri is the capital of Imo State."
+    "explanation": "Owerri is the capital of Imo State.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-067",
@@ -552,7 +611,8 @@
     "difficulty": "easy",
     "prompt": "What is the capital of Akwa Ibom State?",
     "choices": ["Uyo", "Calabar", "Eket", "Ikot Ekpene"],
-    "explanation": "Uyo became the capital of Akwa Ibom State when the state was created in 1987."
+    "explanation": "Uyo became the capital of Akwa Ibom State when the state was created in 1987.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-068",
@@ -561,7 +621,8 @@
     "difficulty": "easy",
     "prompt": "Iyan is the Yoruba name for which swallow?",
     "choices": ["Pounded yam", "Amala", "Eba", "Semovita"],
-    "explanation": "Iyan is pounded yam, made by pounding boiled yam until smooth and stretchy."
+    "explanation": "Iyan is pounded yam, made by pounding boiled yam until smooth and stretchy.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-069",
@@ -570,7 +631,8 @@
     "difficulty": "easy",
     "prompt": "Dodo is the popular name for fried slices of which food?",
     "choices": ["Plantain", "Yam", "Sweet potato", "Cocoyam"],
-    "explanation": "Dodo is ripe plantain, sliced and fried in oil."
+    "explanation": "Dodo is ripe plantain, sliced and fried in oil.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-070",
@@ -579,7 +641,8 @@
     "difficulty": "easy",
     "prompt": "Moi moi is a steamed pudding made mainly from which food?",
     "choices": ["Beans", "Rice", "Maize", "Yam"],
-    "explanation": "Moi moi is made from peeled, blended beans mixed with pepper and oil, then steamed."
+    "explanation": "Moi moi is made from peeled, blended beans mixed with pepper and oil, then steamed.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-071",
@@ -588,7 +651,8 @@
     "difficulty": "easy",
     "prompt": "Garri is processed from which crop?",
     "choices": ["Cassava", "Yam", "Maize", "Cocoyam"],
-    "explanation": "Garri is made by grating and fermenting cassava, then toasting it into dry grains."
+    "explanation": "Garri is made by grating and fermenting cassava, then toasting it into dry grains.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-072",
@@ -597,7 +661,8 @@
     "difficulty": "easy",
     "prompt": "Amala is traditionally made from the flour of which food?",
     "choices": ["Yam", "Rice", "Maize", "Millet"],
-    "explanation": "Classic amala is made from elubo, a flour of dried yam, which turns brown when cooked."
+    "explanation": "Classic amala is made from elubo, a flour of dried yam, which turns brown when cooked.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-073",
@@ -606,7 +671,8 @@
     "difficulty": "easy",
     "prompt": "Chin chin, a crunchy fried snack, is made mainly from which food?",
     "choices": ["Wheat flour", "Cassava", "Beans", "Plantain"],
-    "explanation": "Chin chin is a sweetened wheat flour dough, cut into small pieces and deep-fried."
+    "explanation": "Chin chin is a sweetened wheat flour dough, cut into small pieces and deep-fried.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-074",
@@ -615,7 +681,8 @@
     "difficulty": "easy",
     "prompt": "'E kaaro' is a morning greeting in which language?",
     "choices": ["Yoruba", "Igbo", "Hausa", "Efik"],
-    "explanation": "'E kaaro' means 'good morning' in Yoruba."
+    "explanation": "'E kaaro' means 'good morning' in Yoruba.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-075",
@@ -624,7 +691,8 @@
     "difficulty": "easy",
     "prompt": "'Kedu' is a way of asking 'how are you?' in which language?",
     "choices": ["Igbo", "Yoruba", "Hausa", "Tiv"],
-    "explanation": "'Kedu' is a common Igbo greeting meaning 'how are you?'."
+    "explanation": "'Kedu' is a common Igbo greeting meaning 'how are you?'.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-076",
@@ -633,7 +701,8 @@
     "difficulty": "easy",
     "prompt": "'Sannu' is a greeting in which language?",
     "choices": ["Hausa", "Yoruba", "Igbo", "Ijaw"],
-    "explanation": "'Sannu' is a Hausa greeting, used to say hello or to show sympathy."
+    "explanation": "'Sannu' is a Hausa greeting, used to say hello or to show sympathy.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-077",
@@ -642,7 +711,8 @@
     "difficulty": "easy",
     "prompt": "'Daalu' means 'thank you' in which language?",
     "choices": ["Igbo", "Yoruba", "Hausa", "Urhobo"],
-    "explanation": "'Daalu' is a common way to say 'thank you' in Igbo."
+    "explanation": "'Daalu' is a common way to say 'thank you' in Igbo.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-078",
@@ -651,7 +721,8 @@
     "difficulty": "easy",
     "prompt": "'Ina kwana' is a morning greeting in which language?",
     "choices": ["Hausa", "Yoruba", "Igbo", "Efik"],
-    "explanation": "'Ina kwana' is a Hausa morning greeting that asks how you slept."
+    "explanation": "'Ina kwana' is a Hausa morning greeting that asks how you slept.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-079",
@@ -660,7 +731,8 @@
     "difficulty": "easy",
     "prompt": "In Nigerian Pidgin, what does 'wahala' mean?",
     "choices": ["Trouble", "Money", "Food", "Friend"],
-    "explanation": "'Wahala' means trouble or stress, as in 'no wahala' for 'no problem'."
+    "explanation": "'Wahala' means trouble or stress, as in 'no wahala' for 'no problem'.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-080",
@@ -669,7 +741,8 @@
     "difficulty": "easy",
     "prompt": "What does 'oga' usually mean in everyday Nigerian speech?",
     "choices": ["Boss", "Friend", "Child", "Stranger"],
-    "explanation": "'Oga' is used for a boss, a master or any man in charge."
+    "explanation": "'Oga' is used for a boss, a master or any man in charge.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-081",
@@ -678,7 +751,8 @@
     "difficulty": "easy",
     "prompt": "In Nigerian Pidgin, what is a 'pikin'?",
     "choices": ["A child", "A friend", "An elder", "A stranger"],
-    "explanation": "'Pikin' means a child, as in 'my pikin' for 'my child'."
+    "explanation": "'Pikin' means a child, as in 'my pikin' for 'my child'.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-082",
@@ -687,7 +761,8 @@
     "difficulty": "easy",
     "prompt": "In Nigeria, what is an 'okada'?",
     "choices": ["A motorcycle taxi", "A tricycle taxi", "A minibus", "A ferry"],
-    "explanation": "An okada is a motorcycle used as a taxi, carrying passengers on the back."
+    "explanation": "An okada is a motorcycle used as a taxi, carrying passengers on the back.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-083",
@@ -696,7 +771,8 @@
     "difficulty": "easy",
     "prompt": "In Lagos, what is a 'danfo'?",
     "choices": ["A yellow minibus", "A motorcycle taxi", "A street market", "A food stall"],
-    "explanation": "Danfos are the yellow commercial minibuses that carry passengers around Lagos."
+    "explanation": "Danfos are the yellow commercial minibuses that carry passengers around Lagos.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-084",
@@ -705,7 +781,8 @@
     "difficulty": "easy",
     "prompt": "Whose portrait is on the ₦500 note?",
     "choices": ["Nnamdi Azikiwe", "Obafemi Awolowo", "Ahmadu Bello", "Tafawa Balewa"],
-    "explanation": "Nnamdi Azikiwe, popularly called 'Zik', appears on the ₦500 note."
+    "explanation": "Nnamdi Azikiwe, popularly called 'Zik', appears on the ₦500 note.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-085",
@@ -714,7 +791,8 @@
     "difficulty": "easy",
     "prompt": "Whose portrait is on the ₦100 note?",
     "choices": ["Obafemi Awolowo", "Nnamdi Azikiwe", "Murtala Mohammed", "Alvan Ikoku"],
-    "explanation": "The ₦100 note honours Obafemi Awolowo, first Premier of the Western Region."
+    "explanation": "The ₦100 note honours Obafemi Awolowo, first Premier of the Western Region.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-086",
@@ -728,7 +806,8 @@
       "Ministry of Finance",
       "Bank of Industry"
     ],
-    "explanation": "The Central Bank of Nigeria issues the naira and manages the country's money supply."
+    "explanation": "The Central Bank of Nigeria issues the naira and manages the country's money supply.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-087",
@@ -737,7 +816,8 @@
     "difficulty": "easy",
     "prompt": "The National Pledge begins 'I pledge to Nigeria my...' what?",
     "choices": ["Country", "Heart", "Nation", "Loyalty"],
-    "explanation": "The pledge opens: 'I pledge to Nigeria my country, to be faithful, loyal and honest'."
+    "explanation": "The pledge opens: 'I pledge to Nigeria my country, to be faithful, loyal and honest'.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-088",
@@ -746,7 +826,8 @@
     "difficulty": "easy",
     "prompt": "What is the Yoruba name for the large, flowing robe worn by men?",
     "choices": ["Agbada", "Buba", "Sokoto", "Iro"],
-    "explanation": "The agbada is a wide-sleeved robe worn over a buba top and sokoto trousers."
+    "explanation": "The agbada is a wide-sleeved robe worn over a buba top and sokoto trousers.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-089",
@@ -755,7 +836,8 @@
     "difficulty": "easy",
     "prompt": "What are matching outfits worn by family and friends at a party called?",
     "choices": ["Aso ebi", "Aso oke", "Adire", "Ankara"],
-    "explanation": "Aso ebi means 'family cloth': guests wear the same fabric so they dress alike at an event."
+    "explanation": "Aso ebi means 'family cloth': guests wear the same fabric so they dress alike at an event.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-090",
@@ -764,7 +846,8 @@
     "difficulty": "easy",
     "prompt": "In Yoruba dress, what is a 'fila'?",
     "choices": ["A cap", "Trousers", "A wrapper", "A blouse"],
-    "explanation": "The fila is the Yoruba man's cap, such as the floppy 'abeti aja' style."
+    "explanation": "The fila is the Yoruba man's cap, such as the floppy 'abeti aja' style.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-091",
@@ -773,7 +856,8 @@
     "difficulty": "easy",
     "prompt": "Aso-oke is the hand-woven cloth of which people?",
     "choices": ["Yoruba", "Igbo", "Hausa", "Ibibio"],
-    "explanation": "Aso-oke is the prestige hand-woven cloth of the Yoruba, worn at weddings and festivals."
+    "explanation": "Aso-oke is the prestige hand-woven cloth of the Yoruba, worn at weddings and festivals.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-092",
@@ -782,7 +866,8 @@
     "difficulty": "easy",
     "prompt": "The National Theatre, shaped like a military cap, is in which city?",
     "choices": ["Lagos", "Abuja", "Ibadan", "Enugu"],
-    "explanation": "The National Theatre at Iganmu, Lagos, was built in the 1970s for FESTAC '77."
+    "explanation": "The National Theatre at Iganmu, Lagos, was built in the 1970s for FESTAC '77.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-093",
@@ -791,7 +876,8 @@
     "difficulty": "easy",
     "prompt": "Nigeria's Presidential Villa in Abuja sits beside which rock?",
     "choices": ["Aso Rock", "Zuma Rock", "Olumo Rock", "Idanre Hill"],
-    "explanation": "The Presidential Villa lies beside Aso Rock, so 'Aso Rock' is often used to mean it."
+    "explanation": "The Presidential Villa lies beside Aso Rock, so 'Aso Rock' is often used to mean it.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-094",
@@ -800,7 +886,8 @@
     "difficulty": "easy",
     "prompt": "Nigeria's National Mosque and National Christian Centre both stand in which city?",
     "choices": ["Abuja", "Lagos", "Kaduna", "Ibadan"],
-    "explanation": "Both of these national places of worship were built in Abuja, the capital."
+    "explanation": "Both of these national places of worship were built in Abuja, the capital.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-095",
@@ -809,7 +896,8 @@
     "difficulty": "easy",
     "prompt": "Balogun Market is in which city?",
     "choices": ["Lagos", "Ibadan", "Kano", "Onitsha"],
-    "explanation": "Balogun Market spreads through the busy streets of Lagos Island."
+    "explanation": "Balogun Market spreads through the busy streets of Lagos Island.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-096",
@@ -818,7 +906,8 @@
     "difficulty": "easy",
     "prompt": "Which state's slogan is 'Centre of Excellence'?",
     "choices": ["Lagos", "Ogun", "Oyo", "Kano"],
-    "explanation": "'Centre of Excellence' is the slogan of Lagos State, seen on its number plates."
+    "explanation": "'Centre of Excellence' is the slogan of Lagos State, seen on its number plates.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-097",
@@ -827,7 +916,8 @@
     "difficulty": "easy",
     "prompt": "What title is held by the traditional ruler based in Sokoto?",
     "choices": ["Sultan", "Shehu", "Etsu", "Olu"],
-    "explanation": "The Sultan of Sokoto is heir to the leaders of the Sokoto Caliphate, founded in the early 1800s."
+    "explanation": "The Sultan of Sokoto is heir to the leaders of the Sokoto Caliphate, founded in the early 1800s.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-098",
@@ -836,7 +926,8 @@
     "difficulty": "easy",
     "prompt": "In Igbo tradition, what is blessed, broken and shared to welcome guests?",
     "choices": ["Kola nut", "Bread", "Coconut", "Yam"],
-    "explanation": "Kola nut (oji) is blessed, broken and shared to welcome visitors in Igbo homes."
+    "explanation": "Kola nut (oji) is blessed, broken and shared to welcome visitors in Igbo homes.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-099",
@@ -845,7 +936,8 @@
     "difficulty": "easy",
     "prompt": "Egungun masquerades, which honour the ancestors, belong to which people's tradition?",
     "choices": ["Yoruba", "Igbo", "Hausa", "Kanuri"],
-    "explanation": "In Yoruba tradition, Egungun masquerades represent the spirits of the ancestors."
+    "explanation": "In Yoruba tradition, Egungun masquerades represent the spirits of the ancestors.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-100",
@@ -854,7 +946,8 @@
     "difficulty": "easy",
     "prompt": "In Nigerian slang, what is an 'owambe'?",
     "choices": ["A lavish party", "A night market", "A small canoe", "A head-tie"],
-    "explanation": "An owambe is a big, colourful party, such as a wedding or birthday celebration, full of music, food and aso ebi."
+    "explanation": "An owambe is a big, colourful party, such as a wedding or birthday celebration, full of music, food and aso ebi.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-101",
@@ -863,7 +956,8 @@
     "difficulty": "easy",
     "prompt": "The Ijaw people live mainly in which part of Nigeria?",
     "choices": ["The Niger Delta", "The Jos Plateau", "The Sahel", "The Mandara Mountains"],
-    "explanation": "The Ijaw live mainly among the creeks and rivers of the Niger Delta, especially in Bayelsa, Delta and Rivers States."
+    "explanation": "The Ijaw live mainly among the creeks and rivers of the Niger Delta, especially in Bayelsa, Delta and Rivers States.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-102",
@@ -872,7 +966,8 @@
     "difficulty": "medium",
     "prompt": "What is the capital of Kwara State?",
     "choices": ["Ilorin", "Offa", "Lokoja", "Osogbo"],
-    "explanation": "Ilorin is the capital of Kwara State."
+    "explanation": "Ilorin is the capital of Kwara State.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-103",
@@ -881,7 +976,8 @@
     "difficulty": "medium",
     "prompt": "What is the capital of Niger State?",
     "choices": ["Minna", "Bida", "Suleja", "Lafia"],
-    "explanation": "Minna is the capital of Niger State; Bida and Suleja are other towns in the state."
+    "explanation": "Minna is the capital of Niger State; Bida and Suleja are other towns in the state.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-104",
@@ -890,7 +986,8 @@
     "difficulty": "medium",
     "prompt": "What is the capital of Abia State?",
     "choices": ["Umuahia", "Aba", "Owerri", "Abakaliki"],
-    "explanation": "Umuahia is the capital of Abia State, while Aba is its busy commercial city."
+    "explanation": "Umuahia is the capital of Abia State, while Aba is its busy commercial city.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-105",
@@ -899,7 +996,8 @@
     "difficulty": "medium",
     "prompt": "Which state is known as the 'Sunshine State'?",
     "choices": ["Ondo", "Ekiti", "Osun", "Oyo"],
-    "explanation": "'Sunshine State' is the slogan of Ondo State."
+    "explanation": "'Sunshine State' is the slogan of Ondo State.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-106",
@@ -908,7 +1006,8 @@
     "difficulty": "medium",
     "prompt": "Which state calls itself 'God's Own State'?",
     "choices": ["Abia", "Imo", "Anambra", "Enugu"],
-    "explanation": "'God's Own State' is the slogan of Abia State."
+    "explanation": "'God's Own State' is the slogan of Abia State.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-107",
@@ -917,7 +1016,8 @@
     "difficulty": "medium",
     "prompt": "Which state is known as the 'State of Harmony'?",
     "choices": ["Kwara", "Kogi", "Niger", "Plateau"],
-    "explanation": "'State of Harmony' is the slogan of Kwara State."
+    "explanation": "'State of Harmony' is the slogan of Kwara State.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-108",
@@ -926,7 +1026,8 @@
     "difficulty": "medium",
     "prompt": "In Yoruba, what does 'E kaabo' mean?",
     "choices": ["Welcome", "Goodbye", "Thank you", "Sorry"],
-    "explanation": "'E kaabo' is the Yoruba way of saying 'welcome'."
+    "explanation": "'E kaabo' is the Yoruba way of saying 'welcome'.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-109",
@@ -935,7 +1036,8 @@
     "difficulty": "medium",
     "prompt": "Fulfulde is the language of which people?",
     "choices": ["Fulani", "Kanuri", "Nupe", "Tiv"],
-    "explanation": "Fulfulde is spoken by the Fulani across West Africa, including northern Nigeria."
+    "explanation": "Fulfulde is spoken by the Fulani across West Africa, including northern Nigeria.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-110",
@@ -944,7 +1046,8 @@
     "difficulty": "medium",
     "prompt": "The Efik language is mainly spoken in and around which city?",
     "choices": ["Calabar", "Kaduna", "Ibadan", "Enugu"],
-    "explanation": "Efik is the language of the people of Calabar and its surroundings in Cross River State."
+    "explanation": "Efik is the language of the people of Calabar and its surroundings in Cross River State.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-111",
@@ -953,7 +1056,8 @@
     "difficulty": "medium",
     "prompt": "The Kanuri people live mainly in which state?",
     "choices": ["Borno", "Kwara", "Ekiti", "Ebonyi"],
-    "explanation": "The Kanuri live mainly in Borno and nearby Yobe, heartland of the old Kanem-Bornu Empire."
+    "explanation": "The Kanuri live mainly in Borno and nearby Yobe, heartland of the old Kanem-Bornu Empire.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-112",
@@ -962,7 +1066,8 @@
     "difficulty": "medium",
     "prompt": "Isi ewu, a spicy delicacy, is made from the head of which animal?",
     "choices": ["Goat", "Cow", "Ram", "Pig"],
-    "explanation": "Isi ewu means 'goat head' in Igbo; the head is cooked in a spicy palm oil sauce."
+    "explanation": "Isi ewu means 'goat head' in Igbo; the head is cooked in a spicy palm oil sauce.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-113",
@@ -971,7 +1076,8 @@
     "difficulty": "medium",
     "prompt": "Nkwobi is a spicy dish made from which part of a cow?",
     "choices": ["The feet", "The tail", "The tongue", "The liver"],
-    "explanation": "Nkwobi is cow foot cooked in a thick, spiced palm oil paste, often served in a wooden bowl."
+    "explanation": "Nkwobi is cow foot cooked in a thick, spiced palm oil paste, often served in a wooden bowl.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-114",
@@ -980,7 +1086,8 @@
     "difficulty": "medium",
     "prompt": "In fura da nono, the millet balls are mixed with nono, which is what?",
     "choices": ["Fermented milk", "Palm wine", "Coconut water", "Tiger nut milk"],
-    "explanation": "Nono is fermented cow's milk, mixed with fura millet balls in a popular northern drink."
+    "explanation": "Nono is fermented cow's milk, mixed with fura millet balls in a popular northern drink.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-115",
@@ -989,7 +1096,8 @@
     "difficulty": "medium",
     "prompt": "Ayamase, the green pepper stew, is traditionally eaten with which rice?",
     "choices": ["Ofada rice", "Jollof rice", "Fried rice", "Coconut rice"],
-    "explanation": "Ayamase, made with green peppers and locust beans, is the classic partner of ofada, a local unpolished rice."
+    "explanation": "Ayamase, made with green peppers and locust beans, is the classic partner of ofada, a local unpolished rice.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-116",
@@ -998,7 +1106,8 @@
     "difficulty": "medium",
     "prompt": "Whose portrait is on the ₦200 note?",
     "choices": ["Ahmadu Bello", "Tafawa Balewa", "Murtala Mohammed", "Aminu Kano"],
-    "explanation": "The ₦200 note carries Ahmadu Bello, the Sardauna of Sokoto and Premier of the Northern Region."
+    "explanation": "The ₦200 note carries Ahmadu Bello, the Sardauna of Sokoto and Premier of the Northern Region.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-117",
@@ -1007,7 +1116,8 @@
     "difficulty": "medium",
     "prompt": "In what year was the naira introduced?",
     "choices": ["1973", "1960", "1963", "1980"],
-    "explanation": "The naira replaced the Nigerian pound on 1 January 1973."
+    "explanation": "The naira replaced the Nigerian pound on 1 January 1973.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-118",
@@ -1016,7 +1126,8 @@
     "difficulty": "medium",
     "prompt": "Which animals hold up the shield on Nigeria's coat of arms?",
     "choices": ["Two horses", "Two lions", "Two eagles", "Two antelopes"],
-    "explanation": "Two white horses stand on either side of the shield, representing dignity."
+    "explanation": "Two white horses stand on either side of the shield, representing dignity.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-119",
@@ -1030,7 +1141,8 @@
       "Oil pipelines",
       "Trade routes to the north"
     ],
-    "explanation": "The white 'Y' on the black shield stands for the Niger and Benue, Nigeria's two main rivers."
+    "explanation": "The white 'Y' on the black shield stands for the Niger and Benue, Nigeria's two main rivers.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-120",
@@ -1039,7 +1151,8 @@
     "difficulty": "medium",
     "prompt": "Who designed the Nigerian flag?",
     "choices": ["Taiwo Akinkunmi", "Herbert Macaulay", "Ben Enwonwu", "Ladi Kwali"],
-    "explanation": "Taiwo Akinkunmi, then a student in Britain, won a competition to design the flag before independence."
+    "explanation": "Taiwo Akinkunmi, then a student in Britain, won a competition to design the flag before independence.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-121",
@@ -1048,7 +1161,8 @@
     "difficulty": "medium",
     "prompt": "In Yoruba women's dress, which piece is the wrapper tied at the waist?",
     "choices": ["Iro", "Buba", "Gele", "Fila"],
-    "explanation": "The iro is the wrapper, worn with a buba blouse and a gele head-tie."
+    "explanation": "The iro is the wrapper, worn with a buba blouse and a gele head-tie.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-122",
@@ -1057,7 +1171,8 @@
     "difficulty": "medium",
     "prompt": "What is the Hausa name for the large embroidered robe worn by men?",
     "choices": ["Babban riga", "Agbada", "Isiagu", "Buba"],
-    "explanation": "Babban riga, meaning 'big gown', is the wide embroidered robe of Hausa men."
+    "explanation": "Babban riga, meaning 'big gown', is the wide embroidered robe of Hausa men.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-123",
@@ -1066,7 +1181,8 @@
     "difficulty": "medium",
     "prompt": "What is the Hausa word for a man's cap?",
     "choices": ["Hula", "Fila", "Okpu", "Gele"],
-    "explanation": "Hausa men call a cap a hula; the Yoruba say fila and the Igbo say okpu."
+    "explanation": "Hausa men call a cap a hula; the Yoruba say fila and the Igbo say okpu.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-124",
@@ -1075,7 +1191,8 @@
     "difficulty": "medium",
     "prompt": "The Oba of Benin's ceremonial regalia is made largely of which material?",
     "choices": ["Coral beads", "Gold", "Cowrie shells", "Silk"],
-    "explanation": "The Oba of Benin wears a crown and garment of red coral beads, a sign of royal authority."
+    "explanation": "The Oba of Benin wears a crown and garment of red coral beads, a sign of royal authority.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-125",
@@ -1084,7 +1201,8 @@
     "difficulty": "medium",
     "prompt": "Traditional adire cloth is dyed with which dye?",
     "choices": ["Indigo", "Henna", "Camwood", "Turmeric"],
-    "explanation": "Adire is Yoruba resist-dyed cloth, traditionally dyed deep blue with indigo."
+    "explanation": "Adire is Yoruba resist-dyed cloth, traditionally dyed deep blue with indigo.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-126",
@@ -1093,7 +1211,8 @@
     "difficulty": "medium",
     "prompt": "Ladi Kwali, pictured on the ₦20 note, was famous for which craft?",
     "choices": ["Pottery", "Weaving", "Bronze casting", "Beadwork"],
-    "explanation": "Ladi Kwali, from Kwali near Abuja, became a potter known around the world."
+    "explanation": "Ladi Kwali, from Kwali near Abuja, became a potter known around the world.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-127",
@@ -1102,7 +1221,8 @@
     "difficulty": "medium",
     "prompt": "The ancient Nok culture is famous for sculptures made of what?",
     "choices": ["Terracotta", "Bronze", "Ivory", "Stone"],
-    "explanation": "The Nok culture, dating back over 2,000 years, is known for its fired clay (terracotta) figures."
+    "explanation": "The Nok culture, dating back over 2,000 years, is known for its fired clay (terracotta) figures.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-128",
@@ -1111,7 +1231,8 @@
     "difficulty": "medium",
     "prompt": "What title is held by the traditional ruler of Oyo?",
     "choices": ["Alaafin", "Ooni", "Awujale", "Alake"],
-    "explanation": "The Alaafin of Oyo once ruled the powerful Oyo Empire."
+    "explanation": "The Alaafin of Oyo once ruled the powerful Oyo Empire.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-129",
@@ -1120,7 +1241,8 @@
     "difficulty": "medium",
     "prompt": "The Ojude Oba festival is held in which town?",
     "choices": ["Ijebu-Ode", "Abeokuta", "Ile-Ife", "Ogbomoso"],
-    "explanation": "Ojude Oba, 'the king's forecourt', is held in Ijebu-Ode in the days after Eid al-Adha."
+    "explanation": "Ojude Oba, 'the king's forecourt', is held in Ijebu-Ode in the days after Eid al-Adha.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-130",
@@ -1129,7 +1251,8 @@
     "difficulty": "medium",
     "prompt": "The Igue festival is celebrated in which kingdom?",
     "choices": ["Benin", "Oyo", "Kano", "Nri"],
-    "explanation": "Igue is held each December in Benin to bless the Oba, the people and the coming year."
+    "explanation": "Igue is held each December in Benin to bless the Oba, the people and the coming year.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-131",
@@ -1138,7 +1261,8 @@
     "difficulty": "medium",
     "prompt": "How many days are in a traditional Igbo week?",
     "choices": ["Four", "Five", "Six", "Seven"],
-    "explanation": "The Igbo week (izu) has four market days: Eke, Orie, Afo and Nkwo."
+    "explanation": "The Igbo week (izu) has four market days: Eke, Orie, Afo and Nkwo.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-132",
@@ -1147,7 +1271,8 @@
     "difficulty": "medium",
     "prompt": "At an Igbo traditional wedding, the bride finds her groom and offers him what?",
     "choices": ["Palm wine", "Kola nut", "Water", "A ring"],
-    "explanation": "In the igba nkwu ceremony, the bride finds her groom in the crowd and offers him palm wine."
+    "explanation": "In the igba nkwu ceremony, the bride finds her groom in the crowd and offers him palm wine.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-133",
@@ -1156,7 +1281,8 @@
     "difficulty": "medium",
     "prompt": "In Yoruba custom, how do young men traditionally greet elders?",
     "choices": ["By prostrating", "By bowing the head", "By waving", "By clapping"],
-    "explanation": "Yoruba men traditionally prostrate (dobale) to greet elders, while women kneel (ikunle)."
+    "explanation": "Yoruba men traditionally prostrate (dobale) to greet elders, while women kneel (ikunle).",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-134",
@@ -1165,7 +1291,8 @@
     "difficulty": "medium",
     "prompt": "The Jos Plateau is famous for mining which metal?",
     "choices": ["Tin", "Gold", "Copper", "Iron"],
-    "explanation": "Large-scale tin mining on the Jos Plateau began under colonial rule and helped build the city of Jos."
+    "explanation": "Large-scale tin mining on the Jos Plateau began under colonial rule and helped build the city of Jos.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-135",
@@ -1174,7 +1301,8 @@
     "difficulty": "medium",
     "prompt": "Ariaria International Market is in which city?",
     "choices": ["Aba", "Onitsha", "Kano", "Ibadan"],
-    "explanation": "Ariaria in Aba, Abia State, is known for locally made shoes, bags and clothing."
+    "explanation": "Ariaria in Aba, Abia State, is known for locally made shoes, bags and clothing.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-136",
@@ -1183,7 +1311,8 @@
     "difficulty": "medium",
     "prompt": "Which city was the capital of Nigeria's old Northern Region?",
     "choices": ["Kaduna", "Kano", "Sokoto", "Zaria"],
-    "explanation": "Kaduna was the capital of the Northern Region until the regions were replaced by states in 1967."
+    "explanation": "Kaduna was the capital of the Northern Region until the regions were replaced by states in 1967.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-137",
@@ -1192,7 +1321,8 @@
     "difficulty": "medium",
     "prompt": "The legendary warrior queen Amina ruled which Hausa city-state?",
     "choices": ["Zazzau (Zaria)", "Kano", "Katsina", "Gobir"],
-    "explanation": "Queen Amina of Zazzau, the old state centred on Zaria, is remembered as a great warrior."
+    "explanation": "Queen Amina of Zazzau, the old state centred on Zaria, is remembered as a great warrior.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-138",
@@ -1201,7 +1331,8 @@
     "difficulty": "medium",
     "prompt": "Nigeria first found oil in commercial quantities in 1956 at which town?",
     "choices": ["Oloibiri", "Bonny", "Warri", "Eket"],
-    "explanation": "Shell-BP struck oil at Oloibiri, in present-day Bayelsa State, in 1956."
+    "explanation": "Shell-BP struck oil at Oloibiri, in present-day Bayelsa State, in 1956.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-139",
@@ -1210,7 +1341,8 @@
     "difficulty": "medium",
     "prompt": "The FESTAC '77 emblem copies an ivory mask of which historic queen mother?",
     "choices": ["Idia", "Amina", "Moremi", "Emotan"],
-    "explanation": "The festival emblem copied the 16th-century ivory pendant mask of Queen Idia of Benin."
+    "explanation": "The festival emblem copied the 16th-century ivory pendant mask of Queen Idia of Benin.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-140",
@@ -1219,7 +1351,8 @@
     "difficulty": "medium",
     "prompt": "Who wrote the novel 'The Joys of Motherhood'?",
     "choices": ["Buchi Emecheta", "Flora Nwapa", "Zaynab Alkali", "Ifeoma Okoye"],
-    "explanation": "Buchi Emecheta's 1979 novel is set largely in colonial Lagos."
+    "explanation": "Buchi Emecheta's 1979 novel is set largely in colonial Lagos.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-141",
@@ -1228,7 +1361,8 @@
     "difficulty": "medium",
     "prompt": "Who wrote the play 'The Gods Are Not to Blame'?",
     "choices": ["Ola Rotimi", "Wole Soyinka", "J.P. Clark", "Femi Osofisan"],
-    "explanation": "Ola Rotimi's 1968 play retells the Greek story of Oedipus in a Yoruba setting."
+    "explanation": "Ola Rotimi's 1968 play retells the Greek story of Oedipus in a Yoruba setting.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-142",
@@ -1237,7 +1371,8 @@
     "difficulty": "medium",
     "prompt": "'Purple Hibiscus' was the debut novel of which author?",
     "choices": ["Chimamanda Ngozi Adichie", "Chika Unigwe", "Sefi Atta", "Helon Habila"],
-    "explanation": "Chimamanda Ngozi Adichie's first novel, 'Purple Hibiscus', came out in 2003."
+    "explanation": "Chimamanda Ngozi Adichie's first novel, 'Purple Hibiscus', came out in 2003.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-143",
@@ -1246,7 +1381,8 @@
     "difficulty": "medium",
     "prompt": "Which actress is popularly called 'Mama G'?",
     "choices": ["Patience Ozokwor", "Ngozi Ezeonu", "Hilda Dokubo", "Liz Benson"],
-    "explanation": "Patience Ozokwor earned the name 'Mama G' from her many roles as a fierce mother-in-law."
+    "explanation": "Patience Ozokwor earned the name 'Mama G' from her many roles as a fierce mother-in-law.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-144",
@@ -1255,7 +1391,8 @@
     "difficulty": "medium",
     "prompt": "Which actor sang the 2005 comic hit 'I Go Chop Your Dollar'?",
     "choices": ["Nkem Owoh", "John Okafor", "Osita Iheme", "Zack Orji"],
-    "explanation": "Nkem Owoh sang 'I Go Chop Your Dollar' in the film 'The Master', in which he played a con man."
+    "explanation": "Nkem Owoh sang 'I Go Chop Your Dollar' in the film 'The Master', in which he played a con man.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-145",
@@ -1264,7 +1401,8 @@
     "difficulty": "hard",
     "prompt": "What is the capital of Taraba State?",
     "choices": ["Jalingo", "Wukari", "Yola", "Gombe"],
-    "explanation": "Jalingo is the capital of Taraba State."
+    "explanation": "Jalingo is the capital of Taraba State.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-146",
@@ -1273,7 +1411,8 @@
     "difficulty": "hard",
     "prompt": "What is the capital of Nasarawa State?",
     "choices": ["Lafia", "Keffi", "Minna", "Makurdi"],
-    "explanation": "Lafia is the capital of Nasarawa State."
+    "explanation": "Lafia is the capital of Nasarawa State.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-147",
@@ -1282,7 +1421,8 @@
     "difficulty": "hard",
     "prompt": "What is the capital of Jigawa State?",
     "choices": ["Dutse", "Hadejia", "Kazaure", "Birnin Kudu"],
-    "explanation": "Dutse is the capital of Jigawa State, which was created from Kano State in 1991."
+    "explanation": "Dutse is the capital of Jigawa State, which was created from Kano State in 1991.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-148",
@@ -1291,7 +1431,8 @@
     "difficulty": "hard",
     "prompt": "What is the capital of Bayelsa State?",
     "choices": ["Yenagoa", "Brass", "Ogbia", "Sagbama"],
-    "explanation": "Yenagoa is the capital of Bayelsa State."
+    "explanation": "Yenagoa is the capital of Bayelsa State.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-149",
@@ -1300,7 +1441,8 @@
     "difficulty": "hard",
     "prompt": "Which state's slogan is 'Fountain of Knowledge'?",
     "choices": ["Ekiti", "Ondo", "Ogun", "Oyo"],
-    "explanation": "'Fountain of Knowledge' is the slogan of Ekiti State."
+    "explanation": "'Fountain of Knowledge' is the slogan of Ekiti State.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-150",
@@ -1309,7 +1451,8 @@
     "difficulty": "hard",
     "prompt": "Which state is known as the 'Salt of the Nation'?",
     "choices": ["Ebonyi", "Enugu", "Anambra", "Imo"],
-    "explanation": "Ebonyi State's slogan 'Salt of the Nation' reflects its salt lakes at Uburu and Okposi."
+    "explanation": "Ebonyi State's slogan 'Salt of the Nation' reflects its salt lakes at Uburu and Okposi.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-151",
@@ -1318,7 +1461,8 @@
     "difficulty": "hard",
     "prompt": "Which state's slogan is 'Jewel in the Savannah'?",
     "choices": ["Gombe", "Bauchi", "Yobe", "Kano"],
-    "explanation": "'Jewel in the Savannah' is the slogan of Gombe State."
+    "explanation": "'Jewel in the Savannah' is the slogan of Gombe State.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-152",
@@ -1327,7 +1471,8 @@
     "difficulty": "hard",
     "prompt": "Ogbono soup gets its drawing texture from the seeds of which tree?",
     "choices": ["African bush mango", "African oil bean", "African locust bean", "Kola"],
-    "explanation": "Ogbono is the ground seed of the African bush mango, which makes the soup thick and drawy."
+    "explanation": "Ogbono is the ground seed of the African bush mango, which makes the soup thick and drawy.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-153",
@@ -1336,7 +1481,8 @@
     "difficulty": "hard",
     "prompt": "Ugba, eaten in abacha (African salad), is made from which seed?",
     "choices": ["African oil bean", "Melon", "African locust bean", "African bush mango"],
-    "explanation": "Ugba is sliced, fermented African oil bean seed."
+    "explanation": "Ugba is sliced, fermented African oil bean seed.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-154",
@@ -1345,7 +1491,8 @@
     "difficulty": "hard",
     "prompt": "Iru, the strong seasoning also called dawadawa, is made from which seed?",
     "choices": ["African locust bean", "African oil bean", "Melon", "Sesame"],
-    "explanation": "Iru (dawadawa) is made by fermenting the seeds of the African locust bean tree."
+    "explanation": "Iru (dawadawa) is made by fermenting the seeds of the African locust bean tree.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-155",
@@ -1354,7 +1501,8 @@
     "difficulty": "hard",
     "prompt": "Which soup is also called 'white soup' because it is made without palm oil?",
     "choices": ["Ofe nsala", "Ofe onugbu", "Afang", "Banga"],
-    "explanation": "Ofe nsala is known as white soup because it is cooked without palm oil."
+    "explanation": "Ofe nsala is known as white soup because it is cooked without palm oil.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-156",
@@ -1363,7 +1511,8 @@
     "difficulty": "hard",
     "prompt": "Hausa belongs to which branch of the Afro-Asiatic language family?",
     "choices": ["Chadic", "Semitic", "Berber", "Cushitic"],
-    "explanation": "Hausa is a Chadic language, part of the Afro-Asiatic family that also includes Arabic."
+    "explanation": "Hausa is a Chadic language, part of the Afro-Asiatic family that also includes Arabic.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-157",
@@ -1372,7 +1521,8 @@
     "difficulty": "hard",
     "prompt": "How many level tones does standard Yoruba have?",
     "choices": ["Three", "Two", "Four", "Five"],
-    "explanation": "Yoruba has three level tones, high, mid and low, which can change a word's meaning."
+    "explanation": "Yoruba has three level tones, high, mid and low, which can change a word's meaning.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-158",
@@ -1381,7 +1531,8 @@
     "difficulty": "hard",
     "prompt": "Which flower appears at the base of Nigeria's coat of arms?",
     "choices": ["Costus spectabilis", "Hibiscus", "Bougainvillea", "Frangipani"],
-    "explanation": "The coat of arms stands on a green base with yellow Costus spectabilis flowers."
+    "explanation": "The coat of arms stands on a green base with yellow Costus spectabilis flowers.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-159",
@@ -1395,7 +1546,8 @@
       "Lillian Jean Williams",
       "Flora Shaw"
     ],
-    "explanation": "Felicia Adebola Adeyoyin wrote the National Pledge in 1976."
+    "explanation": "Felicia Adebola Adeyoyin wrote the National Pledge in 1976.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-160",
@@ -1404,7 +1556,8 @@
     "difficulty": "hard",
     "prompt": "Whose portrait is on the ₦10 note?",
     "choices": ["Alvan Ikoku", "Herbert Macaulay", "Murtala Mohammed", "Aminu Kano"],
-    "explanation": "The ₦10 note honours Alvan Ikoku, an educationist from Arochukwu."
+    "explanation": "The ₦10 note honours Alvan Ikoku, an educationist from Arochukwu.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-161",
@@ -1418,7 +1571,8 @@
       "Herbert Macaulay and Alvan Ikoku",
       "Murtala Mohammed and Aminu Kano"
     ],
-    "explanation": "The ₦1000 note honours Aliyu Mai-Bornu and Clement Isong, the first Nigerian CBN governors."
+    "explanation": "The ₦1000 note honours Aliyu Mai-Bornu and Clement Isong, the first Nigerian CBN governors.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-162",
@@ -1427,7 +1581,8 @@
     "difficulty": "hard",
     "prompt": "The Pategi Regatta, a festival of boat racing, is held in which state?",
     "choices": ["Kwara", "Niger", "Kogi", "Kebbi"],
-    "explanation": "The Pategi Regatta takes place on the River Niger at Pategi in Kwara State."
+    "explanation": "The Pategi Regatta takes place on the River Niger at Pategi in Kwara State.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-163",
@@ -1436,7 +1591,8 @@
     "difficulty": "hard",
     "prompt": "Yoruba Gelede masquerades are performed mainly to honour whom?",
     "choices": ["Mothers", "Kings", "Hunters", "Warriors"],
-    "explanation": "Gelede celebrates mothers and women elders and is on UNESCO's intangible heritage list."
+    "explanation": "Gelede celebrates mothers and women elders and is on UNESCO's intangible heritage list.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-164",
@@ -1445,7 +1601,8 @@
     "difficulty": "hard",
     "prompt": "Kwagh-hir, a theatre of puppets and masquerades, belongs to which people?",
     "choices": ["Tiv", "Idoma", "Igala", "Jukun"],
-    "explanation": "Kwagh-hir is a Tiv art form of storytelling, puppets and masquerades."
+    "explanation": "Kwagh-hir is a Tiv art form of storytelling, puppets and masquerades.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-165",
@@ -1454,7 +1611,8 @@
     "difficulty": "hard",
     "prompt": "The Nok culture is named after a village in which present-day state?",
     "choices": ["Kaduna", "Plateau", "Nasarawa", "Niger"],
-    "explanation": "The village of Nok, where the first terracottas were found, is in southern Kaduna State."
+    "explanation": "The village of Nok, where the first terracottas were found, is in southern Kaduna State.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-166",
@@ -1463,7 +1621,8 @@
     "difficulty": "hard",
     "prompt": "Which guild has cast Benin's famous bronzes for centuries?",
     "choices": ["Igun Eronmwon", "Iwebo", "Ogboni", "Ekpe"],
-    "explanation": "The Igun Eronmwon guild of bronze casters still works on Igun Street in Benin City."
+    "explanation": "The Igun Eronmwon guild of bronze casters still works on Igun Street in Benin City.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-167",
@@ -1472,7 +1631,8 @@
     "difficulty": "hard",
     "prompt": "Ukara cloth, decorated with nsibidi symbols, is linked with which society?",
     "choices": ["Ekpe", "Ogboni", "Oro", "Iwebo"],
-    "explanation": "Ukara is indigo cloth patterned with nsibidi, worn by members of the Ekpe (leopard) society."
+    "explanation": "Ukara is indigo cloth patterned with nsibidi, worn by members of the Ekpe (leopard) society.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-168",
@@ -1481,7 +1641,8 @@
     "difficulty": "hard",
     "prompt": "Gurara Falls is in which state?",
     "choices": ["Niger", "Kaduna", "Plateau", "Nasarawa"],
-    "explanation": "Gurara Falls, on the Gurara River, is in Niger State, not far from Abuja."
+    "explanation": "Gurara Falls, on the Gurara River, is in Niger State, not far from Abuja.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-169",
@@ -1490,7 +1651,8 @@
     "difficulty": "hard",
     "prompt": "Ogbunike Caves are in which state?",
     "choices": ["Anambra", "Enugu", "Imo", "Ebonyi"],
-    "explanation": "Ogbunike Caves, entered by a long flight of steps, are in Anambra State."
+    "explanation": "Ogbunike Caves, entered by a long flight of steps, are in Anambra State.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-170",
@@ -1499,7 +1661,8 @@
     "difficulty": "hard",
     "prompt": "Who wrote 'The Palm-Wine Drinkard' (1952)?",
     "choices": ["Amos Tutuola", "Cyprian Ekwensi", "D.O. Fagunwa", "Gabriel Okara"],
-    "explanation": "Amos Tutuola's 'The Palm-Wine Drinkard' drew on Yoruba folk tales."
+    "explanation": "Amos Tutuola's 'The Palm-Wine Drinkard' drew on Yoruba folk tales.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-171",
@@ -1508,7 +1671,8 @@
     "difficulty": "hard",
     "prompt": "Who wrote the 1966 novel 'Efuru'?",
     "choices": ["Flora Nwapa", "Buchi Emecheta", "Zulu Sofola", "Mabel Segun"],
-    "explanation": "Flora Nwapa's 'Efuru' is often called the first novel in English by a Nigerian woman."
+    "explanation": "Flora Nwapa's 'Efuru' is often called the first novel in English by a Nigerian woman.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-172",
@@ -1517,7 +1681,8 @@
     "difficulty": "hard",
     "prompt": "Who wrote the Yoruba classic 'Ogboju Ode ninu Igbo Irunmale'?",
     "choices": ["D.O. Fagunwa", "Amos Tutuola", "Akinwumi Isola", "Adebayo Faleti"],
-    "explanation": "Fagunwa's 1938 novel was translated by Soyinka as 'The Forest of a Thousand Daemons'."
+    "explanation": "Fagunwa's 1938 novel was translated by Soyinka as 'The Forest of a Thousand Daemons'.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-173",
@@ -1526,7 +1691,8 @@
     "difficulty": "hard",
     "prompt": "Who wrote the Hausa classic 'Magana Jari Ce'?",
     "choices": ["Abubakar Imam", "Aminu Kano", "Sa'adu Zungur", "Mamman Shata"],
-    "explanation": "Abubakar Imam's 'Magana Jari Ce', first published in the 1930s, is a much-loved Hausa story collection."
+    "explanation": "Abubakar Imam's 'Magana Jari Ce', first published in the 1930s, is a much-loved Hausa story collection.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-174",
@@ -1535,7 +1701,8 @@
     "difficulty": "hard",
     "prompt": "In what year did Lagos become a British colony?",
     "choices": ["1861", "1851", "1885", "1900"],
-    "explanation": "Lagos was ceded to Britain and became a colony in 1861."
+    "explanation": "Lagos was ceded to Britain and became a colony in 1861.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-175",
@@ -1544,7 +1711,8 @@
     "difficulty": "hard",
     "prompt": "In what year did the Aba Women's War take place?",
     "choices": ["1929", "1914", "1945", "1953"],
-    "explanation": "In 1929 thousands of women in south-eastern Nigeria protested against plans to tax women."
+    "explanation": "In 1929 thousands of women in south-eastern Nigeria protested against plans to tax women.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-176",
@@ -1553,7 +1721,8 @@
     "difficulty": "hard",
     "prompt": "Who led the Abeokuta Women's Union in the 1940s?",
     "choices": ["Funmilayo Ransome-Kuti", "Margaret Ekpo", "Gambo Sawaba", "Alimotu Pelewura"],
-    "explanation": "Funmilayo Ransome-Kuti led the Abeokuta Women's Union against unfair taxes on market women."
+    "explanation": "Funmilayo Ransome-Kuti led the Abeokuta Women's Union against unfair taxes on market women.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-177",
@@ -1562,7 +1731,8 @@
     "difficulty": "hard",
     "prompt": "Which film-maker directed 'Saworoide' (1999)?",
     "choices": ["Tunde Kelani", "Kunle Afolayan", "Tade Ogidan", "Femi Odugbemi"],
-    "explanation": "Tunde Kelani's 'Saworoide' is a political drama named after a sacred royal drum."
+    "explanation": "Tunde Kelani's 'Saworoide' is a political drama named after a sacred royal drum.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-178",
@@ -1571,7 +1741,8 @@
     "difficulty": "hard",
     "prompt": "Haruna Ishola was a star of which Yoruba music genre?",
     "choices": ["Apala", "Fuji", "Juju", "Waka"],
-    "explanation": "Haruna Ishola was one of the greatest apala musicians."
+    "explanation": "Haruna Ishola was one of the greatest apala musicians.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-179",
@@ -1580,7 +1751,8 @@
     "difficulty": "hard",
     "prompt": "The Olojo festival is celebrated each year in which Yoruba town?",
     "choices": ["Ile-Ife", "Oyo", "Ijebu-Ode", "Osogbo"],
-    "explanation": "At Olojo in Ile-Ife, the Ooni appears in the sacred Are crown to bless the people."
+    "explanation": "At Olojo in Ile-Ife, the Ooni appears in the sacred Are crown to bless the people.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-180",
@@ -1589,7 +1761,8 @@
     "difficulty": "hard",
     "prompt": "Leboku, the Yakurr new yam festival, is held in which Cross River town?",
     "choices": ["Ugep", "Ikom", "Ogoja", "Obudu"],
-    "explanation": "Leboku is the yearly new yam festival of the Yakurr people, held in Ugep."
+    "explanation": "Leboku is the yearly new yam festival of the Yakurr people, held in Ugep.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-181",
@@ -1598,7 +1771,8 @@
     "difficulty": "hard",
     "prompt": "The Etsu Nupe has his palace in which town?",
     "choices": ["Bida", "Minna", "Lokoja", "Ilorin"],
-    "explanation": "Bida, in Niger State, is the seat of the Etsu Nupe, ruler of the Nupe people."
+    "explanation": "Bida, in Niger State, is the seat of the Etsu Nupe, ruler of the Nupe people.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-182",
@@ -1607,7 +1781,8 @@
     "difficulty": "hard",
     "prompt": "What title is held by the paramount ruler of the Efik in Calabar?",
     "choices": ["Obong", "Obi", "Olu", "Etsu"],
-    "explanation": "The Obong of Calabar is the paramount ruler of the Efik people."
+    "explanation": "The Obong of Calabar is the paramount ruler of the Efik people.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-183",
@@ -1616,7 +1791,8 @@
     "difficulty": "hard",
     "prompt": "In what year was the Mid-Western Region created?",
     "choices": ["1963", "1960", "1967", "1976"],
-    "explanation": "The Mid-Western Region was carved out of the Western Region in 1963, after a referendum."
+    "explanation": "The Mid-Western Region was carved out of the Western Region in 1963, after a referendum.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-184",
@@ -1625,7 +1801,8 @@
     "difficulty": "hard",
     "prompt": "Who wrote the 1966 novel 'The Concubine'?",
     "choices": ["Elechi Amadi", "Cyprian Ekwensi", "Flora Nwapa", "T.M. Aluko"],
-    "explanation": "Elechi Amadi's first novel, 'The Concubine', tells the story of the beautiful widow Ihuoma."
+    "explanation": "Elechi Amadi's first novel, 'The Concubine', tells the story of the beautiful widow Ihuoma.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-185",
@@ -1634,7 +1811,8 @@
     "difficulty": "hard",
     "prompt": "Who wrote the 1961 novel 'Jagua Nana'?",
     "choices": ["Cyprian Ekwensi", "Chinua Achebe", "Elechi Amadi", "Amos Tutuola"],
-    "explanation": "Cyprian Ekwensi's 'Jagua Nana' is set in the lively nightlife of Lagos."
+    "explanation": "Cyprian Ekwensi's 'Jagua Nana' is set in the lively nightlife of Lagos.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-186",
@@ -1648,7 +1826,8 @@
       "A one-stringed fiddle",
       "A wooden flute"
     ],
-    "explanation": "The kakaki is a very long metal trumpet blown to announce the emir on state occasions."
+    "explanation": "The kakaki is a very long metal trumpet blown to announce the emir on state occasions.",
+    "countries": ["NG"]
   },
   {
     "id": "nigerian-culture-187",
@@ -1657,6 +1836,7 @@
     "difficulty": "hard",
     "prompt": "Who founded the Nigerian National Democratic Party in 1923?",
     "choices": ["Herbert Macaulay", "Nnamdi Azikiwe", "Obafemi Awolowo", "Ahmadu Bello"],
-    "explanation": "Herbert Macaulay founded the NNDP in 1923, one of Nigeria's first political parties."
+    "explanation": "Herbert Macaulay founded the NNDP in 1923, one of Nigeria's first political parties.",
+    "countries": ["NG"]
   }
 ]

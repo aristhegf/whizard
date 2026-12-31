@@ -1,3 +1,4 @@
+import { useMyCountry } from "../country";
 import { useEffect, useState, type ReactNode } from "react";
 import type { PlayerBank } from "@whizard/protocol";
 import { useAccount } from "../account";
@@ -5,7 +6,7 @@ import { createRoom } from "../api";
 import { fetchBanks } from "../banks";
 import { linkTo, navigate, roomPath } from "../router";
 import { getBankMistakes } from "../storage";
-import { isComingSoon } from "../topicTiles";
+import { isComingSoon, topicFits } from "../topicTiles";
 import { artSrc, topicCover, useTopics, type TopicInfo } from "../topics";
 import { createFailed, startRoom, TopLayout } from "../ui/Chrome";
 import { errorText, useLoaded } from "../ui/common";
@@ -192,6 +193,7 @@ function NextUp({ bank }: { bank: PlayerBank | null }) {
 function Topics() {
   const toast = useToast();
   const { topics, loading } = useTopics("public");
+  const { country } = useMyCountry();
   const [opening, setOpening] = useState<string | null>(null);
   const start = (topic: TopicInfo) => {
     setOpening(topic.id);
@@ -203,7 +205,7 @@ function Topics() {
   return (
     <ul className="dash-topics" aria-label="Quiz topics">
       {topics
-        .filter((topic) => !isComingSoon(topic, loading))
+        .filter((topic) => !isComingSoon(topic, loading) && topicFits(topic, [country]))
         .map((topic) => {
           const cover = topicCover(topic);
           return (

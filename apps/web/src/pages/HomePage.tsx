@@ -1,3 +1,4 @@
+import { useMyCountry } from "../country";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { topicFavouriteId } from "@whizard/protocol";
 import {
@@ -12,7 +13,7 @@ import { useAccount } from "../account";
 import { useFavourites } from "../favourites";
 import { prefersStill } from "../display";
 import { linkTo, navigate, useSearchParam } from "../router";
-import { isComingSoon } from "../topicTiles";
+import { isComingSoon, topicFits } from "../topicTiles";
 import { artSrc, topicCover, useTopics, type TopicInfo } from "../topics";
 import { CardCover, CardLandscape } from "../ui/CardLandscape";
 import { createFailed, startRoom, TopLayout } from "../ui/Chrome";
@@ -45,8 +46,9 @@ export function HomePage() {
   // The quiz's topics are games of their own in the Quiz section: Bible, Quran, History and the
   // rest, each starting a quiz on it. Topics with no questions yet stay out.
   const { topics, loading } = useTopics("public");
+  const { country } = useMyCountry();
   const quizTopics = topics
-    .filter((topic) => !isComingSoon(topic, loading))
+    .filter((topic) => !isComingSoon(topic, loading) && topicFits(topic, [country]))
     .sort((a, b) => {
       if (!season) return 0;
       return Number(b.id === "holiday") - Number(a.id === "holiday");

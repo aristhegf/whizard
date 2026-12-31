@@ -42,10 +42,12 @@ export const whoseEyesSummary = ({
  * Only the host can change them.
  */
 export function WhoseEyesSettingsRows({
+  countries,
   settings,
   editable,
   onChange,
 }: {
+  countries: readonly string[] | undefined;
   settings: WhoseEyesSettings;
   editable: boolean;
   onChange: (settings: WhoseEyesSettings) => void;
@@ -84,6 +86,7 @@ export function WhoseEyesSettingsRows({
       {!all && <p className="eyes-picked">{settings.categories.map(categoryName).join(", ")}</p>}
       {picking && (
         <CategoryPicker
+          countries={countries}
           picked={settings.categories}
           onPick={(categories) => onChange({ ...settings, categories })}
           onClose={() => setPicking(false)}

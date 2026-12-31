@@ -1,3 +1,4 @@
+import { countryName } from "../format";
 import type { StatsEntry } from "@whizard/protocol";
 import { useEffect, type ReactNode } from "react";
 import { formatNumber, formatPercent } from "../format";
@@ -157,5 +158,34 @@ export function StatBox({
       <strong className="stat-box-value">{value}</strong>
       {change && <ChangeText change={change} />}
     </div>
+  );
+}
+
+/** Narrows a list to one country's, or to General. `countries` are the ones with something. */
+export function CountryFilter({
+  value,
+  countries,
+  onChange,
+}: {
+  value: string;
+  countries: readonly string[];
+  /** A country's code, "general", or "" for all. */
+  onChange: (value: string) => void;
+}) {
+  return (
+    <label>
+      <span className="sr-only">Country</span>
+      <select value={value} onChange={(event) => onChange(event.target.value)}>
+        <option value="">All countries</option>
+        <option value="general">General</option>
+        {[...new Set([...countries, ...(value && value !== "general" ? [value] : [])])].map(
+          (code) => (
+            <option key={code} value={code}>
+              {countryName(code)}
+            </option>
+          ),
+        )}
+      </select>
+    </label>
   );
 }

@@ -91,6 +91,14 @@ export function PrivacyScreen() {
             that test, so a reload doesn’t lose them.
           </p>
 
+          <h2>Your country</h2>
+          <p>
+            A room you make starts with questions and faces for your country: the one you pick in
+            Settings, which is remembered on your device, or else the one Cloudflare works out from
+            your connection. Everyone in the room can see which countries it’s set to, and you can
+            change them.
+          </p>
+
           <h2>Visitor stats</h2>
           <p>
             To count visitors, your browser keeps another random ID, used for nothing else. So that

@@ -1,4 +1,5 @@
 import {
+  isCountryList,
   BLUFF_TOPIC_IDS,
   CONNECTIONS_GROUP_SIZE,
   HIGHER_LOWER_CATEGORY_IDS,
@@ -24,6 +25,9 @@ export const PROMPT_MAX = 120;
 export const CHOICE_MAX = 40;
 export const EXPLANATION_MAX = 160;
 
+/** The countries something is for, where it's only well known in some; left out, it's General. */
+const countriesSchema = z.array(z.string()).min(1).refine(isCountryList).optional();
+
 export const storedQuestionSchema = z.object({
   id: z.string().min(1),
   category: topicIdSchema,
@@ -35,6 +39,7 @@ export const storedQuestionSchema = z.object({
   explanation: z.string().min(1).max(EXPLANATION_MAX),
   /** Where the answer can be checked, e.g. a Bible verse. */
   reference: z.string().min(1).optional(),
+  countries: countriesSchema,
 });
 
 export type StoredQuestion = z.infer<typeof storedQuestionSchema>;
@@ -250,6 +255,7 @@ export const storedWhoseEyesSchema = z.object({
   topic: z.enum(WHOSE_EYES_TOPIC_IDS),
   name: z.string().min(1).max(60),
   answers: z.array(z.string().min(1).max(60)).min(1),
+  countries: countriesSchema,
   eyes: z.string().regex(/^[0-9a-f]{16}\.webp$/),
   photo: z.string().regex(/^[0-9a-f]{16}\.webp$/),
   credit: z.object({

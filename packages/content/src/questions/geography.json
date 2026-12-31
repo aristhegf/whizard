@@ -213,7 +213,8 @@
     "difficulty": "medium",
     "prompt": "At the city of Lokoja, the Niger is joined by which river?",
     "choices": ["The Benue", "The Kaduna", "The Sokoto", "The Ogun"],
-    "explanation": "The Niger and the Benue, Nigeria's two largest rivers, meet at Lokoja in Kogi State."
+    "explanation": "The Niger and the Benue, Nigeria's two largest rivers, meet at Lokoja in Kogi State.",
+    "countries": ["NG"]
   },
   {
     "id": "geography-025",
@@ -358,7 +359,8 @@
     "difficulty": "medium",
     "prompt": "Which city is the capital of Nigeria's Oyo State?",
     "choices": ["Ibadan", "Ogbomosho", "Oyo", "Osogbo"],
-    "explanation": "Ibadan is the capital of Oyo State; the town of Oyo is in the state but is not its capital."
+    "explanation": "Ibadan is the capital of Oyo State; the town of Oyo is in the state but is not its capital.",
+    "countries": ["NG"]
   },
   {
     "id": "geography-040",
@@ -412,7 +414,8 @@
     "difficulty": "hard",
     "prompt": "What is the highest point in Nigeria?",
     "choices": ["Chappal Waddi", "Zuma Rock", "Aso Rock", "Olumo Rock"],
-    "explanation": "Chappal Waddi, about 2,419 metres high in Taraba State near the Cameroon border, is Nigeria's highest point."
+    "explanation": "Chappal Waddi, about 2,419 metres high in Taraba State near the Cameroon border, is Nigeria's highest point.",
+    "countries": ["NG"]
   },
   {
     "id": "geography-046",
@@ -421,7 +424,8 @@
     "difficulty": "hard",
     "prompt": "In which Nigerian city is Olumo Rock?",
     "choices": ["Abeokuta", "Ibadan", "Ilorin", "Osogbo"],
-    "explanation": "Olumo Rock is a famous granite outcrop in Abeokuta, the capital of Ogun State."
+    "explanation": "Olumo Rock is a famous granite outcrop in Abeokuta, the capital of Ogun State.",
+    "countries": ["NG"]
   },
   {
     "id": "geography-047",
@@ -538,7 +542,8 @@
     "difficulty": "hard",
     "prompt": "The Obudu Mountain Resort is in which Nigerian state?",
     "choices": ["Cross River", "Plateau", "Taraba", "Akwa Ibom"],
-    "explanation": "The Obudu Mountain Resort, once called the Obudu Cattle Ranch, sits on the Obudu Plateau in Cross River State."
+    "explanation": "The Obudu Mountain Resort, once called the Obudu Cattle Ranch, sits on the Obudu Plateau in Cross River State.",
+    "countries": ["NG"]
   },
   {
     "id": "geography-060",
@@ -646,7 +651,8 @@
     "difficulty": "easy",
     "prompt": "What is the capital of Rivers State?",
     "choices": ["Port Harcourt", "Warri", "Calabar", "Uyo"],
-    "explanation": "Port Harcourt, a major oil city in the Niger Delta, is the capital of Rivers State."
+    "explanation": "Port Harcourt, a major oil city in the Niger Delta, is the capital of Rivers State.",
+    "countries": ["NG"]
   },
   {
     "id": "geography-072",
@@ -1056,7 +1062,8 @@
     "difficulty": "medium",
     "prompt": "Which Nigerian state capital sits high on a plateau and is known for its cool climate?",
     "choices": ["Jos", "Kaduna", "Minna", "Makurdi"],
-    "explanation": "Jos lies about 1,200 metres up on the Jos Plateau, giving it a cooler climate than most of Nigeria."
+    "explanation": "Jos lies about 1,200 metres up on the Jos Plateau, giving it a cooler climate than most of Nigeria.",
+    "countries": ["NG"]
   },
   {
     "id": "geography-117",
@@ -1065,7 +1072,8 @@
     "difficulty": "medium",
     "prompt": "Which Nigerian state capital is nicknamed the Coal City?",
     "choices": ["Enugu", "Owerri", "Awka", "Umuahia"],
-    "explanation": "Enugu grew up around coal mining in the early 1900s, earning the name Coal City."
+    "explanation": "Enugu grew up around coal mining in the early 1900s, earning the name Coal City.",
+    "countries": ["NG"]
   },
   {
     "id": "geography-118",
@@ -1074,7 +1082,8 @@
     "difficulty": "medium",
     "prompt": "The Kainji Dam in Nigeria is built across which river?",
     "choices": ["The Niger", "The Benue", "The Kaduna", "The Sokoto"],
-    "explanation": "Kainji Dam, completed in 1968 in Niger State, holds back the River Niger to generate power."
+    "explanation": "Kainji Dam, completed in 1968 in Niger State, holds back the River Niger to generate power.",
+    "countries": ["NG"]
   },
   {
     "id": "geography-119",
@@ -1658,5 +1667,380 @@
     "prompt": "The Sargasso Sea, a sea with no coastline, is in which ocean?",
     "choices": ["The Atlantic Ocean", "The Pacific Ocean", "The Indian Ocean", "The Arctic Ocean"],
     "explanation": "The Sargasso Sea lies in the North Atlantic, bounded by ocean currents instead of land."
+  },
+  {
+    "id": "geography-us-001",
+    "category": "geography",
+    "topic": "States",
+    "difficulty": "easy",
+    "prompt": "Which is the largest US state by area?",
+    "choices": ["Alaska", "Texas", "California", "Montana"],
+    "explanation": "Alaska is more than twice the size of Texas, the second largest.",
+    "countries": ["US"]
+  },
+  {
+    "id": "geography-us-002",
+    "category": "geography",
+    "topic": "Landmarks",
+    "difficulty": "easy",
+    "prompt": "The Grand Canyon is in which US state?",
+    "choices": ["Arizona", "Utah", "Nevada", "Colorado"],
+    "explanation": "The Colorado River carved the canyon in northern Arizona.",
+    "countries": ["US"]
+  },
+  {
+    "id": "geography-us-003",
+    "category": "geography",
+    "topic": "Cities",
+    "difficulty": "easy",
+    "prompt": "Which US city is nicknamed the Windy City?",
+    "choices": ["Chicago", "Boston", "Seattle", "Denver"],
+    "explanation": "Chicago, on Lake Michigan, has long been called the Windy City.",
+    "countries": ["US"]
+  },
+  {
+    "id": "geography-us-004",
+    "category": "geography",
+    "topic": "States",
+    "difficulty": "easy",
+    "prompt": "Which US state is made up entirely of islands?",
+    "choices": ["Hawaii", "Florida", "Alaska", "Maine"],
+    "explanation": "Hawaii is a chain of islands in the Pacific Ocean.",
+    "countries": ["US"]
+  },
+  {
+    "id": "geography-us-005",
+    "category": "geography",
+    "topic": "Capitals",
+    "difficulty": "medium",
+    "prompt": "What is the capital of New York State?",
+    "choices": ["Albany", "Buffalo", "New York City", "Rochester"],
+    "explanation": "Albany, up the Hudson River, has been the state capital since 1797.",
+    "countries": ["US"]
+  },
+  {
+    "id": "geography-us-006",
+    "category": "geography",
+    "topic": "Capitals",
+    "difficulty": "medium",
+    "prompt": "What is the capital of California?",
+    "choices": ["Sacramento", "Los Angeles", "San Francisco", "San Diego"],
+    "explanation": "Sacramento became California's permanent capital in 1854.",
+    "countries": ["US"]
+  },
+  {
+    "id": "geography-us-007",
+    "category": "geography",
+    "topic": "Landmarks",
+    "difficulty": "medium",
+    "prompt": "Mount Rushmore is in which US state?",
+    "choices": ["South Dakota", "North Dakota", "Wyoming", "Nebraska"],
+    "explanation": "The four presidents' faces are carved in the Black Hills of South Dakota.",
+    "countries": ["US"]
+  },
+  {
+    "id": "geography-us-008",
+    "category": "geography",
+    "topic": "Rivers",
+    "difficulty": "medium",
+    "prompt": "The Gateway Arch stands beside the Mississippi River in which city?",
+    "choices": ["St. Louis", "Memphis", "New Orleans", "Minneapolis"],
+    "explanation": "The arch in St. Louis, Missouri, marks the city's role in westward expansion.",
+    "countries": ["US"]
+  },
+  {
+    "id": "geography-us-009",
+    "category": "geography",
+    "topic": "States",
+    "difficulty": "hard",
+    "prompt": "Which is the only US state whose name has just one syllable?",
+    "choices": ["Maine", "Texas", "Utah", "Ohio"],
+    "explanation": "Every other state's name has at least two syllables.",
+    "countries": ["US"]
+  },
+  {
+    "id": "geography-us-010",
+    "category": "geography",
+    "topic": "Borders",
+    "difficulty": "hard",
+    "prompt": "Which two US states each border eight other states?",
+    "choices": [
+      "Tennessee and Missouri",
+      "Kentucky and Ohio",
+      "Colorado and Utah",
+      "Texas and Kansas"
+    ],
+    "explanation": "Tennessee and Missouri share the record for the most neighbouring states.",
+    "countries": ["US"]
+  },
+  {
+    "id": "geography-us-011",
+    "category": "geography",
+    "topic": "Capitals",
+    "difficulty": "hard",
+    "prompt": "What is the capital of Vermont?",
+    "choices": ["Montpelier", "Burlington", "Concord", "Augusta"],
+    "explanation": "Montpelier is the least populous state capital in the country.",
+    "countries": ["US"]
+  },
+  {
+    "id": "geography-us-012",
+    "category": "geography",
+    "topic": "Mountains",
+    "difficulty": "hard",
+    "prompt": "Mount Whitney, the highest peak in the lower 48 states, is in which range?",
+    "choices": ["Sierra Nevada", "Rocky Mountains", "Cascades", "Appalachians"],
+    "explanation": "Mount Whitney rises to 14,505 feet in California's Sierra Nevada.",
+    "countries": ["US"]
+  },
+  {
+    "id": "geography-gb-001",
+    "category": "geography",
+    "topic": "Capitals",
+    "difficulty": "easy",
+    "prompt": "What is the capital of Wales?",
+    "choices": ["Cardiff", "Swansea", "Newport", "Wrexham"],
+    "explanation": "Cardiff was named the capital in 1955.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "geography-gb-002",
+    "category": "geography",
+    "topic": "Mountains",
+    "difficulty": "easy",
+    "prompt": "What is the highest mountain in the United Kingdom?",
+    "choices": ["Ben Nevis", "Snowdon", "Scafell Pike", "Ben Macdui"],
+    "explanation": "Ben Nevis, near Fort William in Scotland, is 1,345 metres high.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "geography-gb-003",
+    "category": "geography",
+    "topic": "Landmarks",
+    "difficulty": "easy",
+    "prompt": "Stonehenge stands on which plain in Wiltshire?",
+    "choices": ["Salisbury Plain", "Somerset Levels", "The Fens", "Dartmoor"],
+    "explanation": "The stone circle is about eight miles north of Salisbury.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "geography-gb-004",
+    "category": "geography",
+    "topic": "Cities",
+    "difficulty": "easy",
+    "prompt": "Which English city do Scousers come from?",
+    "choices": ["Liverpool", "Newcastle", "Birmingham", "Leeds"],
+    "explanation": "The name comes from 'scouse', a stew sailors ate.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "geography-gb-005",
+    "category": "geography",
+    "topic": "Rivers",
+    "difficulty": "medium",
+    "prompt": "What is the longest river in the United Kingdom?",
+    "choices": ["The Severn", "The Thames", "The Trent", "The Mersey"],
+    "explanation": "At about 220 miles, the Severn is slightly longer than the Thames.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "geography-gb-006",
+    "category": "geography",
+    "topic": "Lakes",
+    "difficulty": "medium",
+    "prompt": "What is the largest natural lake in England?",
+    "choices": ["Windermere", "Ullswater", "Derwentwater", "Coniston Water"],
+    "explanation": "Windermere is about 11 miles long and lies in Cumbria.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "geography-gb-007",
+    "category": "geography",
+    "topic": "Landmarks",
+    "difficulty": "medium",
+    "prompt": "The Giant's Causeway is in which county of Northern Ireland?",
+    "choices": ["Antrim", "Down", "Armagh", "Fermanagh"],
+    "explanation": "Its thousands of basalt columns were formed by ancient lava.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "geography-gb-008",
+    "category": "geography",
+    "topic": "Cities",
+    "difficulty": "medium",
+    "prompt": "The Clifton Suspension Bridge is in which English city?",
+    "choices": ["Bristol", "Bath", "Exeter", "Gloucester"],
+    "explanation": "It crosses the Avon Gorge and opened in 1864.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "geography-gb-009",
+    "category": "geography",
+    "topic": "Counties",
+    "difficulty": "hard",
+    "prompt": "What is the smallest historic county in England?",
+    "choices": ["Rutland", "Huntingdonshire", "Middlesex", "Westmorland"],
+    "explanation": "Its motto, 'Multum in Parvo', means 'much in little'.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "geography-gb-010",
+    "category": "geography",
+    "topic": "Lakes",
+    "difficulty": "hard",
+    "prompt": "What is the largest lake in the United Kingdom by area?",
+    "choices": ["Lough Neagh", "Loch Lomond", "Loch Ness", "Windermere"],
+    "explanation": "Lough Neagh in Northern Ireland covers about 150 square miles.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "geography-gb-011",
+    "category": "geography",
+    "topic": "Islands",
+    "difficulty": "hard",
+    "prompt": "Lerwick is the main town of which island group?",
+    "choices": ["Shetland", "Orkney", "The Outer Hebrides", "The Isles of Scilly"],
+    "explanation": "Lerwick is the most northerly town in the United Kingdom.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "geography-gb-012",
+    "category": "geography",
+    "topic": "Mountains",
+    "difficulty": "hard",
+    "prompt": "What is the highest mountain in Northern Ireland?",
+    "choices": ["Slieve Donard", "Slemish", "Cuilcagh", "Divis"],
+    "explanation": "Slieve Donard rises to 850 metres in the Mourne Mountains.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "geography-ca-001",
+    "category": "geography",
+    "topic": "Capitals",
+    "difficulty": "easy",
+    "prompt": "In which province is Canada's capital, Ottawa?",
+    "choices": ["Ontario", "Quebec", "Manitoba", "Alberta"],
+    "explanation": "It sits on the Ottawa River, across from Gatineau in Quebec.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "geography-ca-002",
+    "category": "geography",
+    "topic": "Landmarks",
+    "difficulty": "easy",
+    "prompt": "The Canadian side of Niagara Falls is in which province?",
+    "choices": ["Ontario", "Quebec", "Nova Scotia", "British Columbia"],
+    "explanation": "Horseshoe Falls is the largest of the three waterfalls.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "geography-ca-003",
+    "category": "geography",
+    "topic": "Provinces",
+    "difficulty": "easy",
+    "prompt": "How many provinces does Canada have?",
+    "choices": ["Ten", "Eight", "Twelve", "Thirteen"],
+    "explanation": "There are also three territories in the north.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "geography-ca-004",
+    "category": "geography",
+    "topic": "Cities",
+    "difficulty": "easy",
+    "prompt": "Which Canadian city is home to the CN Tower?",
+    "choices": ["Toronto", "Montreal", "Vancouver", "Calgary"],
+    "explanation": "The tower is 553 metres tall and opened in 1976.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "geography-ca-005",
+    "category": "geography",
+    "topic": "Capitals",
+    "difficulty": "medium",
+    "prompt": "What is the capital of British Columbia?",
+    "choices": ["Victoria", "Vancouver", "Kelowna", "Surrey"],
+    "explanation": "Victoria is on Vancouver Island.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "geography-ca-006",
+    "category": "geography",
+    "topic": "Capitals",
+    "difficulty": "medium",
+    "prompt": "What is the capital of Alberta?",
+    "choices": ["Edmonton", "Calgary", "Red Deer", "Banff"],
+    "explanation": "Edmonton stands on the North Saskatchewan River.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "geography-ca-007",
+    "category": "geography",
+    "topic": "Provinces",
+    "difficulty": "medium",
+    "prompt": "Which is Canada's smallest province by area?",
+    "choices": [
+      "Prince Edward Island",
+      "Nova Scotia",
+      "New Brunswick",
+      "Newfoundland and Labrador"
+    ],
+    "explanation": "The Confederation Bridge joins it to New Brunswick.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "geography-ca-008",
+    "category": "geography",
+    "topic": "Territories",
+    "difficulty": "medium",
+    "prompt": "What is the capital of Yukon?",
+    "choices": ["Whitehorse", "Yellowknife", "Iqaluit", "Dawson City"],
+    "explanation": "The city took over from Dawson City as capital in 1953.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "geography-ca-009",
+    "category": "geography",
+    "topic": "Mountains",
+    "difficulty": "hard",
+    "prompt": "What is the highest mountain in Canada?",
+    "choices": ["Mount Logan", "Mount Robson", "Mount Columbia", "Mount Waddington"],
+    "explanation": "At 5,959 metres, it is in Yukon's Saint Elias Mountains.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "geography-ca-010",
+    "category": "geography",
+    "topic": "Seas",
+    "difficulty": "hard",
+    "prompt": "The world's highest tides are found in which Canadian bay?",
+    "choices": ["Bay of Fundy", "Hudson Bay", "Georgian Bay", "James Bay"],
+    "explanation": "The bay lies between New Brunswick and Nova Scotia.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "geography-ca-011",
+    "category": "geography",
+    "topic": "Islands",
+    "difficulty": "hard",
+    "prompt": "What is the largest island in Canada?",
+    "choices": ["Baffin Island", "Ellesmere Island", "Victoria Island", "Newfoundland"],
+    "explanation": "It is part of Nunavut and the fifth-largest island in the world.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "geography-ca-012",
+    "category": "geography",
+    "topic": "Capitals",
+    "difficulty": "hard",
+    "prompt": "Charlottetown is the capital of which province?",
+    "choices": [
+      "Prince Edward Island",
+      "New Brunswick",
+      "Nova Scotia",
+      "Newfoundland and Labrador"
+    ],
+    "explanation": "The city hosted the 1864 conference that led to Confederation.",
+    "countries": ["CA"]
   }
 ]
