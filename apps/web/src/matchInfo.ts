@@ -81,7 +81,7 @@ export function clock(ms: number): string {
 }
 
 /** Puzzles with a finish line. Only a solo game times one player: others wait for the last. */
-const TIMED_GAMES = new Set(["jigsaw", "connections", "logic"]);
+const TIMED_GAMES = new Set(["jigsaw", "connections", "logic", "seek-and-find"]);
 
 /** How long a solo puzzle took to solve, or null if it wasn't one or wasn't solved. */
 export function solveTime(match: MatchRecord): number | null {

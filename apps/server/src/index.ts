@@ -163,6 +163,7 @@ import { checkDailyGuess, getDaily } from "./daily";
 import { listPublicRooms, roomOf } from "./liveRooms";
 import { currentSession, hasSessionCookie } from "./sessions";
 import { createBachsCheckout, getGeo, handleBachsWebhook } from "./payments";
+import { getSeekAccess } from "./trials";
 
 export { Presence } from "./presence";
 export { Room } from "./room";
@@ -406,6 +407,7 @@ const ROUTES: [Method, RegExp, Handler][] = [
   ["GET", /^\/api\/daily$/, getDaily],
   ["POST", /^\/api\/daily\/guess$/, checkDailyGuess],
   ["GET", /^\/api\/site$/, getSite],
+  ["GET", /^\/api\/games\/seek-and-find\/access$/, getSeekAccess],
   ["POST", /^\/api\/questions\/([^/]+)\/report$/, reportQuestion],
 
   ["GET", /^\/api\/admin\/overview$/, getAdminOverview],

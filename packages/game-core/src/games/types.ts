@@ -15,6 +15,7 @@ import type { WhoseEyesContentRequest } from "./whoseEyes/settings";
 import type { WordChainContentRequest } from "./wordChain/settings";
 import type { WouldYouRatherContentRequest } from "./wouldYouRather/settings";
 import type { PredictMeContentRequest } from "./predictMe/settings";
+import type { SeekAndFindAccessRequest } from "./seekAndFind/settings";
 import type { WordsContentRequest } from "./wordRush/settings";
 
 export interface GamePlayer {
@@ -40,7 +41,8 @@ export type ContentRequest =
   | WordChainContentRequest
   | CategoryClashContentRequest
   | WouldYouRatherContentRequest
-  | PredictMeContentRequest;
+  | PredictMeContentRequest
+  | SeekAndFindAccessRequest;
 
 /** How a finished game went, for match history. The same shape for every game. */
 export interface GameSummary {

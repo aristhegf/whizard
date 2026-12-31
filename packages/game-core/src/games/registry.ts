@@ -20,6 +20,7 @@ import { whoseEyesGame } from "./whoseEyes/whoseEyes";
 import { wordChainGame } from "./wordChain/wordChain";
 import { wouldYouRatherGame } from "./wouldYouRather/wouldYouRather";
 import { predictMeGame } from "./predictMe/predictMe";
+import { seekAndFindGame } from "./seekAndFind/seekAndFind";
 import { wordRushGame } from "./wordRush/wordRush";
 import type { GameModule } from "./types";
 
@@ -49,6 +50,7 @@ export const GAMES = {
   "draw-and-guess": drawAndGuessGame as unknown as AnyGameModule,
   "predict-me": predictMeGame as unknown as AnyGameModule,
   patterns: patternsGame as unknown as AnyGameModule,
+  "seek-and-find": seekAndFindGame as unknown as AnyGameModule,
 } as const;
 
 export type GameId = keyof typeof GAMES;
