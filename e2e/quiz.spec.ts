@@ -95,6 +95,8 @@ test("solo moves on by itself after the explanation", async ({ browser }) => {
 
 test("every category can be picked and played", async ({ browser }) => {
   const page = await newPlayer(browser);
+  // Nigerian culture is only offered where Nigeria is one of the room's countries.
+  await page.addInitScript(() => localStorage.setItem("whizard:country", "NG"));
   await openRoom(page);
 
   // The pencil on the Quiz card opens the topic chooser.

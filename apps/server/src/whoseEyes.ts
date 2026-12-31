@@ -3,6 +3,7 @@ import {
   WHOSE_EYES_DIFFICULTIES,
   WHOSE_EYES_TOPICS,
   answerKey,
+  isCountryList,
   seededRng,
   type WhoseEyesDifficulty,
   type WhoseEyesPerson,
@@ -11,8 +12,15 @@ import {
 import type { StaffPermission } from "@whizard/protocol";
 import { z } from "zod";
 import { logAdmin, requireStaff } from "./admin";
+import {
+  WHOSE_EYES_SCOPE,
+  countriesSet,
+  forgettingCountries,
+  savingCountries,
+  withCountries,
+} from "./countries";
 import type { Env } from "./env";
-import { HttpError, requireSameOrigin, type RequestContext } from "./http";
+import { HttpError, readJson, requireSameOrigin, type RequestContext } from "./http";
 import { permissionsOf } from "./sessions";
 
 /**
@@ -28,6 +36,7 @@ const ANY = [
   "whose-eyes:categories",
   "whose-eyes:rename",
   "whose-eyes:difficulty",
+  "whose-eyes:country",
   "whose-eyes:move",
   "whose-eyes:names",
   "whose-eyes:remove",
@@ -173,6 +182,18 @@ export async function withDifficulty<P extends WhoseEyesPerson>(
   });
 }
 
+/** These people with the countries they're for as things stand. */
+export async function withPersonCountries<P extends WhoseEyesPerson>(
+  env: Env,
+  people: readonly P[],
+): Promise<P[]> {
+  const set = await countriesSet(env, WHOSE_EYES_SCOPE);
+  return people.map((p) => {
+    const countries = set.get(p.id);
+    return countries ? withCountries(p, countries) : p;
+  });
+}
+
 /** `GET /api/whose-eyes/pictures/:key`: an uploaded strip of eyes or whole photo. */
 export async function getWhoseEyesPicture({ env, params }: RequestContext): Promise<Response> {
   const key = params[0] ?? "";
@@ -306,17 +327,29 @@ export async function allCategories(env: Env): Promise<WhoseEyesCategory[]> {
   ];
 }
 
-/** `GET /api/whose-eyes/categories`: what a host can pick, which is each with someone in it. */
+/**
+ * `GET /api/whose-eyes/categories`: what a host can pick, which is each with someone in it. One
+ * with nobody General in it says which countries it's for, so others aren't offered it.
+ */
 export async function getWhoseEyesCategories({ env }: RequestContext): Promise<Response> {
-  const [categories, starters, { results }] = await Promise.all([
+  const [categories, starters, uploads] = await Promise.all([
     allCategories(env),
     starterPeople(env),
-    env.DB.prepare("SELECT DISTINCT topic FROM whose_eyes_people").all<{ topic: string }>(),
+    uploadedPeople(env, []),
   ]);
-  const filled = new Set([...starters, ...results].map((p) => p.topic));
+  const filled = new Map<string, { general: boolean; countries: Set<string> }>();
+  for (const p of await withPersonCountries(env, [...starters, ...uploads])) {
+    const so = filled.get(p.topic) ?? { general: false, countries: new Set() };
+    if (!p.countries?.length) so.general = true;
+    p.countries?.forEach((c) => so.countries.add(c));
+    filled.set(p.topic, so);
+  }
   return Response.json(
     {
-      categories: categories.filter((c) => filled.has(c.id)).map(({ id, name }) => ({ id, name })),
+      categories: categories.flatMap(({ id, name }) => {
+        const so = filled.get(id);
+        return so ? [{ id, name, ...(!so.general && { countries: [...so.countries] }) }] : [];
+      }),
     },
     { headers: NO_STORE },
   );
@@ -443,10 +476,15 @@ export async function listWhoseEyes(context: RequestContext): Promise<Response> 
     ...results.map((row) => ({ ...personOf(row), starter: false })),
   ].map((p) => ({ ...p, photos: extras.get(p.id) ?? [] }));
   return Response.json(
-    { topics: await allCategories(context.env), people: await withDifficulty(context.env, people) },
+    {
+      topics: await allCategories(context.env),
+      people: await withPersonCountries(context.env, await withDifficulty(context.env, people)),
+    },
     { headers: NO_STORE },
   );
 }
+
+const countriesSchema = z.array(z.string()).refine(isCountryList, "Pick countries from the list.");
 
 const text = (max: number, message: string) => z.string().trim().min(1, message).max(max, message);
 
@@ -459,6 +497,8 @@ const uploadSchema = z.object({
     .max(ANSWERS_MAX),
   /** Used from those who may set it; left out, it stays as it is. */
   difficulty: z.enum(WHOSE_EYES_DIFFICULTIES).optional(),
+  /** Where a new person is known; none is General. Not used for someone already in. */
+  countries: countriesSchema.optional(),
   /** Base64 of the cropped pictures, JPEG or WebP. */
   eyes: z.base64("The eyes picture didn’t come through."),
   photo: z.base64("The photo didn’t come through."),
@@ -632,13 +672,23 @@ export async function addWhoseEyes(context: RequestContext): Promise<Response> {
       ),
     logAdmin(db, user.id, "whose-eyes:add", id),
     ...(difficulty ? savingDifficulty(env, user.id, `whose-eyes-up-${id}`, difficulty) : []),
+    ...(input.countries?.length
+      ? [savingPersonCountries(env, user.id, `whose-eyes-up-${id}`, input.countries)]
+      : []),
   ]);
   const row = await db
     .prepare(`SELECT ${COLUMNS} FROM whose_eyes_people WHERE id = ?`)
     .bind(id)
     .first<PersonRow>();
   return Response.json(
-    { added: "person", person: { ...personOf(row!), starter: false, photos: [] } },
+    {
+      added: "person",
+      person: {
+        ...withCountries(personOf(row!), input.countries ?? []),
+        starter: false,
+        photos: [],
+      },
+    },
     { status: 201, headers: NO_STORE },
   );
 }
@@ -717,6 +767,24 @@ export async function setWhoseEyesDifficulty(context: RequestContext): Promise<R
   if (!parsed.success) throw new HttpError(400, "invalid_difficulty", "Pick a difficulty.");
   await env.DB.batch(savingDifficulty(env, user.id, person.id, parsed.data.difficulty));
   return Response.json({ difficulty: parsed.data.difficulty }, { headers: NO_STORE });
+}
+
+const savingPersonCountries = (env: Env, userId: string, id: string, countries: string[]) =>
+  savingCountries(env.DB, { id, scope: WHOSE_EYES_SCOPE, countries }, userId);
+
+/** `PATCH /api/admin/whose-eyes/:id/countries` with `{ countries }`: anyone's; none is General. */
+export async function setWhoseEyesCountries(context: RequestContext): Promise<Response> {
+  requireSameOrigin(context);
+  const { user } = await requireStaff(context, "whose-eyes:country");
+  const { env } = context;
+  const person = await personById(env, decodeURIComponent(context.params[0] ?? ""));
+  if (!person) throw new HttpError(404, "not_found", "That person isn’t in Whose Eyes?.");
+  const { countries } = await readJson(context.request, z.object({ countries: countriesSchema }));
+  await env.DB.batch([
+    savingPersonCountries(env, user.id, person.id, countries),
+    logAdmin(env.DB, user.id, "whose-eyes:country", person.id),
+  ]);
+  return Response.json({ countries }, { headers: NO_STORE });
 }
 
 const moveSchema = z.object({ topic: z.string() });
@@ -1004,8 +1072,9 @@ export async function deleteWhoseEyes(context: RequestContext): Promise<Response
   if (!result.meta.changes) {
     throw new HttpError(404, "not_found", "That person isn’t in the uploads.");
   }
-  // Their added photos and difficulty go with them.
+  // Their added photos, difficulty and countries go with them.
   await db.batch([
+    forgettingCountries(db, `whose-eyes-up-${id}`),
     db.prepare("DELETE FROM whose_eyes_photos WHERE person_id = ?").bind(`whose-eyes-up-${id}`),
     db.prepare("DELETE FROM whose_eyes_difficulty WHERE person_id = ?").bind(`whose-eyes-up-${id}`),
     logAdmin(db, user.id, "whose-eyes:delete", id),

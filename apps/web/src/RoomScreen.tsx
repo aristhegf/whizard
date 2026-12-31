@@ -162,6 +162,7 @@ import {
 } from "./games/mostLikelyTo/MostLikelyToSettingsRows";
 import { QuizScreen } from "./games/quiz/QuizScreen";
 import { QuizSettingsRows, parseQuizSettings } from "./games/quiz/QuizSettingsPanel";
+import { CountryButton } from "./ui/CountryPicker";
 import { TopicOptions } from "./games/quiz/TopicPicker";
 import { ReactionScreen } from "./games/reaction/ReactionScreen";
 import { useCategories } from "./games/whoseEyes/categories";
@@ -1348,6 +1349,7 @@ function Lobby({
       )}
       {whoseEyes && (
         <WhoseEyesSettingsRows
+          countries={room.settings.countries}
           settings={whoseEyes}
           editable={canEdit}
           onChange={(next) => client.configure(next)}
@@ -1410,6 +1412,25 @@ function Lobby({
           onChange={(next) => client.configure(next)}
           onPickPhoto={photo.pick}
         />
+      )}
+      {((settings && !settings.bankId) || whoseEyes) && (
+        <SettingRow
+          icon="globe"
+          id="room-countries"
+          label="Countries"
+          hint="About half comes from these countries. The rest is General, for everyone everywhere."
+        >
+          <CountryButton
+            id="room-countries"
+            className="country-setting"
+            title="Pick Countries"
+            label="Countries"
+            countries={room.settings.countries ?? []}
+            text={room.settings.countries ? undefined : "All"}
+            disabled={!canEdit}
+            onPick={(countries) => client.configureRoom({ countries })}
+          />
+        </SettingRow>
       )}
       <SettingGroup>Room</SettingGroup>
       <SettingRow icon="users" id="max-players" label="Max Players">
@@ -1988,6 +2009,7 @@ function Lobby({
                 // The quiz's settings arrive a moment after the room switches to it.
                 settings ? (
                   <TopicOptions
+                    countries={room.settings.countries}
                     value={settings.category}
                     labelledBy="lobby-sheet-title"
                     onPick={pickTopic}

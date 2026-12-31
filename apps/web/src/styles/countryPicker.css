@@ -1,0 +1,175 @@
+/* The pop-up to tick countries in (ui/CountryPicker.tsx), and the buttons that open it. The sheet
+   runs the full width of the screen; what's in it stays in one readable column. */
+.country-head,
+.country-search,
+.country-options,
+.country-done {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 640px;
+  margin-inline: auto;
+}
+
+.country-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 600px;
+}
+
+.country-head h2 {
+  margin: 0;
+}
+
+.country-search {
+  flex: none;
+  width: min(100% - 40px, 600px);
+  min-height: 46px;
+  margin-top: 12px;
+  padding: 0 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: var(--field);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+}
+
+/* As tall whatever the search finds, so the sheet doesn't jump while typing. */
+.country-options {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  height: min(48vh, 420px);
+  min-height: 0;
+  margin-block: 10px 0;
+  padding: 0 20px 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.country-options button {
+  display: grid;
+  grid-template-columns: 26px 26px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.country-options button[aria-checked="true"] {
+  background: rgb(255 212 63 / 12%);
+}
+
+.country-options button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .country-options button:not(:disabled, [aria-checked="true"]):hover {
+    background: rgb(255 255 255 / 5%);
+  }
+}
+
+.country-tick {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--line-strong);
+  border-radius: 8px;
+}
+
+[aria-checked="true"] > .country-tick {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: #2a1600;
+}
+
+.country-done {
+  flex: none;
+  width: min(100% - 40px, 600px);
+}
+
+/* The room's row: as the dropdowns beside it. */
+.country-setting {
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 36px 0 16px;
+  overflow: hidden;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: var(--field)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23b9b3e6' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E")
+    no-repeat right 12px center / 16px;
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.country-setting:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+/* Settings: one country. */
+.pref-field select {
+  width: 190px;
+  min-height: 40px;
+  padding: 0 34px 0 12px;
+  border-radius: 10px;
+  background-color: #0f0d2e;
+  font-size: 0.875rem;
+  text-overflow: ellipsis;
+}
+
+@media (min-width: 520px) {
+  .pref-field select {
+    width: 270px;
+  }
+}
+
+/* The admin pages. */
+.country-pick {
+  justify-self: start;
+}
+
+.eyes-admin-row > .eyes-country {
+  position: relative;
+  z-index: 1;
+  grid-column: 2 / -1;
+  max-width: 100%;
+  min-height: 32px;
+  padding: 0 14px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: var(--a-tile);
+  color: #fff;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.eyes-admin-row > .eyes-country:disabled {
+  color: var(--a-muted);
+  cursor: default;
+}

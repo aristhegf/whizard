@@ -32,6 +32,7 @@ import type {
   UserAction,
   UserSort,
 } from "@whizard/protocol";
+import { pickedCountry } from "./country";
 import { guestId } from "./storage";
 
 /** The server said no and said why, e.g. "New rooms are paused for a little while." */
@@ -51,6 +52,7 @@ export async function createRoom(
       ...(settings && { settings }),
       ...(game && { game }),
       ...(options?.isPublic ? { isPublic: true } : {}),
+      ...(pickedCountry() && { country: pickedCountry() }),
     }),
   });
   if (!response.ok) {
@@ -194,6 +196,7 @@ export const fetchQuestionsSummary = () => adminGet<AdminQuestionsSummary>("ques
 export const fetchAdminQuestions = (query: {
   category: string;
   difficulty: string;
+  country: string;
   q: string;
   filter: QuestionFilter;
   sort: QuestionSort;
@@ -364,6 +367,8 @@ export interface AdminWhoseEyesPerson {
   topic: string;
   /** Left out until someone sets it. */
   difficulty?: WhoseEyesDifficulty;
+  /** Where they're known; left out for General. */
+  countries?: string[];
   name: string;
   answers: string[];
   eyes: string;
@@ -386,6 +391,8 @@ export interface WhoseEyesCategory {
 export interface WhoseEyesCategoryInfo {
   id: string;
   name: string;
+  /** The only countries it has people for, when nobody in it is General. */
+  countries?: string[];
 }
 
 export async function fetchWhoseEyesCategories(): Promise<WhoseEyesCategoryInfo[]> {
@@ -410,6 +417,7 @@ export interface WhoseEyesUpload {
   name: string;
   also: string[];
   difficulty?: WhoseEyesDifficulty;
+  countries?: string[];
   /** Base64 of the cropped pictures, JPEG or WebP. */
   eyes: string;
   photo: string;
@@ -434,6 +442,14 @@ export const setWhoseEyesDifficulty = (id: string, difficulty: WhoseEyesDifficul
   adminPost<{ difficulty: WhoseEyesDifficulty | null }>(
     `whose-eyes/${encodeURIComponent(id)}/difficulty`,
     { difficulty },
+    "PATCH",
+  );
+
+/** Where someone is known, for the starter set and uploads alike; none is General. */
+export const setWhoseEyesCountries = (id: string, countries: string[]) =>
+  adminPost<{ countries: string[] }>(
+    `whose-eyes/${encodeURIComponent(id)}/countries`,
+    { countries },
     "PATCH",
   );
 

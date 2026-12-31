@@ -213,7 +213,8 @@
     "difficulty": "medium",
     "prompt": "Nigeria beat which country 3–2 in the 1996 Olympic men's football final?",
     "choices": ["Argentina", "Brazil", "Mexico", "Portugal"],
-    "explanation": "Nigeria came from behind twice, and Emmanuel Amunike scored a late winner against Argentina."
+    "explanation": "Nigeria came from behind twice, and Emmanuel Amunike scored a late winner against Argentina.",
+    "countries": ["NG"]
   },
   {
     "id": "football-025",
@@ -299,7 +300,8 @@
     "difficulty": "medium",
     "prompt": "In which year did Nigeria play at its first FIFA World Cup?",
     "choices": ["1994", "1990", "1998", "1982"],
-    "explanation": "Nigeria debuted at USA 1994 and reached the last 16, losing to Italy in extra time."
+    "explanation": "Nigeria debuted at USA 1994 and reached the last 16, losing to Italy in extra time.",
+    "countries": ["NG"]
   },
   {
     "id": "football-034",
@@ -308,7 +310,8 @@
     "difficulty": "medium",
     "prompt": "Who scored Nigeria's first-ever World Cup goal, against Bulgaria?",
     "choices": ["Rashidi Yekini", "Daniel Amokachi", "Emmanuel Amunike", "Finidi George"],
-    "explanation": "Yekini scored in a 3–0 win in 1994 and celebrated by clutching the net in tears."
+    "explanation": "Yekini scored in a 3–0 win in 1994 and celebrated by clutching the net in tears.",
+    "countries": ["NG"]
   },
   {
     "id": "football-035",
@@ -371,7 +374,8 @@
     "difficulty": "hard",
     "prompt": "Who scored the golden goal as Nigeria beat Brazil 4–3 in the 1996 Olympic semi-final?",
     "choices": ["Nwankwo Kanu", "Jay-Jay Okocha", "Daniel Amokachi", "Celestine Babayaro"],
-    "explanation": "Kanu equalised at the end of normal time and then won it with a golden goal in extra time."
+    "explanation": "Kanu equalised at the end of normal time and then won it with a golden goal in extra time.",
+    "countries": ["NG"]
   },
   {
     "id": "football-042",
@@ -380,7 +384,8 @@
     "difficulty": "hard",
     "prompt": "Which coach led Nigeria to the 2013 Africa Cup of Nations title?",
     "choices": ["Stephen Keshi", "Clemens Westerhof", "Samson Siasia", "Shaibu Amodu"],
-    "explanation": "Keshi, Nigeria's captain when they won AFCON in 1994, coached the Super Eagles to the 2013 title."
+    "explanation": "Keshi, Nigeria's captain when they won AFCON in 1994, coached the Super Eagles to the 2013 title.",
+    "countries": ["NG"]
   },
   {
     "id": "football-043",
@@ -389,7 +394,8 @@
     "difficulty": "hard",
     "prompt": "Nigeria won its first Africa Cup of Nations, as hosts, in which year?",
     "choices": ["1980", "1976", "1984", "1988"],
-    "explanation": "Nigeria beat Algeria 3–0 in the 1980 final in Lagos, with Segun Odegbami scoring twice."
+    "explanation": "Nigeria beat Algeria 3–0 in the 1980 final in Lagos, with Segun Odegbami scoring twice.",
+    "countries": ["NG"]
   },
   {
     "id": "football-044",
@@ -398,7 +404,8 @@
     "difficulty": "hard",
     "prompt": "Nigeria beat which country in the 1994 AFCON final in Tunisia?",
     "choices": ["Zambia", "Ivory Coast", "Mali", "Egypt"],
-    "explanation": "Emmanuel Amunike scored twice as Nigeria came from behind to beat Zambia 2–1 in Tunis."
+    "explanation": "Emmanuel Amunike scored twice as Nigeria came from behind to beat Zambia 2–1 in Tunis.",
+    "countries": ["NG"]
   },
   {
     "id": "football-045",
@@ -488,7 +495,8 @@
     "difficulty": "hard",
     "prompt": "Nigerian winger Finidi George won the 1995 Champions League with which Dutch club?",
     "choices": ["Ajax", "PSV Eindhoven", "Feyenoord", "AZ Alkmaar"],
-    "explanation": "Ajax beat AC Milan 1–0 in the final in Vienna, with Finidi George in the side."
+    "explanation": "Ajax beat AC Milan 1–0 in the final in Vienna, with Finidi George in the side.",
+    "countries": ["NG"]
   },
   {
     "id": "football-055",
@@ -497,7 +505,8 @@
     "difficulty": "hard",
     "prompt": "In 1985 Nigeria won the first FIFA under-16 world championship, held in which country?",
     "choices": ["China", "Mexico", "Scotland", "Japan"],
-    "explanation": "Nigeria beat West Germany 2–0 in the final in Beijing."
+    "explanation": "Nigeria beat West Germany 2–0 in the final in Beijing.",
+    "countries": ["NG"]
   },
   {
     "id": "football-056",
@@ -506,7 +515,8 @@
     "difficulty": "hard",
     "prompt": "Nigeria beat which European side 3–2 in their opening match of the 1998 World Cup?",
     "choices": ["Spain", "Italy", "France", "Germany"],
-    "explanation": "Sunday Oliseh's long-range strike sealed a famous 3–2 comeback win over Spain in Nantes."
+    "explanation": "Sunday Oliseh's long-range strike sealed a famous 3–2 comeback win over Spain in Nantes.",
+    "countries": ["NG"]
   },
   {
     "id": "football-057",
@@ -863,7 +873,8 @@
     "difficulty": "easy",
     "prompt": "What is the main colour of the Super Eagles' traditional home kit?",
     "choices": ["Green", "Red", "Blue", "Yellow"],
-    "explanation": "Nigeria traditionally play in green, taken from the green and white of the national flag."
+    "explanation": "Nigeria traditionally play in green, taken from the green and white of the national flag.",
+    "countries": ["NG"]
   },
   {
     "id": "football-095",
@@ -1175,7 +1186,8 @@
     "difficulty": "medium",
     "prompt": "What is the nickname of Nigeria's under-20 men's national team?",
     "choices": ["Flying Eagles", "Golden Eaglets", "Super Eagles", "Dream Team"],
-    "explanation": "Nigeria's under-20 side are the Flying Eagles, between the Golden Eaglets (U-17) and the Super Eagles."
+    "explanation": "Nigeria's under-20 side are the Flying Eagles, between the Golden Eaglets (U-17) and the Super Eagles.",
+    "countries": ["NG"]
   },
   {
     "id": "football-128",
@@ -1193,7 +1205,8 @@
     "difficulty": "medium",
     "prompt": "Nigeria won the 2013 Africa Cup of Nations final against which country?",
     "choices": ["Burkina Faso", "Mali", "Ghana", "Ivory Coast"],
-    "explanation": "Sunday Mba scored the only goal as Nigeria beat Burkina Faso 1–0 in Johannesburg."
+    "explanation": "Sunday Mba scored the only goal as Nigeria beat Burkina Faso 1–0 in Johannesburg.",
+    "countries": ["NG"]
   },
   {
     "id": "football-130",
@@ -1229,7 +1242,8 @@
     "difficulty": "medium",
     "prompt": "Nigeria won silver in men's football at Beijing 2008 after losing the final to which country?",
     "choices": ["Argentina", "Brazil", "Cameroon", "Belgium"],
-    "explanation": "Ángel Di María scored the only goal as Argentina beat Nigeria 1–0 in the final."
+    "explanation": "Ángel Di María scored the only goal as Argentina beat Nigeria 1–0 in the final.",
+    "countries": ["NG"]
   },
   {
     "id": "football-134",
@@ -1495,7 +1509,8 @@
     "difficulty": "hard",
     "prompt": "Who scored for Nigeria in their 2–1 extra-time loss to Italy at the 1994 World Cup?",
     "choices": ["Emmanuel Amunike", "Daniel Amokachi", "Rashidi Yekini", "Finidi George"],
-    "explanation": "Amunike put Nigeria ahead, but Roberto Baggio scored late and again in extra time for Italy."
+    "explanation": "Amunike put Nigeria ahead, but Roberto Baggio scored late and again in extra time for Italy.",
+    "countries": ["NG"]
   },
   {
     "id": "football-163",
@@ -1504,7 +1519,8 @@
     "difficulty": "hard",
     "prompt": "Nigeria's Golden Eaglets won the 2013 U-17 World Cup in which host country?",
     "choices": ["United Arab Emirates", "Mexico", "Chile", "South Korea"],
-    "explanation": "Nigeria beat Mexico 3–0 in the 2013 final in Abu Dhabi."
+    "explanation": "Nigeria beat Mexico 3–0 in the 2013 final in Abu Dhabi.",
+    "countries": ["NG"]
   },
   {
     "id": "football-164",
@@ -1513,7 +1529,8 @@
     "difficulty": "hard",
     "prompt": "Which Nigerian striker won the Golden Boot as the Golden Eaglets won the 2015 U-17 World Cup?",
     "choices": ["Victor Osimhen", "Kelechi Iheanacho", "Samuel Chukwueze", "Taiwo Awoniyi"],
-    "explanation": "Osimhen scored 10 goals in Chile as Nigeria beat Mali 2–0 in the final."
+    "explanation": "Osimhen scored 10 goals in Chile as Nigeria beat Mali 2–0 in the final.",
+    "countries": ["NG"]
   },
   {
     "id": "football-165",
@@ -1522,7 +1539,8 @@
     "difficulty": "hard",
     "prompt": "In which year did Enyimba first win the CAF Champions League?",
     "choices": ["2003", "1999", "2001", "2007"],
-    "explanation": "Enyimba became the first Nigerian club to win the CAF Champions League in 2003, and won it again in 2004."
+    "explanation": "Enyimba became the first Nigerian club to win the CAF Champions League in 2003, and won it again in 2004.",
+    "countries": ["NG"]
   },
   {
     "id": "football-166",
@@ -1549,7 +1567,8 @@
     "difficulty": "hard",
     "prompt": "The 2000 Africa Cup of Nations was co-hosted by Nigeria and which country?",
     "choices": ["Ghana", "Cameroon", "Benin", "Senegal"],
-    "explanation": "Nigeria and Ghana shared the 2000 tournament, the first AFCON with two hosts."
+    "explanation": "Nigeria and Ghana shared the 2000 tournament, the first AFCON with two hosts.",
+    "countries": ["NG"]
   },
   {
     "id": "football-169",
@@ -1558,7 +1577,8 @@
     "difficulty": "hard",
     "prompt": "Which country beat Nigeria on penalties in the 2000 AFCON final in Lagos?",
     "choices": ["Cameroon", "Ghana", "Senegal", "South Africa"],
-    "explanation": "Cameroon drew 2–2 with Nigeria in Lagos and won the shoot-out."
+    "explanation": "Cameroon drew 2–2 with Nigeria in Lagos and won the shoot-out.",
+    "countries": ["NG"]
   },
   {
     "id": "football-170",
@@ -1567,7 +1587,8 @@
     "difficulty": "hard",
     "prompt": "In which year did Nigeria's Super Falcons first reach a Women's World Cup quarter-final?",
     "choices": ["1999", "1991", "2003", "2019"],
-    "explanation": "At the 1999 finals in the USA, Nigeria reached the quarter-finals and lost 4–3 to Brazil on a golden goal."
+    "explanation": "At the 1999 finals in the USA, Nigeria reached the quarter-finals and lost 4–3 to Brazil on a golden goal.",
+    "countries": ["NG"]
   },
   {
     "id": "football-171",
@@ -1603,7 +1624,8 @@
     "difficulty": "hard",
     "prompt": "At which Olympics did Nigeria win bronze in men's football?",
     "choices": ["Rio 2016", "London 2012", "Beijing 2008", "Sydney 2000"],
-    "explanation": "Nigeria beat Honduras 3–2 in the bronze medal match at Rio 2016."
+    "explanation": "Nigeria beat Honduras 3–2 in the bronze medal match at Rio 2016.",
+    "countries": ["NG"]
   },
   {
     "id": "football-175",
@@ -1663,5 +1685,380 @@
     "prompt": "Who won the first Ballon d'Or, in 1956?",
     "choices": ["Stanley Matthews", "Alfredo Di Stéfano", "Raymond Kopa", "Ferenc Puskás"],
     "explanation": "England winger Stanley Matthews won the first Ballon d'Or at the age of 41."
+  },
+  {
+    "id": "football-us-001",
+    "category": "football",
+    "topic": "League",
+    "difficulty": "easy",
+    "prompt": "What does MLS stand for in American soccer?",
+    "choices": [
+      "Major League Soccer",
+      "Main League Sports",
+      "Metro League Soccer",
+      "Major Local Sides"
+    ],
+    "explanation": "The league played its first season in 1996.",
+    "countries": ["US"]
+  },
+  {
+    "id": "football-us-002",
+    "category": "football",
+    "topic": "Women",
+    "difficulty": "easy",
+    "prompt": "Which US player tore off her shirt after the winning penalty in the 1999 Women's World Cup final?",
+    "choices": ["Brandi Chastain", "Mia Hamm", "Julie Foudy", "Kristine Lilly"],
+    "explanation": "Her kick beat China at the Rose Bowl.",
+    "countries": ["US"]
+  },
+  {
+    "id": "football-us-003",
+    "category": "football",
+    "topic": "Players",
+    "difficulty": "easy",
+    "prompt": "Which US men's player is nicknamed 'Captain America'?",
+    "choices": ["Christian Pulisic", "Clint Dempsey", "Tim Howard", "Landon Donovan"],
+    "explanation": "Pulisic grew up in Hershey, Pennsylvania.",
+    "countries": ["US"]
+  },
+  {
+    "id": "football-us-004",
+    "category": "football",
+    "topic": "Clubs",
+    "difficulty": "easy",
+    "prompt": "LA Galaxy signed which former England captain in 2007?",
+    "choices": ["David Beckham", "Steven Gerrard", "Wayne Rooney", "Frank Lampard"],
+    "explanation": "Beckham's arrival led to the league's 'Designated Player' rule.",
+    "countries": ["US"]
+  },
+  {
+    "id": "football-us-005",
+    "category": "football",
+    "topic": "Women",
+    "difficulty": "medium",
+    "prompt": "In which year did the US women win the first official Women's World Cup?",
+    "choices": ["1991", "1995", "1999", "1987"],
+    "explanation": "They beat Norway 2-1 in the final in China.",
+    "countries": ["US"]
+  },
+  {
+    "id": "football-us-006",
+    "category": "football",
+    "topic": "World Cup",
+    "difficulty": "medium",
+    "prompt": "Which goalkeeper made a World Cup record number of saves for the USA against Belgium in 2014?",
+    "choices": ["Tim Howard", "Brad Friedel", "Kasey Keller", "Brad Guzan"],
+    "explanation": "Belgium still won 2-1 after extra time.",
+    "countries": ["US"]
+  },
+  {
+    "id": "football-us-007",
+    "category": "football",
+    "topic": "World Cup",
+    "difficulty": "medium",
+    "prompt": "Who scored the USA's stoppage-time winner against Algeria at the 2010 World Cup?",
+    "choices": ["Landon Donovan", "Clint Dempsey", "Jozy Altidore", "Michael Bradley"],
+    "explanation": "The goal sent the USA through as group winners.",
+    "countries": ["US"]
+  },
+  {
+    "id": "football-us-008",
+    "category": "football",
+    "topic": "Clubs",
+    "difficulty": "medium",
+    "prompt": "The Sounders play in which US city?",
+    "choices": ["Seattle", "Portland", "Denver", "Houston"],
+    "explanation": "Seattle's great rivals are the Portland Timbers.",
+    "countries": ["US"]
+  },
+  {
+    "id": "football-us-009",
+    "category": "football",
+    "topic": "World Cup",
+    "difficulty": "hard",
+    "prompt": "Who scored when the USA shocked England 1-0 at the 1950 World Cup?",
+    "choices": ["Joe Gaetjens", "Walter Bahr", "Bert Patenaude", "Frank Borghi"],
+    "explanation": "The Haitian-born striker headed the winner in Belo Horizonte.",
+    "countries": ["US"]
+  },
+  {
+    "id": "football-us-010",
+    "category": "football",
+    "topic": "History",
+    "difficulty": "hard",
+    "prompt": "Which American scored the first hat-trick in World Cup history, in 1930?",
+    "choices": ["Bert Patenaude", "Joe Gaetjens", "Billy Gonsalves", "Jim Brown"],
+    "explanation": "FIFA confirmed in 2006 that his treble against Paraguay was the first.",
+    "countries": ["US"]
+  },
+  {
+    "id": "football-us-011",
+    "category": "football",
+    "topic": "Clubs",
+    "difficulty": "hard",
+    "prompt": "Pele played for which New York club in the 1970s?",
+    "choices": ["New York Cosmos", "MetroStars", "Red Bulls", "New York Generals"],
+    "explanation": "He joined the Cosmos in 1975 and retired in 1977.",
+    "countries": ["US"]
+  },
+  {
+    "id": "football-us-012",
+    "category": "football",
+    "topic": "Clubs",
+    "difficulty": "hard",
+    "prompt": "Which club won the first MLS Cup, in 1996?",
+    "choices": ["D.C. United", "LA Galaxy", "Chicago Fire", "Columbus Crew"],
+    "explanation": "D.C. United beat LA Galaxy 3-2 in the rain at Foxboro Stadium.",
+    "countries": ["US"]
+  },
+  {
+    "id": "football-gb-001",
+    "category": "football",
+    "topic": "Stadiums",
+    "difficulty": "easy",
+    "prompt": "Which stadium is the home of the England men's team?",
+    "choices": ["Wembley", "Old Trafford", "Twickenham", "Villa Park"],
+    "explanation": "The rebuilt stadium opened in 2007.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "football-gb-002",
+    "category": "football",
+    "topic": "Rivalries",
+    "difficulty": "easy",
+    "prompt": "Which two Glasgow clubs play in the Old Firm derby?",
+    "choices": [
+      "Celtic and Rangers",
+      "Hearts and Hibs",
+      "Dundee and Aberdeen",
+      "Motherwell and Hamilton"
+    ],
+    "explanation": "Their rivalry goes back to 1888.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "football-gb-003",
+    "category": "football",
+    "topic": "Clubs",
+    "difficulty": "easy",
+    "prompt": "Which London club are known as the Hammers?",
+    "choices": ["West Ham United", "Millwall", "Crystal Palace", "Fulham"],
+    "explanation": "The club began as the works team of the Thames Ironworks.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "football-gb-004",
+    "category": "football",
+    "topic": "TV",
+    "difficulty": "easy",
+    "prompt": "What is the BBC's long-running Saturday night football highlights show called?",
+    "choices": ["Match of the Day", "Soccer AM", "Football Focus", "Super Sunday"],
+    "explanation": "It was first shown in 1964.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "football-gb-005",
+    "category": "football",
+    "topic": "Premier League",
+    "difficulty": "medium",
+    "prompt": "Which club won the Premier League in 2016 at odds of 5000-1?",
+    "choices": ["Leicester City", "Southampton", "Everton", "Newcastle United"],
+    "explanation": "Claudio Ranieri managed the team.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "football-gb-006",
+    "category": "football",
+    "topic": "Stadiums",
+    "difficulty": "medium",
+    "prompt": "Which club plays home games at St James' Park in north-east England?",
+    "choices": ["Newcastle United", "Sunderland", "Middlesbrough", "Hartlepool United"],
+    "explanation": "The ground has been the club's home since 1892.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "football-gb-007",
+    "category": "football",
+    "topic": "Players",
+    "difficulty": "medium",
+    "prompt": "Which England striker scored 260 Premier League goals?",
+    "choices": ["Alan Shearer", "Andy Cole", "Michael Owen", "Robbie Fowler"],
+    "explanation": "He scored them for Blackburn Rovers and Newcastle United.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "football-gb-008",
+    "category": "football",
+    "topic": "Wales",
+    "difficulty": "medium",
+    "prompt": "Which Welsh winger scored an overhead kick in the 2018 Champions League final?",
+    "choices": ["Gareth Bale", "Ryan Giggs", "Aaron Ramsey", "Daniel James"],
+    "explanation": "He came on as a substitute as Real Madrid beat Liverpool.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "football-gb-009",
+    "category": "football",
+    "topic": "Records",
+    "difficulty": "hard",
+    "prompt": "Which club plays at Craven Cottage, beside the River Thames?",
+    "choices": ["Fulham", "Brentford", "Charlton Athletic", "Queens Park Rangers"],
+    "explanation": "The ground has been the club's home since 1896.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "football-gb-010",
+    "category": "football",
+    "topic": "History",
+    "difficulty": "hard",
+    "prompt": "Which club were the first champions of the Football League, in 1889?",
+    "choices": ["Preston North End", "Aston Villa", "Blackburn Rovers", "Everton"],
+    "explanation": "They went through the 22-match season unbeaten.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "football-gb-011",
+    "category": "football",
+    "topic": "Scotland",
+    "difficulty": "hard",
+    "prompt": "Celtic's 1967 European Cup winners are known by what name?",
+    "choices": [
+      "The Lisbon Lions",
+      "The Glasgow Giants",
+      "The Parkhead Eleven",
+      "The Quality Street Gang"
+    ],
+    "explanation": "They beat Inter Milan 2-1 in the Portuguese capital.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "football-gb-012",
+    "category": "football",
+    "topic": "FA Cup",
+    "difficulty": "hard",
+    "prompt": "Which non-league club knocked Newcastle United out of the FA Cup in 1972?",
+    "choices": ["Hereford United", "Yeovil Town", "Sutton United", "Altrincham"],
+    "explanation": "Ronnie Radford's long-range goal is still replayed every year.",
+    "countries": ["GB"]
+  },
+  {
+    "id": "football-ca-001",
+    "category": "football",
+    "topic": "Players",
+    "difficulty": "easy",
+    "prompt": "Which Canadian left-back won the Champions League with Bayern Munich in 2020?",
+    "choices": ["Alphonso Davies", "Tajon Buchanan", "Jonathan David", "Stephen Eustaquio"],
+    "explanation": "He grew up in Edmonton after arriving as a refugee.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "football-ca-002",
+    "category": "football",
+    "topic": "Clubs",
+    "difficulty": "easy",
+    "prompt": "Which MLS club plays its home games at BMO Field?",
+    "choices": ["Toronto FC", "CF Montreal", "Vancouver Whitecaps", "Forge FC"],
+    "explanation": "It was the first Canadian club in the league.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "football-ca-003",
+    "category": "football",
+    "topic": "Women",
+    "difficulty": "easy",
+    "prompt": "Who captained Canada's women for many years and scored 190 international goals?",
+    "choices": ["Christine Sinclair", "Diana Matheson", "Kadeisha Buchanan", "Jessie Fleming"],
+    "explanation": "She retired from international football in 2023.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "football-ca-004",
+    "category": "football",
+    "topic": "Clubs",
+    "difficulty": "easy",
+    "prompt": "The Whitecaps play in which Canadian city?",
+    "choices": ["Vancouver", "Calgary", "Halifax", "Winnipeg"],
+    "explanation": "They joined MLS in 2011.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "football-ca-005",
+    "category": "football",
+    "topic": "Olympics",
+    "difficulty": "medium",
+    "prompt": "At which Games did Canada's women win Olympic football gold?",
+    "choices": ["Tokyo 2020", "Rio 2016", "London 2012", "Beijing 2008"],
+    "explanation": "They beat Sweden on penalties in the final.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "football-ca-006",
+    "category": "football",
+    "topic": "World Cup",
+    "difficulty": "medium",
+    "prompt": "In which year did Canada's men first play at a World Cup?",
+    "choices": ["1986", "1994", "1978", "2022"],
+    "explanation": "They lost all three games in Mexico without scoring.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "football-ca-007",
+    "category": "football",
+    "topic": "World Cup",
+    "difficulty": "medium",
+    "prompt": "Who scored the Canadian men's first World Cup goal, against Croatia in 2022?",
+    "choices": ["Alphonso Davies", "Cyle Larin", "Jonathan David", "Atiba Hutchinson"],
+    "explanation": "His header came in the second minute.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "football-ca-008",
+    "category": "football",
+    "topic": "Clubs",
+    "difficulty": "medium",
+    "prompt": "Which club became the first from Canada to win the MLS Cup, in 2017?",
+    "choices": ["Toronto FC", "Vancouver Whitecaps", "Montreal Impact", "Ottawa Fury"],
+    "explanation": "They beat Seattle Sounders 2-0 at home.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "football-ca-009",
+    "category": "football",
+    "topic": "Gold Cup",
+    "difficulty": "hard",
+    "prompt": "In which year did Canada's men win the CONCACAF Gold Cup?",
+    "choices": ["2000", "1996", "2007", "2015"],
+    "explanation": "Canada beat Colombia 2-0 in the final.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "football-ca-010",
+    "category": "football",
+    "topic": "Olympics",
+    "difficulty": "hard",
+    "prompt": "Who scored a hat-trick against the USA in the London 2012 Olympic semi-final?",
+    "choices": ["Christine Sinclair", "Melissa Tancredi", "Sophie Schmidt", "Diana Matheson"],
+    "explanation": "The USA still won 4-3 with a goal in the last minute of extra time.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "football-ca-011",
+    "category": "football",
+    "topic": "League",
+    "difficulty": "hard",
+    "prompt": "Which club won the first Canadian Premier League title, in 2019?",
+    "choices": ["Forge FC", "Cavalry FC", "Pacific FC", "York9 FC"],
+    "explanation": "The Hamilton club beat Cavalry over two legs.",
+    "countries": ["CA"]
+  },
+  {
+    "id": "football-ca-012",
+    "category": "football",
+    "topic": "Women",
+    "difficulty": "hard",
+    "prompt": "Which Canadian goalkeeper was nicknamed the 'Minister of Defence' at Tokyo 2020?",
+    "choices": ["Stephanie Labbe", "Erin McLeod", "Karina LeBlanc", "Kailen Sheridan"],
+    "explanation": "She saved penalties in the quarter-final and the final.",
+    "countries": ["CA"]
   }
 ]

@@ -16,6 +16,7 @@ import {
   addWhoseEyesPhoto,
   deleteWhoseEyesPerson,
   deleteWhoseEyesPhoto,
+  setWhoseEyesCountries,
   setWhoseEyesDifficulty,
   updateWhoseEyesExtraPhoto,
   updateWhoseEyesNames,
@@ -43,7 +44,8 @@ import {
   type Box,
 } from "./eyesCrop";
 import { findEyes } from "./faceDetect";
-import { PanelHead } from "./parts";
+import { CountryButton } from "../ui/CountryPicker";
+import { CountryFilter, PanelHead } from "./parts";
 import { ZipSlider } from "./ZipSlider";
 
 /**
@@ -74,13 +76,15 @@ interface Draft {
   name: string;
   also: string;
   difficulty: WhoseEyesDifficulty | null;
+  countries: string[];
 }
 
-const emptyDraft = (topic: string): Draft => ({
+const emptyDraft = (topic: string, countries: string[] = []): Draft => ({
   topic,
   name: "",
   also: "",
   difficulty: null,
+  countries,
 });
 
 /** Cuts one box out of the photo at a fixed size, as WebP, or JPEG where WebP can't be made. */
@@ -157,6 +161,7 @@ export function WhoseEyes({ can }: { can: readonly StaffPermission[] }) {
   const canMake = can.includes("whose-eyes:categories");
   const canRename = can.includes("whose-eyes:rename");
   const canGrade = can.includes("whose-eyes:difficulty");
+  const canPlace = can.includes("whose-eyes:country");
   const canMove = can.includes("whose-eyes:move");
   const canName = can.includes("whose-eyes:names");
   const canRemove = can.includes("whose-eyes:remove");
@@ -169,6 +174,8 @@ export function WhoseEyes({ can }: { can: readonly StaffPermission[] }) {
   const [problem, setProblem] = useState<string | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
   const [showing, setShowing] = useState("nigerian-music");
+  // A country's code, "general", or "" for everyone.
+  const [country, setCountry] = useState("");
   // Adding photos to someone already in, by their id; null while adding a new person.
   const [forId, setForId] = useState<string | null>(null);
   const forPerson = forId ? (people.find((p) => p.id === forId) ?? null) : null;
@@ -243,10 +250,12 @@ export function WhoseEyes({ can }: { can: readonly StaffPermission[] }) {
             .map((s) => s.trim())
             .filter(Boolean),
           ...(draft.difficulty && { difficulty: draft.difficulty }),
+          countries: draft.countries,
           eyes: eyesData,
           photo: photoData,
         });
-        setDraft(emptyDraft(draft.topic));
+        // The next one is often from the same place.
+        setDraft(emptyDraft(draft.topic, draft.countries));
         setShowing(person.topic);
         if (added === "photo") {
           // Already in: the photo went to them. Show them, with all their photos.
@@ -278,7 +287,10 @@ export function WhoseEyes({ can }: { can: readonly StaffPermission[] }) {
     formTop.current?.scrollIntoView({ block: "start", behavior: "smooth" });
   };
   // A to Z, starter set and uploads together, so anyone is easy to find.
-  const inTopic = people
+  const fits = (p: AdminWhoseEyesPerson) =>
+    !country || (country === "general" ? !p.countries?.length : !!p.countries?.includes(country));
+  const listed = people.filter(fits);
+  const inTopic = listed
     .filter((p) => p.topic === showing)
     .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
 
@@ -383,6 +395,16 @@ export function WhoseEyes({ can }: { can: readonly StaffPermission[] }) {
                   Separate them with commas.
                 </span>
               </label>
+              <div className="form-field">
+                <span className="form-label">Countries</span>
+                <CountryButton
+                  className="btn btn-small country-pick"
+                  title="Where are they known?"
+                  label="Countries of the new person"
+                  countries={draft.countries}
+                  onPick={(countries) => setDraft((d) => ({ ...d, countries }))}
+                />
+              </div>
               {canGrade && (
                 <div className="form-field">
                   <span className="form-label">Difficulty</span>
@@ -422,17 +444,23 @@ export function WhoseEyes({ can }: { can: readonly StaffPermission[] }) {
               ? "Press a name to see their photos and add more."
               : "Press a name to see their photos."
           }
-        />
+        >
+          <CountryFilter
+            value={country}
+            countries={[...new Set(people.flatMap((p) => p.countries ?? []))].sort()}
+            onChange={setCountry}
+          />
+        </PanelHead>
         <div className="admin-tabs" role="group" aria-label="Show category">
           {topics.map((t) => (
             <button
               key={t.id}
               type="button"
               aria-pressed={showing === t.id}
-              aria-label={`${t.name} · ${people.filter((p) => p.topic === t.id).length}`}
+              aria-label={`${t.name} · ${listed.filter((p) => p.topic === t.id).length}`}
               onClick={() => setShowing(t.id)}
             >
-              {t.name} <span>{people.filter((p) => p.topic === t.id).length}</span>
+              {t.name} <span>{listed.filter((p) => p.topic === t.id).length}</span>
             </button>
           ))}
         </div>
@@ -456,7 +484,10 @@ export function WhoseEyes({ can }: { can: readonly StaffPermission[] }) {
             Couldn’t load the people. {loadError}
           </p>
         )}
-        {inTopic.length === 0 && !loadError && topics.length > 0 && (
+        {inTopic.length === 0 && country && !loadError && (
+          <p className="admin-empty">Nobody here for that country yet.</p>
+        )}
+        {inTopic.length === 0 && !country && !loadError && topics.length > 0 && (
           <EmptyCategory
             key={showing}
             category={shown}
@@ -483,7 +514,11 @@ export function WhoseEyes({ can }: { can: readonly StaffPermission[] }) {
               chosen={p.id === forId}
               canAdd={canAdd}
               canGrade={canGrade}
+              canPlace={canPlace}
               canRemove={canRemove}
+              onPlaced={(countries) =>
+                setPeople((now) => now.map((o) => (o.id === p.id ? { ...o, countries } : o)))
+              }
               onGraded={(difficulty) =>
                 setPeople((now) =>
                   now.map((o) =>
@@ -1430,7 +1465,9 @@ function PersonLine({
   chosen,
   canAdd,
   canGrade,
+  canPlace,
   canRemove,
+  onPlaced,
   onGraded,
   onChoose,
   onGone,
@@ -1440,7 +1477,9 @@ function PersonLine({
   chosen: boolean;
   canAdd: boolean;
   canGrade: boolean;
+  canPlace: boolean;
   canRemove: boolean;
+  onPlaced: (countries: string[]) => void;
   onGraded: (difficulty: WhoseEyesDifficulty | null) => void;
   /** Opens them, to add photos or see the ones they have. */
   onChoose: () => void;
@@ -1469,6 +1508,17 @@ function PersonLine({
       await setWhoseEyesDifficulty(person.id, difficulty);
     } catch (cause) {
       onGraded(before);
+      setProblem(errorText(cause));
+    }
+  };
+  const place = async (countries: string[]) => {
+    const before = person.countries ?? [];
+    setProblem(null);
+    onPlaced(countries);
+    try {
+      await setWhoseEyesCountries(person.id, countries);
+    } catch (cause) {
+      onPlaced(before);
       setProblem(errorText(cause));
     }
   };
@@ -1521,6 +1571,14 @@ function PersonLine({
           Remove
         </button>
       )}
+      <CountryButton
+        className="country-pick eyes-country"
+        title={`Where is ${person.name} known?`}
+        label={`Countries of ${person.name}`}
+        countries={person.countries ?? []}
+        disabled={!canPlace}
+        onPick={(countries) => void place(countries)}
+      />
       {canGrade && (
         <Difficulty
           of={person.name}

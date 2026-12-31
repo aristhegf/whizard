@@ -4,6 +4,7 @@ import {
   starterPeople,
   uploadedPeople,
   withDifficulty,
+  withPersonCountries,
   withPictures,
 } from "./whoseEyes";
 import { drawContent, drawWhoseEyes, loadEnglishWords } from "@whizard/content";
@@ -249,13 +250,14 @@ export class Room extends DurableObject<Env> {
     gameId: GameId = "quiz",
     isPublic = false,
     people = MAX_PLAYERS,
+    countries: string[] = [],
   ): Promise<boolean> {
     if (await this.load()) return false;
     const base = raiseLimit(createRoomState(code, Date.now()), people);
     const state: RoomState = {
       ...base,
       game: defaultGameConfig(gameId),
-      settings: { ...roomSettings(base), isPublic },
+      settings: { ...roomSettings(base), isPublic, countries },
     };
     const [site, rows] = await Promise.all([siteSettings(this.env), getTopics(this.env)]);
     const settings = newRoomSettings(
@@ -1102,19 +1104,31 @@ export class Room extends DurableObject<Env> {
       }
     }
 
+    const countries = before && roomSettings(before).countries;
     // Whose Eyes? draws from the starter set and the people added to the categories since.
     // Each comes with one of their photos, picked at random from their own and any added since.
+    // With countries set, any category may have to make up the numbers, so all are loaded.
+    const from = request?.kind === "whose-eyes-people" && !countries ? request.categories : [];
     const [famous, extras] =
       request?.kind === "whose-eyes-people"
         ? await Promise.all([
-            Promise.all([
-              starterPeople(this.env),
-              uploadedPeople(this.env, request.categories),
-            ]).then(([starters, uploaded]) => withDifficulty(this.env, [...starters, ...uploaded])),
-            extraPhotos(this.env, { topics: request.categories }),
+            Promise.all([starterPeople(this.env), uploadedPeople(this.env, from)]).then(
+              async ([starters, uploaded]) =>
+                withPersonCountries(
+                  this.env,
+                  await withDifficulty(this.env, [...starters, ...uploaded]),
+                ),
+            ),
+            extraPhotos(this.env, { topics: from }),
           ])
         : [[], new Map()];
 
+    const options = (recent: readonly string[] | undefined) => ({
+      ...(recent && { recent }),
+      seen,
+      retired,
+      ...(countries && { countries }),
+    });
     let drawn: string[] = [];
     const started = await this.handleGame(ws, id, (state, playerId, now) =>
       startGame(state, playerId, this.connectedIds(), now, randomSeed(), (req, seed, room) => {
@@ -1130,7 +1144,7 @@ export class Room extends DurableObject<Env> {
               req.categories,
               req.count,
               seed,
-              { recent: room.recent, seen },
+              options(room.recent),
               famous,
               req.difficulty,
             ),
@@ -1140,7 +1154,7 @@ export class Room extends DurableObject<Env> {
           drawn = people.map((p) => p.id);
           return withPictures(people, extras, seed);
         }
-        const raw = drawContent(req, seed, { recent: room.recent, seen, retired }, bankQuestions);
+        const raw = drawContent(req, seed, options(room.recent), bankQuestions);
         const isCustomBank = req.kind === "quiz-questions" && Boolean(req.bankId);
         const wanted =
           "count" in req && typeof req.count === "number"

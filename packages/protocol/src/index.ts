@@ -111,6 +111,8 @@ export const roomSnapshotSchema = z.object({
     maxPlayers: z.number().int(),
     lateJoin: z.boolean(),
     isPublic: z.boolean().default(false),
+    /** The countries its questions lean to. A room from before countries has none set. */
+    countries: z.array(z.string()).optional(),
   }),
   /** The most the host can set `maxPlayers` to: what their plan covers. */
   limit: z.number().int().default(20),
@@ -176,6 +178,7 @@ const clientMessageBody = z.discriminatedUnion("type", [
         maxPlayers: z.number().int().min(2).max(1000),
         lateJoin: z.boolean(),
         isPublic: z.boolean(),
+        countries: z.array(z.string().max(2)).max(50),
       })
       .partial(),
   }),

@@ -4,6 +4,7 @@
     "topic": "nigerian-music",
     "name": "Asake",
     "answers": ["Asake", "Ahmed Ololade", "Ahmed Ololade Asake", "Mr Money"],
+    "countries": ["NG"],
     "eyes": "21cc2a336cee4925.webp",
     "photo": "f8fe59739d903a1d.webp",
     "credit": {
@@ -18,6 +19,7 @@
     "topic": "nigerian-music",
     "name": "Bella Shmurda",
     "answers": ["Bella Shmurda", "Bella", "Akinbiyi Abiola Ahmed"],
+    "countries": ["NG"],
     "eyes": "88e479dbb4b76a7c.webp",
     "photo": "4cece583fb4e0ded.webp",
     "credit": {
@@ -32,6 +34,7 @@
     "topic": "nigerian-music",
     "name": "Darey",
     "answers": ["Darey", "Darey Art Alade", "Dare Art Alade", "Oladare Art Alade", "Dare Alade"],
+    "countries": ["NG"],
     "eyes": "ee9f2ec0def14121.webp",
     "photo": "6836436e6d5b80db.webp",
     "credit": {
@@ -46,6 +49,7 @@
     "topic": "nigerian-music",
     "name": "Falz",
     "answers": ["Falz", "Falz the Bahd Guy", "Folarin Falana", "Folarin"],
+    "countries": ["NG"],
     "eyes": "6d61d410da6f3a3e.webp",
     "photo": "a89ef22ac0ab2c36.webp",
     "credit": {
@@ -60,6 +64,7 @@
     "topic": "nigerian-music",
     "name": "Femi Kuti",
     "answers": ["Femi Kuti", "Femi Anikulapo-Kuti", "Olufela Olufemi Anikulapo-Kuti", "Femi"],
+    "countries": ["NG"],
     "eyes": "e9e3e73c24ed144f.webp",
     "photo": "929c9b0a9cd4e0ab.webp",
     "credit": {
@@ -74,6 +79,7 @@
     "topic": "nigerian-music",
     "name": "Fireboy DML",
     "answers": ["Fireboy DML", "Fireboy", "Adedamola Adefolahan"],
+    "countries": ["NG"],
     "eyes": "fd5c2031f9d916da.webp",
     "photo": "8fff1b2e11b96120.webp",
     "credit": {
@@ -88,6 +94,7 @@
     "topic": "nigerian-music",
     "name": "Joeboy",
     "answers": ["Joeboy", "Joe Boy", "Joseph Akinwale Akinfenwa-Donus", "Joseph Akinfenwa-Donus"],
+    "countries": ["NG"],
     "eyes": "dca1d3ba4ceeb81f.webp",
     "photo": "05d9c8fc947013ac.webp",
     "credit": {
@@ -102,6 +109,7 @@
     "topic": "nigerian-music",
     "name": "Johnny Drille",
     "answers": ["Johnny Drille", "John Ighodaro", "Johnny"],
+    "countries": ["NG"],
     "eyes": "c86ecf099e3658d2.webp",
     "photo": "14fcb5507ce46df3.webp",
     "credit": {
@@ -116,6 +124,7 @@
     "topic": "nigerian-music",
     "name": "Mayorkun",
     "answers": ["Mayorkun", "Adewale Mayowa Emmanuel", "Mayor of Lagos"],
+    "countries": ["NG"],
     "eyes": "020e1471eafcf9da.webp",
     "photo": "cd06eda4612e0d85.webp",
     "credit": {
@@ -130,6 +139,7 @@
     "topic": "nigerian-music",
     "name": "Niniola",
     "answers": ["Niniola", "Niniola Apata"],
+    "countries": ["NG"],
     "eyes": "fd890a02404a876b.webp",
     "photo": "936e571c59196b51.webp",
     "credit": {
@@ -144,6 +154,7 @@
     "topic": "nigerian-music",
     "name": "Olamide",
     "answers": ["Olamide", "Olamide Adedeji", "Olamide Gbenga Adedeji", "Baddo", "Badoo"],
+    "countries": ["NG"],
     "eyes": "0af715010aea220a.webp",
     "photo": "4e80c5744d73ba73.webp",
     "credit": {
@@ -158,6 +169,7 @@
     "topic": "nigerian-music",
     "name": "Omah Lay",
     "answers": ["Omah Lay", "Stanley Omah Didia", "Omah"],
+    "countries": ["NG"],
     "eyes": "a020ec8274eb6d25.webp",
     "photo": "9951b78832e0c9e4.webp",
     "credit": {
@@ -172,6 +184,7 @@
     "topic": "nigerian-music",
     "name": "Simi",
     "answers": ["Simi", "Simisola Ogunleye", "Simisola Bolatito Ogunleye", "Simisola"],
+    "countries": ["NG"],
     "eyes": "690ed88957a30433.webp",
     "photo": "26d2b27ff25fe27a.webp",
     "credit": {
@@ -186,6 +199,7 @@
     "topic": "nigerian-music",
     "name": "Sound Sultan",
     "answers": ["Sound Sultan", "Olanrewaju Fasasi", "Lanre Fasasi", "Naija Ninja"],
+    "countries": ["NG"],
     "eyes": "4a3ed3cbecca289b.webp",
     "photo": "75095dac3c18651c.webp",
     "credit": {
@@ -200,6 +214,7 @@
     "topic": "nigerian-music",
     "name": "Tekno",
     "answers": ["Tekno", "Augustine Miles Kelechi", "Tekno Miles", "Alhaji Tekno"],
+    "countries": ["NG"],
     "eyes": "2768ec18cb11057f.webp",
     "photo": "8c89e5da284e940e.webp",
     "credit": {
@@ -214,6 +229,7 @@
     "topic": "nigerian-music",
     "name": "Tems",
     "answers": ["Tems", "Temilade Openiyi"],
+    "countries": ["NG"],
     "eyes": "5ed87704465a4875.webp",
     "photo": "6be2fd933e387bd7.webp",
     "credit": {
@@ -228,6 +244,7 @@
     "topic": "nigerian-music",
     "name": "Tiwa Savage",
     "answers": ["Tiwa Savage", "Tiwa", "Tiwatope Savage", "Tiwatope Omolara Savage"],
+    "countries": ["NG"],
     "eyes": "ca613ea03e6bb05d.webp",
     "photo": "504e343b858419c1.webp",
     "credit": {
@@ -242,6 +259,7 @@
     "topic": "nigerian-music",
     "name": "Waje",
     "answers": ["Waje", "Aituaje Iruobe", "Aituaje Vivian Iruobe"],
+    "countries": ["NG"],
     "eyes": "5ec8dcc12d7bc99a.webp",
     "photo": "7bab58f0c010fff4.webp",
     "credit": {
@@ -256,6 +274,7 @@
     "topic": "nigerian-music",
     "name": "Yemi Alade",
     "answers": ["Yemi Alade", "Yemi", "Yemi Eberechi Alade", "Mama Africa"],
+    "countries": ["NG"],
     "eyes": "92ac71727a8cd2b0.webp",
     "photo": "4973b53fcc9572dc.webp",
     "credit": {
@@ -270,6 +289,7 @@
     "topic": "nigerian-politics",
     "name": "Ahmadu Bello",
     "answers": ["Ahmadu Bello", "Sardauna", "Sardauna of Sokoto", "Ahmadu Bello Sardauna"],
+    "countries": ["NG"],
     "eyes": "0cf58c6ad70b3b15.webp",
     "photo": "212edf428dd970b4.webp",
     "credit": {
@@ -284,6 +304,7 @@
     "topic": "nigerian-politics",
     "name": "Aisha Buhari",
     "answers": ["Aisha Buhari", "Aisha Muhammadu Buhari", "Hajia Aisha Buhari"],
+    "countries": ["NG"],
     "eyes": "2f877ea8fd6c541a.webp",
     "photo": "43b54d5a018aad00.webp",
     "credit": {
@@ -298,6 +319,7 @@
     "topic": "nigerian-politics",
     "name": "Atiku Abubakar",
     "answers": ["Atiku Abubakar", "Atiku", "Turaki", "Waziri Adamawa", "Abubakar Atiku"],
+    "countries": ["NG"],
     "eyes": "7d527c9c016f0506.webp",
     "photo": "9709c6ac66c90870.webp",
     "credit": {
@@ -319,6 +341,7 @@
       "Babajide Olusola Sanwo-Olu",
       "Jide Sanwo-Olu"
     ],
+    "countries": ["NG"],
     "eyes": "d01273a164eb6bcf.webp",
     "photo": "ddc158609111d31d.webp",
     "credit": {
@@ -341,6 +364,7 @@
       "BAT",
       "Asiwaju Bola Ahmed Tinubu"
     ],
+    "countries": ["NG"],
     "eyes": "b77a5472620ba202.webp",
     "photo": "9161227203e618bf.webp",
     "credit": {
@@ -361,6 +385,7 @@
       "Olubukola Saraki",
       "Abubakar Olubukola Saraki"
     ],
+    "countries": ["NG"],
     "eyes": "d445336c74cb279a.webp",
     "photo": "49c541a26987387d.webp",
     "credit": {
@@ -375,6 +400,7 @@
     "topic": "nigerian-politics",
     "name": "Dino Melaye",
     "answers": ["Dino Melaye", "Melaye", "Dino", "Daniel Dino Melaye", "Daniel Melaye", "SDM"],
+    "countries": ["NG"],
     "eyes": "4e09d0075595ef3f.webp",
     "photo": "3fd41440e5367ef9.webp",
     "credit": {
@@ -389,6 +415,7 @@
     "topic": "nigerian-politics",
     "name": "Dora Akunyili",
     "answers": ["Dora Akunyili", "Akunyili", "Dora Nkem Akunyili", "Dora"],
+    "countries": ["NG"],
     "eyes": "769711e8743cf4ea.webp",
     "photo": "53386d02cd36e34b.webp",
     "credit": {
@@ -403,6 +430,7 @@
     "topic": "nigerian-politics",
     "name": "Godswill Akpabio",
     "answers": ["Godswill Akpabio", "Akpabio", "Godswill Obot Akpabio", "Uncommon Transformer"],
+    "countries": ["NG"],
     "eyes": "762cd232c1ea750c.webp",
     "photo": "dab04df87acb7901.webp",
     "credit": {
@@ -424,6 +452,7 @@
       "Goodluck Ebele Azikiwe Jonathan",
       "Ebele Jonathan"
     ],
+    "countries": ["NG"],
     "eyes": "e459bb6e6a9fafbc.webp",
     "photo": "782189fbc0a2654e.webp",
     "credit": {
@@ -438,6 +467,7 @@
     "topic": "nigerian-politics",
     "name": "Kashim Shettima",
     "answers": ["Kashim Shettima", "Shettima", "Kashim Shettima Mustapha"],
+    "countries": ["NG"],
     "eyes": "d98a6c27d9690c95.webp",
     "photo": "099921f979756e8d.webp",
     "credit": {
@@ -452,6 +482,7 @@
     "topic": "nigerian-politics",
     "name": "Muhammadu Buhari",
     "answers": ["Muhammadu Buhari", "Buhari", "Mai Gaskiya", "General Buhari", "PMB"],
+    "countries": ["NG"],
     "eyes": "b0ec8c468a04a9cf.webp",
     "photo": "db24e54e2c442663.webp",
     "credit": {
@@ -473,6 +504,7 @@
       "Murtala Ramat Mohammed",
       "General Murtala"
     ],
+    "countries": ["NG"],
     "eyes": "5b3a4b7e04b04922.webp",
     "photo": "7c07eaf30aff5713.webp",
     "credit": {
@@ -495,6 +527,7 @@
       "Nasir Ahmad el-Rufai",
       "Mallam El-Rufai"
     ],
+    "countries": ["NG"],
     "eyes": "8deb0ab1003ca75a.webp",
     "photo": "03bf5a627264b73e.webp",
     "credit": {
@@ -518,6 +551,7 @@
       "NOI",
       "Dr Ngozi"
     ],
+    "countries": ["NG"],
     "eyes": "de0536173a7e28a2.webp",
     "photo": "f2c7a7261a6fccbf.webp",
     "credit": {
@@ -539,6 +573,7 @@
       "Jeremiah Obafemi Awolowo",
       "Papa Awolowo"
     ],
+    "countries": ["NG"],
     "eyes": "b9c0a2968a4aa389.webp",
     "photo": "eb917adb807094c6.webp",
     "credit": {
@@ -560,6 +595,7 @@
       "Madam Due Process",
       "Aunty Oby"
     ],
+    "countries": ["NG"],
     "eyes": "bfc5f3319ed1a563.webp",
     "photo": "60ba6ca854c862f1.webp",
     "credit": {
@@ -581,6 +617,7 @@
       "Olusegun Matthew Okikiola Aremu Obasanjo",
       "Matthew Obasanjo"
     ],
+    "countries": ["NG"],
     "eyes": "35d1fee9c6529c48.webp",
     "photo": "6a3b39ec83728d49.webp",
     "credit": {
@@ -595,6 +632,7 @@
     "topic": "nigerian-politics",
     "name": "Peter Obi",
     "answers": ["Peter Obi", "Obi", "Peter Gregory Obi", "Okwute"],
+    "countries": ["NG"],
     "eyes": "b51852b4346f282f.webp",
     "photo": "8748a5950f7cf934.webp",
     "credit": {
@@ -609,6 +647,7 @@
     "topic": "nigerian-politics",
     "name": "Rabiu Kwankwaso",
     "answers": ["Rabiu Kwankwaso", "Kwankwaso", "Rabiu Musa Kwankwaso", "RMK", "Kwankwaso Rabiu"],
+    "countries": ["NG"],
     "eyes": "35356615414ac057.webp",
     "photo": "e0b85054a6956b45.webp",
     "credit": {
@@ -632,6 +671,7 @@
       "Yar Adua",
       "Umaru Musa Yar Adua"
     ],
+    "countries": ["NG"],
     "eyes": "525ff708cf078e9f.webp",
     "photo": "bb59e5cada004511.webp",
     "credit": {
@@ -653,6 +693,7 @@
       "Yakubu Jack Dan-Yumma Gowon",
       "General Gowon"
     ],
+    "countries": ["NG"],
     "eyes": "9ea1360e4110920d.webp",
     "photo": "02fab52c8fd5d2f3.webp",
     "credit": {
@@ -673,6 +714,7 @@
       "Adesua",
       "Etomi"
     ],
+    "countries": ["NG"],
     "eyes": "a7810a4826b76ecb.webp",
     "photo": "1994e863515cc7ee.webp",
     "credit": {
@@ -687,6 +729,7 @@
     "topic": "nollywood",
     "name": "Alex Ekubo",
     "answers": ["Alex Ekubo", "Alexx Ekubo", "Alexx", "Ekubo"],
+    "countries": ["NG"],
     "eyes": "92ff7eb693efbbf0.webp",
     "photo": "fbabf0bedfa9d1c8.webp",
     "credit": {
@@ -701,6 +744,7 @@
     "topic": "nollywood",
     "name": "Bimbo Ademoye",
     "answers": ["Bimbo Ademoye", "Abimbola Ademoye", "Ademoye"],
+    "countries": ["NG"],
     "eyes": "7cf15e0ddaa11734.webp",
     "photo": "e9fd275bbc3664cf.webp",
     "credit": {
@@ -715,6 +759,7 @@
     "topic": "nollywood",
     "name": "Bimbo Akintola",
     "answers": ["Bimbo Akintola", "Abimbola Akintola", "Akintola"],
+    "countries": ["NG"],
     "eyes": "3c8cf85675ca5acf.webp",
     "photo": "827557002b1f6cca.webp",
     "credit": {
@@ -729,6 +774,7 @@
     "topic": "nollywood",
     "name": "Chinedu Ikedieze",
     "answers": ["Chinedu Ikedieze", "Aki", "Chinedu", "Ikedieze"],
+    "countries": ["NG"],
     "eyes": "e30e326422efa4df.webp",
     "photo": "2c2910197aaabf8d.webp",
     "credit": {
@@ -743,6 +789,7 @@
     "topic": "nollywood",
     "name": "Eniola Badmus",
     "answers": ["Eniola Badmus", "Eniola", "Badmus", "Gbogbo Bigz"],
+    "countries": ["NG"],
     "eyes": "e19f452999b57419.webp",
     "photo": "d9cb54c68166e6f4.webp",
     "credit": {
@@ -757,6 +804,7 @@
     "topic": "nollywood",
     "name": "Genevieve Nnaji",
     "answers": ["Genevieve Nnaji", "Genevieve", "Nnaji", "Genny"],
+    "countries": ["NG"],
     "eyes": "9355d53745b19161.webp",
     "photo": "77ab00b0332d74d0.webp",
     "credit": {
@@ -771,6 +819,7 @@
     "topic": "nollywood",
     "name": "Ireti Doyle",
     "answers": ["Ireti Doyle", "Iretiola Doyle", "Ireti"],
+    "countries": ["NG"],
     "eyes": "e95fabda06434a49.webp",
     "photo": "c4500af019c38695.webp",
     "credit": {
@@ -785,6 +834,7 @@
     "topic": "nollywood",
     "name": "Jide Kosoko",
     "answers": ["Jide Kosoko", "Babajide Kosoko", "Kosoko"],
+    "countries": ["NG"],
     "eyes": "322e160cba357252.webp",
     "photo": "d2e9e1497e3ebf91.webp",
     "credit": {
@@ -799,6 +849,7 @@
     "topic": "nollywood",
     "name": "Lateef Adedimeji",
     "answers": ["Lateef Adedimeji", "Lateef", "Adedimeji", "Lateef Adedimeji Adekunle"],
+    "countries": ["NG"],
     "eyes": "03bcd5cc9bb6d167.webp",
     "photo": "f31be572d27a4f6a.webp",
     "credit": {
@@ -813,6 +864,7 @@
     "topic": "nollywood",
     "name": "Mercy Aigbe",
     "answers": ["Mercy Aigbe", "Mercy Aigbe-Gentry", "Aigbe"],
+    "countries": ["NG"],
     "eyes": "fbd2ad04cc4dae66.webp",
     "photo": "b368ab3670c7b408.webp",
     "credit": {
@@ -827,6 +879,7 @@
     "topic": "nollywood",
     "name": "Nancy Isime",
     "answers": ["Nancy Isime", "Nancy", "Isime"],
+    "countries": ["NG"],
     "eyes": "7a814660a84f4083.webp",
     "photo": "e16fea87aa65679e.webp",
     "credit": {
@@ -841,6 +894,7 @@
     "topic": "nollywood",
     "name": "Nse Ikpe-Etim",
     "answers": ["Nse Ikpe-Etim", "Nse Ikpe Etim", "Nse"],
+    "countries": ["NG"],
     "eyes": "a92666fee756eda1.webp",
     "photo": "9bf9582b7f0e718d.webp",
     "credit": {
@@ -855,6 +909,7 @@
     "topic": "nollywood",
     "name": "Odunlade Adekola",
     "answers": ["Odunlade Adekola", "Odunlade", "Adekola"],
+    "countries": ["NG"],
     "eyes": "041b38766cdfd667.webp",
     "photo": "e3875d73b3183f54.webp",
     "credit": {
@@ -877,6 +932,7 @@
       "Omosexy",
       "Omo Sexy"
     ],
+    "countries": ["NG"],
     "eyes": "fa25d54492e59ba8.webp",
     "photo": "b16a0eab7106cead.webp",
     "credit": {
@@ -891,6 +947,7 @@
     "topic": "nollywood",
     "name": "Richard Mofe-Damijo",
     "answers": ["Richard Mofe-Damijo", "RMD", "Richard Mofe Damijo", "Mofe-Damijo", "Mofe Damijo"],
+    "countries": ["NG"],
     "eyes": "bb2bacbd1dfabce6.webp",
     "photo": "535c1246fc7dadff.webp",
     "credit": {
@@ -905,6 +962,7 @@
     "topic": "nollywood",
     "name": "Rita Dominic",
     "answers": ["Rita Dominic", "Rita", "Rita Dominic Waturuocha", "Rita Waturuocha"],
+    "countries": ["NG"],
     "eyes": "76e1ebcf95fdec45.webp",
     "photo": "ce097c567665332c.webp",
     "credit": {
@@ -919,6 +977,7 @@
     "topic": "nollywood",
     "name": "Timini Egbuson",
     "answers": ["Timini Egbuson", "Timini", "Egbuson"],
+    "countries": ["NG"],
     "eyes": "d3a48777a37687a7.webp",
     "photo": "d866d1db316c7552.webp",
     "credit": {
@@ -933,6 +992,7 @@
     "topic": "nollywood",
     "name": "Tonto Dikeh",
     "answers": ["Tonto Dikeh", "Tonto", "Tonto Charity Dikeh", "King Tonto", "Dikeh"],
+    "countries": ["NG"],
     "eyes": "a737fc8935a7df06.webp",
     "photo": "2f158811ab9d116b.webp",
     "credit": {
@@ -953,6 +1013,7 @@
       "Toyin Abraham Ajeyemi",
       "Olutoyin Aimakhu"
     ],
+    "countries": ["NG"],
     "eyes": "b845d523c3e4f5d0.webp",
     "photo": "1cb71a625517b179.webp",
     "credit": {
@@ -967,6 +1028,7 @@
     "topic": "nollywood",
     "name": "Yul Edochie",
     "answers": ["Yul Edochie", "Yul", "Edochie"],
+    "countries": ["NG"],
     "eyes": "ae1ef19c3213c604.webp",
     "photo": "f3ed9dfd9cb53ba2.webp",
     "credit": {
@@ -988,7 +1050,8 @@
       "license": "CC BY-SA 3.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
       "source": "https://commons.wikimedia.org/wiki/File:Ahmed_Musa_20180625.jpg"
-    }
+    },
+    "countries": ["NG"]
   },
   {
     "id": "football-alex-iwobi",
@@ -1002,7 +1065,8 @@
       "license": "CC0",
       "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
       "source": "https://commons.wikimedia.org/wiki/File:Alex_Iwobi_01112025_(1).jpg"
-    }
+    },
+    "countries": ["NG"]
   },
   {
     "id": "football-asisat-oshoala",
@@ -1016,7 +1080,8 @@
       "license": "CC BY-SA 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
       "source": "https://commons.wikimedia.org/wiki/File:NC_Courage_vs_Bay_FC_(Apr_2025)_009_(cropped).jpg"
-    }
+    },
+    "countries": ["NG"]
   },
   {
     "id": "football-cristiano-ronaldo",
@@ -1064,7 +1129,8 @@
       "license": "CC BY-SA 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
       "source": "https://commons.wikimedia.org/wiki/File:Emmanuel_Amunike_2017.jpg"
-    }
+    },
+    "countries": ["NG"]
   },
   {
     "id": "football-erling-haaland",
@@ -1215,7 +1281,8 @@
       "license": "CC BY 2.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
       "source": "https://commons.wikimedia.org/wiki/File:Odion_Ighalo_24.jpeg"
-    }
+    },
+    "countries": ["NG"]
   },
   {
     "id": "football-peter-odemwingie",
@@ -1229,7 +1296,8 @@
       "license": "CC BY-SA 3.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
       "source": "https://commons.wikimedia.org/wiki/File:Piter_Odemwingie.jpg"
-    }
+    },
+    "countries": ["NG"]
   },
   {
     "id": "football-rasheedat-ajibade",
@@ -1243,7 +1311,8 @@
       "license": "CC BY-SA 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
       "source": "https://commons.wikimedia.org/wiki/File:Rasheedat_Ajibade_(cropped).jpg"
-    }
+    },
+    "countries": ["NG"]
   },
   {
     "id": "football-samuel-etoo",
@@ -1271,7 +1340,8 @@
       "license": "CC BY-SA 3.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
       "source": "https://commons.wikimedia.org/wiki/File:Victor_Moses_in_2022.jpg"
-    }
+    },
+    "countries": ["NG"]
   },
   {
     "id": "football-victor-osimhen",
@@ -1299,6 +1369,7 @@
       "license": "CC BY-SA 2.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
       "source": "https://commons.wikimedia.org/wiki/File:Ndidi_20170114.jpg"
-    }
+    },
+    "countries": ["NG"]
   }
 ]

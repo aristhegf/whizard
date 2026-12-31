@@ -5,6 +5,7 @@ import {
   type StoredQuestion,
 } from "@whizard/content";
 import type { ItemResult } from "@whizard/game-core";
+import { countriesSet, questionCountries, withCountries } from "./countries";
 import type { Env } from "./env";
 
 /** Where a question comes from: the bank that ships, an admin's edit of one, or an admin's own. */
@@ -26,10 +27,13 @@ export function shippedQuestion(id: string): StoredQuestion | undefined {
 const CACHE_MS = 15_000;
 let cached: { at: number; rows: StoredQuestion[] } | null = null;
 const categoryCache = new Map<string, { at: number; rows: StoredQuestion[] }>();
+/** By category, or undefined for the lot. */
+const countryCache = new Map<string | undefined, { at: number; set: Map<string, string[]> }>();
 
 export function forgetBank() {
   cached = null;
   categoryCache.clear();
+  countryCache.clear();
 }
 
 interface CustomRow {
@@ -80,6 +84,26 @@ async function customQuestionsForCategory(
   return rows;
 }
 
+async function countriesIn(
+  env: Env,
+  category: string | undefined,
+  now: number,
+): Promise<Map<string, string[]>> {
+  const hit = countryCache.get(category);
+  if (hit && now - hit.at < CACHE_MS) return hit.set;
+  const set = await countriesSet(env, category);
+  countryCache.set(category, { at: now, set });
+  return set;
+}
+
+/** Gives every question the countries it's for as things stand. */
+function placeAll(byId: Map<string, StoredQuestion>, set: ReadonlyMap<string, string[]>) {
+  for (const [id, q] of byId) {
+    const countries = questionCountries(q.category, set.get(id), SHIPPED.get(id)?.countries);
+    if (countries.join() !== (q.countries ?? []).join()) byId.set(id, withCountries(q, countries));
+  }
+}
+
 /**
  * Loads only one quiz category's questions (shipped + D1 additions/edits), so starting a game
  * stays fast and lightweight even when D1 holds 36,000+ questions across all categories.
@@ -98,6 +122,7 @@ export async function loadCategoryBank(
   }
   const byId = new Map(shippedForCat.map((q) => [q.id, q]));
   for (const q of custom) byId.set(q.id, q);
+  placeAll(byId, await countriesIn(env, category, now));
   const customIds = new Set(custom.map((q) => q.id));
   return {
     questions: [...byId.values()],
@@ -117,11 +142,13 @@ export async function loadBank(env: Env, now = Date.now()): Promise<Bank> {
   } catch (error) {
     console.error("Couldn’t load edited questions", error);
   }
-  if (custom.length === 0) {
+  const countries = await countriesIn(env, undefined, now);
+  if (custom.length === 0 && countries.size === 0) {
     return { questions: QUESTIONS, find: (id) => SHIPPED.get(id), origin: () => "bank" };
   }
   const byId = new Map(SHIPPED);
   for (const q of custom) byId.set(q.id, q);
+  placeAll(byId, countries);
   const customIds = new Set(custom.map((q) => q.id));
   return {
     questions: [...byId.values()],

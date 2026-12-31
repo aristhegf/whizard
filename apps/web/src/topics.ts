@@ -13,6 +13,8 @@ export interface TopicInfo {
   /** Already a URL: uploaded artwork behind a version, shipped art, or the generic picture. */
   art: string;
   questions: Record<QuizDifficulty, number>;
+  /** The only countries it's for, when nothing in it is General. */
+  countries?: string[];
 }
 
 /** What readers of the catalogue see: the rows, whether a fetch is on, and why the last one failed. */
@@ -50,6 +52,7 @@ function shippedInfo(id: string): TopicInfo | undefined {
     colors: [topic.colors[0], topic.colors[1]],
     art: topic.art,
     questions: counts(),
+    ...(topic.id === "nigerian-culture" && { countries: ["NG"] }),
   };
 }
 

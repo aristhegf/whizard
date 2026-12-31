@@ -7,6 +7,7 @@ import {
   EMOJI_DECODER_CHOICES,
   SAY_WHAT_CHOICES,
   matchesAnswer,
+  playsIn,
   type EmojiDecoderCategory,
   type EmojiPuzzle,
   type EmojiPuzzleCategory,
@@ -502,6 +503,12 @@ export interface DrawOptions {
   seen?: ReadonlyMap<string, QuestionSeen>;
   /** Questions taken out of play, e.g. after reports. */
   retired?: ReadonlySet<string>;
+  /**
+   * The room's countries: about half of what's drawn is for them and the rest is General, each
+   * making up for the other when it runs short, and nothing is for anywhere else. Left out,
+   * countries don't matter.
+   */
+  countries?: readonly string[];
 }
 
 /**
@@ -525,6 +532,54 @@ function leastUsed<T extends { id: string }>(
     })
     .sort((a, b) => a.key[0]! - b.key[0]! || a.key[1]! - b.key[1]! || a.key[2]! - b.key[2]!)
     .map((r) => r.item);
+}
+
+type ForCountries = { id: string; countries?: readonly string[] | undefined };
+
+/** What a room of these countries can be given: all of it, if none of it is for them. */
+function forCountries<T extends ForCountries>(items: readonly T[], options: DrawOptions) {
+  if (!options.countries) return items;
+  const fits = items.filter((item) => playsIn(item, options.countries!));
+  return fits.length > 0 ? fits : items;
+}
+
+/**
+ * Takes a game's items one at a time from queues with the least used first, mixing the room's
+ * countries with General: half the turns are for a country (each of the room's in turn) and half
+ * for General. A turn's own kind goes first while there's one nobody here has had; then the
+ * other kind; and once they've had them all, its own kind again. Without countries it's simply
+ * the front of the queue.
+ */
+function mixer(count: number, rng: () => number, options: DrawOptions) {
+  const { countries } = options;
+  if (!countries?.length) return <T extends ForCountries>(queue: T[]) => queue.shift();
+  const order = shuffled(countries, rng);
+  const local = Math.round(count / 2);
+  const turns: (string | null)[] = shuffled(
+    Array.from({ length: count }, (_, i) => (i < local ? order[i % order.length]! : null)),
+    rng,
+  );
+  const used = new Set(options.recent);
+  const fresh = (item: ForCountries) => !used.has(item.id) && !options.seen?.has(item.id);
+  let turn = 0;
+  return <T extends ForCountries>(queue: T[]): T | undefined => {
+    const country = turns[turn++ % turns.length] ?? null;
+    const general = (item: T) => !item.countries?.length;
+    const kinds: ((item: T) => boolean)[] = country
+      ? [(item) => !!item.countries?.includes(country), (item) => !general(item)]
+      : [general];
+    let at = -1;
+    for (const kind of [
+      ...kinds.map((kind) => (item: T) => fresh(item) && kind(item)),
+      fresh,
+      ...kinds,
+      () => true,
+    ]) {
+      at = queue.findIndex(kind);
+      if (at >= 0) break;
+    }
+    return at < 0 ? undefined : queue.splice(at, 1)[0];
+  };
 }
 
 /** Picks a game's questions, avoiding repeats as far as the bank allows, in a shuffled order. */
@@ -553,7 +608,7 @@ const BORROW: Record<QuizDifficulty, QuizDifficulty[]> = {
  * that runs out borrows from the nearest one, so a long game still gets enough and nothing
  * repeats within it. Only when every level has run out does the game get fewer.
  */
-function drawByLevel<T extends { id: string }>(
+function drawByLevel<T extends ForCountries>(
   items: readonly T[],
   levelOf: (item: T) => QuizDifficulty,
   levels: readonly QuizDifficulty[],
@@ -561,13 +616,14 @@ function drawByLevel<T extends { id: string }>(
   options: DrawOptions,
 ): T[] {
   const rng = seededRng(seed);
+  const pool = forCountries(items, options);
   const queues = new Map<QuizDifficulty, T[]>();
   const queue = (level: QuizDifficulty) => {
     if (!queues.has(level)) {
       queues.set(
         level,
         leastUsed(
-          items.filter((item) => levelOf(item) === level),
+          pool.filter((item) => levelOf(item) === level),
           rng,
           options,
         ),
@@ -575,9 +631,10 @@ function drawByLevel<T extends { id: string }>(
     }
     return queues.get(level)!;
   };
+  const take = mixer(levels.length, rng, options);
   return levels.flatMap((level) => {
     const from = [level, ...BORROW[level]].find((l) => queue(l).length > 0);
-    return from ? [queue(from).shift()!] : [];
+    return from ? [take(queue(from))!] : [];
   });
 }
 
@@ -805,7 +862,9 @@ export function drawHigherLower(
  * Whose Eyes?' famous people, one a round from the categories (none: a mixture of them all),
  * the least seen first as with questions. Never the same one twice in a game, not even someone
  * who is in two of the categories. A difficulty goes for all the categories at once; one with
- * too few people borrows from the nearest, the easier one on a tie. Auto takes anyone.
+ * too few people borrows from the nearest, the easier one on a tie. Auto takes anyone. Half are
+ * from the room's countries, if it has any, as with questions; when the categories haven't got
+ * enough people for the room, the rest come from the other categories, not from other countries.
  */
 export function drawWhoseEyes(
   categories: readonly string[],
@@ -816,15 +875,21 @@ export function drawWhoseEyes(
   difficulty: WhoseEyesDifficultyChoice = "auto",
 ): WhoseEyesPerson[] {
   const rng = seededRng(seed);
-  const pool =
-    categories.length === 0 ? people : people.filter((p) => categories.includes(p.topic));
+  const { countries } = options;
+  const pool = people.filter(
+    (p) =>
+      (categories.length === 0 || categories.includes(p.topic)) &&
+      (!countries || playsIn(p, countries)),
+  );
   const names = new Set<string>();
   const ranked = leastUsed(pool, rng, options);
+  // How far each is from the difficulty asked for, nearest first.
+  let away: (person: WhoseEyesPerson) => number = () => 0;
   if (difficulty !== "auto") {
     const rank = (d: WhoseEyesDifficulty) => WHOSE_EYES_DIFFICULTIES.indexOf(d);
     const wanted = rank(difficulty);
     // Half a step more for the harder side, so a tie goes to the easier one.
-    const away = (p: WhoseEyesPerson) => {
+    away = (p) => {
       const by = rank(p.difficulty ?? WHOSE_EYES_UNSET_DIFFICULTY) - wanted;
       return by > 0 ? by + 0.5 : -by;
     };
@@ -834,7 +899,27 @@ export function drawWhoseEyes(
     const name = p.name.toLowerCase();
     return !names.has(name) && names.add(name);
   });
-  return shuffled(different.slice(0, count), rng);
+  const take = mixer(count, rng, options);
+  const drawn: WhoseEyesPerson[] = [];
+  while (drawn.length < count && different.length > 0) {
+    // Only from the nearest difficulty that still has someone.
+    const nearest = away(different[0]!);
+    const end = different.findIndex((p) => away(p) !== nearest);
+    const group = different.splice(0, end < 0 ? different.length : end);
+    drawn.push(take(group)!);
+    different.unshift(...group);
+  }
+  if (countries && categories.length > 0 && drawn.length < count) {
+    const others = people.filter(
+      (p) =>
+        !categories.includes(p.topic) && !names.has(p.name.toLowerCase()) && playsIn(p, countries),
+    );
+    const more = count - drawn.length;
+    if (others.length > 0) {
+      drawn.push(...drawWhoseEyes([], more, seed + 1, options, others, difficulty));
+    }
+  }
+  return shuffled(drawn, rng);
 }
 
 /**

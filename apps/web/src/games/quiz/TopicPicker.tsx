@@ -1,7 +1,7 @@
 import type { QuizSettings } from "@whizard/game-core";
 import { useEffect, useRef } from "react";
 import { artSrc, useTopics } from "../../topics";
-import { isPickerSoon } from "../../topicTiles";
+import { isPickerSoon, topicFits } from "../../topicTiles";
 
 type Category = QuizSettings["category"];
 
@@ -14,17 +14,21 @@ type Category = QuizSettings["category"];
 export function TopicOptions({
   value,
   labelledBy,
+  countries,
   onPick,
 }: {
   value: Category;
   labelledBy: string;
+  /** The room's countries: a topic only for others is left out, unless it's the one chosen. */
+  countries?: readonly string[] | undefined;
   onPick: (category: Category) => void;
 }) {
   const { topics, loading } = useTopics("public");
+  const shown = topics.filter((row) => !countries || row.id === value || topicFits(row, countries));
 
   return (
     <div className="topic-options" role="radiogroup" aria-labelledby={labelledBy}>
-      {topics.map((row) => {
+      {shown.map((row) => {
         const soon = isPickerSoon(row, value, loading);
         return (
           <button

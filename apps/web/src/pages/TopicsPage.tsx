@@ -1,3 +1,4 @@
+import { useMyCountry } from "../country";
 import { TiltCard } from "@/components/motion/tilt-card";
 import { useState, type CSSProperties } from "react";
 import { cardWash, coverSmall, coverSrcSet } from "../catalog";
@@ -5,15 +6,19 @@ import { artSrc, topicCover, useTopics } from "../topics";
 import { createFailed, TopLayout, startRoom } from "../ui/Chrome";
 import { HeadingHint } from "../ui/HeadingHint";
 import { Icon } from "../ui/Icon";
-import { browseRows, isComingSoon } from "../topicTiles";
+import { browseRows, isComingSoon, topicFits } from "../topicTiles";
 
 export function TopicsPage() {
   const { topics: rows, loading, error: loadError } = useTopics("public");
+  const { country } = useMyCountry();
   const [query, setQuery] = useState("");
   const [starting, setStarting] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const topics = browseRows(rows, query);
+  const topics = browseRows(
+    rows.filter((row) => topicFits(row, [country])),
+    query,
+  );
 
   const start = async (category: string) => {
     setStarting(category);

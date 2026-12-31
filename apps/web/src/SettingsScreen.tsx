@@ -33,6 +33,9 @@ import {
   setRevealEachRound,
   useRevealEachRound,
 } from "./games/whoseEyes/revealSetting";
+import { countryName } from "./format";
+import { pickCountry, useMyCountry } from "./country";
+import { COUNTRIES } from "./ui/CountryPicker";
 import { disablePings, enablePings, localTimeZone, pingSupport, pingsOnThisDevice } from "./pings";
 import { linkTo, navigate } from "./router";
 import { setMusicEnabled, setMuted, useMusicEnabled, useMuted } from "./sounds";
@@ -338,8 +341,32 @@ function PlayingSettings({ user }: { user: AccountUser | null }) {
   const reduceMotion = usePrefersStill();
   const revealEachRound = useRevealEachRound();
   const { busy, save } = useAccountSetting();
+  const { picked, here } = useMyCountry();
   return (
     <Group id="playing" title="Playing">
+      <Row
+        name="Country"
+        htmlFor="pref-country"
+        detail="Rooms you make get questions and faces from here, mixed with ones for everyone."
+        control={
+          <span className="pref-field">
+            <select
+              id="pref-country"
+              value={picked ?? ""}
+              onChange={(event) => pickCountry(event.target.value || null)}
+            >
+              <option value="">
+                {here ? `Auto: ${countryName(here)}` : "Auto: where you are"}
+              </option>
+              {COUNTRIES.map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </span>
+        }
+      />
       <Row
         name="Sound"
         nameId="pref-sound"

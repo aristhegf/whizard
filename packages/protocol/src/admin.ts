@@ -267,6 +267,8 @@ export interface AdminQuestion {
   choices: string[];
   explanation: string;
   reference: string | null;
+  /** The countries it's for; none is General. */
+  countries: string[];
   origin: QuestionOrigin;
   play: QuestionPlay;
   /** Reports on the current wording. */
@@ -286,6 +288,7 @@ export interface QuestionInput {
   choices: string[];
   explanation: string;
   reference: string | null;
+  countries: string[];
 }
 
 export interface NewQuestionInput extends QuestionInput {
@@ -323,6 +326,8 @@ export interface AdminQuestionList {
   /** Questions matching the filters. */
   total: number;
   more: boolean;
+  /** Every country some question is for, to filter by. */
+  countries: string[];
 }
 
 /** One row of a file import that wasn't added, and why. */

@@ -171,6 +171,8 @@ test("every shipped topic is in both catalogues, with counts only on the admin s
   const admin = await signedUp(browser);
   grantAdmin(admin.username);
   const page = admin.page;
+  // Nigerian culture is only shown to players whose country is Nigeria.
+  await page.addInitScript(() => localStorage.setItem("whizard:country", "NG"));
 
   // Another test can turn a topic off for a moment, so a topic counts as covered when the
   // public catalogue has it or the admin list shows it switched off.

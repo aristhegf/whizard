@@ -214,7 +214,8 @@
     "difficulty": "easy",
     "prompt": "What Nigerian slang phrase names the packed December season of concerts, weddings and parties?",
     "choices": ["Detty December", "Jolly Harmattan", "Mega Yuletide", "Festive Fever"],
-    "explanation": "'Detty December' describes Nigeria's vibrant stretch of year-end concerts and reunions."
+    "explanation": "'Detty December' describes Nigeria's vibrant stretch of year-end concerts and reunions.",
+    "countries": ["NG"]
   },
   {
     "id": "holiday-024",
@@ -223,7 +224,8 @@
     "difficulty": "easy",
     "prompt": "Which cool, dry, dusty wind blows across Nigeria during the Christmas season?",
     "choices": ["Harmattan", "Monsoon", "Mistral", "Chinook"],
-    "explanation": "The northeast Harmattan breeze brings crisp mornings and hazy skies every December."
+    "explanation": "The northeast Harmattan breeze brings crisp mornings and hazy skies every December.",
+    "countries": ["NG"]
   },
   {
     "id": "holiday-025",
@@ -232,7 +234,8 @@
     "difficulty": "easy",
     "prompt": "Which smoky party rice dish sits at the centre of almost every Nigerian Christmas feast?",
     "choices": ["Jollof rice", "Risotto", "Paella", "Biryani"],
-    "explanation": "Nigerian Christmas feasts famously feature smoky party Jollof rice and fried chicken."
+    "explanation": "Nigerian Christmas feasts famously feature smoky party Jollof rice and fried chicken.",
+    "countries": ["NG"]
   },
   {
     "id": "holiday-026",
@@ -241,7 +244,8 @@
     "difficulty": "easy",
     "prompt": "When visiting elders at Christmas in Nigeria, what festive treat or cash gift do kids ask for?",
     "choices": ["Their Christmas box", "A transport levy", "A market token", "A school voucher"],
-    "explanation": "Visiting children cheerfully greet aunties and uncles hoping for a festive Christmas gift."
+    "explanation": "Visiting children cheerfully greet aunties and uncles hoping for a festive Christmas gift.",
+    "countries": ["NG"]
   },
   {
     "id": "holiday-027",
@@ -255,7 +259,8 @@
       "Harvest trekking",
       "Coastline cruising"
     ],
-    "explanation": "Families travel back to their hometowns every December for reunions, weddings and masquerades."
+    "explanation": "Families travel back to their hometowns every December for reunions, weddings and masquerades.",
+    "countries": ["NG"]
   },
   {
     "id": "holiday-028",
@@ -399,7 +404,8 @@
     "difficulty": "easy",
     "prompt": "In Nigeria, what is the 31 December midnight church service welcoming 1 January called?",
     "choices": ["Crossover Night", "Harvest Vigil", "Sunrise Matins", "Palm Vespers"],
-    "explanation": "Millions attend Crossover Night services on 31 December to pray and sing into the New Year."
+    "explanation": "Millions attend Crossover Night services on 31 December to pray and sing into the New Year.",
+    "countries": ["NG"]
   },
   {
     "id": "holiday-044",
@@ -837,7 +843,8 @@
     "difficulty": "medium",
     "prompt": "Which December street parade in Cross River State is billed as 'Africa's Biggest Street Party'?",
     "choices": ["Calabar Carnival", "Argungu Festival", "Durbar Parade", "Osun Procession"],
-    "explanation": "Launched in 2004, Calabar Carnival fills December with costumed bands and floats."
+    "explanation": "Launched in 2004, Calabar Carnival fills December with costumed bands and floats.",
+    "countries": ["NG"]
   },
   {
     "id": "holiday-091",
@@ -846,7 +853,8 @@
     "difficulty": "medium",
     "prompt": "Which ruby-red Nigerian mocktail with bitters, citrus soda and cucumber headlines Christmas parties?",
     "choices": ["Chapman", "Zobo", "Kunu", "Palm fizz"],
-    "explanation": "Chilled Chapman garnished with orange and cucumber is a Nigerian festive favourite."
+    "explanation": "Chilled Chapman garnished with orange and cucumber is a Nigerian festive favourite.",
+    "countries": ["NG"]
   },
   {
     "id": "holiday-092",
@@ -855,7 +863,8 @@
     "difficulty": "medium",
     "prompt": "Which crunchy fried diced dough snack fills jars on Nigerian tables for Christmas guests?",
     "choices": ["Chin chin", "Puff-puff", "Akara", "Masa"],
-    "explanation": "Nutmeg-scented crunchy chin chin is fried in large batches for holiday visitors."
+    "explanation": "Nutmeg-scented crunchy chin chin is fried in large batches for holiday visitors.",
+    "countries": ["NG"]
   },
   {
     "id": "holiday-093",
@@ -864,7 +873,8 @@
     "difficulty": "medium",
     "prompt": "In eastern Nigeria, costumed masked dancers entertaining town squares at Christmas are called what?",
     "choices": ["Masquerades", "Troubadours", "Harlequins", "Mimes"],
-    "explanation": "Vibrant community masquerades perform across village squares during December homecomings."
+    "explanation": "Vibrant community masquerades perform across village squares during December homecomings.",
+    "countries": ["NG"]
   },
   {
     "id": "holiday-094",
@@ -1722,7 +1732,8 @@
     "difficulty": "hard",
     "prompt": "Which Afro-Brazilian carnival parade dances through Lagos Island's Popo Aguda quarter at Christmas?",
     "choices": ["Fanti Carnival", "Eyo Masquerade", "Ojude Oba", "Ofala Procession"],
-    "explanation": "Lagos Island's colourful Fanti and Caretta parades trace back to 19th-century returnees."
+    "explanation": "Lagos Island's colourful Fanti and Caretta parades trace back to 19th-century returnees.",
+    "countries": ["NG"]
   },
   {
     "id": "holiday-186",
@@ -1731,7 +1742,8 @@
     "difficulty": "hard",
     "prompt": "Which acrobatic southeastern Nigerian dance often headlines festive December village homecomings?",
     "choices": ["Atilogwu dance", "Gumboot dance", "Indlamu dance", "Eskista dance"],
-    "explanation": "High-energy Atilogwu troupes thrill crowds at year-end festivals across Igboland."
+    "explanation": "High-energy Atilogwu troupes thrill crowds at year-end festivals across Igboland.",
+    "countries": ["NG"]
   },
   {
     "id": "holiday-187",

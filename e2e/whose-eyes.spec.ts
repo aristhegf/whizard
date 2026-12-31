@@ -20,7 +20,9 @@ async function joinAs(page: Page, nickname: string) {
   await page.getByRole("button", { name: "Join", exact: true }).click();
 }
 
+/** Opens a room as a host in Nigeria, whom the starter set has the most people for. */
 async function openWhoseEyes(page: Page, nickname: string) {
+  await page.addInitScript(() => localStorage.setItem("whizard:country", "NG"));
   await page.goto("/games");
   await page.getByRole("button", { name: "Play Whose Eyes?" }).first().click();
   await joinAs(page, nickname);
@@ -56,13 +58,13 @@ test("solo Classic: wrong names are struck off, the right one scores, and the re
 }) => {
   await openWhoseEyes(page, "Ada");
   await openSettings(page);
-  await pickCategories(page, "Nollywood");
+  await pickCategories(page, "Movies & TV");
   await chooseSetting(page, "Difficulty", "easy");
   await chooseSetting(page, "Rounds", "5");
   await chooseSetting(page, "Time limit", "20");
   await closeSheet(page);
   await expect(page.locator(".summary")).toContainText(
-    "Nollywood, Easy, Classic, 5 rounds, 20s each",
+    "Movies & TV, Easy, Classic, 5 rounds, 20s each",
   );
   await page.getByRole("button", { name: /play solo/i }).press("Enter");
 
@@ -108,11 +110,11 @@ test("Speed with two: the first right name takes the round and ends it", async (
   const ada = await newPlayer(browser);
   await openWhoseEyes(ada, "Ada");
   await openSettings(ada);
-  await pickCategories(ada, "Nigerian Music");
+  await pickCategories(ada, "Music");
   await chooseSetting(ada, "Scoring", "speed");
   await chooseSetting(ada, "Rounds", "5");
   await closeSheet(ada);
-  await expect(ada.locator(".summary")).toContainText("Nigerian Music, Auto, Speed, 5 rounds");
+  await expect(ada.locator(".summary")).toContainText("Music, Auto, Speed, 5 rounds");
 
   const tolu = await newPlayer(browser);
   await tolu.goto(ada.url());
@@ -153,12 +155,12 @@ test("every category plays unless the host picks some in the pop-up, and one dif
   await expect(popUp).toHaveCount(0);
   await expect(all).toHaveAttribute("aria-pressed", "true");
 
-  await pickCategories(page, "Football", "Nollywood");
-  await expect(page.locator(".eyes-picked")).toHaveText("Nollywood, Football");
+  await pickCategories(page, "Football", "Movies & TV");
+  await expect(page.locator(".eyes-picked")).toHaveText("Movies & TV, Football");
   await expect(all).toHaveAttribute("aria-pressed", "false");
   await chooseSetting(page, "Difficulty", "insane");
-  await expect(page.locator(".eyes-picked")).toHaveText("Nollywood, Football");
-  await expect(page.locator(".summary")).toContainText("Nollywood & Football, Insane");
+  await expect(page.locator(".eyes-picked")).toHaveText("Movies & TV, Football");
+  await expect(page.locator(".summary")).toContainText("Movies & TV and Football, Insane");
   await all.click();
   await expect(page.locator(".eyes-picked")).toHaveCount(0);
 });
@@ -168,7 +170,7 @@ test("a player can keep the answers for the end in their own settings, during th
 }) => {
   await openWhoseEyes(page, "Ada");
   await openSettings(page);
-  await pickCategories(page, "Nollywood");
+  await pickCategories(page, "Movies & TV");
   await chooseSetting(page, "Rounds", "5");
   // The room has no say in it.
   await expect(page.getByText("Show answers")).toHaveCount(0);

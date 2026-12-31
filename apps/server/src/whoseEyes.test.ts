@@ -128,7 +128,7 @@ describe("whose eyes uploads", () => {
     expect(made.status).toBe(201);
     expect(await made.json()).toEqual({ id: "gospel-stars", name: "Gospel Stars", custom: true });
     expect((await make("gospel stars")).status).toBe(409);
-    expect((await make("Nollywood")).status).toBe(409);
+    expect((await make("Movies & TV")).status).toBe(409);
     expect((await make("  ")).status).toBe(400);
     // Hosts aren't offered it until someone is in it, and are never told how many are.
     expect((await offered()).map((c) => c.id)).not.toContain("gospel-stars");
@@ -353,7 +353,7 @@ describe("whose eyes uploads", () => {
     expect((await post(env, headers, person())).status).toBe(201);
     const back = await patch(ada.id, "nollywood");
     expect(back.status).toBe(409);
-    expect(await errorOf(back)).toContain("Ada Test-Star’s names in Nollywood");
+    expect(await errorOf(back)).toContain("Ada Test-Star’s names in Movies & TV");
     expect((await patch(ada.id, "nowhere")).status).toBe(400);
     expect((await patch(ada.id, 7)).status).toBe(400);
     expect((await patch("whose-eyes-up-nobody", "football")).status).toBe(404);
