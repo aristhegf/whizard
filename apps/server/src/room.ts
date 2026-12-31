@@ -1,6 +1,12 @@
 import { DurableObject } from "cloudflare:workers";
-import { extraPhotos, uploadedPeople, withDifficulty, withPictures } from "./whoseEyes";
-import { WHOSE_EYES_PEOPLE, drawContent, drawWhoseEyes, loadEnglishWords } from "@whizard/content";
+import {
+  extraPhotos,
+  starterPeople,
+  uploadedPeople,
+  withDifficulty,
+  withPictures,
+} from "./whoseEyes";
+import { drawContent, drawWhoseEyes, loadEnglishWords } from "@whizard/content";
 import {
   addChatMessage,
   reactToChatMessage,
@@ -1101,9 +1107,10 @@ export class Room extends DurableObject<Env> {
     const [famous, extras] =
       request?.kind === "whose-eyes-people"
         ? await Promise.all([
-            uploadedPeople(this.env, request.categories).then((uploaded) =>
-              withDifficulty(this.env, [...WHOSE_EYES_PEOPLE, ...uploaded]),
-            ),
+            Promise.all([
+              starterPeople(this.env),
+              uploadedPeople(this.env, request.categories),
+            ]).then(([starters, uploaded]) => withDifficulty(this.env, [...starters, ...uploaded])),
             extraPhotos(this.env, { topics: request.categories }),
           ])
         : [[], new Map()];

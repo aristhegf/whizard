@@ -14,7 +14,7 @@ import { logAdmin, requireAdmin, requireStaff } from "./admin";
 import { dayOf } from "./analytics";
 import { HttpError, readJson, requireSameOrigin, type RequestContext } from "./http";
 import { asAvatar, permissionsOf, type UserRow } from "./sessions";
-import { PICTURE_PATH } from "./whoseEyes";
+import { PICTURE_PATH, allCategories } from "./whoseEyes";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** Days on the chart. */
@@ -31,6 +31,7 @@ const TRACKER_PERMISSIONS = [
   "whose-eyes:categories",
   "whose-eyes:rename",
   "whose-eyes:difficulty",
+  "whose-eyes:move",
   "whose-eyes:names",
   "whose-eyes:remove",
 ] as const satisfies StaffPermission[];
@@ -44,6 +45,7 @@ const WHAT: Record<string, StaffAction["what"]> = {
   "whose-eyes:category-rename": "rename",
   "whose-eyes:category-delete": "remove-category",
   "whose-eyes:difficulty": "difficulty",
+  "whose-eyes:move": "move",
   "whose-eyes:names": "names",
   "whose-eyes:photo-delete": "remove-photo",
   "whose-eyes:delete": "remove-person",
@@ -162,7 +164,8 @@ export async function getAdminStaff(context: RequestContext): Promise<Response> 
          LEFT JOIN whose_eyes_people p
                 ON l.action IN ('whose-eyes:add', 'whose-eyes:names') AND p.id = l.target
          LEFT JOIN whose_eyes_people owner
-                ON l.action IN ('whose-eyes:photo-add', 'whose-eyes:difficulty', 'whose-eyes:photo-crop')
+                ON l.action IN ('whose-eyes:photo-add', 'whose-eyes:difficulty', 'whose-eyes:move',
+                             'whose-eyes:photo-crop')
                AND l.target LIKE 'whose-eyes-up-%'
                AND owner.id = substr(l.target, 15, instr(l.target, '/') - 15)
         WHERE l.place <= ${ACTIONS}
@@ -181,6 +184,8 @@ export async function getAdminStaff(context: RequestContext): Promise<Response> 
   ];
   const [people, totals, recent, latest, actions, invites] =
     await db.batch<Record<string, unknown>>(statements);
+
+  const categories = await allCategories(context.env);
 
   const photoTotals = new Map<string, number>();
   const personTotals = new Map<string, number>();
@@ -241,13 +246,16 @@ export async function getAdminStaff(context: RequestContext): Promise<Response> 
             what === "person" ||
             what === "resize" ||
             what === "names" ||
-            what === "difficulty"
+            what === "difficulty" ||
+            what === "move"
           ? (r.name ?? r.owner ?? starter?.name ?? null)
           : null;
     const level = what === "difficulty" ? r.target.split("/")[1] : undefined;
+    const to =
+      what === "move" ? categories.find((c) => c.id === r.target.split("/")[1])?.name : undefined;
     actionsBy.set(r.member, [
       ...(actionsBy.get(r.member) ?? []),
-      { at: r.at, what, name, ...(level && level !== "none" && { level }) },
+      { at: r.at, what, name, ...(level && level !== "none" && { level }), ...(to && { to }) },
     ]);
   }
 

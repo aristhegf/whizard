@@ -19,6 +19,7 @@ import {
   setWhoseEyesDifficulty,
   updateWhoseEyesExtraPhoto,
   updateWhoseEyesNames,
+  moveWhoseEyesPerson,
   updateWhoseEyesPrimaryPhoto,
   fetchAdminWhoseEyes,
   type AdminWhoseEyesPerson,
@@ -156,6 +157,7 @@ export function WhoseEyes({ can }: { can: readonly StaffPermission[] }) {
   const canMake = can.includes("whose-eyes:categories");
   const canRename = can.includes("whose-eyes:rename");
   const canGrade = can.includes("whose-eyes:difficulty");
+  const canMove = can.includes("whose-eyes:move");
   const canName = can.includes("whose-eyes:names");
   const canRemove = can.includes("whose-eyes:remove");
   const [topics, setTopics] = useState<WhoseEyesCategory[]>([]);
@@ -316,10 +318,16 @@ export function WhoseEyes({ can }: { can: readonly StaffPermission[] }) {
         {forPerson && (
           <PersonPhotos
             person={forPerson}
+            topics={topics}
             canAdd={canAdd}
+            canMove={canMove}
             canName={canName}
             canRemove={canRemove}
             onChange={reload}
+            onMoved={(topic) => {
+              setShowing(topic);
+              return reload();
+            }}
           />
         )}
         <form className="question-form" hidden={!canAdd} onSubmit={(e) => void submit(e)}>
@@ -964,16 +972,23 @@ type ResizeTarget =
  */
 function PersonPhotos({
   person,
+  topics,
   canAdd,
+  canMove,
   canName,
   canRemove,
   onChange,
+  onMoved,
 }: {
   person: AdminWhoseEyesPerson;
+  topics: readonly WhoseEyesCategory[];
   canAdd: boolean;
+  canMove: boolean;
   canName: boolean;
   canRemove: boolean;
   onChange: () => Promise<void> | void;
+  /** They're in this category now. */
+  onMoved: (topic: string) => Promise<void> | void;
 }) {
   const [problem, setProblem] = useState<string | null>(null);
   const [confirming, setConfirming] = useState<string | null>(null);
@@ -988,21 +1003,22 @@ function PersonPhotos({
       setProblem(errorText(cause));
     }
   };
-  const canResizeFirst = canAdd && !person.starter;
-  const anyResizable = canResizeFirst || (canAdd && person.photos.length > 0);
   return (
     <div className="eyes-person-photos">
       {canName && <OtherNames key={person.id} person={person} onSaved={onChange} />}
+      {canMove && (
+        <MoveCategory key={`move ${person.id}`} person={person} topics={topics} onMoved={onMoved} />
+      )}
       <div>
         <h3>Photos</h3>
         <p className="admin-note">
           Each game shows one of them, picked at random.
-          {anyResizable && " Press a photo to resize it."}
+          {canAdd && " Press a photo to resize it."}
         </p>
       </div>
       <ul className="eyes-photo-list" aria-label={`${person.name}’s photos`}>
         <li>
-          {canResizeFirst ? (
+          {canAdd ? (
             <button
               type="button"
               className="eyes-photo-btn"
@@ -1333,6 +1349,76 @@ function OtherNames({
       {saved && (
         <p className="form-saved" role="status">
           Names saved.
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** The category someone is in, and moving them to another. */
+function MoveCategory({
+  person,
+  topics,
+  onMoved,
+}: {
+  person: AdminWhoseEyesPerson;
+  topics: readonly WhoseEyesCategory[];
+  onMoved: (topic: string) => Promise<void> | void;
+}) {
+  const [topic, setTopic] = useState(person.topic);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [moved, setMoved] = useState<string | null>(null);
+  const move = async () => {
+    setBusy(true);
+    setProblem(null);
+    try {
+      await moveWhoseEyesPerson(person.id, topic);
+      setMoved(topics.find((t) => t.id === topic)?.name ?? null);
+      await onMoved(topic);
+    } catch (cause) {
+      setProblem(errorText(cause));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="eyes-names-edit">
+      <label className="form-field">
+        <span className="form-label">Category</span>
+        <span className="eyes-names-row">
+          <select
+            value={topic}
+            onChange={(e) => {
+              setTopic(e.target.value);
+              setProblem(null);
+              setMoved(null);
+            }}
+          >
+            {topics.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.name}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            className="btn"
+            disabled={busy || topic === person.topic}
+            onClick={() => void move()}
+          >
+            {busy ? "Moving…" : "Move"}
+          </button>
+        </span>
+      </label>
+      {problem && (
+        <p className="error" role="alert">
+          {problem}
+        </p>
+      )}
+      {moved && (
+        <p className="form-saved" role="status">
+          Moved to {moved}, with all their photos.
         </p>
       )}
     </div>

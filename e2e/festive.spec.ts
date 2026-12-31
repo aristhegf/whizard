@@ -42,6 +42,15 @@ test.describe("Festive & Seasonal Holiday Experience", () => {
       hasTouch: false,
     });
     const page = await context.newPage();
+    // The season follows the calendar, and the room's address carries no preview of one, so the
+    // site is set to Always Christmas & Holiday: this passes on any day of the year.
+    await page.route("**/api/site", async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({
+        response,
+        json: { ...(await response.json()), seasonMode: "holiday" },
+      });
+    });
 
     // 1. Welcome page in Holiday mode
     await page.goto("/?season=holiday");

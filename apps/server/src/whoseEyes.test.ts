@@ -3,7 +3,14 @@ import { describe, expect, it, vi } from "vitest";
 import type { Env } from "./env";
 import { createSession } from "./sessions";
 import { addUser, testDb } from "./testDb";
-import { extraPhotos, nameClash, pictureType, uploadedPeople, withPictures } from "./whoseEyes";
+import {
+  extraPhotos,
+  nameClash,
+  pictureType,
+  starterPeople,
+  uploadedPeople,
+  withPictures,
+} from "./whoseEyes";
 
 // The Worker's Durable Object base isn't Node's to load; the routes under test never touch one.
 vi.mock("cloudflare:workers", () => ({ DurableObject: class {} }));
@@ -194,7 +201,7 @@ describe("whose eyes uploads", () => {
       person({ topic: "nigerian-politics", name: "Mikel Obi Junior", also: ["Obi"] }),
     );
     expect(clash.status).toBe(409);
-    expect(await errorOf(clash)).toContain("“Obi” is too close to Peter Obi");
+    expect(await errorOf(clash)).toContain("“Obi” is already one of Peter Obi’s names");
     // The same name is fine in another topic.
     expect((await post(env, headers, person({ topic: "football" }))).status).toBe(201);
   });
@@ -259,17 +266,6 @@ describe("whose eyes uploads", () => {
     expect((await call(env, added.eyes)).status).toBe(404);
 
     // Starter person's built-in first photo can't be replaced, but extra photos added to them can.
-    const starterPrimary = await call(
-      env,
-      "/api/admin/whose-eyes/whose-eyes-music-tiwa-savage/photo",
-      {
-        method: "PATCH",
-        headers: { ...headers, "Content-Type": "application/json" },
-        body: JSON.stringify({ eyes: JPEG }),
-      },
-    );
-    expect(starterPrimary.status).toBe(403);
-
     const extra = (await (
       await call(env, "/api/admin/whose-eyes/whose-eyes-music-tiwa-savage/photos", {
         method: "POST",
@@ -333,6 +329,76 @@ describe("whose eyes uploads", () => {
     expect((await extraPhotos(env, { personId: tiwa })).get(tiwa)).toHaveLength(1);
   });
 
+  it("moves an upload and its photos to another category, unless a name clashes there", async () => {
+    const { env, headers } = await adminEnv();
+    const patch = (id: string, topic: unknown) =>
+      call(env, `/api/admin/whose-eyes/${id}/category`, {
+        method: "PATCH",
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify({ topic }),
+      });
+    const ada = await personIn<{ id: string }>(await post(env, headers, person()));
+    await call(env, `/api/admin/whose-eyes/${ada.id}/photos`, {
+      method: "POST",
+      headers: { ...headers, "Content-Type": "application/json" },
+      body: JSON.stringify({ eyes: WEBP, photo: JPEG }),
+    });
+    expect((await patch(ada.id, "football")).status).toBe(200);
+    expect(await uploadedPeople(env, ["nollywood"])).toEqual([]);
+    expect((await uploadedPeople(env, ["football"])).map((p) => p.id)).toEqual([ada.id]);
+    expect((await extraPhotos(env, { topics: ["football"] })).get(ada.id)).toHaveLength(1);
+    expect((await extraPhotos(env, { topics: ["nollywood"] })).size).toBe(0);
+
+    // Someone with her name is in Nollywood by now, so she can't go back.
+    expect((await post(env, headers, person())).status).toBe(201);
+    const back = await patch(ada.id, "nollywood");
+    expect(back.status).toBe(409);
+    expect(await errorOf(back)).toContain("Ada Test-Star’s names in Nollywood");
+    expect((await patch(ada.id, "nowhere")).status).toBe(400);
+    expect((await patch(ada.id, 7)).status).toBe(400);
+    expect((await patch("whose-eyes-up-nobody", "football")).status).toBe(404);
+  });
+
+  it("moves a starter person and resizes their first photo, for games too", async () => {
+    const { env, headers } = await adminEnv();
+    const tiwa = "whose-eyes-music-tiwa-savage";
+    const shipped = WHOSE_EYES_PEOPLE.find((p) => p.id === tiwa)!;
+    const send = (path: string, method: string, body?: unknown) =>
+      call(env, `/api/admin/whose-eyes/${path}`, {
+        method,
+        headers: { ...headers, "Content-Type": "application/json" },
+        ...(body !== undefined && { body: JSON.stringify(body) }),
+      });
+    const now = async () => (await starterPeople(env)).find((p) => p.id === tiwa)!;
+    const made = (await (await send("categories", "POST", { name: "Legends" })).json()) as {
+      id: string;
+    };
+    await send(`${tiwa}/photos`, "POST", { eyes: WEBP, photo: JPEG });
+
+    // The eyes alone first: the answer photo and its credit stay as they ship.
+    expect((await send(`${tiwa}/photo`, "PATCH", { eyes: WEBP })).status).toBe(200);
+    const resized = await now();
+    expect(resized).toEqual({ ...shipped, eyes: resized.eyes });
+    expect((await call(env, resized.eyes)).headers.get("Content-Type")).toBe("image/webp");
+
+    expect((await send(`${tiwa}/category`, "PATCH", { topic: made.id })).status).toBe(200);
+    expect((await send(`${tiwa}/photo`, "PATCH", { eyes: WEBP, photo: JPEG })).status).toBe(200);
+    const both = await now();
+    expect(both.topic).toBe(made.id);
+    expect((await call(env, both.photo)).headers.get("Content-Type")).toBe("image/jpeg");
+    expect((await call(env, resized.eyes)).status).toBe(404);
+    expect((await extraPhotos(env, { topics: [made.id] })).get(tiwa)).toHaveLength(1);
+
+    // She fills the category for hosts, and it can't be deleted from under her.
+    const picks = (await (await call(env, "/api/whose-eyes/categories")).json()) as {
+      categories: { id: string }[];
+    };
+    expect(picks.categories.map((c) => c.id)).toContain(made.id);
+    expect((await send(`categories/${made.id}`, "DELETE")).status).toBe(409);
+    expect((await send(`${tiwa}/category`, "PATCH", { topic: shipped.topic })).status).toBe(200);
+    expect((await send(`categories/${made.id}`, "DELETE")).status).toBe(204);
+  });
+
   it("adds photos to an upload, and they go when the person does", async () => {
     const { env, headers } = await adminEnv();
     const someone = await personIn<{ id: string }>(await post(env, headers, person()));
@@ -380,5 +446,22 @@ describe("whose eyes uploads", () => {
     ];
     expect(nameClash(["Mikel"], others)).toBe("Mikel John Obi");
     expect(nameClash(["Victor Osimhen", "Osimhen"], others)).toBeNull();
+    // Only the very same name is a clash, however it's typed.
+    expect(nameClash(["MIKEL "], others)).toBe("Mikel John Obi");
+    expect(nameClash(["Mikey", "Mikell"], others)).toBeNull();
+  });
+
+  it("lets two people with nearly the same name into one category", async () => {
+    const { env, headers } = await adminEnv();
+    const add = (name: string, also: string[]) =>
+      post(env, headers, person({ topic: "football", name, also }));
+    expect((await add("Kevin Durant", ["Kevin", "Durant"])).status).toBe(201);
+    const devin = await add("Devin Booker", ["Devin", "Booker"]);
+    expect(devin.status).toBe(201);
+    expect(((await devin.json()) as { added: string }).added).toBe("person");
+    // Nor does a photo of someone go to the person whose name is a letter away.
+    for (const name of ["Devin Durant", "Kevon"]) {
+      expect(((await (await add(name, [])).json()) as { added: string }).added).toBe("person");
+    }
   });
 });

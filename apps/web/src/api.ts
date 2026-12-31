@@ -437,6 +437,10 @@ export const setWhoseEyesDifficulty = (id: string, difficulty: WhoseEyesDifficul
     "PATCH",
   );
 
+/** Moves someone to another category, with all their photos. */
+export const moveWhoseEyesPerson = (id: string, topic: string) =>
+  adminPost<{ topic: string }>(`whose-eyes/${encodeURIComponent(id)}/category`, { topic }, "PATCH");
+
 export const deleteWhoseEyesPerson = (id: string) =>
   adminPost<void>(`whose-eyes/${encodeURIComponent(id)}`, undefined, "DELETE");
 
@@ -451,7 +455,7 @@ export interface WhoseEyesExtraPhoto {
 export const addWhoseEyesPhoto = (personId: string, pictures: { eyes: string; photo: string }) =>
   adminPost<WhoseEyesExtraPhoto>(`whose-eyes/${encodeURIComponent(personId)}/photos`, pictures);
 
-/** Replaces the cropped eyes (and optionally reveal photo) of an uploaded person's first photo. */
+/** Replaces the cropped eyes (and optionally reveal photo) of someone's first photo. */
 export const updateWhoseEyesPrimaryPhoto = (
   personId: string,
   pictures: { eyes: string; photo?: string },

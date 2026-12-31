@@ -137,6 +137,7 @@ export interface StaffAction {
     | "category"
     | "rename"
     | "difficulty"
+    | "move"
     | "names"
     | "remove-photo"
     | "remove-person"
@@ -147,6 +148,8 @@ export interface StaffAction {
   name: string | null;
   /** The difficulty they were given; left out if it was cleared. */
   level?: string;
+  /** The category they were moved to; left out once that’s deleted. */
+  to?: string;
 }
 
 /** Counts over the viewer's days, with weeks starting on Sunday. */
