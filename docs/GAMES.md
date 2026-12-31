@@ -50,6 +50,16 @@ Race to put the picture back together: every piece starts in a tray, and a piece
 - **Pictures:** ours by theme, or the host's own photo; **Next Jigsaw** starts another straight after, and Surprise me takes one the room hasn't had lately
 - **See the full picture:** tapping the small picture by the pieces opens it as big as the screen allows; the game carries on behind it
 
+### 🔦 Seek & Find
+
+Explore a procedurally generated 3D room in first-person POV and race to find every hidden relic before your friends do. Every match reshuffles furniture slots, clutter, lighting palette, and item hiding spots from the room's seed so no two games are the same while everyone in the same room races the exact same layout.
+
+- **Access (Pro + 3 free trials):** Seek & Find is a Pro feature. Non-Pro players (whether hosting or invited to a room) get 3 free timed trials (35 seconds each, tracked server-side per account or browser guest), after which the hunt pauses with a Subscribe-to-Pro prompt.
+- **Themes (v1):** Wizard's Workshop and Treasure Vault (or Random); architecture supports Toy Store and Potion Lab in a follow-up release.
+- **Controls:** Fullscreen 3D canvas with WASD/Arrow keys + drag-to-look + direct cursor click on desktop, and a bottom-left virtual thumbstick + drag-to-look + direct tap on mobile. Visible items can be clicked from anywhere with line of sight; drawers, cabinet doors, and treasure chests require walking within reach to open.
+- **Difficulty:** Easy (5 items, color icons), Medium (8 items, monochrome silhouettes, 2–3 in containers), Hard (12 items shown as short 2–4 word clues, 4–5 in containers, plus lookalike decoys).
+- **Modes & Players:** Classic and Speed, 1 to 20 players (solo supported). Ranking prioritizes finished fastest, then most items found, then score, then earliest last find. Wrong grabs incur a 1s shake and -25 pts; Magic Pulse (25s cooldown, -100 pts) reveals a golden directional glow toward one remaining item.
+
 ### 🔗 Connections
 
 Find the four groups hiding in sixteen words: four words that go together, picked out of look-alike decoys.
@@ -238,6 +248,7 @@ Each game is in exactly one category, never two (decided 2026-11-28). The All vi
 | ------------------------ | -------------- |
 | Quiz                     | Quiz           |
 | Jigsaw                   | Puzzles        |
+| Seek & Find              | Puzzles        |
 | Emoji Decoder            | Puzzles        |
 | Say What?                | Puzzles        |
 | Word Rush                | Word & Skill   |

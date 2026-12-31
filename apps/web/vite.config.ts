@@ -50,6 +50,9 @@ export default defineConfig({
     cloudflare({ configPath: "../server/wrangler.jsonc" }),
   ],
   css: { postcss: { plugins: [reducedMotionCss()] } },
+  server: {
+    allowedHosts: true,
+  },
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },

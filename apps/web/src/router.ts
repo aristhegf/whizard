@@ -40,6 +40,8 @@ export type Route =
   | { name: "tv"; code: string | null }
   /** An invite to join the staff, with its code in `?code=`. */
   | { name: "staffInvite" }
+  /** Phase 1 standalone 2.5D hidden-object prototype for Seek & Find. */
+  | { name: "seekPrototype" }
   /** `item` is one thing in the section, e.g. the question being edited. */
   | { name: "admin"; section: string; item: string | null };
 
@@ -97,6 +99,7 @@ export function useRoute(): Route {
   const tv = /^\/tv(?:\/([^/]+))?\/?$/.exec(path);
   if (tv) return { name: "tv", code: tv[1] ? decodeURIComponent(tv[1]) : null };
   if (/^\/staff-invite\/?$/.test(path)) return { name: "staffInvite" };
+  if (/^\/prototype\/seek\/?$/.test(path)) return { name: "seekPrototype" };
   const admin = /^\/admin(?:\/([a-z-]+)(?:\/([a-z0-9_-]+))?)?\/?$/.exec(path);
   if (admin) return { name: "admin", section: admin[1] ?? "dashboard", item: admin[2] ?? null };
   return { name: "home" };

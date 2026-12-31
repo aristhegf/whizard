@@ -18,6 +18,7 @@ import type { EliminationView } from "./games/quiz/elimination";
 import type { QuizView } from "./games/quiz/quiz";
 import type { ReactionView } from "./games/reaction/reaction";
 import type { GameId } from "./games/registry";
+import type { SeekAndFindView } from "./games/seekAndFind/seekAndFind";
 import type { SpotItView } from "./games/spotIt/spotIt";
 import type { WhoseEyesView } from "./games/whoseEyes/whoseEyes";
 import type { WordChainView } from "./games/wordChain/wordChain";
@@ -83,7 +84,8 @@ type AnyView =
   | WouldYouRatherView
   | DrawAndGuessView
   | PredictMeView
-  | PatternsView;
+  | PatternsView
+  | SeekAndFindView;
 
 /** Nobody's ID, for the view of someone who isn't playing. */
 const NOBODY = "";
@@ -264,6 +266,22 @@ function rowsOf(view: AnyView): ScreenStanding[] {
           "pieces",
           here({ ...s, done: s.finished }),
           s.timeMs === null ? null : clock(s.timeMs),
+        ),
+      );
+    case "seek-and-find":
+      return view.standings.map((s) =>
+        row(
+          s,
+          `${s.found}/${s.total}`,
+          "items",
+          here({ ...s, done: s.finished, out: s.locked || s.trialExpired }),
+          s.timeMs !== null
+            ? clock(s.timeMs)
+            : s.locked
+              ? "Pro required"
+              : s.trialExpired
+                ? "Trial ended"
+                : null,
         ),
       );
     case "connections":

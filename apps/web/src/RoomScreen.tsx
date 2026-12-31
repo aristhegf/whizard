@@ -36,6 +36,7 @@ import {
   type DrawAndGuessView,
   type PredictMeView,
   type PatternsView,
+  type SeekAndFindView,
   type MostLikelyToView,
   type QuizSettings,
   type ReactionView,
@@ -79,6 +80,12 @@ import {
   levelSummary,
   pictureName,
 } from "./games/jigsaw/JigsawSettingsPanel";
+import { SeekAndFindScreen } from "./games/seekAndFind/SeekAndFindScreen";
+import {
+  SeekSettingsRows,
+  parseSeekSettings,
+  seekSettingsSummary,
+} from "./games/seekAndFind/SeekSettingsPanel";
 import { LogicScreen } from "./games/logic/LogicScreen";
 import {
   gridName,
@@ -331,7 +338,8 @@ export function RoomScreen({ code }: { code: string }) {
         | WouldYouRatherView
         | DrawAndGuessView
         | PredictMeView
-        | PatternsView)
+        | PatternsView
+        | SeekAndFindView)
     : null;
   // Leaving mid-game can't be undone, so it asks first while you're still playing: in a
   // jigsaw until you finish, in Elimination only while you're still in it.
@@ -339,6 +347,14 @@ export function RoomScreen({ code }: { code: string }) {
   if (room?.phase === "playing" && view) {
     if (view.game === "jigsaw") {
       midGame = view.board !== null && !view.me?.finished && !view.final;
+    } else if (view.game === "seek-and-find") {
+      midGame =
+        !view.final &&
+        view.me !== null &&
+        !view.me.spectator &&
+        !view.me.finished &&
+        !view.me.access.trialExpired &&
+        view.me.access.tier !== "locked";
     } else if (view.game === "connections") {
       // In Elimination, solving a round only keeps you in: leaving still loses the game.
       midGame = view.words !== null && (view.round ? !view.final : view.answer === null);
@@ -498,6 +514,8 @@ export function RoomScreen({ code }: { code: string }) {
               <PredictMeScreen {...gameProps} view={view} />
             ) : view?.game === "patterns" ? (
               <PatternsScreen {...gameProps} view={view} />
+            ) : view?.game === "seek-and-find" ? (
+              <SeekAndFindScreen {...gameProps} view={view} />
             ) : view && view.game !== "quiz" && "mode" in view ? (
               <RoundsEliminationScreen {...gameProps} view={view} />
             ) : view && view.game !== "quiz" ? (
@@ -919,6 +937,7 @@ function settingsSummary({
   drawAndGuess,
   predictMe,
   patterns,
+  seekAndFind,
 }: {
   gameId: string;
   settings: ReturnType<typeof parseQuizSettings> | null;
@@ -942,9 +961,11 @@ function settingsSummary({
   drawAndGuess: ReturnType<typeof parseDrawAndGuessSettings> | null;
   predictMe: ReturnType<typeof parsePredictMeSettings> | null;
   patterns: ReturnType<typeof parsePatternsSettings> | null;
+  seekAndFind: ReturnType<typeof parseSeekSettings> | null;
 }): string | null {
   // The jigsaw's own line is written with dots, for the pages that list it; here it's a list.
   if (jigsaw) return levelSummary(jigsaw).replaceAll(" · ", ", ");
+  if (seekAndFind) return seekSettingsSummary(seekAndFind).replaceAll(" · ", ", ");
   // "Speed, Medium, 5 minutes"; Classic has no clock, and Elimination's is for each round.
   const puzzleTime = (mode: string, minutes: number) =>
     mode === "classic" ? "" : `, ${minutes} minutes${mode === "elimination" ? " a round" : ""}`;
@@ -1062,6 +1083,7 @@ function Lobby({
     gameId === "draw-and-guess" ? parseDrawAndGuessSettings(room.game.settings) : null;
   const predictMe = gameId === "predict-me" ? parsePredictMeSettings(room.game.settings) : null;
   const patterns = gameId === "patterns" ? parsePatternsSettings(room.game.settings) : null;
+  const seekAndFind = gameId === "seek-and-find" ? parseSeekSettings(room.game.settings) : null;
   const connected = room.players.filter((p) => p.connected);
   const alone = connected.length <= 1;
   const elimination =
@@ -1172,6 +1194,7 @@ function Lobby({
     drawAndGuess,
     predictMe,
     patterns,
+    seekAndFind,
   });
   const kind = GAME_GROUPS.find((g) => g.id === game?.groups[0]);
 
@@ -1409,6 +1432,14 @@ function Lobby({
           editable={canEdit}
           onChange={(next) => client.configure(next)}
           onPickPhoto={photo.pick}
+        />
+      )}
+      {seekAndFind && (
+        <SeekSettingsRows
+          settings={seekAndFind}
+          canEdit={canEdit}
+          roomCode={room.code}
+          onChange={(next) => client.configure(next)}
         />
       )}
       <SettingGroup>Room</SettingGroup>

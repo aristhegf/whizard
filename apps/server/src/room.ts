@@ -100,6 +100,7 @@ import { retiredQuestions } from "./reports";
 import { loadSeen, recordSeen, viewerKey } from "./seen";
 import { siteSettings } from "./settings";
 import { getTopics, settingsTopicProblems } from "./topics";
+import { consumeGameTrials, resolveSeekAccess, SEEK_GAME_ID } from "./trials";
 
 const STATE_KEY = "room";
 const CHAT_KEY = "chat";
@@ -1049,7 +1050,18 @@ export class Room extends DurableObject<Env> {
       before && gameModule(before.game.id).contentNeeded(before.game.settings, playing);
     // Questions, words, Connections puzzles and prompts are tracked per player as seen; pictures
     // aren't.
-    const request = needed && needed.kind !== "jigsaw-picture" ? needed : null;
+    const request =
+      needed && needed.kind !== "jigsaw-picture" && needed.kind !== "seek-and-find-access"
+        ? needed
+        : null;
+    const seekAccess =
+      needed?.kind === "seek-and-find-access"
+        ? await resolveSeekAccess(
+            this.env,
+            (before?.players ?? []).filter((p) => connected.has(p.id)),
+            Date.now(),
+          )
+        : null;
     const viewers = (before?.players ?? [])
       .filter((p) => connected.has(p.id))
       .flatMap((p) => viewerKey(p) ?? []);
@@ -1111,6 +1123,10 @@ export class Room extends DurableObject<Env> {
     let drawn: string[] = [];
     const started = await this.handleGame(ws, id, (state, playerId, now) =>
       startGame(state, playerId, this.connectedIds(), now, randomSeed(), (req, seed, room) => {
+        if (req.kind === "seek-and-find-access") {
+          drawn = [];
+          return [seekAccess?.content ?? { access: {} }];
+        }
         // The host's own photo is served by this room, so the room fills it in.
         if (req.kind === "jigsaw-picture" && req.picture === "photo" && req.photo) {
           const picture = photoPicture(state.code, req.photo, req.photoAspect);
@@ -1149,6 +1165,9 @@ export class Room extends DurableObject<Env> {
       }),
     );
     if (!started) return;
+    if (seekAccess && seekAccess.consumeViewers.length > 0) {
+      await consumeGameTrials(this.env, seekAccess.consumeViewers, SEEK_GAME_ID, Date.now());
+    }
     // A game in a room that has already had one is a rematch.
     await count(this.env, { games_started: 1, ...(before?.session ? { rematches: 1 } : {}) });
     const roster = (await this.load())?.session?.roster ?? [];
