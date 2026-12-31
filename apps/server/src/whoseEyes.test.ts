@@ -201,7 +201,7 @@ describe("whose eyes uploads", () => {
       person({ topic: "nigerian-politics", name: "Mikel Obi Junior", also: ["Obi"] }),
     );
     expect(clash.status).toBe(409);
-    expect(await errorOf(clash)).toContain("“Obi” is too close to Peter Obi");
+    expect(await errorOf(clash)).toContain("“Obi” is already one of Peter Obi’s names");
     // The same name is fine in another topic.
     expect((await post(env, headers, person({ topic: "football" }))).status).toBe(201);
   });
@@ -353,7 +353,7 @@ describe("whose eyes uploads", () => {
     expect((await post(env, headers, person())).status).toBe(201);
     const back = await patch(ada.id, "nollywood");
     expect(back.status).toBe(409);
-    expect(await errorOf(back)).toContain("already in Nollywood");
+    expect(await errorOf(back)).toContain("Ada Test-Star’s names in Nollywood");
     expect((await patch(ada.id, "nowhere")).status).toBe(400);
     expect((await patch(ada.id, 7)).status).toBe(400);
     expect((await patch("whose-eyes-up-nobody", "football")).status).toBe(404);
@@ -446,5 +446,22 @@ describe("whose eyes uploads", () => {
     ];
     expect(nameClash(["Mikel"], others)).toBe("Mikel John Obi");
     expect(nameClash(["Victor Osimhen", "Osimhen"], others)).toBeNull();
+    // Only the very same name is a clash, however it's typed.
+    expect(nameClash(["MIKEL "], others)).toBe("Mikel John Obi");
+    expect(nameClash(["Mikey", "Mikell"], others)).toBeNull();
+  });
+
+  it("lets two people with nearly the same name into one category", async () => {
+    const { env, headers } = await adminEnv();
+    const add = (name: string, also: string[]) =>
+      post(env, headers, person({ topic: "football", name, also }));
+    expect((await add("Kevin Durant", ["Kevin", "Durant"])).status).toBe(201);
+    const devin = await add("Devin Booker", ["Devin", "Booker"]);
+    expect(devin.status).toBe(201);
+    expect(((await devin.json()) as { added: string }).added).toBe("person");
+    // Nor does a photo of someone go to the person whose name is a letter away.
+    for (const name of ["Devin Durant", "Kevon"]) {
+      expect(((await (await add(name, [])).json()) as { added: string }).added).toBe("person");
+    }
   });
 });

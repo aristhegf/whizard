@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { gameModule, isGameId } from "../registry";
-import { matchesAnswer } from "../answers";
 import {
   DEFAULT_WHOSE_EYES_SETTINGS,
   whoseEyesSettingsSchema,
@@ -92,30 +91,20 @@ function rejection(state: WhoseEyesState, playerId: string, text: string, now: n
 const viewOf = (state: WhoseEyesState, playerId: string) =>
   whoseEyesGame.viewFor(state, playerId) as WhoseEyesView;
 
-describe("names, on the shared typed-answer matcher", () => {
+describe("typed names", () => {
   it("ignores case, accents, spaces and punctuation", () => {
-    expect(matchesAnswer("wiz kid", ["Wizkid"])).toBe(true);
-    expect(matchesAnswer("BURNA-BOY", ["Burna Boy"])).toBe(true);
-    expect(matchesAnswer("mbappe", ["Mbappé"])).toBe(true);
+    expect(matchesWhoseEyesAnswer("wiz kid", ["Wizkid"])).toBe(true);
+    expect(matchesWhoseEyesAnswer("BURNA-BOY", ["Burna Boy"])).toBe(true);
+    expect(matchesWhoseEyesAnswer("mbappe", ["Mbappé"])).toBe(true);
   });
 
   it("accepts any listed name: stage names, real names and nicknames", () => {
-    expect(matchesAnswer("Damini Ogulu", NAMES[0]!)).toBe(true);
-    expect(matchesAnswer("starboy", NAMES[1]!)).toBe(true);
-  });
-
-  it("lets small typos through in longer names, never in short ones", () => {
-    expect(matchesAnswer("Davdio", ["Davido"])).toBe(true); // swapped letters
-    expect(matchesAnswer("Tiwa Savag", ["Tiwa Savage"])).toBe(true);
-    expect(matchesAnswer("Tiwa Svge", ["Tiwa Savage"])).toBe(true); // two typos, long name
-    expect(matchesAnswer("Tiwa Sv", ["Tiwa Savage"])).toBe(false);
-    expect(matchesAnswer("Obe", ["Obi"])).toBe(false);
-    expect(matchesAnswer("OBO", ["OBO"])).toBe(true);
-    expect(matchesAnswer("Davido", ["Burna Boy"])).toBe(false);
+    expect(matchesWhoseEyesAnswer("Damini Ogulu", NAMES[0]!)).toBe(true);
+    expect(matchesWhoseEyesAnswer("starboy", NAMES[1]!)).toBe(true);
   });
 
   it("never matches an empty guess", () => {
-    expect(matchesAnswer("!!!", ["Asake"])).toBe(false);
+    expect(matchesWhoseEyesAnswer("!!!", ["Asake"])).toBe(false);
   });
 
   it("accepts any substantive name included in a person's name or nicknames", () => {
@@ -125,7 +114,6 @@ describe("names, on the shared typed-answer matcher", () => {
     expect(matchesWhoseEyesAnswer("Sean", diddy)).toBe(true);
     expect(matchesWhoseEyesAnswer("Sean Combs", diddy)).toBe(true);
     expect(matchesWhoseEyesAnswer("seancombs", diddy)).toBe(true);
-    expect(matchesWhoseEyesAnswer("Combz", diddy)).toBe(true); // small typo on 5+ letter word
     expect(matchesWhoseEyesAnswer("Ogulu", NAMES[0]!)).toBe(true); // Burna Boy -> Damini Ogulu
     expect(matchesWhoseEyesAnswer("Balogun", NAMES[1]!)).toBe(true); // Wizkid -> Ayodeji Balogun
     expect(matchesWhoseEyesAnswer("Savage", NAMES[3]!)).toBe(true); // Tiwa Savage
@@ -141,6 +129,21 @@ describe("names, on the shared typed-answer matcher", () => {
     expect(matchesWhoseEyesAnswer("Sean Williams", diddy)).toBe(false);
     expect(matchesWhoseEyesAnswer("Tiwa Sv", ["Tiwa Savage"])).toBe(false);
     expect(matchesWhoseEyesAnswer("mb", diddy)).toBe(false);
+  });
+
+  it("forgives no spelling mistakes, only capitals, accents, punctuation and spaces", () => {
+    const durant = ["Kevin Durant", "Kevin", "KD"];
+    expect(matchesWhoseEyesAnswer("Devin", durant)).toBe(false);
+    expect(matchesWhoseEyesAnswer("Kevn Durant", durant)).toBe(false);
+    expect(matchesWhoseEyesAnswer("Kevin Durnat", durant)).toBe(false);
+    expect(matchesWhoseEyesAnswer("kevindurent", durant)).toBe(false);
+    expect(matchesWhoseEyesAnswer("Combz", ["Sean Combs"])).toBe(false);
+    expect(matchesWhoseEyesAnswer(" KEVIN  durant!", durant)).toBe(true);
+    expect(matchesWhoseEyesAnswer("kd", durant)).toBe(true);
+    expect(matchesWhoseEyesAnswer("kevindurant", durant)).toBe(true);
+    expect(matchesWhoseEyesAnswer("durant", durant)).toBe(true);
+    expect(matchesWhoseEyesAnswer("mbappe", ["Kylian Mbappé"])).toBe(true);
+    expect(matchesWhoseEyesAnswer("!!!", durant)).toBe(false);
   });
 });
 

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { creditedElapsed } from "../quiz/scoring";
 import type { GameModule, Rejection } from "../types";
-import { editDistance, matchesAnswer, typoAllowance } from "../answers";
+import { answerKey } from "../answers";
 import {
   DEFAULT_WHOSE_EYES_SETTINGS,
   WHOSE_EYES_UNSET_DIFFICULTY,
@@ -249,20 +249,16 @@ function isSubstantiveWord(word: string): boolean {
   return word.length >= 3 && !PARTIAL_SKIP_WORDS.has(word);
 }
 
-function matchesWord(guess: string, target: string): boolean {
-  if (guess === target) return true;
-  const allowed = typoAllowance(target.length);
-  return allowed > 0 && editDistance(guess, target, allowed) <= allowed;
-}
-
 /**
- * Whether a typed guess names a Whose Eyes? person: either a full match against any of their
- * listed names (via `matchesAnswer`), or any name/words included in one of their listed names or
+ * Whether a typed guess names a Whose Eyes? person: either one of their listed
+ * names in full, or any name/words included in one of their listed names or
  * nicknames (e.g. "Combs" or "Sean Combs" for "Sean Combs III", or "Diddy" for "P Diddy"), while
- * refusing bare initials, titles and filler words on their own.
+ * refusing bare initials, titles and filler words on their own. Capitals, accents, punctuation and
+ * spaces don't matter, but it has to be spelt right: "Devin" is never "Kevin".
  */
 export function matchesWhoseEyesAnswer(guess: string, accepted: readonly string[]): boolean {
-  if (matchesAnswer(guess, accepted)) return true;
+  const key = answerKey(guess);
+  if (key && accepted.some((answer) => answerKey(answer) === key)) return true;
   const guessWords = nameWords(guess);
   if (guessWords.length === 0) return false;
   const guessKey = guessWords.join("");
@@ -274,8 +270,7 @@ export function matchesWhoseEyesAnswer(guess: string, accepted: readonly string[
       const used = new Set<number>();
       let hasSubstantive = false;
       const allMatch = guessWords.every((gw) => {
-        let idx = targetWords.findIndex((tw, i) => !used.has(i) && gw === tw);
-        if (idx === -1) idx = targetWords.findIndex((tw, i) => !used.has(i) && matchesWord(gw, tw));
+        const idx = targetWords.findIndex((tw, i) => !used.has(i) && gw === tw);
         if (idx === -1) return false;
         used.add(idx);
         if (isSubstantiveWord(targetWords[idx]!)) hasSubstantive = true;
@@ -291,7 +286,7 @@ export function matchesWhoseEyesAnswer(guess: string, accepted: readonly string[
         for (let end = start + 1; end < targetWords.length; end++) {
           joined += targetWords[end]!;
           if (isSubstantiveWord(targetWords[end]!)) hasSubstantive = true;
-          if (hasSubstantive && matchesWord(guessKey, joined)) return true;
+          if (hasSubstantive && guessKey === joined) return true;
         }
       }
     }

@@ -2,7 +2,7 @@ import { WHOSE_EYES_PEOPLE } from "@whizard/content";
 import {
   WHOSE_EYES_DIFFICULTIES,
   WHOSE_EYES_TOPICS,
-  matchesAnswer,
+  answerKey,
   seededRng,
   type WhoseEyesDifficulty,
   type WhoseEyesPerson,
@@ -481,33 +481,29 @@ function decodePicture(base64: string, max: number, what: string): [Uint8Array, 
 }
 
 /**
- * Whether a new person's names would be taken for someone already in the topic, or theirs for
- * the new one's: a typed name must only ever match one person.
+ * Whose name one of these already is, if anyone's: the same letters, whatever the case, accents
+ * and spaces. One that's only close is fine ("Devin" and
+ * "Kevin"), as a game only takes a name spelt right.
  */
 export function nameClash(
   answers: readonly string[],
   others: readonly WhoseEyesPerson[],
 ): string | null {
-  for (const other of others) {
-    if (answers.some((a) => matchesAnswer(a, other.answers))) return other.name;
-    if (other.answers.some((a) => matchesAnswer(a, answers))) return other.name;
-  }
-  return null;
+  const keys = new Set(answers.map(answerKey).filter(Boolean));
+  return others.find((other) => other.answers.some((a) => keys.has(answerKey(a))))?.name ?? null;
 }
 
 /**
- * Who a new person's name already belongs to in the topic, if anyone: their name typed as the
- * new one would pass for it, or the other way round. A photo for them goes to that person.
+ * Who a new person's name already belongs to in the category, if anyone: it's one of theirs. A
+ * photo for them goes to that person.
  */
 export function samePerson(
   name: string,
   others: readonly WhoseEyesPerson[],
 ): WhoseEyesPerson | null {
-  return (
-    others.find(
-      (other) => matchesAnswer(name, other.answers) || matchesAnswer(other.name, [name]),
-    ) ?? null
-  );
+  const key = answerKey(name);
+  if (!key) return null;
+  return others.find((other) => other.answers.some((a) => answerKey(a) === key)) ?? null;
 }
 
 /** Stores another photo of someone already in, starter set or upload. */
@@ -587,7 +583,7 @@ export async function addWhoseEyes(context: RequestContext): Promise<Response> {
     let person: WhoseEyesPerson = same;
     if (permissionsOf(user).includes("whose-eyes:names") && same.id.startsWith("whose-eyes-up-")) {
       const rest = others.filter((o) => o.id !== same.id);
-      const fresh = answers.filter((a) => !matchesAnswer(a, same.answers) && !nameClash([a], rest));
+      const fresh = answers.filter((a) => !nameClash([a], [same, ...rest]));
       if (fresh.length > 0)
         person = await saveAnswers(env, user.id, same, [...same.answers, ...fresh]);
     }
@@ -606,7 +602,7 @@ export async function addWhoseEyes(context: RequestContext): Promise<Response> {
     throw new HttpError(
       409,
       "name_clash",
-      `“${clash.answer}” is too close to ${clash.person}, who is already in this category. Leave it out.`,
+      `“${clash.answer}” is already one of ${clash.person}’s names in this category. Leave it out.`,
     );
   }
 
@@ -647,7 +643,7 @@ export async function addWhoseEyes(context: RequestContext): Promise<Response> {
   );
 }
 
-/** Which of these names passes for someone else in the topic, and whose it is, if any. */
+/** Which of these names is someone else’s in the topic, and whose it is, if any. */
 export function clashOf(
   answers: readonly string[],
   others: readonly WhoseEyesPerson[],
@@ -745,13 +741,13 @@ export async function moveWhoseEyes(context: RequestContext): Promise<Response> 
   if (!to) throw new HttpError(400, "unknown_category", "That category isn’t there any more.");
   if (to.id === person.topic) return Response.json({ topic: to.id }, { headers: NO_STORE });
 
-  // Typed names have to tell everyone in a category apart.
+  // A name typed in full has to belong to one person in a category.
   const clash = clashOf(person.answers, await peopleIn(env, to.id));
   if (clash) {
     throw new HttpError(
       409,
       "name_clash",
-      `“${clash.answer}” is too close to ${clash.person}, who is already in ${to.name}.`,
+      `“${clash.answer}” is already one of ${clash.person}’s names in ${to.name}.`,
     );
   }
   const db = env.DB;
@@ -816,7 +812,7 @@ export async function updateWhoseEyesNames(context: RequestContext): Promise<Res
     throw new HttpError(
       409,
       "name_clash",
-      `“${clash.answer}” is too close to ${clash.person}, who is already in this category.`,
+      `“${clash.answer}” is already one of ${clash.person}’s names in this category.`,
     );
   }
   const saved = await saveAnswers(env, user.id, person, answers, name);
