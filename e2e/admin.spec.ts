@@ -393,3 +393,32 @@ test("an admin sets a goal for the year and types in a follower count", async ({
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(tile).toHaveCount(0);
 });
+
+test("a link fills in goals for an admin to save", async ({ browser }) => {
+  const { page, username } = await signedUp(browser);
+  grantAdmin(username);
+  await page.goto("/admin/goals#fill=games:5000,x:800,nonsense:3");
+  const games = page.locator(".goal", { hasText: "Games" });
+  await expect(games.getByLabel("Q1")).toHaveValue("500");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(games.getByText("/ 500")).toBeVisible();
+  expect(new URL(page.url()).hash).toBe("");
+
+  // Opening it again leaves a goal that's already set alone.
+  await page.getByRole("button", { name: "Edit goals" }).click();
+  await games.getByLabel(/^20\d\d$/).fill("6,000");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(games.getByText("/ 600")).toBeVisible();
+  await page.goto("/admin");
+  await page.goto("/admin/goals#fill=games:5000");
+  await expect(games.getByLabel("Q1")).toHaveValue("600");
+
+  for (const name of ["Games", "X"]) {
+    const tile = page
+      .locator(".goal")
+      .filter({ has: page.getByRole("heading", { name, exact: true }) });
+    await tile.getByLabel(/^20\d\d$/).fill("");
+  }
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(games).toHaveCount(0);
+});

@@ -28,7 +28,9 @@ export function Goals({ admin }: { admin: boolean }) {
   const [year, setYear] = useState<number | null>(null);
   const load = useCallback(() => fetchAdminGoals(year), [year]);
   const { data, error, reload } = useRefreshing(load, REFRESH_MS);
-  const [editing, setEditing] = useState(false);
+  /** Goals a link came with, for an admin to look over and save. */
+  const [filled, setFilled] = useState(() => (admin ? filledIn(location.hash) : {}));
+  const [editing, setEditing] = useState(Object.keys(filled).length > 0);
   /** The goal that's open. */
   const [open, setOpen] = useState<GoalMetric | null>(null);
   /** On a phone, one at a time; a computer shows both. */
@@ -50,8 +52,11 @@ export function Goals({ admin }: { admin: boolean }) {
       <EditGoals
         key={data.year}
         data={data}
+        filled={filled}
         onYear={setYear}
         onDone={() => {
+          setFilled({});
+          history.replaceState(history.state, "", location.pathname + location.search);
           setEditing(false);
           reload();
         }}
@@ -206,20 +211,40 @@ function splitYear(year: number): number[] {
 
 const inputs = (targets: readonly number[]) => targets.map(formatNumber);
 
+/**
+ * The goals for the year in a link, as in `/admin/goals#fill=games:5000,x:800`, with their
+ * quarters. They sit after the `#` so they never reach a server, and nothing is saved by opening it.
+ */
+function filledIn(hash: string): Partial<Record<GoalMetric, string[]>> {
+  const filled: Partial<Record<GoalMetric, string[]>> = {};
+  for (const part of hash.startsWith("#fill=") ? hash.slice(6).split(",") : []) {
+    const [name, count = ""] = part.split(":");
+    const metric = GOAL_METRICS.find((m) => m === name);
+    const year = typed(count);
+    if (metric && year) filled[metric] = inputs([...splitYear(year), year]);
+  }
+  return filled;
+}
+
 /** Every goal for the year and its quarters, and today's count for the platforms we can't read. */
 function EditGoals({
   data,
+  filled,
   onYear,
   onDone,
 }: {
   data: AdminGoals;
+  /** Goals to start from. One that's already set stays as it is. */
+  filled: Partial<Record<GoalMetric, string[]>>;
   onYear: (year: number) => void;
   onDone: () => void;
 }) {
   const goal = (metric: GoalMetric) => data.goals.find((g) => g.metric === metric);
   const follower = (metric: GoalMetric) => data.followers.find((f) => f.platform === metric);
   /** What's in the four boxes, the year's last, for each goal that has been touched. */
-  const [edits, setEdits] = useState<Partial<Record<GoalMetric, string[]>>>({});
+  const [edits, setEdits] = useState<Partial<Record<GoalMetric, string[]>>>(() =>
+    Object.fromEntries(Object.entries(filled).filter(([m]) => !goal(m as GoalMetric))),
+  );
   const [counts, setCounts] = useState<Partial<Record<GoalMetric, string>>>({});
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
