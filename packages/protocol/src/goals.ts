@@ -35,6 +35,11 @@ export interface Goal {
   expected: number | null;
   /** How many more each week, from now to the last day. null once it's hit or over. */
   perWeek: number | null;
+  /**
+   * How far along the quarter's race it is, 0 to 1, on the same scale as `AdminGoals.today`: level
+   * with today is an even climb. null while it's waiting.
+   */
+  place: number | null;
   status: GoalStatus;
 }
 
@@ -59,6 +64,8 @@ export interface AdminGoals {
   lastDay: string;
   /** Days left, today included; 0 once it's over. */
   daysLeft: number;
+  /** How much of the quarter has gone, 0 to 1. */
+  today: number;
   goals: Goal[];
   followers: FollowerCount[];
 }

@@ -1815,135 +1815,303 @@
   text-align: right;
 }
 
-/* Goals ---------------------------------------------------------------------------------------- */
+/* Goals ----------------------------------------------------------------------------------------
+   A race: one lane for each goal, a character on it, and the same line for today across them all,
+   so whoever is left of the line is late. */
 
-.admin-panel.goal-panel {
-  padding: 0;
-  border-radius: 0;
-  background: none;
-}
-
-.goal-quarters {
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.goal-list {
-  display: grid;
-  gap: 4px;
-}
-
-.goal-row,
-.goal-panel > .goal-form {
-  padding: 18px 20px;
-  border-radius: 16px;
-  background: var(--a-panel);
-}
-
-.goal-row {
-  display: grid;
+.goal-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   gap: 10px;
 }
 
-.goal-row :is(h3, p) {
+.race {
+  --runner: 46px;
+  --label: 190px;
+  --result: 150px;
+  --gap: 20px;
+
+  display: grid;
+  gap: 8px;
+  margin-bottom: 7px;
+  padding: 24px 28px;
+  border-radius: 28px;
+  background: var(--tray);
+  box-shadow: 0 7px 0 var(--tray-shade);
+}
+
+.race-head h2,
+.race-head p {
   margin: 0;
 }
 
-.goal-row h3 {
+.race-head h2 {
   font-family: var(--display);
-  font-size: 1.1rem;
-  font-weight: 700;
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  font-weight: 800;
+  line-height: 1.15;
 }
 
-.goal-top,
-.goal-foot {
-  display: flex;
+.race-head p {
+  margin-top: 6px;
+  color: #e4daff;
+}
+
+.race-lanes {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lane {
+  display: grid;
+  grid-template-columns: var(--label) minmax(0, 1fr) var(--result);
+  grid-template-areas:
+    "name track count"
+    "name track gap";
+  column-gap: var(--gap);
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
 }
 
-.goal-top {
-  align-items: start;
+.lane-name {
+  grid-area: name;
+  font-size: 1.05rem;
 }
 
-.goal-top p,
-.goal-count,
-.goal-next,
-.goal-foot {
-  color: var(--a-muted);
-  font-size: 0.85rem;
-}
-
-.goal-count {
+.lane-count,
+.lane-gap {
+  color: #e4daff;
   font-variant-numeric: tabular-nums;
 }
 
-.goal-count strong {
-  color: var(--a-text);
+.lane-count {
+  grid-area: count;
+  align-self: end;
+}
+
+.lane-count strong {
+  color: #fff;
   font-family: var(--display);
-  font-size: 1.75rem;
+  font-size: 1.35rem;
   font-weight: 800;
   line-height: 1.1;
 }
 
-.goal-bar {
+.lane-gap {
+  grid-area: gap;
+  align-self: start;
+  color: #8ff5c8;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.lane-gap.late {
+  color: #ffc2ca;
+}
+
+.lane[data-waiting="true"] .lane-gap {
+  color: #e4daff;
+}
+
+/* The finish is the gold end of the lane. */
+.lane-track {
   position: relative;
-  height: 12px;
-  border-radius: 6px;
-  background: var(--a-tile);
+  grid-area: track;
+  height: 52px;
+  padding: 3px;
+  border-radius: 16px;
+  background: linear-gradient(to left, var(--gold) 10px, var(--tray-tile) 10px);
 }
 
-.goal-bar span {
-  display: block;
+/* The ground covered, up to the runner at its end. */
+.lane-track > span {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: calc(var(--runner) + (100% - var(--runner)) * var(--place));
   height: 100%;
-  border-radius: inherit;
-  background: var(--a-bar);
+  border-radius: 13px;
+  background: #8d63ff;
+  transition: width 500ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Where a steady climb would be today. */
-.goal-bar i {
+.lane-track .avatar {
+  /* Over the line for today, so it never crosses a face. */
+  position: relative;
+  z-index: 2;
+  flex: none;
+  margin-right: 3px;
+}
+
+.lane[data-waiting="true"] .lane-track > span {
+  background: none;
+  opacity: 0.55;
+}
+
+/* Today is level with the middle of a runner who is right on time. */
+.lane-track i {
   position: absolute;
-  top: -4px;
-  bottom: -4px;
+  z-index: 1;
+  top: -5px;
+  bottom: -5px;
+  left: calc(3px + var(--runner) / 2 + (100% - 6px - var(--runner)) * var(--today));
   width: 3px;
-  margin-left: -1px;
-  border-radius: 2px;
-  background: var(--gold);
+  margin-left: -1.5px;
+  background: #fff;
 }
 
-.goal-plan {
-  max-width: 68ch;
+.race-axis {
+  position: relative;
+  height: 20px;
+  margin: 0 calc(var(--result) + var(--gap)) 0 calc(var(--label) + var(--gap));
+  color: #e4daff;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.race-today {
+  position: absolute;
+  left: calc(3px + var(--runner) / 2 + (100% - 6px - var(--runner)) * var(--today));
+  color: #fff;
+  transform: translateX(-50%);
+}
+
+.race-months {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding-left: calc(var(--runner) / 2);
+}
+
+.goal-week ul,
+.follower-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.week-row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 14px;
+  padding: 10px 0;
+}
+
+.week-row :is(h3, p) {
+  margin: 0;
+}
+
+.week-row h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.week-row p {
+  max-width: 60ch;
+  color: var(--a-muted);
   white-space: pre-line;
 }
 
-.follower-list {
-  display: grid;
-  gap: 10px;
-  margin: 0;
+.week-row b {
+  color: var(--a-text);
+  font-weight: 600;
 }
 
-.follower-list > div {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.follower-list dd {
-  display: grid;
-  margin: 0;
+.week-need {
+  font-family: var(--display);
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1;
   text-align: right;
-}
-
-.follower-list strong {
-  font-size: 1.1rem;
   font-variant-numeric: tabular-nums;
 }
 
-.follower-list span {
+.goal-week .goal-form {
+  padding: 12px 0 18px;
+}
+
+.follower-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 84px;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+}
+
+.follower-list small {
+  display: block;
   color: var(--a-muted);
   font-size: 0.8rem;
+}
+
+.follower-list strong {
+  font-family: var(--display);
+  font-size: 1.3rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.follower-list :is(.btn, .follower-auto) {
+  justify-self: end;
+}
+
+.count-form {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 6px;
+}
+
+.count-form .error {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 800px) {
+  .race {
+    --label: 0px;
+    --result: 0px;
+    --gap: 0px;
+
+    padding: 20px 16px;
+    border-radius: 24px;
+  }
+
+  .race-lanes {
+    gap: 16px;
+  }
+
+  .lane {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "name count gap"
+      "track track track";
+    gap: 6px 10px;
+  }
+
+  :is(.lane-name, .lane-count, .lane-gap) {
+    align-self: baseline;
+  }
+
+  .lane-count strong {
+    font-size: 1.1rem;
+  }
+
+  .week-row {
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+    gap: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lane-track > span {
+    transition: none;
+  }
 }
 
 /* Whose Eyes? ---------------------------------------------------------------------------------- */

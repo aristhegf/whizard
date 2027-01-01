@@ -352,24 +352,23 @@ test("an admin sets a goal and types in a follower count", async ({ browser }) =
   grantAdmin(username);
   await page.goto("/admin/goals");
 
-  const row = page.locator(".goal-row", { hasText: "TikTok followers" });
+  const lane = page.locator(".lane", { hasText: "TikTok" });
   await page.getByRole("button", { name: "Add a goal" }).click();
   await page.locator(".goal-form select").selectOption("tiktok");
   await page.getByRole("textbox", { name: "Target" }).fill("1,000");
   await page.getByLabel("Led by").fill("Ada");
   await page.getByLabel("What we do each week").fill("Post every day");
   await page.getByRole("button", { name: "Save goal" }).click();
-  await expect(row.getByText("of 1,000")).toBeVisible();
-  await expect(row.getByText("Led by Ada")).toBeVisible();
+  await expect(lane.getByText("of 1,000")).toBeVisible();
+  await expect(page.getByText("Ada: Post every day")).toBeVisible();
 
-  await page.getByLabel("Platform").selectOption("tiktok");
-  await page.getByLabel("Followers today").fill("250");
-  await page.getByRole("button", { name: "Save count" }).click();
-  await expect(page.getByText("TikTok is at 250.")).toBeVisible();
-  await expect(row.locator(".goal-count strong")).toHaveText("250");
+  await page.getByRole("button", { name: "Update TikTok" }).click();
+  await page.getByLabel("TikTok followers today").fill("250");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(lane.locator(".lane-count strong")).toHaveText("250");
 
   page.on("dialog", (dialog) => void dialog.accept());
-  await row.getByRole("button", { name: "Edit TikTok followers" }).click();
+  await page.getByRole("button", { name: "Edit TikTok" }).click();
   await page.getByRole("button", { name: "Remove" }).click();
-  await expect(row).toHaveCount(0);
+  await expect(lane).toHaveCount(0);
 });

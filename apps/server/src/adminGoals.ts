@@ -11,7 +11,14 @@ import { UNUSED } from "./adminUsers";
 import { dayOf } from "./analytics";
 import type { Env } from "./env";
 import { isAutomatic, readFollowers } from "./followers";
-import { daysBetween, nextQuarter, progress, quarterDays, quarterOf } from "./goalMaths";
+import {
+  daysBetween,
+  nextQuarter,
+  progress,
+  quarterDays,
+  quarterGone,
+  quarterOf,
+} from "./goalMaths";
 import { tiktokConnected, tiktokReady } from "./tiktok";
 import { HttpError, readJson, requireSameOrigin, type RequestContext } from "./http";
 
@@ -144,6 +151,7 @@ export async function getAdminGoals(context: RequestContext): Promise<Response> 
     firstDay,
     lastDay,
     daysLeft: today > lastDay ? 0 : daysBetween(today < firstDay ? firstDay : today, lastDay) + 1,
+    today: quarterGone(firstDay, lastDay, today),
     goals: rows
       .filter((r) => GOAL_METRICS.includes(r.metric))
       .sort((a, b) => GOAL_METRICS.indexOf(a.metric) - GOAL_METRICS.indexOf(b.metric))

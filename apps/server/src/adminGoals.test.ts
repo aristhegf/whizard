@@ -68,6 +68,7 @@ describe("progress", () => {
     expect(progress({ ...base, value: 450, today })).toEqual({
       expected: 450,
       perWeek: 70,
+      place: 0.5,
       status: "on-track",
     });
     expect(progress({ ...base, value: 449, today }).status).toBe("behind");
@@ -77,6 +78,8 @@ describe("progress", () => {
   it("climbs from where it stood when counting began", () => {
     const late = { ...base, start: 100, startDay: "2027-03-02", target: 400 };
     expect(progress({ ...late, value: 250, today: "2027-03-17" }).expected).toBe(250);
+    // Level with the day it is, though it began late.
+    expect(progress({ ...late, value: 250, today: "2027-03-17" }).place).toBeCloseTo(75 / 90);
   });
 
   it("asks for everything that's left on the last day", () => {
