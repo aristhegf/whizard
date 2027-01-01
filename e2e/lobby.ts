@@ -53,3 +53,10 @@ export async function chooseSetting(scope: Scope, label: string | RegExp, value:
 export async function expectSetting(scope: Scope, label: string | RegExp, value: string) {
   await expect(setting(scope, label)).toHaveAttribute("data-value", value);
 }
+
+/** Puts away the prompt to sign in, which comes up once a player has had their free game. */
+export async function notSigningIn(page: Page) {
+  const prompt = page.getByRole("dialog", { name: "Sign in to keep playing" });
+  await prompt.getByRole("button", { name: "Close" }).click();
+  await expect(prompt).toHaveCount(0);
+}

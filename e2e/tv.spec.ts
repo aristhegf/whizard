@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { chooseSetting, closeSheet, openSettings } from "./lobby";
+import { chooseSetting, closeSheet, openSettings, notSigningIn } from "./lobby";
 import { createRoomFromMenu } from "./menu";
 
 async function newPage(browser: Browser, viewport?: { width: number; height: number }) {
@@ -89,6 +89,7 @@ test("a TV follows a room by its code without joining it", async ({ browser }) =
   // The guest was the host all along, on another phone: the host adds their rows into one.
   await guest.close();
   await host.getByRole("button", { name: "Change Game" }).click();
+  await notSigningIn(host);
   await host.getByRole("button", { name: "Host Options" }).click();
   await host.getByRole("button", { name: "Someone listed twice?" }).click();
   const sheet = host.getByRole("dialog", { name: "Same person?" });

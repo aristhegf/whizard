@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { chooseSetting, closeSheet, openSettings } from "./lobby";
+import { chooseSetting, closeSheet, openSettings, notSigningIn } from "./lobby";
 
 test.describe.configure({ timeout: 120_000 });
 
@@ -159,5 +159,6 @@ test("friends search the same grid and see the final times", async ({ browser })
   for (const page of [host, guest]) {
     await expect(page.getByRole("list", { name: "Players" }).getByText("Host")).toBeVisible();
   }
-  await expect(host.getByRole("button", { name: /start game/i })).toBeVisible();
+  await notSigningIn(host);
+  await expect(host.getByRole("button", { name: "Sign in to play" })).toBeVisible();
 });

@@ -30,6 +30,7 @@ const FREE_FEATURES = [
 
 const proFeatures = (people: number) => [
   "Everything in Free",
+  "Nobody in your room needs an account",
   "Custom rounds up to 500 in any round-based game",
   `Live rooms of up to ${Math.min(people, MAX_ROOM_PEOPLE)} people`,
   `Tests by link for up to ${people} people`,
@@ -41,7 +42,7 @@ const proFeatures = (people: number) => [
 const FAQ: { q: string; a: string }[] = [
   {
     q: "Do my friends need to pay?",
-    a: "No. Anyone in your room or taking your test joins free, with or without an account.",
+    a: "No. Anyone joins your room or takes your test for free. They play one game without an account, then sign in, also free, to play more. In a Pro host’s room nobody needs an account at all.",
   },
   {
     q: "What files can I import?",
@@ -49,7 +50,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "Do I need an account for Pro?",
-    a: "Yes. Pro belongs to your account, so sign in first. Playing never needs one.",
+    a: "Yes. Pro belongs to your account, so sign in first. Your first game doesn’t need one, and after that a free account does.",
   },
   {
     q: "Which games work in a big room?",

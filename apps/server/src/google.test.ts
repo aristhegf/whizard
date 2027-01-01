@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Env } from "./env";
-import { TOKEN_URL, displayNameFrom, safeNext, usernameBase } from "./google";
+import { usernameBase } from "@whizard/protocol";
+import { TOKEN_URL, displayNameFrom, safeNext } from "./google";
 import { createSession } from "./sessions";
 import { addUser, testDb } from "./testDb";
 
@@ -105,6 +106,25 @@ async function roundTrip(
   return { response, location: response.headers.get("Location")!, state, cookie };
 }
 
+/** Answers "I'm new" (or links, when `headers` are signed in) after a round trip. */
+async function answer(env: Env, from: Response, path = "", headers: Record<string, string> = {}) {
+  const cookie = cookieOf(from, "__Host-whizard_google_new")!;
+  return call(
+    env,
+    `/api/auth/google/new${path}`,
+    { Origin: ORIGIN, ...headers, Cookie: [headers.Cookie, cookie].filter(Boolean).join("; ") },
+    "POST",
+  );
+}
+
+/** Signs up with a Google account nobody has used here. */
+async function signUp(env: Env, query = "mode=signin") {
+  const trip = await roundTrip(env, query);
+  const response = await answer(env, trip.response);
+  expect(response.status).toBe(200);
+  return { ...trip, response };
+}
+
 const users = async (env: Env) =>
   (await env.DB.prepare("SELECT id, username, display_name FROM users ORDER BY created_at").all())
     .results as { id: string; username: string; display_name: string }[];
@@ -177,20 +197,30 @@ describe("Google sign-in: start", () => {
 });
 
 describe("Google sign-in: callback", () => {
-  it("creates an account for a new Google account, then signs back into it", async () => {
+  it("asks before creating an account, then signs back into it", async () => {
     const env = await newEnv();
     mockGoogle({ sub: "g-1", email: "ada@example.com", name: "Ada Lovelace" });
     const first = await roundTrip(env, "mode=signin&next=/dashboard");
-    expect(first.location).toBe("/dashboard?google=new");
-    expect(cookieOf(first.response, "__Host-whizard_session")).toBeTruthy();
+    expect(first.location).toBe("/account?google_new=1&next=%2Fdashboard");
+    expect(cookieOf(first.response, "__Host-whizard_session")).toBeUndefined();
+    expect(await users(env)).toHaveLength(0);
+    const waiting = cookieOf(first.response, "__Host-whizard_google_new")!;
+    const asked = await call(env, "/api/auth/google/new", { Cookie: waiting });
+    expect(await asked.json()).toEqual({ google: { email: "ada@example.com" } });
+    // Without this browser's cookie there's nothing to see or answer.
+    expect(await (await call(env, "/api/auth/google/new")).json()).toEqual({ google: null });
     // The state cookie is cleared.
     expect(first.response.headers.getSetCookie().join("\n")).toMatch(
       /__Host-whizard_google=;.*Max-Age=0/,
     );
+    const made = await answer(env, first.response);
+    expect(made.status).toBe(200);
+    // It can only be answered once.
+    expect((await answer(env, first.response)).status).toBe(400);
     const [created] = await users(env);
     expect(created).toMatchObject({ username: "ada_lovelace", display_name: "Ada Lovelace" });
 
-    const session = cookieOf(first.response, "__Host-whizard_session")!;
+    const session = cookieOf(made, "__Host-whizard_session")!;
     const me = (await (await call(env, "/api/me/google", { Cookie: session })).json()) as {
       google: { email: string } | null;
     };
@@ -201,21 +231,49 @@ describe("Google sign-in: callback", () => {
     expect(await users(env)).toHaveLength(1);
   });
 
+  it("links the new Google account to the one they already had", async () => {
+    const env = await newEnv();
+    mockGoogle({ sub: "g-1", email: "ada@example.com", name: "Ada" });
+    const trip = await roundTrip(env, "mode=signin");
+    expect((await answer(env, trip.response, "/link")).status).toBe(401);
+    const ada = await signedIn(env, "ada");
+    expect(await (await answer(env, trip.response, "/link", ada)).json()).toEqual({ linked: true });
+    expect(await users(env)).toHaveLength(1);
+    expect((await roundTrip(env, "mode=signin")).location).toBe("/account");
+
+    // A second Google account doesn't replace the first.
+    mockGoogle({ sub: "g-2", email: "other@example.com" });
+    const other = await roundTrip(env, "mode=signin");
+    expect(await (await answer(env, other.response, "/link", ada)).json()).toEqual({
+      linked: false,
+    });
+    expect(await users(env)).toHaveLength(1);
+  });
+
+  it("only takes an answer from our own pages", async () => {
+    const env = await newEnv();
+    mockGoogle({ sub: "g-1", name: "Ada" });
+    const trip = await roundTrip(env, "mode=signin");
+    const foreign = await answer(env, trip.response, "", { Origin: "https://evil.example" });
+    expect(foreign.status).toBe(403);
+    expect(await users(env)).toHaveLength(0);
+  });
+
   it("picks a free username with a number on the end", async () => {
     const env = await newEnv();
     await addUser(env.DB, "ada_lovelace");
     mockGoogle({ sub: "g-1", name: "Ada Lovelace" });
-    await roundTrip(env, "mode=signin");
+    await signUp(env);
     expect((await users(env)).map((u) => u.username)).toContain("ada_lovelace2");
   });
 
   it("never joins an account just because the email matches", async () => {
     const env = await newEnv();
     mockGoogle({ sub: "g-1", email: "same@example.com", name: "First" });
-    await roundTrip(env, "mode=signin");
+    await signUp(env);
     mockGoogle({ sub: "g-2", email: "same@example.com", name: "Second" });
-    const second = await roundTrip(env, "mode=signin");
-    expect(second.location).toBe("/account?google=new");
+    const second = await signUp(env);
+    expect(second.location).toBe("/account?google_new=1&next=%2Faccount");
     expect(await users(env)).toHaveLength(2);
   });
 
@@ -238,7 +296,7 @@ describe("Google sign-in: callback", () => {
   it("won't link a Google account that's already linked to someone else", async () => {
     const env = await newEnv();
     mockGoogle({ sub: "g-taken", email: "bo@example.com", name: "Bo" });
-    await roundTrip(env, "mode=signin");
+    await signUp(env);
     const headers = await signedIn(env, "ada");
     const { location } = await roundTrip(env, "mode=link", headers);
     expect(location).toBe("/account/settings?google_error=taken#sign-in");
@@ -276,7 +334,6 @@ describe("Google sign-in: callback", () => {
     expect(replay.headers.get("Location")).toBe("/account?google_error=state");
     // Only the one good round trip reached Google's token endpoint.
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(await users(env)).toHaveLength(1);
   });
 
   it("refuses a Google account whose email isn't verified", async () => {
@@ -319,7 +376,7 @@ describe("Google sign-in: callback", () => {
   it("doesn't create accounts while sign-ups are paused, but still signs in linked ones", async () => {
     const env = await newEnv();
     mockGoogle({ sub: "g-old" });
-    await roundTrip(env, "mode=signin");
+    await signUp(env);
     await env.DB.prepare(
       "INSERT INTO site_settings (key, value, updated_at) VALUES ('signups_paused', '1', 0)",
     ).run();

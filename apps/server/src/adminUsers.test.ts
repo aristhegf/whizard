@@ -90,6 +90,20 @@ describe("admin users list & pro management", () => {
     expect(expiredUser?.isPro).toBe(false);
   });
 
+  it("counts accounts nobody ever used apart, and lists them", async () => {
+    const { env, headers } = await adminEnv();
+    await addUser(env.DB, "empty_one");
+    await addUser(env.DB, "a_player");
+    await env.DB.prepare(
+      "INSERT INTO player_days (viewer, day) VALUES ('u:a_player', '2026-12-31')",
+    ).run();
+    const res = await call(env, "/api/admin/users?sort=unused", { headers });
+    const body = (await res.json()) as AdminUsers;
+    expect(body.users.map((u) => u.username)).toEqual(["empty_one"]);
+    // The admin and the player.
+    expect(body.totals).toMatchObject({ accounts: 2, unused: 1 });
+  });
+
   it("filters accounts by username search query", async () => {
     const { env, headers } = await adminEnv();
     await addUser(env.DB, "target_player");

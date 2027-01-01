@@ -5,7 +5,12 @@
 // only to show which Google account is linked. There are no passwords anywhere.
 
 import { normalizeNickname, randomToken } from "@whizard/game-core";
-import { USERNAME_MAX_LENGTH, usernameProblem, type GoogleLink } from "@whizard/protocol";
+import {
+  usernameBase,
+  usernameCandidates,
+  usernameProblem,
+  type GoogleLink,
+} from "@whizard/protocol";
 import { requireUser } from "./account";
 import { count, countryCode, logActivity } from "./analytics";
 import type { Env } from "./env";
@@ -13,7 +18,7 @@ import { HttpError, requireSameOrigin, withinLimit, type RequestContext } from "
 import { claimGuestGames } from "./matches";
 import { recordName, refusedName } from "./moderation";
 import { usernameTaken } from "./passkeys";
-import { createSession, currentSession, readCookie, type UserRow } from "./sessions";
+import { createSession, currentSession, readCookie, toAccountUser, type UserRow } from "./sessions";
 import { siteSettings } from "./settings";
 
 const AUTHORIZE_URL = "https://accounts.google.com/o/oauth2/v2/auth";
@@ -23,6 +28,10 @@ const ISSUERS = new Set(["https://accounts.google.com", "accounts.google.com"]);
 const STATE_COOKIE = "__Host-whizard_google";
 /** Long enough to pick an account and get through Google's consent screen. */
 const FLOW_TTL_MS = 10 * 60_000;
+
+/** Holds a Google account nobody here uses yet, while its owner says what to do with it. */
+const NEW_COOKIE = "__Host-whizard_google_new";
+const NEW_TTL_MS = 30 * 60_000;
 
 type Mode = "signin" | "link";
 
@@ -109,10 +118,10 @@ function withParam(path: string, key: string, value: string, origin: string): st
   return url.pathname + url.search + url.hash;
 }
 
-function stateCookie(value: string, maxAgeMs: number): string {
+function stateCookie(value: string, maxAgeMs: number, name = STATE_COOKIE): string {
   const maxAge = Math.max(0, Math.floor(maxAgeMs / 1000));
   // Lax, so it comes back with Google's top-level redirect to the callback.
-  return `${STATE_COOKIE}=${value}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
+  return `${name}=${value}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
 }
 
 function redirect(location: string, cookie?: string): Response {
@@ -293,12 +302,20 @@ export async function googleCallback(context: RequestContext): Promise<Response>
       await linkGoogle(context, flow, identity, now);
       return redirect(withParam(flow.next, "google", "linked", url.origin), clearCookie);
     }
-    const { userId, created } = await signInWithGoogle(context, identity, now);
+    const userId = await linkedAccount(env, identity);
+    if (!userId) {
+      // Nobody uses it yet. It may be the wrong one, so ask before making an account for it.
+      if ((await siteSettings(env)).signupsPaused) throw new GoogleError("signups_paused");
+      const response = redirect(
+        withParam("/account?google_new=1", "next", flow.next, url.origin),
+        clearCookie,
+      );
+      response.headers.append("Set-Cookie", await keepNewGoogle(env, { flow, identity }, now));
+      return response;
+    }
     if (flow.guestId) await claimGuestGames(env, flow.guestId, userId);
-    const session = await createSession(env, userId, now);
-    const next = created ? withParam(flow.next, "google", "new", url.origin) : flow.next;
-    const response = redirect(next, clearCookie);
-    response.headers.append("Set-Cookie", session);
+    const response = redirect(flow.next, clearCookie);
+    response.headers.append("Set-Cookie", await createSession(env, userId, now));
     return response;
   } catch (error) {
     if (error instanceof GoogleError) return fail(error.code, flow);
@@ -314,7 +331,15 @@ async function linkGoogle(
 ): Promise<void> {
   const session = await currentSession(request, env, now);
   if (!session || session.user.id !== flow.userId) throw new GoogleError("signed_out");
-  const userId = session.user.id;
+  await linkTo(env, session.user.id, identity, now);
+}
+
+async function linkTo(
+  env: Env,
+  userId: string,
+  identity: GoogleIdentity,
+  now: number,
+): Promise<void> {
   const [owner, mine] = await Promise.all([
     env.DB.prepare("SELECT user_id FROM google_identities WHERE sub = ?")
       .bind(identity.sub)
@@ -343,28 +368,117 @@ async function linkGoogle(
   }
 }
 
-/** The account linked to this Google account, or a new one for it. Never matched by email. */
-async function signInWithGoogle(
-  context: RequestContext,
-  identity: GoogleIdentity,
-  now: number,
-): Promise<{ userId: string; created: boolean }> {
-  const { env } = context;
+/** The account linked to this Google account, if any. Never matched by email. */
+async function linkedAccount(env: Env, identity: GoogleIdentity): Promise<string | null> {
   const linked = await env.DB.prepare(
     `SELECT u.id, u.suspended_at FROM google_identities g JOIN users u ON u.id = g.user_id
       WHERE g.sub = ?`,
   )
     .bind(identity.sub)
     .first<{ id: string; suspended_at: number | null }>();
-  if (linked) {
-    if (linked.suspended_at !== null) throw new GoogleError("suspended");
-    await env.DB.prepare("UPDATE google_identities SET email = ? WHERE user_id = ?")
-      .bind(identity.email, linked.id)
-      .run();
-    return { userId: linked.id, created: false };
-  }
+  if (!linked) return null;
+  if (linked.suspended_at !== null) throw new GoogleError("suspended");
+  await env.DB.prepare("UPDATE google_identities SET email = ? WHERE user_id = ?")
+    .bind(identity.email, linked.id)
+    .run();
+  return linked.id;
+}
 
-  if ((await siteSettings(env)).signupsPaused) throw new GoogleError("signups_paused");
+// A Google account nobody uses yet ----------------------------------------------------------------
+
+interface NewGoogle {
+  flow: Flow;
+  identity: GoogleIdentity;
+}
+
+/** Keeps it for this browser only, and returns the cookie that finds it again. */
+async function keepNewGoogle(env: Env, data: NewGoogle, now: number): Promise<string> {
+  const id = randomToken(24);
+  await env.DB.prepare(
+    "INSERT INTO auth_challenges (id, kind, challenge, data, expires_at) VALUES (?, 'google_new', '', ?, ?)",
+  )
+    .bind(id, JSON.stringify(data), now + NEW_TTL_MS)
+    .run();
+  return stateCookie(id, NEW_TTL_MS, NEW_COOKIE);
+}
+
+async function newGoogle({ env, request }: RequestContext, take: boolean) {
+  const id = readCookie(request, NEW_COOKIE);
+  if (!id || id.length > 64) return null;
+  const which = "auth_challenges WHERE id = ? AND kind = 'google_new' AND expires_at > ?";
+  const row = await env.DB.prepare(
+    take ? `DELETE FROM ${which} RETURNING data` : `SELECT data FROM ${which}`,
+  )
+    .bind(id, Date.now())
+    .first<{ data: string }>();
+  return row ? (JSON.parse(row.data) as NewGoogle) : null;
+}
+
+async function takeNewGoogle(context: RequestContext): Promise<NewGoogle> {
+  const waiting = await newGoogle(context, true);
+  if (!waiting) {
+    throw new HttpError(400, "state", "That took too long. Please continue with Google again.");
+  }
+  return waiting;
+}
+
+/** `GET /api/auth/google/new`: the Google account waiting for an answer, to show its email. */
+export async function getNewGoogle(context: RequestContext): Promise<Response> {
+  const waiting = await newGoogle(context, false);
+  return Response.json(
+    { google: waiting ? { email: waiting.identity.email } : null },
+    { headers: { "Cache-Control": "no-store" } },
+  );
+}
+
+/** `POST /api/auth/google/new`: they really are new, so this makes the account. */
+export async function createFromGoogle(context: RequestContext): Promise<Response> {
+  requireSameOrigin(context);
+  const { env } = context;
+  if ((await siteSettings(env)).signupsPaused) {
+    throw new HttpError(403, "signups_paused", "New accounts are paused for now.");
+  }
+  const { flow, identity } = await takeNewGoogle(context);
+  const now = Date.now();
+  let user: UserRow;
+  try {
+    user = await newAccount(context, identity, now);
+  } catch (error) {
+    if (!(error instanceof GoogleError)) throw error;
+    throw new HttpError(409, error.code, "Couldn’t make the account. Continue with Google again.");
+  }
+  if (flow.guestId) await claimGuestGames(env, flow.guestId, user.id);
+  const response = Response.json({ user: toAccountUser(user) });
+  response.headers.append("Set-Cookie", await createSession(env, user.id, now));
+  response.headers.append("Set-Cookie", stateCookie("", 0, NEW_COOKIE));
+  return response;
+}
+
+/**
+ * `POST /api/auth/google/new/link`: they already had an account and have just signed in to it
+ * another way, so this Google account becomes a second way in to that one.
+ */
+export async function linkNewGoogle(context: RequestContext): Promise<Response> {
+  requireSameOrigin(context);
+  const { user } = await requireUser(context);
+  const { identity } = await takeNewGoogle(context);
+  let linked = true;
+  try {
+    await linkTo(context.env, user.id, identity, Date.now());
+  } catch (error) {
+    // Their account has another Google account on it already. They're signed in, which is enough.
+    if (!(error instanceof GoogleError)) throw error;
+    linked = false;
+  }
+  return Response.json({ linked }, { headers: { "Set-Cookie": stateCookie("", 0, NEW_COOKIE) } });
+}
+
+async function newAccount(
+  context: RequestContext,
+  identity: GoogleIdentity,
+  now: number,
+): Promise<UserRow> {
+  const { env } = context;
   const user = await createGoogleAccount(context, identity, now);
   context.ctx.waitUntil(
     Promise.all([
@@ -380,27 +494,7 @@ async function signInWithGoogle(
       }),
     ]),
   );
-  return { userId: user.id, created: true };
-}
-
-/** A username from someone's name: lowercase letters, digits and underscores, from a letter. */
-export function usernameBase(name: string | null): string {
-  const base = (name ?? "")
-    .normalize("NFKD")
-    .replace(/\p{M}/gu, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "_")
-    .replace(/^[^a-z]+/, "")
-    .slice(0, USERNAME_MAX_LENGTH - 5)
-    .replace(/_+$/, "");
-  return usernameProblem(base) === "length" || base.length === 0 ? "player" : base;
-}
-
-/** Candidates for a username: the name itself, then with a number on the end. */
-export function* usernameCandidates(base: string): Generator<string> {
-  yield base;
-  for (let n = 2; n <= 9; n++) yield `${base}${n}`;
-  for (let i = 0; i < 20; i++) yield `${base}${10 + Math.floor(Math.random() * 99_990)}`;
+  return user;
 }
 
 async function freeUsername(context: RequestContext, base: string): Promise<string> {

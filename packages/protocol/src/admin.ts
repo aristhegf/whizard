@@ -95,12 +95,15 @@ export interface AdminUser {
   lastPlayed: string | null;
 }
 
-export const USER_SORTS = ["newest", "games", "active"] as const;
+export const USER_SORTS = ["newest", "games", "active", "unused"] as const;
 export type UserSort = (typeof USER_SORTS)[number];
 
 export interface AdminUsers {
   totals: {
+    /** Accounts somebody uses: everything except `unused`. */
     accounts: number;
+    /** Nothing was ever done with them, such as ones made by signing in the wrong way. */
+    unused: number;
     newThisWeek: number;
     /** Accounts that started a game in the last 7 days. */
     activeThisWeek: number;

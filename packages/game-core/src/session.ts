@@ -2,6 +2,7 @@ import { gameModule, type GameId } from "./games/registry";
 import { isRejection, type ContentRequest, type GameSummary } from "./games/types";
 import {
   MAX_ROOM_PEOPLE,
+  mustSignIn,
   type AccountIdentity,
   type ConnectedIds,
   type Player,
@@ -49,6 +50,7 @@ export type GameError =
   | "not_host"
   | "bad_settings"
   | "not_enough_players"
+  | "sign_in_required"
   | "game_in_progress"
   | "no_game"
   | "no_content"
@@ -171,6 +173,11 @@ export function sittingOut(state: RoomState): string[] {
   return state.session?.quit ?? [];
 }
 
+/** Who a game started now would have in it: everyone here who doesn't have to sign in first. */
+export function readyPlayers(state: RoomState, connected: ConnectedIds): Player[] {
+  return state.players.filter((p) => connected.has(p.id) && !mustSignIn(state, p));
+}
+
 export function startGame(
   state: RoomState,
   playerId: string,
@@ -181,14 +188,18 @@ export function startGame(
 ): GameResult {
   if (state.hostId !== playerId) return fail("not_host");
   if (phaseOf(state) === "playing") return fail("game_in_progress");
+  const host = state.players.find((p) => p.id === playerId);
+  if (host && mustSignIn(state, host)) return fail("sign_in_required");
 
   const module = gameModule(state.game.id);
-  const playing = state.players
-    .filter((p) => connected.has(p.id))
-    .slice(0, mostPlayers(state.game));
+  const playing = readyPlayers(state, connected).slice(0, mostPlayers(state.game));
   const players = playing.map((p) => ({ id: p.id, nickname: p.nickname }));
-  if (players.length < module.minPlayers) return fail("not_enough_players");
+  const waiting = state.players.some((p) => connected.has(p.id) && mustSignIn(state, p));
   const needed = module.playersNeeded?.(state.game.settings);
+  if (waiting && players.length < Math.max(module.minPlayers, needed?.min ?? 0)) {
+    return fail("not_enough_players", "Not enough players yet: someone still has to sign in.");
+  }
+  if (players.length < module.minPlayers) return fail("not_enough_players");
   if (needed && players.length < needed.min) return fail("not_enough_players", needed.message);
 
   const recent = state.recentContent ?? [];

@@ -16,6 +16,7 @@ const SORT_LABELS: Record<UserSort, string> = {
   newest: "Newest",
   games: "Most games",
   active: "Last played",
+  unused: "Never used",
 };
 
 const joined = (at: number) =>
@@ -86,7 +87,7 @@ export function Users() {
           {
             label: "Accounts",
             value: t ? formatNumber(t.accounts) : "–",
-            note: "all time",
+            note: t?.unused ? `plus ${formatNumber(t.unused)} never used` : "all time",
           },
           {
             label: "New this week",
@@ -143,7 +144,11 @@ export function Users() {
         )}
         {data && data.users.length === 0 && (
           <p className="admin-empty">
-            {search ? `Nobody matches “${search}”.` : "No accounts yet."}
+            {search
+              ? `Nobody matches “${search}”.`
+              : sort === "unused"
+                ? "Every account has been used."
+                : "No accounts yet."}
           </p>
         )}
 

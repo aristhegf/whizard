@@ -8,6 +8,7 @@ const GUEST_ID_KEY = "whizard:guest";
 const VISITOR_ID_KEY = "whizard:visitor";
 const AVATAR_KEY = "whizard:avatar";
 const MY_AVATAR_KEY = "whizard:my-avatar";
+const LAST_SIGN_IN_KEY = "whizard:last-sign-in";
 const TV_LOOK_KEY = "whizard:tv-look";
 const SESSIONS_KEY = "whizard:sessions";
 const SESSION_MAX_AGE_MS = 24 * 60 * 60 * 1000;
@@ -58,6 +59,16 @@ export function visitorId(): string {
   write(VISITOR_ID_KEY, id);
   return id;
 }
+
+/** The account last used on this device, and how: null when it's from before this was kept. */
+export interface LastSignIn {
+  username: string;
+  how: "passkey" | "google" | null;
+}
+
+/** Shown to someone signed out, so they come back the same way and don't start a second account. */
+export const loadLastSignIn = () => read<LastSignIn>(LAST_SIGN_IN_KEY);
+export const saveLastSignIn = (last: LastSignIn | null) => write(LAST_SIGN_IN_KEY, last);
 
 /** The avatar picked when joining a room, reused next time. */
 export function loadAvatar(): string | null {

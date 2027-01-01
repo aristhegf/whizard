@@ -44,6 +44,8 @@ export interface Player {
   guestId: string | null;
   /** One of the avatar pictures, or null for the default. */
   avatar: string | null;
+  /** They've had the one game anyone can play without an account (`mustSignIn`). */
+  freeGameUsed?: boolean;
 }
 
 /** Chosen by the host in the lobby. */
@@ -138,6 +140,10 @@ export interface RoomState {
   settings?: RoomSettings;
   /** How many people the host's plan allows here. Missing: `MAX_PLAYERS`. */
   limit?: number;
+  /** The host has Pro (or had, when they came in): nobody here needs an account to keep playing. */
+  proHost?: boolean;
+  /** Whizard isn't taking new accounts just now, so nobody can be asked to make one. */
+  signupsPaused?: boolean;
   /** IDs of content (such as questions) this room has used, newest first, so games don't repeat. */
   recentContent?: string[];
   /** Queued games for Game Night Playlist mode. */
@@ -177,6 +183,8 @@ export interface PlayerSnapshot {
   /** Public account handle, so other players can add them as a friend. */
   username: string | null;
   avatar: string | null;
+  /** They're waiting on signing in: they've had their free game, and aren't in this one. */
+  mustSignIn: boolean;
 }
 
 export interface RoomSnapshot {
@@ -203,6 +211,8 @@ export interface JoinRequest {
   sessionToken?: string | undefined;
   guestId?: string | undefined;
   account?: AccountIdentity | null | undefined;
+  /** Whether this browser has already had its free game, here or in any other room. */
+  freeGameUsed?: boolean | undefined;
   avatar?: string | null | undefined;
 }
 
@@ -322,9 +332,14 @@ export function returnToPlace(
     account: request.account ?? place.account,
     guestId: request.guestId ?? place.guestId,
     avatar: request.avatar ?? place.avatar ?? null,
+    freeGameUsed: place.freeGameUsed || request.freeGameUsed || false,
   };
   const players = state.players.map((p) => (p.id === player.id ? player : p));
-  const next = recogniseOwner({ ...state, players, lastActivityAt: now }, player, connected);
+  let next = recogniseOwner({ ...state, players, lastActivityAt: now }, player, connected);
+  // The game started without them while they signed in: now they can come into it.
+  if (mustSignIn(state, place) && !mustSignIn(next, player) && roomSettings(state).lateJoin) {
+    next = gamePlayerJoined(next, player, now);
+  }
   return {
     ok: true,
     rejoined: true,
@@ -373,6 +388,7 @@ export function joinRoom(
     account: request.account ?? null,
     guestId: request.guestId ?? null,
     avatar: request.avatar ?? null,
+    freeGameUsed: request.freeGameUsed ?? false,
   };
   let next: RoomState = recogniseOwner(
     {
@@ -385,7 +401,8 @@ export function joinRoom(
     connected,
   );
   if (returning) next = gamePlayerReturned(next, player.id, now);
-  else if (roomSettings(state).lateJoin) next = gamePlayerJoined(next, player, now);
+  else if (roomSettings(state).lateJoin && !mustSignIn(next, player))
+    next = gamePlayerJoined(next, player, now);
   return {
     ok: true,
     rejoined: formerId !== undefined,
@@ -772,6 +789,25 @@ export function combineScores(
   };
 }
 
+/**
+ * Anyone can play one game without an account. After that they sign in to play another, unless
+ * the room's host has Pro (a class or a church shouldn't need two hundred accounts).
+ */
+export function mustSignIn(state: RoomState, player: Player): boolean {
+  return !player.account && !!player.freeGameUsed && !state.proHost && !state.signupsPaused;
+}
+
+/** Notes players who have had their free game, by player ID. The same state if nothing's new. */
+export function markFreeGames(state: RoomState, playerIds: Iterable<string>): RoomState {
+  const ids = new Set(playerIds);
+  const had = (p: Player) => !p.account && !p.freeGameUsed && ids.has(p.id);
+  if (!state.players.some(had)) return state;
+  return {
+    ...state,
+    players: state.players.map((p) => (had(p) ? { ...p, freeGameUsed: true } : p)),
+  };
+}
+
 /** The public view of a room. Never includes session tokens. */
 export function toSnapshot(state: RoomState, connected: ConnectedIds): RoomSnapshot {
   const nightScores = Object.values(state.nightScores ?? {})
@@ -783,6 +819,9 @@ export function toSnapshot(state: RoomState, connected: ConnectedIds): RoomSnaps
       beaten: s.beaten ?? 0,
     }))
     .sort((a, b) => b.wins - a.wins || b.beaten - a.beaten || a.nickname.localeCompare(b.nickname));
+  const playingNow = new Set(
+    phaseOf(state) === "playing" ? (state.session?.roster ?? []).map((r) => r.playerId) : [],
+  );
   return {
     code: state.code,
     hostId: state.hostId,
@@ -792,6 +831,8 @@ export function toSnapshot(state: RoomState, connected: ConnectedIds): RoomSnaps
       connected: connected.has(p.id),
       username: p.account?.username ?? null,
       avatar: p.avatar ?? null,
+      // Someone in the running game plays it to the end, even if another room used theirs up.
+      mustSignIn: mustSignIn(state, p) && !playingNow.has(p.id),
     })),
     phase: phaseOf(state),
     game: state.game,

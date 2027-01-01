@@ -5,13 +5,15 @@ import {
   type MatchRecord,
   type PlayerStats,
 } from "@whizard/protocol";
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import {
   continueWithGoogle,
-  fetchGoogleEnabled,
+  createFromGoogle,
   fetchMatches,
+  fetchNewGoogle,
   fetchStats,
   googleNudgeDue,
+  linkNewGoogle,
   passkeysSupported,
   setGoogleNudge,
   signIn,
@@ -25,6 +27,7 @@ import {
   UsernameHint,
   displayNameProblem,
   useUsernameCheck,
+  useGoogleEnabled,
 } from "./accountFields";
 import {
   bestOf,
@@ -47,6 +50,7 @@ import { Avatar } from "./ui/Avatar";
 import { GoogleButton } from "./ui/GoogleButton";
 import { TopLayout } from "./ui/Chrome";
 import { useAction, useLoaded } from "./ui/common";
+import { LastSignIn } from "./ui/LastSignIn";
 import { useShakeOnError } from "./ui/errorShake";
 import { Icon } from "./ui/Icon";
 import { Loading } from "./ui/Loading";
@@ -67,6 +71,8 @@ export function AccountScreen() {
         <Loading />
       ) : user ? (
         <Profile user={user} />
+      ) : new URLSearchParams(location.search).has("google_new") ? (
+        <NewGoogle />
       ) : (
         <SignedOut />
       )}
@@ -88,19 +94,6 @@ function afterSignIn() {
   else history.replaceState(null, "", "/account");
 }
 
-/** Whether Sign in with Google is set up; null while asking. */
-function useGoogleEnabled(): boolean | null {
-  const [enabled, setEnabled] = useState<boolean | null>(null);
-  useEffect(() => {
-    let live = true;
-    void fetchGoogleEnabled().then((on) => live && setEnabled(on));
-    return () => {
-      live = false;
-    };
-  }, []);
-  return enabled;
-}
-
 /** "Continue with Google", and what it means for someone new. */
 function GoogleSignIn() {
   return (
@@ -109,7 +102,7 @@ function GoogleSignIn() {
         Continue with Google
       </GoogleButton>
       <p className="muted small">
-        New here? Continuing with Google creates your account, and confirms you’re 13 or older and
+        New here? We’ll ask before creating an account. Signing up means you’re 13 or older and
         agree to the{" "}
         <a {...linkTo("/privacy")} target="_blank" rel="noreferrer">
           privacy policy
@@ -117,6 +110,92 @@ function GoogleSignIn() {
         .
       </p>
     </>
+  );
+}
+
+/**
+ * Back from Google with an account nobody here uses yet. It's either someone new, or someone who
+ * usually signs in another way, so this asks before making an account.
+ */
+function NewGoogle() {
+  const { data, error } = useLoaded(fetchNewGoogle);
+  const toast = useToast();
+  const working = useToastAction();
+  const next = nextPath() ?? undefined;
+  const email = data?.google?.email ?? "This Google account";
+
+  if (error || (data && !data.google)) return <SignedOut />;
+  if (!data) return <Loading />;
+  return (
+    <div className="screen new-google">
+      <header className="stack">
+        <h1 className="page-title">Have you used Whizard before?</h1>
+        <p>
+          <strong>{email}</strong> isn’t connected to a Whizard account yet.
+        </p>
+      </header>
+      <LastSignIn />
+      <section className="stack" aria-labelledby="had-account">
+        <h2 id="had-account" className="form-title">
+          Yes, I have an account
+        </h2>
+        {passkeysSupported() && (
+          <>
+            <button
+              className="btn btn-gold btn-block"
+              disabled={working.busy}
+              onClick={() =>
+                void working.run(async () => {
+                  await signIn();
+                  afterSignIn();
+                  const { linked } = await linkNewGoogle();
+                  toast.show({
+                    title: linked
+                      ? "You’re in. Next time, this Google account works too."
+                      : "You’re in. Your account already has a different Google account.",
+                    status: "success",
+                  });
+                })
+              }
+            >
+              Sign in with my passkey
+            </button>
+            <p className="muted small">We’ll connect this Google account to it, so both work.</p>
+          </>
+        )}
+        <GoogleButton disabled={working.busy} onClick={() => continueWithGoogle("signin", next)}>
+          Another Google account
+        </GoogleButton>
+      </section>
+      <section className="stack" aria-labelledby="no-account">
+        <h2 id="no-account" className="form-title">
+          No, I’m new
+        </h2>
+        <button
+          className="btn btn-block"
+          disabled={working.busy}
+          onClick={() =>
+            void working.run(async () => {
+              await createFromGoogle();
+              afterSignIn();
+              toast.show({
+                title: "Welcome to Whizard! Your account is ready.",
+                status: "success",
+              });
+            })
+          }
+        >
+          Create my account
+        </button>
+        <p className="muted small">
+          This confirms you’re 13 or older and agree to the{" "}
+          <a {...linkTo("/privacy")} target="_blank" rel="noreferrer">
+            privacy policy
+          </a>
+          .
+        </p>
+      </section>
+    </div>
   );
 }
 
@@ -170,8 +249,8 @@ function SignedOut() {
         <h1 className="page-title">Your account</h1>
         <p>
           {google
-            ? "This browser can’t use passkeys, but you can sign in with your Google account. Or keep playing as a guest."
-            : "This browser can’t use passkeys, which Whizard uses instead of passwords. You can still play as a guest, or sign up from a recent phone or computer."}
+            ? "This browser can’t use passkeys, but you can sign in with your Google account."
+            : "This browser can’t use passkeys, which Whizard uses instead of passwords. Sign up from a recent phone or computer."}
         </p>
         {google && (
           <div className="stack">
@@ -208,10 +287,11 @@ function SignedOut() {
       <section className="tray signin-tray" aria-label="Sign in">
         <div className="tray-words">
           <h1>Sign in</h1>
-          <p>Keep your scores and play with friends. You can always play as a guest.</p>
+          <p>It’s free. Play as many games as you like, keep your scores and add friends.</p>
         </div>
         <img className="tray-art" src="/art/mascot/wave.webp" alt="" width={120} height={120} />
         <div className="tray-wide">
+          <LastSignIn />
           <button
             className="btn btn-gold"
             disabled={signingIn.busy}

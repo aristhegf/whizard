@@ -25,6 +25,7 @@ import {
   joinRoom,
   leaveRoom,
   markDisconnected,
+  markFreeGames,
   markHandled,
   markRecorded,
   MAX_PLAYERS,
@@ -40,6 +41,7 @@ import {
   placeOf,
   randomSeed,
   randomToken,
+  readyPlayers,
   recordNightScores,
   removePlayer,
   returnToLobby,
@@ -99,10 +101,11 @@ import {
   TOPIC_UNAVAILABLE_MESSAGE,
   topicOf,
 } from "./gameRules";
+import { browsersWithFreeGame, recordFreeGames } from "./freeGames";
 import { forgetRoomOf, liveRoomOf, removeLiveRoom, saveLiveRoom, saveRoomOf } from "./liveRooms";
 import { recordMatch } from "./matches";
 import { blockedWords, NAME_BLOCKED_MESSAGE, recordName, refusedName } from "./moderation";
-import { isProUser, loadPro, peopleFor } from "./pro";
+import { isActive, isProUser, loadPro, peopleFor } from "./pro";
 import { retiredQuestions } from "./reports";
 import { loadSeen, recordSeen, viewerKey } from "./seen";
 import { siteSettings } from "./settings";
@@ -172,6 +175,7 @@ const GAME_ERROR_MESSAGES: Record<GameError, string> = {
   not_host: "Only the host can do that.",
   bad_settings: "Those settings aren’t available.",
   not_enough_players: "You need more players to start this game.",
+  sign_in_required: "Sign in to play the next game.",
   game_in_progress: "A game is already running.",
   no_game: "There’s no game running.",
   no_content: "There aren’t any questions for those settings yet.",
@@ -696,6 +700,12 @@ export class Room extends DurableObject<Env> {
       sendError(ws, ErrorCode.NicknameInvalid, NAME_BLOCKED_MESSAGE);
       return;
     }
+    const [used, { signupsPaused }] = await Promise.all([
+      account || !message.guestId
+        ? new Set<string>()
+        : browsersWithFreeGame(this.env, [message.guestId]),
+      siteSettings(this.env),
+    ]);
     // Read again: others may have played while the name was being checked, and saving the room
     // as it was before would undo their answers.
     const now = Date.now();
@@ -706,10 +716,13 @@ export class Room extends DurableObject<Env> {
     }
     if (attachmentOf(ws)?.playerId) return;
 
-    const result = joinRoom(state, request, this.connectedIds(), now, () => ({
-      id: randomToken(9),
-      sessionToken: randomToken(24),
-    }));
+    const result = joinRoom(
+      { ...state, signupsPaused },
+      { ...request, freeGameUsed: used.size > 0 },
+      this.connectedIds(),
+      now,
+      () => ({ id: randomToken(9), sessionToken: randomToken(24) }),
+    );
     if (!result.ok) {
       const nickname = normalizeNickname(message.nickname);
       const holder =
@@ -778,14 +791,20 @@ export class Room extends DurableObject<Env> {
     }
   }
 
-  /** Opens the room up to as many people as the host's plan covers, if that's more than now. */
+  /**
+   * Opens the room up to as many people as the host's plan covers, if that's more than now. With
+   * Pro, it also lets everyone in it keep playing without an account.
+   */
   private async fitPlan() {
     const before = await this.load();
     const host = before?.players.find((p) => p.id === before.hostId);
     if (!host?.account) return;
     let people: number;
+    let pro: boolean;
     try {
-      people = peopleFor(await loadPro(this.env.DB, host.account.userId), Date.now());
+      const plan = await loadPro(this.env.DB, host.account.userId);
+      people = peopleFor(plan, Date.now());
+      pro = isActive(plan, Date.now());
     } catch (error) {
       console.error("Couldn’t look up the host’s plan", error);
       return;
@@ -793,8 +812,38 @@ export class Room extends DurableObject<Env> {
     // Read again: the room may have moved on during the look-up.
     const state = await this.current(Date.now());
     if (!state || state.hostId !== host.id) return;
-    const raised = raiseLimit(state, people);
+    const limited = raiseLimit(state, people);
+    const raised = pro && !limited.proHost ? { ...limited, proHost: true } : limited;
     if (raised !== state) await this.commit(raised);
+  }
+
+  /**
+   * Before a game starts: who has had their free game, some of them perhaps in another room since
+   * they came in here, and whether that matters in this one.
+   */
+  private async checkFreeGames() {
+    const before = await this.load();
+    const guests = (before?.players ?? []).filter((p) => !p.account);
+    if (!before || guests.length === 0) return;
+    // The host may have gone Pro since they came in.
+    if (!before.proHost) await this.fitPlan();
+    const [used, { signupsPaused }] = await Promise.all([
+      browsersWithFreeGame(
+        this.env,
+        guests.flatMap((p) => p.guestId ?? []),
+      ),
+      siteSettings(this.env),
+    ]);
+    // Read again: the room may have moved on during the look-ups.
+    const state = await this.current(Date.now());
+    if (!state) return;
+    const marked = markFreeGames(
+      state,
+      state.players.flatMap((p) => (p.guestId && used.has(p.guestId) ? p.id : [])),
+    );
+    if (marked !== state || !!state.signupsPaused !== signupsPaused) {
+      await this.commit({ ...marked, signupsPaused });
+    }
   }
 
   /** Finding a way back from another device is a nice-to-have: it must never break the room. */
@@ -1033,6 +1082,7 @@ export class Room extends DurableObject<Env> {
    * room's own history comes with its state, and each player's comes from the database.
    */
   private async handleStart(ws: WebSocket, id?: string) {
+    await this.checkFreeGames();
     const before = await this.current(Date.now());
     // Admins can turn a game or a topic off after a room picked it.
     const site = await siteSettings(this.env);
@@ -1051,16 +1101,14 @@ export class Room extends DurableObject<Env> {
       sendError(ws, ErrorCode.BadSettings, TOPIC_OFF_MESSAGE);
       return;
     }
-    const connected = this.connectedIds();
-    const playing = (before?.players ?? []).filter((p) => connected.has(p.id)).length;
+    const ready = before ? readyPlayers(before, this.connectedIds()) : [];
+    const playing = ready.length;
     const needed =
       before && gameModule(before.game.id).contentNeeded(before.game.settings, playing);
     // Questions, words, Connections puzzles and prompts are tracked per player as seen; pictures
     // aren't.
     const request = needed && needed.kind !== "jigsaw-picture" ? needed : null;
-    const viewers = (before?.players ?? [])
-      .filter((p) => connected.has(p.id))
-      .flatMap((p) => viewerKey(p) ?? []);
+    const viewers = ready.flatMap((p) => viewerKey(p) ?? []);
     const isStandardQuiz = request?.kind === "quiz-questions" && !request.bankId;
     const bank = isStandardQuiz ? await loadCategoryBank(this.env, request.category) : null;
     const history =
@@ -1245,7 +1293,11 @@ export class Room extends DurableObject<Env> {
     }: { joined?: { ws: WebSocket; player: Player }; gently?: boolean } = {},
   ) {
     const result = unrecordedResult(next);
-    const state = result ? recordNightScores(markRecorded(next), result.summary) : next;
+    // Whoever played to the end without an account has now had their free game.
+    const finishers = new Set(result?.summary.players.map((p) => p.playerId));
+    const state = result
+      ? markFreeGames(recordNightScores(markRecorded(next), result.summary), finishers)
+      : next;
     await this.save(state);
     this.settleClaims(state, Date.now());
     if (joined) {
@@ -1278,6 +1330,13 @@ export class Room extends DurableObject<Env> {
 
     if (result) {
       const { summary } = result;
+      await recordFreeGames(
+        this.env,
+        result.roster.flatMap((p) =>
+          !p.account && p.guestId && finishers.has(p.playerId) ? p.guestId : [],
+        ),
+        Date.now(),
+      );
       // Topics are quiz categories; other games use `category` for their own things.
       const topic = result.gameId === "quiz" ? summary.category : null;
       await count(this.env, {

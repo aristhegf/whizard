@@ -214,6 +214,7 @@ import { usePrefersStill } from "./display";
 import { reportInvite } from "./presence";
 import { play, setMusicMode } from "./sounds";
 import { topicName } from "./topics";
+import { SignInBar, SignInDialog } from "./ui/SignInDialog";
 import { SettingsButton } from "./ui/SettingsDialog";
 import { SlideToPlay } from "./ui/SlideToPlay";
 import { useRoom } from "./useRoom";
@@ -298,7 +299,33 @@ export function RoomScreen({ code }: { code: string }) {
   // Someone who quit the game waits in the room for the next one.
   const sittingOut =
     joined && room!.phase !== "lobby" && room!.sittingOut.includes(state.playerId!);
-  const inGame = joined && room!.phase !== "lobby" && !!state.game && !sittingOut;
+  const me = joined ? room!.players.find((p) => p.id === state.playerId) : undefined;
+  // They've had their one game without an account. The next one waits until they sign in, in the
+  // room with everyone; the results of the one they just finished stay on screen.
+  const mustSignIn = me?.mustSignIn ?? false;
+  const inGame =
+    joined &&
+    room!.phase !== "lobby" &&
+    !!state.game &&
+    !sittingOut &&
+    !(mustSignIn && room!.phase === "playing");
+  const user = account.status === "ready" ? account.user : null;
+  // Signed in since this page connected: come back in as that account. Once for each account, so
+  // a sign-in the server won't take doesn't go round and round.
+  const cameInAs = useRef<string | null>(null);
+  useEffect(() => {
+    if (!mustSignIn || !user || cameInAs.current === user.id) return;
+    cameInAs.current = user.id;
+    client.refreshAccount();
+  }, [mustSignIn, user, client]);
+  // It's asked for as the next game comes round, not over the results.
+  const nextIsDue = mustSignIn && !user && account.status === "ready" && roomPhase !== "finished";
+  useEffect(() => {
+    if (nextIsDue) client.askSignIn(true);
+  }, [nextIsDue, client]);
+  useEffect(() => {
+    if (!mustSignIn) client.askSignIn(false);
+  }, [mustSignIn, client]);
 
   // One chat for the room, whatever is on screen. A game that starts isn't left under its sheet.
   const chatFloats = useMediaQuery(FLOATING_CHAT);
@@ -542,6 +569,16 @@ export function RoomScreen({ code }: { code: string }) {
                 chat={chat}
                 floating={chatFloats}
                 side={wideLobby && !inGame ? "left" : "right"}
+              />
+            )}
+            {mustSignIn && inGame && room!.phase === "finished" && (
+              <SignInBar onSignIn={() => client.askSignIn(true)} />
+            )}
+            {mustSignIn && state.askingSignIn && (
+              <SignInDialog
+                code={code}
+                nickname={me!.nickname}
+                onClose={() => client.askSignIn(false)}
               />
             )}
             {showUpgradeDialog && (
@@ -1093,7 +1130,11 @@ function Lobby({
                   : predictMe
                     ? predictMeGame.minPlayers
                     : 1;
-  const needMore = Math.max(0, fewest - connected.length);
+  // Players who have to sign in before they can play again. A game can start without them.
+  const mustSignIn = room.players.find((p) => p.id === playerId)?.mustSignIn ?? false;
+  const signingIn = connected.filter((p) => p.mustSignIn && p.id !== playerId);
+  const ready = connected.filter((p) => !p.mustSignIn).length;
+  const needMore = Math.max(0, fewest - ready);
   const url = `${location.origin}${roomPath(room.code)}`;
   // Arriving from Ping on the friends page opens the invites, where that ping goes out.
   const [inviting, setInviting] = useState(() => new URLSearchParams(location.search).has("ping"));
@@ -1539,6 +1580,11 @@ function Lobby({
                   Offline
                 </AnimatedBadge>
               )}
+              {player.connected && player.mustSignIn && (
+                <AnimatedBadge status="warning" size="sm" className="offline-badge">
+                  Signing in
+                </AnimatedBadge>
+              )}
             </li>
           );
         })}
@@ -1562,13 +1608,32 @@ function Lobby({
 
   const dock = (
     <div className="lobby-dock">
-      {isHost && connected.length > most && room.phase !== "playing" && (
+      {isHost && !mustSignIn && signingIn.length > 0 && room.phase !== "playing" && (
+        <p className="muted center need-more" role="status">
+          {signingIn.length === 1
+            ? `${signingIn[0]!.nickname} still has to sign in.`
+            : `${signingIn.length} players still have to sign in.`}
+          {needMore === 0 && " You can start without them."}
+        </p>
+      )}
+      {isHost && ready > most && room.phase !== "playing" && (
         <p className="muted center need-more" role="status">
           {elimination ? "Elimination" : game?.name} takes {most} people. The first {most} play and
           the rest watch. {BIG_ROOM_GAMES}
         </p>
       )}
-      {sittingOut && room.phase === "playing" ? (
+      {mustSignIn ? (
+        <div className="sitting-out">
+          <p className="muted center" role="status">
+            {room.phase === "playing"
+              ? "The next game has started. Sign in to play."
+              : "You’ve played your free game. Sign in to play the next one."}
+          </p>
+          <button className="btn btn-gold btn-block" onClick={() => client.askSignIn(true)}>
+            Sign in to play
+          </button>
+        </div>
+      ) : sittingOut && room.phase === "playing" ? (
         <div className="sitting-out">
           <p className="muted center" role="status">
             You left this game. The others are still playing, and your score is kept.
@@ -1580,8 +1645,10 @@ function Lobby({
         </div>
       ) : isHost && needMore > 0 ? (
         <p className="muted center need-more" role="status">
-          {elimination ? "Elimination" : game?.name} needs at least {fewest} players. Invite{" "}
-          {needMore} more to start.
+          {elimination ? "Elimination" : game?.name} needs at least {fewest} players.{" "}
+          {signingIn.length >= needMore
+            ? "It can start once they’re signed in."
+            : `Invite ${needMore - signingIn.length} more to start.`}
         </p>
       ) : isHost ? (
         <SlideToPlay

@@ -7,7 +7,7 @@ export function PrivacyScreen() {
       <div className="screen">
         <header>
           <h1 className="page-title">Privacy</h1>
-          <p className="muted">Last updated 26 December 2026</p>
+          <p className="muted">Last updated 1 January 2027</p>
         </header>
         <article className="panel prose">
           <p>
@@ -19,14 +19,21 @@ export function PrivacyScreen() {
           <p>
             You only give a nickname. It lives in the room while you play, and the room is deleted
             about 30 minutes after everyone leaves. Your browser also keeps a random ID, your
-            nickname and your avatar, so you can rejoin after a reload. An avatar you make is a list
-            of the parts you picked, drawn on your device; no photo is ever taken or uploaded.
+            nickname and your avatar, so you can rejoin after a reload. If you’ve signed in, it also
+            keeps which username and sign-in way it last used, to remind you. An avatar you make is
+            a list of the parts you picked, drawn on your device; no photo is ever taken or
+            uploaded.
           </p>
           <p>
             When a game finishes, its result is saved with that random ID for 7 days. That’s so the
             game can move to your account if you sign up. After 7 days the ID is removed. Games
             where nobody had an account are then deleted; otherwise only your nickname stays, so the
             other players’ history still makes sense.
+          </p>
+          <p>
+            You can play one game without an account. To remember that you’ve had it, Whizard keeps
+            a one-way code made from that random ID, and the date. The code can’t be turned back
+            into the ID or matched to you, and it isn’t deleted.
           </p>
           <p>
             So you don’t get the same questions again, the ID of each question you’re asked (and

@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { chooseSetting, closeSheet, openSettings } from "./lobby";
+import { chooseSetting, closeSheet, openSettings, notSigningIn } from "./lobby";
 import { createRoomFromMenu } from "./menu";
 
 async function newPlayer(browser: Browser): Promise<Page> {
@@ -62,6 +62,7 @@ test("the host queues games, then plays again or goes on to the next", async ({ 
   // A double tap doesn't skip a game.
   await host.getByRole("button", { name: "Next: Memory" }).dblclick();
   for (const page of [host, guest]) {
+    await notSigningIn(page);
     await expect(page.getByRole("heading", { name: "Memory" })).toBeVisible();
     await expect(page.getByText("Up next: Impostor")).toBeVisible();
   }

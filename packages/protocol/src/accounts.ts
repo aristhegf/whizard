@@ -189,6 +189,26 @@ export function usernameProblem(username: string): UsernameProblem | null {
   return null;
 }
 
+/** A username from someone's name: lowercase letters, digits and underscores, from a letter. */
+export function usernameBase(name: string | null): string {
+  const base = (name ?? "")
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^[^a-z]+/, "")
+    .slice(0, USERNAME_MAX_LENGTH - 5)
+    .replace(/_+$/, "");
+  return usernameProblem(base) === "length" || base.length === 0 ? "player" : base;
+}
+
+/** Candidates for a username: the name itself, then with a number on the end. */
+export function* usernameCandidates(base: string): Generator<string> {
+  yield base;
+  for (let n = 2; n <= 9; n++) yield `${base}${n}`;
+  for (let i = 0; i < 20; i++) yield `${base}${10 + Math.floor(Math.random() * 99_990)}`;
+}
+
 export interface AccountUser {
   id: string;
   /** Unique, and how friends find you. Changes at most once every 7 days. */

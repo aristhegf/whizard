@@ -6,7 +6,9 @@ import {
   chooseSetting,
   expectSetting,
   setting,
+  notSigningIn,
 } from "./lobby";
+import { withPasskeys } from "./passkeys";
 
 test.describe.configure({ timeout: 90_000 });
 
@@ -80,6 +82,7 @@ test("plays a solo quiz with explanations and a review", async ({ browser }) => 
   await expect(first.getByRole("status")).toHaveText(/Thanks for the report/);
 
   await page.getByRole("button", { name: "Change Game" }).click();
+  await notSigningIn(page);
   await openSettings(page);
   await expectSetting(page, "Questions", "5");
 });
@@ -310,28 +313,34 @@ test("a long game with friends ends on the final rankings", async ({ browser }) 
 
 test("playing again doesn't repeat questions", async ({ browser }) => {
   const page = await newPlayer(browser);
+  await withPasskeys(page);
   await openRoom(page);
   await openSettings(page);
   await chooseSetting(page, "Questions", "5");
   await expectSetting(page, "Questions", "5");
   await closeSheet(page);
 
-  const play = async () => {
+  const play = async (pauses: boolean) => {
     const prompts: string[] = [];
     for (let i = 1; i <= 5; i++) {
       await expect(page.locator(".progress")).toContainText(`${i} of 5`, { timeout: 10_000 });
       prompts.push(await page.locator(".prompt").innerText());
       await answerFirstChoice(page, i, 5);
-      await page.getByRole("button", { name: "Skip" }).click();
+      if (pauses) await page.getByRole("button", { name: "Skip" }).click();
     }
     await expect(page.getByText("Your score")).toBeVisible();
     return prompts;
   };
 
   await page.getByRole("button", { name: /play solo/i }).press("Enter");
-  const first = await play();
+  const first = await play(true);
+  // What they were asked before signing in counts too.
   await page.getByRole("button", { name: "Play again" }).click();
-  const second = await play();
+  await page.getByRole("button", { name: "Use your face, fingerprint or PIN" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.getByRole("button", { name: "Play again" }).click();
+  // A new account goes straight on, without the guest's pause.
+  const second = await play(false);
   expect(second.filter((prompt) => first.includes(prompt))).toEqual([]);
 });
 

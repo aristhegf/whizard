@@ -32,7 +32,7 @@ test("Continue with Google goes to Google and shows what came back", async ({ pa
   await googleEnabled(page, true);
   const starts = await fakeGoogle(page, () => "/account?google_error=cancelled&next=%2Fdashboard");
   await page.goto("/account?next=/dashboard");
-  await expect(page.getByText(/Continuing with Google creates your account/)).toBeVisible();
+  await expect(page.getByText(/We’ll ask before creating an account/)).toBeVisible();
   await page.getByRole("button", { name: "Continue with Google" }).click();
 
   await expect(page.getByText("Google sign-in was cancelled.")).toBeVisible();
@@ -102,4 +102,46 @@ test("a Google-only player can't unlink Google until they add a passkey", async 
   await expect(google.getByRole("button", { name: "Unlink" })).toHaveCount(0);
   await expect(google).toContainText("Add a passkey to be able to unlink it.");
   await expect(page.getByRole("button", { name: "Add", exact: true })).toBeVisible();
+});
+
+test("a Google account nobody uses asks first, and joins the account they had", async ({
+  page,
+}) => {
+  await withPasskeys(page);
+  await googleEnabled(page, true);
+  const username = uniqueUsername();
+  await signUp(page, username);
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page.getByRole("button", { name: "Create a room" })).toBeVisible();
+  await page.goto("/account");
+
+  // The page reminds them how they signed in here last time.
+  await expect(page.getByText(`you were @${username}, signed in with a passkey`)).toBeVisible();
+  await page.route("**/api/auth/google/new", (route) =>
+    route.fulfill({ json: { google: { email: "other@example.com" } } }),
+  );
+  let linked = 0;
+  await page.route("**/api/auth/google/new/link", (route) => {
+    linked++;
+    return route.fulfill({ json: { linked: true } });
+  });
+  await fakeGoogle(page, () => "/account?google_new=1&next=%2Faccount");
+  await page.getByRole("button", { name: "Continue with Google" }).click();
+
+  await expect(page.getByRole("heading", { name: "Have you used Whizard before?" })).toBeVisible();
+  await expect(page.getByText("other@example.com")).toBeVisible();
+  const wide = await page.evaluate(() =>
+    Math.max(
+      ...[...document.querySelectorAll(".new-google *")].map(
+        (e) => e.getBoundingClientRect().right,
+      ),
+    ),
+  );
+  expect(wide).toBeLessThanOrEqual(page.viewportSize()!.width);
+  await expect(page.getByText(`@${username}`)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Create my account" })).toBeVisible();
+  await page.getByRole("button", { name: "Sign in with my passkey" }).click();
+  await expect(page.getByText("Next time, this Google account works too.")).toBeVisible();
+  await expect(page.locator(".profile-card")).toContainText(username);
+  expect(linked).toBe(1);
 });
