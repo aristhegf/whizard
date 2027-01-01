@@ -1,4 +1,4 @@
-import type { Goal } from "@whizard/protocol";
+import type { GoalStatus } from "@whizard/protocol";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const at = (day: string) => Date.parse(`${day}T00:00:00Z`);
@@ -30,12 +30,11 @@ export function quarterDays(quarter: string): { firstDay: string; lastDay: strin
   };
 }
 
-/** How much of the quarter was over when a day began, 0 to 1. */
-export const quarterGone = (firstDay: string, lastDay: string, day: string) =>
-  Math.min(1, Math.max(0, daysBetween(firstDay, day) / (daysBetween(firstDay, lastDay) + 1)));
+/** Short of an even climb, but with at least this much of it done, a goal is only slipping. */
+const SLIPPING = 0.75;
 
 /** How a goal is doing against an even climb from `start` on `startDay` to `target`. */
-export function progress(goal: {
+export function goalStatus(goal: {
   value: number | null;
   start: number | null;
   /** The day `start` was counted, or the quarter's first day. */
@@ -44,27 +43,16 @@ export function progress(goal: {
   firstDay: string;
   lastDay: string;
   today: string;
-}): Pick<Goal, "expected" | "perWeek" | "place" | "status"> {
+}): GoalStatus {
   const { value, start, target, firstDay, lastDay, today } = goal;
-  const none = { expected: null, perWeek: null };
-  if (today < firstDay || value === null || start === null) {
-    return { ...none, place: null, status: "waiting" };
-  }
-  if (value >= target) return { ...none, place: 1, status: "hit" };
+  if (today < firstDay || value === null || start === null) return "waiting";
+  if (value >= target) return "hit";
+  if (today > lastDay) return "missed";
   const from = goal.startDay < firstDay ? firstDay : goal.startDay;
-  // Counting that began late starts from that day's place, not from the line.
-  const behindLine = quarterGone(firstDay, lastDay, from);
-  const climbed = Math.max(0, (value - start) / (target - start));
-  const place = behindLine + (1 - behindLine) * climbed;
-  if (today > lastDay) return { ...none, place, status: "missed" };
   // Today isn't over, so it isn't held against the goal.
   const gone = daysBetween(from, today) / (daysBetween(from, lastDay) + 1);
-  const expected = Math.floor(start + (target - start) * gone);
-  const daysLeft = daysBetween(today, lastDay) + 1;
-  return {
-    expected,
-    perWeek: Math.ceil((target - value) / Math.max(1, daysLeft / 7)),
-    place,
-    status: value >= expected ? "on-track" : "behind",
-  };
+  const due = Math.floor((target - start) * gone);
+  const gained = value - start;
+  if (gained >= due) return "on-track";
+  return gained >= due * SLIPPING ? "slipping" : "off-track";
 }

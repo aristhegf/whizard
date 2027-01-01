@@ -1,47 +1,83 @@
 import {
+  FOLLOWER_PLATFORMS,
   GOAL_METRICS,
   type AdminGoals,
-  type AvatarId,
-  type FollowerCount,
   type FollowerPlatform,
   type Goal,
   type GoalMetric,
+  type GoalStatus,
 } from "@whizard/protocol";
-import { useCallback, useState, type CSSProperties, type FormEvent } from "react";
+import { useCallback, useState, type CSSProperties, type ReactNode } from "react";
 import { fetchAdminGoals, recordFollowers, removeGoal, saveGoal } from "../api";
-import { formatNumber, shortDate } from "../format";
-import { Avatar } from "../ui/Avatar";
+import { formatNumber } from "../format";
 import { Icon } from "../ui/Icon";
-import { PanelHead, useRefreshing } from "./parts";
+import { useRefreshing } from "./parts";
 
 const REFRESH_MS = 60_000;
 
-/** Each goal's name, what a week's worth of it is called, and who runs its lane. */
-const METRICS: Record<GoalMetric, { name: string; unit: string; runner: AvatarId }> = {
-  visitors: { name: "New visitors", unit: "visitors", runner: "a03" },
-  games: { name: "Games started", unit: "games", runner: "a09" },
-  accounts: { name: "Accounts in use", unit: "accounts", runner: "a05" },
-  pro: { name: "Paying Pro members", unit: "paying members", runner: "a01" },
-  instagram: { name: "Instagram", unit: "Instagram followers", runner: "a07" },
-  tiktok: { name: "TikTok", unit: "TikTok followers", runner: "a17" },
-  youtube: { name: "YouTube", unit: "YouTube subscribers", runner: "a15" },
-  x: { name: "X", unit: "X followers", runner: "a11" },
+/** A platform's own mark, which the icon set doesn't have. */
+const mark = (path: string) => (
+  <svg viewBox="0 0 24 24" width={24} height={24} fill="currentColor" aria-hidden="true">
+    <path fillRule="evenodd" d={path} />
+  </svg>
+);
+
+const METRICS: Record<GoalMetric, { name: string; colour: string; icon: ReactNode }> = {
+  visitors: { name: "New visitors", colour: "#2f7bff", icon: <Icon name="globe" size={26} /> },
+  games: { name: "Games", colour: "#8b3dff", icon: <Icon name="games" size={26} /> },
+  accounts: { name: "Users", colour: "#0aa5a0", icon: <Icon name="users" size={26} /> },
+  pro: { name: "Pro users", colour: "#e07a00", icon: <Icon name="crown" size={26} /> },
+  instagram: {
+    name: "Instagram",
+    colour: "#d62976",
+    icon: mark(
+      "M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9a5.5 5.5 0 0 1-5.5 5.5h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2Zm0 2A3.5 3.5 0 0 0 4 7.5v9A3.5 3.5 0 0 0 7.5 20h9a3.5 3.5 0 0 0 3.5-3.5v-9A3.5 3.5 0 0 0 16.500 4h-9ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm5.200-3.400a1.200 1.200 0 1 1 0 2.400 1.200 1.200 0 0 1 0-2.400Z",
+    ),
+  },
+  tiktok: {
+    name: "TikTok",
+    colour: "#07061d",
+    icon: mark(
+      "M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z",
+    ),
+  },
+  youtube: {
+    name: "YouTube",
+    colour: "#e0202b",
+    icon: mark(
+      "M6 4.500h12a5 5 0 0 1 5 5v5a5 5 0 0 1-5 5H6a5 5 0 0 1-5-5v-5a5 5 0 0 1 5-5Zm3.700 3.900v7.200l6.300-3.600-6.300-3.600Z",
+    ),
+  },
+  x: {
+    name: "X",
+    colour: "#07061d",
+    icon: mark(
+      "M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z",
+    ),
+  },
+};
+
+/** What a goal's colour says, for anyone who can't see it. */
+const STATUS: Record<GoalStatus, string> = {
+  hit: "Reached",
+  "on-track": "On track",
+  slipping: "Slipping",
+  "off-track": "Off track",
+  missed: "Missed",
+  waiting: "Not started",
 };
 
 /** "2027-Q1" as people say it. */
 const quarterName = (quarter: string) => `${quarter.slice(5)} ${quarter.slice(0, 4)}`;
 
-const wholeNumber = (text: string) => Number(text.replace(/[,\s]/g, "") || NaN);
-const message = (error: unknown, otherwise: string) =>
-  error instanceof Error ? error.message : otherwise;
-
-/** `/admin/goals`: the quarter's targets as a race, and what each needs this week. */
+/** `/admin/goals`: how many of each thing we have, out of how many we want. */
 export function Goals() {
   const [quarter, setQuarter] = useState<string | null>(null);
   const load = useCallback(() => fetchAdminGoals(quarter), [quarter]);
   const { data, error, reload } = useRefreshing(load, REFRESH_MS);
-  /** The goal open in the form: one that exists, or "new". */
-  const [editing, setEditing] = useState<GoalMetric | "new" | null>(null);
+  const [editing, setEditing] = useState(false);
+  /** Set when TikTok has just sent us back here. */
+  const [tiktok] = useState(() => new URLSearchParams(location.search).get("tiktok"));
 
   if (!data) {
     return error ? (
@@ -49,399 +85,220 @@ export function Goals() {
         Couldn’t load the goals. {error}
       </p>
     ) : (
-      <div className="admin-grid loading" />
+      <div className="goals" />
     );
   }
-  const { goals } = data;
-  const unused = GOAL_METRICS.filter((m) => !goals.some((g) => g.metric === m));
-  const done = () => {
-    setEditing(null);
-    reload();
-  };
-  const form = (goal?: Goal) => (
-    <GoalForm
-      key={`${data.quarter} ${goal?.metric ?? "new"}`}
-      quarter={data.quarter}
-      {...(goal && { goal })}
-      choices={goal ? [goal.metric] : unused}
-      onDone={done}
-      onCancel={() => setEditing(null)}
-    />
-  );
-
+  if (editing) {
+    return (
+      <EditGoals
+        key={data.quarter}
+        data={data}
+        onQuarter={setQuarter}
+        onDone={() => {
+          setEditing(false);
+          reload();
+        }}
+      />
+    );
+  }
   return (
-    <div className="admin-grid">
-      <div className="span-12 goal-tools">
-        <div className="admin-switch" role="group" aria-label="Quarter">
-          {data.quarters.map((q) => (
-            <button
-              key={q}
-              aria-pressed={q === data.quarter}
-              onClick={() => {
-                setEditing(null);
-                setQuarter(q);
-              }}
-            >
-              {quarterName(q)}
-            </button>
-          ))}
-        </div>
-        {unused.length > 0 && editing !== "new" && (
-          <button className="btn btn-small btn-primary" onClick={() => setEditing("new")}>
-            <Icon name="plus" size={16} />
-            Add a goal
-          </button>
+    <div className="goals">
+      <div className="goals-top">
+        {/* A switch only once there's another quarter to look at. */}
+        {data.quarters.length > 2 || data.quarter !== data.quarters[0] ? (
+          <Quarters data={data} onPick={setQuarter} />
+        ) : (
+          <span className="goals-quarter">{quarterName(data.quarter)}</span>
         )}
+        <button
+          className="btn goal-icon-button"
+          aria-label="Edit goals"
+          onClick={() => setEditing(true)}
+        >
+          <Icon name="pencil" size={18} />
+        </button>
       </div>
-
-      {editing === "new" && (
-        <section className="admin-panel span-12" aria-label="New goal">
-          {form()}
-        </section>
+      {tiktok === "failed" && (
+        <p className="error" role="alert">
+          TikTok didn’t connect. Try again.
+        </p>
       )}
-
-      <Race data={data} />
-
-      {goals.length > 0 && (
-        <section className="admin-panel span-8 goal-week" aria-labelledby="week-title">
-          <PanelHead id="week-title" title={data.daysLeft > 0 ? "Every week" : "How it ended"} />
-          <ul>
-            {goals.map((g) => (
-              <li key={g.metric}>
-                {editing === g.metric ? (
-                  form(g)
-                ) : (
-                  <WeekRow goal={g} onEdit={() => setEditing(g.metric)} />
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <Followers counts={data.followers} onDone={reload} />
+      {data.goals.length === 0 && <p className="admin-empty">No goals yet.</p>}
+      <ul className="goal-list">
+        {data.goals.map((g) => (
+          <GoalTile key={g.metric} goal={g} />
+        ))}
+      </ul>
     </div>
   );
 }
 
-/** Every goal as a runner on its own lane. The line across them all is today. */
-function Race({ data }: { data: AdminGoals }) {
-  const { goals, today, daysLeft, firstDay, lastDay } = data;
-  const running = today > 0 && daysLeft > 0;
-  const months = [0, 1, 2].map(
-    (n) => new Date(Date.UTC(Number(firstDay.slice(0, 4)), Number(firstDay.slice(5, 7)) - 1 + n)),
-  );
+function Quarters({ data, onPick }: { data: AdminGoals; onPick: (quarter: string) => void }) {
   return (
-    <section
-      className="race span-12"
-      aria-labelledby="race-title"
-      style={{ "--today": today } as CSSProperties}
-    >
-      <div className="race-head">
-        <h2 id="race-title">
-          {daysLeft > 0
-            ? `${daysLeft} days to ${shortDate(lastDay)}`
-            : `Ended ${shortDate(lastDay)}`}
-        </h2>
-        {goals.length === 0 && (
-          <p>No goals for {quarterName(data.quarter)} yet. Add the first one.</p>
-        )}
+    <div className="admin-switch" role="group" aria-label="Quarter">
+      {data.quarters.map((q) => (
+        <button key={q} type="button" aria-pressed={q === data.quarter} onClick={() => onPick(q)}>
+          {quarterName(q)}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Badge({ metric }: { metric: GoalMetric }) {
+  const { colour, icon } = METRICS[metric];
+  return (
+    <span className="goal-badge" style={{ "--badge": colour } as CSSProperties}>
+      {icon}
+    </span>
+  );
+}
+
+function GoalTile({ goal }: { goal: Goal }) {
+  const { metric, target, value, status } = goal;
+  const share = Math.min(1, (value ?? 0) / target);
+  return (
+    <li className="goal" data-status={status}>
+      <Badge metric={metric} />
+      <div className="goal-body">
+        <h2>{METRICS[metric].name}</h2>
+        <div className="goal-line">
+          <strong>{value === null ? "–" : formatNumber(value)}</strong>
+          <span>/ {formatNumber(target)}</span>
+          <span className="goal-share">
+            {status === "hit" ? (
+              <Icon name="checkCircle" size={26} />
+            ) : (
+              // Rounded down, so it only says 100% once it's there.
+              `${Math.floor(share * 100)}%`
+            )}
+          </span>
+          <span className="sr-only">{STATUS[status]}</span>
+        </div>
+        <div className="goal-bar" aria-hidden="true">
+          <span style={{ width: `${share * 100}%` }} />
+        </div>
       </div>
-      {goals.length > 0 && (
-        <>
-          {running && (
-            <div className="race-axis" aria-hidden="true">
-              <span className="race-today">Today</span>
-            </div>
-          )}
-          <ul className="race-lanes">
-            {goals.map((g) => (
-              <Lane key={g.metric} goal={g} running={running} />
-            ))}
-          </ul>
-          <div className="race-axis race-months" aria-hidden="true">
-            {months.map((m) => (
-              <span key={m.getTime()}>
-                {m.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" })}
-              </span>
-            ))}
-          </div>
-        </>
-      )}
-    </section>
-  );
-}
-
-/** How a goal stands, in a few words. */
-function standing(goal: Goal): string {
-  const { value, expected, target, status } = goal;
-  if (value === null) return "No count yet";
-  if (status === "hit") return "Reached";
-  if (status === "missed") return `${formatNumber(target - value)} short`;
-  if (expected === null) return "Not started";
-  const gap = value - expected;
-  if (gap === 0) return "Right on time";
-  return `${formatNumber(Math.abs(gap))} ${gap > 0 ? "ahead" : "behind"}`;
-}
-
-function Lane({ goal, running }: { goal: Goal; running: boolean }) {
-  const { name, runner } = METRICS[goal.metric];
-  const late = goal.status === "behind" || goal.status === "missed";
-  return (
-    <li className="lane" data-waiting={goal.place === null}>
-      <strong className="lane-name">{name}</strong>
-      <span className="lane-count">
-        <strong>{goal.value === null ? "–" : formatNumber(goal.value)}</strong> of{" "}
-        {formatNumber(goal.target)}
-      </span>
-      <span className={late ? "lane-gap late" : "lane-gap"}>{standing(goal)}</span>
-      <span className="lane-track" aria-hidden="true">
-        {running && <i />}
-        <span style={{ "--place": goal.place ?? 0 } as CSSProperties}>
-          <Avatar id={runner} name={name} size={40} />
-        </span>
-      </span>
     </li>
   );
 }
 
-/** What one goal needs each week, who leads it and what they do. */
-function WeekRow({ goal, onEdit }: { goal: Goal; onEdit: () => void }) {
-  const { name, unit } = METRICS[goal.metric];
-  return (
-    <div className="week-row">
-      <strong className="week-need">
-        {goal.perWeek === null ? "–" : formatNumber(goal.perWeek)}
-      </strong>
-      <div>
-        <h3>{goal.perWeek === null ? name : `more ${unit} a week`}</h3>
-        <p>
-          {goal.owner && <b>{goal.owner}: </b>}
-          {goal.plan || (goal.owner ? "no plan yet" : "Nobody leads this yet.")}
-        </p>
-      </div>
-      <button className="btn btn-small" aria-label={`Edit ${name}`} onClick={onEdit}>
-        Edit
-      </button>
-    </div>
-  );
+const isPlatform = (metric: GoalMetric): metric is FollowerPlatform =>
+  (FOLLOWER_PLATFORMS as readonly string[]).includes(metric);
+
+/** Digits as typed, with or without commas. null: left empty. NaN: not a number. */
+function typed(text: string): number | null {
+  const digits = text.replace(/[,\s]/g, "");
+  if (digits === "") return null;
+  return /^\d+$/.test(digits) ? Number(digits) : NaN;
 }
 
-function GoalForm({
-  quarter,
-  goal,
-  choices,
+/** Every goal's target, and today's count for the platforms we can't read. Saved together. */
+function EditGoals({
+  data,
+  onQuarter,
   onDone,
-  onCancel,
 }: {
-  quarter: string;
-  goal?: Goal;
-  choices: readonly GoalMetric[];
+  data: AdminGoals;
+  onQuarter: (quarter: string) => void;
   onDone: () => void;
-  onCancel: () => void;
 }) {
-  const [metric, setMetric] = useState<GoalMetric>(goal?.metric ?? choices[0]!);
-  const [target, setTarget] = useState(goal ? String(goal.target) : "");
-  const [owner, setOwner] = useState(goal?.owner ?? "");
-  const [plan, setPlan] = useState(goal?.plan ?? "");
+  const goal = (metric: GoalMetric) => data.goals.find((g) => g.metric === metric);
+  const follower = (metric: GoalMetric) => data.followers.find((f) => f.platform === metric);
+  const [targets, setTargets] = useState<Partial<Record<GoalMetric, string>>>({});
+  const [counts, setCounts] = useState<Partial<Record<GoalMetric, string>>>({});
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const target = (metric: GoalMetric) => targets[metric] ?? String(goal(metric)?.target ?? "");
+  const count = (metric: GoalMetric) => counts[metric] ?? String(follower(metric)?.count ?? "");
 
-  const run = async (work: () => Promise<unknown>) => {
+  const save = async () => {
+    const work: (() => Promise<unknown>)[] = [];
+    for (const metric of GOAL_METRICS) {
+      const wanted = typed(target(metric));
+      const now = typed(count(metric));
+      if (Number.isNaN(wanted) || wanted === 0 || Number.isNaN(now)) {
+        setProblem(`${METRICS[metric].name} needs a whole number.`);
+        return;
+      }
+      if (isPlatform(metric) && now !== null && counts[metric] !== undefined) {
+        work.push(() => recordFollowers(metric, now));
+      }
+      if (wanted !== null && wanted !== goal(metric)?.target) {
+        work.push(() => saveGoal(data.quarter, metric, wanted));
+      } else if (wanted === null && goal(metric)) {
+        work.push(() => removeGoal(data.quarter, metric));
+      }
+    }
     setBusy(true);
     setProblem(null);
     try {
-      await work();
+      for (const run of work) await run();
       onDone();
     } catch (e) {
-      setProblem(message(e, "Couldn’t save that."));
+      setProblem(e instanceof Error ? e.message : "Couldn’t save that.");
       setBusy(false);
     }
   };
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    const number = wholeNumber(target);
-    if (!Number.isInteger(number) || number < 1) {
-      setProblem("Enter the target as a whole number.");
-      return;
-    }
-    void run(() => saveGoal(quarter, metric, { target: number, owner, plan }));
-  };
 
   return (
-    <form className="question-form goal-form" onSubmit={submit}>
-      <div className="form-row">
-        <label className="form-field">
-          <span className="form-label">Goal</span>
-          <select
-            value={metric}
-            disabled={Boolean(goal)}
-            onChange={(e) => setMetric(e.target.value as GoalMetric)}
-          >
-            {choices.map((m) => (
-              <option key={m} value={m}>
-                {METRICS[m].name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="form-field">
-          <span className="form-label">Target</span>
-          <input
-            inputMode="numeric"
-            value={target}
-            onChange={(e) => setTarget(e.target.value)}
-            required
-          />
-        </label>
-        <label className="form-field">
-          <span className="form-label">Led by</span>
-          <input value={owner} maxLength={40} onChange={(e) => setOwner(e.target.value)} />
-        </label>
+    <form
+      className="goals"
+      onSubmit={(event) => {
+        event.preventDefault();
+        void save();
+      }}
+    >
+      <div className="goals-top">
+        <Quarters data={data} onPick={onQuarter} />
+        <button className="btn btn-primary" disabled={busy}>
+          Save
+        </button>
       </div>
-      <label className="form-field">
-        <span className="form-label">What we do each week</span>
-        <textarea rows={3} value={plan} maxLength={300} onChange={(e) => setPlan(e.target.value)} />
-      </label>
       {problem && (
-        <p className="error small" role="alert">
+        <p className="error" role="alert">
           {problem}
         </p>
       )}
-      <div className="form-actions">
-        <button className="btn btn-small btn-primary" disabled={busy}>
-          Save goal
-        </button>
-        <button type="button" className="btn btn-small" onClick={onCancel}>
-          Cancel
-        </button>
-        {goal && (
-          <button
-            type="button"
-            className="btn btn-small btn-danger"
-            disabled={busy}
-            onClick={() => {
-              if (confirm("Remove this goal?")) void run(() => removeGoal(quarter, goal.metric));
-            }}
-          >
-            Remove
-          </button>
-        )}
-      </div>
-    </form>
-  );
-}
-
-/** Each platform's latest count. Those we can't read are typed in, right where they're shown. */
-function Followers({ counts, onDone }: { counts: FollowerCount[]; onDone: () => void }) {
-  const [open, setOpen] = useState<FollowerPlatform | null>(null);
-  /** How connecting TikTok went, when this page is where TikTok sent us back to. */
-  const [result] = useState(() => new URLSearchParams(location.search).get("tiktok"));
-  return (
-    <section className="admin-panel span-4" aria-labelledby="followers-title">
-      <PanelHead id="followers-title" title="Followers" />
-      {result === "failed" && (
-        <p className="error small" role="alert">
-          Couldn’t connect TikTok. Try again, and allow everything it asks for.
-        </p>
-      )}
-      <ul className="follower-list">
-        {counts.map((c) => (
-          <li key={c.platform}>
-            {open === c.platform ? (
-              <CountForm
-                platform={c.platform}
-                onDone={() => {
-                  setOpen(null);
-                  onDone();
-                }}
-                onCancel={() => setOpen(null)}
-              />
-            ) : (
-              <>
-                <span>
-                  {METRICS[c.platform].name}
-                  {c.day && <small>{shortDate(c.day)}</small>}
-                </span>
-                <strong>{c.count === null ? "–" : formatNumber(c.count)}</strong>
-                {c.automatic ? (
-                  <small className="follower-auto">Every night</small>
-                ) : (
-                  <button
-                    className="btn btn-small"
-                    aria-label={`Update ${METRICS[c.platform].name}`}
-                    onClick={() => setOpen(c.platform)}
-                  >
-                    Update
-                  </button>
+      <ul className="goal-list">
+        {GOAL_METRICS.map((metric) => (
+          <li key={metric} className="goal">
+            <Badge metric={metric} />
+            <div className="goal-body">
+              <h2>{METRICS[metric].name}</h2>
+              <div className="goal-fields">
+                {isPlatform(metric) && !follower(metric)?.automatic && (
+                  <label>
+                    Now
+                    <input
+                      inputMode="numeric"
+                      value={count(metric)}
+                      onChange={(e) => setCounts({ ...counts, [metric]: e.target.value })}
+                    />
+                  </label>
                 )}
-              </>
-            )}
+                <label>
+                  Target
+                  <input
+                    inputMode="numeric"
+                    value={target(metric)}
+                    onChange={(e) => setTargets({ ...targets, [metric]: e.target.value })}
+                  />
+                </label>
+                {follower(metric)?.connectable && (
+                  <a
+                    className="btn goal-icon-button"
+                    aria-label={`Connect ${METRICS[metric].name}`}
+                    href="/api/admin/tiktok/start"
+                  >
+                    <Icon name="link" size={18} />
+                  </a>
+                )}
+              </div>
+            </div>
           </li>
         ))}
       </ul>
-      {counts.some((c) => c.connectable) && (
-        <div className="form-actions">
-          <a className="btn btn-small" href="/api/admin/tiktok/start">
-            Connect TikTok
-          </a>
-        </div>
-      )}
-    </section>
-  );
-}
-
-function CountForm({
-  platform,
-  onDone,
-  onCancel,
-}: {
-  platform: FollowerPlatform;
-  onDone: () => void;
-  onCancel: () => void;
-}) {
-  const [count, setCount] = useState("");
-  const [problem, setProblem] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
-    const number = wholeNumber(count);
-    if (!Number.isInteger(number) || number < 0) {
-      setProblem("Enter a whole number.");
-      return;
-    }
-    setBusy(true);
-    try {
-      await recordFollowers(platform, number);
-      onDone();
-    } catch (e) {
-      setProblem(message(e, "Couldn’t save that."));
-      setBusy(false);
-    }
-  };
-  const { name } = METRICS[platform];
-  return (
-    <form className="count-form" onSubmit={(e) => void submit(e)}>
-      <input
-        inputMode="numeric"
-        autoFocus
-        required
-        aria-label={`${name} followers today`}
-        placeholder={`${name} today`}
-        value={count}
-        onChange={(e) => setCount(e.target.value)}
-      />
-      <button className="btn btn-small btn-primary" disabled={busy}>
-        Save
-      </button>
-      <button type="button" className="btn btn-small" onClick={onCancel}>
-        Cancel
-      </button>
-      {problem && (
-        <p className="error small" role="alert">
-          {problem}
-        </p>
-      )}
     </form>
   );
 }

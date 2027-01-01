@@ -11,14 +11,7 @@ import { UNUSED } from "./adminUsers";
 import { dayOf } from "./analytics";
 import type { Env } from "./env";
 import { isAutomatic, readFollowers } from "./followers";
-import {
-  daysBetween,
-  nextQuarter,
-  progress,
-  quarterDays,
-  quarterGone,
-  quarterOf,
-} from "./goalMaths";
+import { goalStatus, nextQuarter, quarterDays, quarterOf } from "./goalMaths";
 import { tiktokConnected, tiktokReady } from "./tiktok";
 import { HttpError, readJson, requireSameOrigin, type RequestContext } from "./http";
 
@@ -74,7 +67,7 @@ export async function getAdminGoals(context: RequestContext): Promise<Response> 
   const [goals, quarters, sums, before, first, last, latest] = await db.batch<
     Record<string, unknown>
   >([
-    db.prepare("SELECT metric, target, owner, plan FROM goals WHERE quarter = ?").bind(asked),
+    db.prepare("SELECT metric, target FROM goals WHERE quarter = ?").bind(asked),
     db.prepare("SELECT DISTINCT quarter FROM goals"),
     db
       .prepare(
@@ -135,8 +128,6 @@ export async function getAdminGoals(context: RequestContext): Promise<Response> 
   const rows = (goals?.results ?? []) as {
     metric: GoalMetric;
     target: number;
-    owner: string;
-    plan: string;
   }[];
   const body: AdminGoals = {
     quarter: asked,
@@ -148,24 +139,13 @@ export async function getAdminGoals(context: RequestContext): Promise<Response> 
         asked,
       ]),
     ].sort(),
-    firstDay,
-    lastDay,
-    daysLeft: today > lastDay ? 0 : daysBetween(today < firstDay ? firstDay : today, lastDay) + 1,
-    today: quarterGone(firstDay, lastDay, today),
     goals: rows
       .filter((r) => GOAL_METRICS.includes(r.metric))
       .sort((a, b) => GOAL_METRICS.indexOf(a.metric) - GOAL_METRICS.indexOf(b.metric))
-      .map(({ metric, target, owner, plan }) => {
+      .map(({ metric, target }) => {
         const { value, start, startDay } = standing(metric);
-        return {
-          metric,
-          target,
-          owner,
-          plan,
-          value,
-          start,
-          ...progress({ value, start, startDay, target, firstDay, lastDay, today }),
-        };
+        const status = goalStatus({ value, start, startDay, target, firstDay, lastDay, today });
+        return { metric, target, value, status };
       }),
     followers: FOLLOWER_PLATFORMS.map((platform) => ({
       platform,
@@ -180,8 +160,6 @@ export async function getAdminGoals(context: RequestContext): Promise<Response> 
 
 const goalSchema = z.object({
   target: z.number().int().min(1, "Set a target above 0.").max(1_000_000_000),
-  owner: z.string().trim().max(40, "Keep the name under 40 characters.").default(""),
-  plan: z.string().trim().max(300, "Keep the plan under 300 characters.").default(""),
 });
 
 /** The quarter and metric in a goal's address. */
@@ -194,24 +172,23 @@ function goalOf(params: string[]): { quarter: string; metric: GoalMetric } {
   return { quarter, metric };
 }
 
-/** `PUT /api/admin/goals/:quarter/:metric` with `{ target, owner, plan }`: sets or changes it. */
+/** `PUT /api/admin/goals/:quarter/:metric` with `{ target }`: sets or changes it. */
 export async function saveGoal(context: RequestContext): Promise<Response> {
   requireSameOrigin(context);
   const { user } = await requireAdmin(context);
   const { quarter, metric } = goalOf(context.params);
-  const { target, owner, plan } = await readJson(context.request, goalSchema);
+  const { target } = await readJson(context.request, goalSchema);
   const db = context.env.DB;
   const now = Date.now();
   const totals = await liveTotals(db, now);
   await db.batch([
     db
       .prepare(
-        `INSERT INTO goals (quarter, metric, target, owner, plan, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?)
+        `INSERT INTO goals (quarter, metric, target, updated_at) VALUES (?, ?, ?, ?)
          ON CONFLICT (quarter, metric) DO UPDATE SET target = excluded.target,
-           owner = excluded.owner, plan = excluded.plan, updated_at = excluded.updated_at`,
+           updated_at = excluded.updated_at`,
       )
-      .bind(quarter, metric, target, owner, plan, now),
+      .bind(quarter, metric, target, now),
     // Where things stand when the first goal is set is where the climb starts.
     saveTotal(db, "accounts", dayOf(now), totals.accounts),
     saveTotal(db, "pro", dayOf(now), totals.pro),

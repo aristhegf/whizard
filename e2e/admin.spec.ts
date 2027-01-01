@@ -352,23 +352,18 @@ test("an admin sets a goal and types in a follower count", async ({ browser }) =
   grantAdmin(username);
   await page.goto("/admin/goals");
 
-  const lane = page.locator(".lane", { hasText: "TikTok" });
-  await page.getByRole("button", { name: "Add a goal" }).click();
-  await page.locator(".goal-form select").selectOption("tiktok");
-  await page.getByRole("textbox", { name: "Target" }).fill("1,000");
-  await page.getByLabel("Led by").fill("Ada");
-  await page.getByLabel("What we do each week").fill("Post every day");
-  await page.getByRole("button", { name: "Save goal" }).click();
-  await expect(lane.getByText("of 1,000")).toBeVisible();
-  await expect(page.getByText("Ada: Post every day")).toBeVisible();
-
-  await page.getByRole("button", { name: "Update TikTok" }).click();
-  await page.getByLabel("TikTok followers today").fill("250");
+  const tile = page.locator(".goal", { hasText: "TikTok" });
+  await page.getByRole("button", { name: "Edit goals" }).click();
+  await tile.getByLabel("Target").fill("1,000");
+  await tile.getByLabel("Now").fill("250");
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(lane.locator(".lane-count strong")).toHaveText("250");
+  await expect(tile.getByText("250")).toBeVisible();
+  await expect(tile.getByText("/ 1,000")).toBeVisible();
+  await expect(tile.getByText("25%")).toBeVisible();
 
-  page.on("dialog", (dialog) => void dialog.accept());
-  await page.getByRole("button", { name: "Edit TikTok" }).click();
-  await page.getByRole("button", { name: "Remove" }).click();
-  await expect(lane).toHaveCount(0);
+  // An empty target takes the goal away.
+  await page.getByRole("button", { name: "Edit goals" }).click();
+  await tile.getByLabel("Target").fill("");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(tile).toHaveCount(0);
 });

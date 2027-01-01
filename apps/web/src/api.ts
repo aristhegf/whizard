@@ -253,11 +253,8 @@ export const fetchAdminSettings = () => adminGet<AdminSettings>("settings");
 export const fetchAdminGames = () => adminGet<AdminGames>("games");
 export const fetchAdminGoals = (quarter: string | null) =>
   adminGet<AdminGoals>(quarter ? `goals?quarter=${quarter}` : "goals");
-export const saveGoal = (
-  quarter: string,
-  metric: GoalMetric,
-  goal: { target: number; owner: string; plan: string },
-) => adminPost(`goals/${quarter}/${metric}`, goal, "PUT");
+export const saveGoal = (quarter: string, metric: GoalMetric, target: number) =>
+  adminPost(`goals/${quarter}/${metric}`, { target }, "PUT");
 export const removeGoal = (quarter: string, metric: GoalMetric) =>
   adminPost(`goals/${quarter}/${metric}`, undefined, "DELETE");
 export const recordFollowers = (platform: FollowerPlatform, count: number) =>

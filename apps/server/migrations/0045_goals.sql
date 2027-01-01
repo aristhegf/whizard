@@ -3,8 +3,6 @@ CREATE TABLE goals (
   quarter    TEXT NOT NULL,      -- e.g. 2027-Q1
   metric     TEXT NOT NULL,      -- GOAL_METRICS in @whizard/protocol
   target     INTEGER NOT NULL,
-  owner      TEXT NOT NULL DEFAULT '',
-  plan       TEXT NOT NULL DEFAULT '',
   updated_at INTEGER NOT NULL,
   PRIMARY KEY (quarter, metric)
 );

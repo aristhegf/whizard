@@ -2,7 +2,7 @@ import type { AdminGoals, GoalMetric } from "@whizard/protocol";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { keepTotals } from "./adminGoals";
 import type { Env } from "./env";
-import { nextQuarter, progress, quarterDays, quarterOf } from "./goalMaths";
+import { goalStatus, nextQuarter, quarterDays, quarterOf } from "./goalMaths";
 import { createSession } from "./sessions";
 import { addGame, addUser, testDb } from "./testDb";
 
@@ -53,7 +53,7 @@ describe("quarters", () => {
   });
 });
 
-describe("progress", () => {
+describe("how a goal is doing", () => {
   const base = {
     start: 0,
     startDay: "2027-01-01",
@@ -63,34 +63,23 @@ describe("progress", () => {
   };
 
   it("compares with an even climb, not counting today", () => {
-    // 45 of 90 days gone; 45 left.
-    const today = "2027-02-15";
-    expect(progress({ ...base, value: 450, today })).toEqual({
-      expected: 450,
-      perWeek: 70,
-      place: 0.5,
-      status: "on-track",
-    });
-    expect(progress({ ...base, value: 449, today }).status).toBe("behind");
-    expect(progress({ ...base, value: 0, today: "2027-01-01" }).status).toBe("on-track");
+    // 45 of 90 days gone, so 450 is due.
+    const on = (value: number) => goalStatus({ ...base, value, today: "2027-02-15" });
+    expect([450, 449, 338, 337].map(on)).toEqual(["on-track", "slipping", "slipping", "off-track"]);
+    expect(goalStatus({ ...base, value: 0, today: "2027-01-01" })).toBe("on-track");
   });
 
   it("climbs from where it stood when counting began", () => {
-    const late = { ...base, start: 100, startDay: "2027-03-02", target: 400 };
-    expect(progress({ ...late, value: 250, today: "2027-03-17" }).expected).toBe(250);
-    // Level with the day it is, though it began late.
-    expect(progress({ ...late, value: 250, today: "2027-03-17" }).place).toBeCloseTo(75 / 90);
-  });
-
-  it("asks for everything that's left on the last day", () => {
-    expect(progress({ ...base, value: 890, today: "2027-03-31" }).perWeek).toBe(10);
+    const late = { ...base, start: 100, startDay: "2027-03-02", target: 400, today: "2027-03-17" };
+    expect(goalStatus({ ...late, value: 250 })).toBe("on-track");
+    expect(goalStatus({ ...late, value: 200 })).toBe("off-track");
   });
 
   it("says when it's reached, missed or not started", () => {
-    expect(progress({ ...base, value: 900, today: "2027-01-05" }).status).toBe("hit");
-    expect(progress({ ...base, value: 899, today: "2027-04-01" }).status).toBe("missed");
-    expect(progress({ ...base, value: 0, today: "2026-12-31" }).status).toBe("waiting");
-    expect(progress({ ...base, value: null, today: "2027-01-05" }).status).toBe("waiting");
+    expect(goalStatus({ ...base, value: 900, today: "2027-01-05" })).toBe("hit");
+    expect(goalStatus({ ...base, value: 899, today: "2027-04-01" })).toBe("missed");
+    expect(goalStatus({ ...base, value: 0, today: "2026-12-31" })).toBe("waiting");
+    expect(goalStatus({ ...base, value: null, today: "2027-01-05" })).toBe("waiting");
   });
 });
 
@@ -107,14 +96,9 @@ describe("the goals page", () => {
         .bind(day, metric, count)
         .run();
     }
-    await call("PUT", "goals/2027-Q1/visitors", { target: 100, owner: "Ada", plan: "Post daily" });
+    await call("PUT", "goals/2027-Q1/visitors", { target: 100 });
     await call("PUT", "goals/2027-Q1/games", { target: 3 });
-    expect(await goal("visitors")).toMatchObject({
-      value: 15,
-      owner: "Ada",
-      plan: "Post daily",
-      status: "behind",
-    });
+    expect(await goal("visitors")).toMatchObject({ value: 15, status: "off-track" });
     expect(await goal("games")).toMatchObject({ value: 3, status: "hit" });
   });
 
@@ -149,7 +133,7 @@ describe("the goals page", () => {
     expect(await goal("tiktok")).toMatchObject({ value: null, status: "waiting" });
     await call("POST", "goals/followers", { platform: "tiktok", count: 20 });
     await call("POST", "goals/followers", { platform: "tiktok", count: 200 });
-    expect(await goal("tiktok")).toMatchObject({ value: 200, start: 200, status: "on-track" });
+    expect(await goal("tiktok")).toMatchObject({ value: 200, status: "on-track" });
     expect((await read()).followers).toContainEqual({
       platform: "tiktok",
       count: 200,
