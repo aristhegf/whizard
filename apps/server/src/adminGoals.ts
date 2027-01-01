@@ -8,7 +8,7 @@ import {
   type GoalTargets,
 } from "@whizard/protocol";
 import { z } from "zod";
-import { logAdmin, requireAdmin } from "./admin";
+import { logAdmin, requireAdmin, requireStaff } from "./admin";
 import { UNUSED } from "./adminUsers";
 import { dayOf } from "./analytics";
 import type { Env } from "./env";
@@ -58,7 +58,7 @@ const yearOf = (text: string | undefined) => (/^20\d{2}$/.test(text ?? "") ? Num
 
 /** `GET /api/admin/goals?year=2027`: the year's goals and how each is doing. */
 export async function getAdminGoals(context: RequestContext): Promise<Response> {
-  const { user } = await requireAdmin(context);
+  const { user } = await requireStaff(context, "goals");
   const { env, url } = context;
   const db = env.DB;
   const now = Date.now();
@@ -324,7 +324,7 @@ export async function removeGoalTask(context: RequestContext): Promise<Response>
  */
 export async function markGoalTask(context: RequestContext): Promise<Response> {
   requireSameOrigin(context);
-  const { user } = await requireAdmin(context);
+  const { user } = await requireStaff(context, "goals");
   const { done } = await readJson(context.request, z.object({ done: z.boolean() }));
   const { id, every } = await findTask(context);
   const db = context.env.DB;

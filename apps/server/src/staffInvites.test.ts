@@ -55,7 +55,7 @@ async function setUp(key?: string) {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("staff invites", () => {
-  it("puts the first person to use the link on the staff, and nobody after", async () => {
+  it("makes the first person to use the link a game master, and nobody after", async () => {
     const { ada, bola, guest, boss, invite, staff } = await setUp();
     const { code, emailed } = await invite();
     expect(emailed).toBe(false);
@@ -74,9 +74,18 @@ describe("staff invites", () => {
     expect((await bola("GET", "admin/whose-eyes")).status).toBe(403);
     const after = await staff();
     expect(after.invites).toEqual([]);
-    expect(after.staff.filter((m) => !m.admin)).toMatchObject([
-      { username: "ada", activity: [{ what: "joined" }] },
+    expect(after.staff.filter((m) => m.type !== "admin")).toMatchObject([
+      { username: "ada", type: "game-master", activity: [{ what: "joined" }] },
     ]);
+  });
+
+  it("gives an invite sent before there were types what it gave then", async () => {
+    const { env, ada, invite, staff } = await setUp();
+    const { code } = await invite();
+    await env.DB.prepare("UPDATE staff_invites SET type = NULL").run();
+    expect((await ada("POST", "staff-invite", { code })).status).toBe(200);
+    expect((await staff()).staff.find((m) => m.username === "ada")!.type).toBe("limited");
+    expect((await ada("GET", "admin/games")).status).toBe(403);
   });
 
   it("stops a link that was replaced, cancelled or is out of date", async () => {
@@ -92,7 +101,7 @@ describe("staff invites", () => {
     const third = await invite();
     await env.DB.prepare("UPDATE staff_invites SET expires_at = ?").bind(Date.now()).run();
     expect((await ada("POST", "staff-invite", { code: third.code })).status).toBe(404);
-    expect((await staff()).staff.filter((m) => !m.admin)).toEqual([]);
+    expect((await staff()).staff.filter((m) => m.type !== "admin")).toEqual([]);
   });
 
   it("emails the link when there's a key, and says so when that fails", async () => {

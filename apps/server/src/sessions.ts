@@ -1,5 +1,6 @@
 import { randomToken } from "@whizard/game-core";
 import {
+  GAME_MASTER_CAN,
   NEW_STAFF_CAN,
   STAFF_PERMISSIONS,
   isAvatarValue,
@@ -34,6 +35,7 @@ export interface UserRow {
   is_staff: number;
   /** A JSON list of permissions, or null for the ones staff start with. */
   staff_can?: string | null;
+  staff_type?: string | null;
   suspended_at: number | null;
 }
 
@@ -49,10 +51,11 @@ export function asAvatar(value: string | null | undefined): Avatar | null {
 
 /** What an account may do in the admin pages. */
 export function permissionsOf(
-  row: Pick<UserRow, "is_admin" | "is_staff" | "staff_can">,
+  row: Pick<UserRow, "is_admin" | "is_staff" | "staff_can" | "staff_type">,
 ): StaffPermission[] {
   if (row.is_admin === 1) return [...STAFF_PERMISSIONS];
   if (row.is_staff !== 1) return [];
+  if (row.staff_type === "game-master") return [...GAME_MASTER_CAN];
   if (!row.staff_can) return [...NEW_STAFF_CAN];
   const can = JSON.parse(row.staff_can) as string[];
   return STAFF_PERMISSIONS.filter((p) => can.includes(p));

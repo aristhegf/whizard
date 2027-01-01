@@ -25,7 +25,7 @@ function roomTitle(room: LiveRoom): string {
 }
 
 /** `/admin/rooms`: rooms open right now, updated every few seconds. */
-export function Rooms() {
+export function Rooms({ admin }: { admin: boolean }) {
   const { data, error, reload } = useRefreshing(fetchAdminRooms, REFRESH_MS);
   const t = data?.totals;
   return (
@@ -69,7 +69,7 @@ export function Rooms() {
         {data && data.rooms.length === 0 && <p className="admin-empty">No rooms open right now.</p>}
         <ul className="room-list">
           {(data?.rooms ?? []).map((room) => (
-            <RoomRow key={room.code} room={room} onClosed={reload} />
+            <RoomRow key={room.code} room={room} canClose={admin} onClosed={reload} />
           ))}
         </ul>
       </section>
@@ -77,7 +77,15 @@ export function Rooms() {
   );
 }
 
-function RoomRow({ room, onClosed }: { room: LiveRoom; onClosed: () => void }) {
+function RoomRow({
+  room,
+  canClose,
+  onClosed,
+}: {
+  room: LiveRoom;
+  canClose: boolean;
+  onClosed: () => void;
+}) {
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -142,7 +150,7 @@ function RoomRow({ room, onClosed }: { room: LiveRoom; onClosed: () => void }) {
         active {timeAgo(room.updatedAt)}
       </span>
       <div className="user-actions">
-        {confirming ? (
+        {!canClose ? null : confirming ? (
           <>
             <button
               className="btn btn-small btn-danger"

@@ -1,11 +1,11 @@
-import {
-  STAFF_PERMISSIONS,
-  type StaffAction,
-  type StaffInvite,
-  type StaffInviteSent,
-  type StaffMember,
-  type StaffPermission,
-  type StaffPhoto,
+import type {
+  AccountUser,
+  AdminType,
+  StaffAction,
+  StaffInvite,
+  StaffInviteSent,
+  StaffMember,
+  StaffPhoto,
 } from "@whizard/protocol";
 import { useState } from "react";
 import {
@@ -14,7 +14,7 @@ import {
   fetchAdminStaff,
   inviteStaff,
   removeStaff,
-  setStaffPermissions,
+  setStaffType,
 } from "../api";
 import { formatNumber, timeAgo } from "../format";
 import { useAction } from "../ui/common";
@@ -25,21 +25,23 @@ import { KpiTiles, PanelHead, useRefreshing } from "./parts";
 
 const REFRESH_MS = 60_000;
 
-/** `/admin/staff`: who's on the staff (admins only), and the Whose Eyes? tracker for the team. */
-export function Staff({ admin }: { admin: boolean }) {
+/** `/admin/admins`: who the admins are and their types (full admins only), and the team's activity. */
+export function Admins({ me }: { me: AccountUser }) {
   const { data, error, reload } = useRefreshing(fetchAdminStaff, REFRESH_MS);
   if (error && !data) {
     return (
       <p className="error" role="alert">
-        Couldn’t load the tracker. {error}
+        Couldn’t load this page. {error}
       </p>
     );
   }
   const staff = data?.staff ?? [];
   return (
     <div className={data ? "admin-grid" : "admin-grid loading"}>
-      {admin && <Members members={staff.filter((m) => !m.admin && m.active)} onChange={reload} />}
-      {admin && <Invites invites={data?.invites ?? []} onChange={reload} />}
+      {me.admin && data && (
+        <Members members={staff.filter((m) => m.type)} me={me.id} onChange={reload} />
+      )}
+      {me.admin && <Invites invites={data?.invites ?? []} onChange={reload} />}
       {staff.map((m) => (
         <Activity key={m.id} member={m} />
       ))}
@@ -47,61 +49,42 @@ export function Staff({ admin }: { admin: boolean }) {
   );
 }
 
-function Members({ members, onChange }: { members: StaffMember[]; onChange: () => void }) {
+const TYPES: Record<AdminType, string> = { admin: "Full admin", "game-master": "Game master" };
+
+/** Everyone who can open the admin pages, and which type each of them is. */
+function Members({
+  members,
+  me,
+  onChange,
+}: {
+  members: StaffMember[];
+  me: string;
+  onChange: () => void;
+}) {
   const [username, setUsername] = useState("");
-  const [problem, setProblem] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const run = async (task: () => Promise<unknown>) => {
-    setBusy(true);
-    setProblem(null);
-    try {
-      await task();
-      onChange();
-      return true;
-    } catch (e) {
-      setProblem(e instanceof Error ? e.message : "Couldn’t do that.");
-      return false;
-    } finally {
-      setBusy(false);
-    }
-  };
+  const [type, setType] = useState<AdminType>("game-master");
+  const action = useAction();
   return (
-    <section className="admin-panel span-12" aria-labelledby="staff-title">
+    <section className="admin-panel span-12" aria-labelledby="admins-title">
       <PanelHead
-        id="staff-title"
-        title="Staff"
-        subtitle="Tick what each person can do. They see nothing else, and changes count straight away."
+        id="admins-title"
+        title="Who can get in"
+        subtitle="A full admin can do everything. A game master runs the games, but can’t delete anything or open Users, Payments, Moderation or Settings."
       />
-      {members.length > 0 && (
-        <ul className="user-list admins-list">
-          {members.map((m) => (
-            <li key={m.id} className="admin-row staff-member">
-              <Avatar id={m.avatar} name={m.username} size={32} />
-              <span className="user-name">
-                <strong>{m.displayName}</strong>
-                <span>
-                  @{m.username}
-                  {m.suspended && " · suspended"}
-                </span>
-              </span>
-              <button
-                className="btn btn-small"
-                disabled={busy}
-                aria-label={`Remove @${m.username} from staff`}
-                onClick={() => void run(() => removeStaff(m.id))}
-              >
-                Remove
-              </button>
-              <Permissions member={m} onChange={onChange} />
-            </li>
-          ))}
-        </ul>
-      )}
+      <ul className="user-list admins-list">
+        {members.map((m) => (
+          <MemberRow key={m.id} member={m} me={m.id === me} onChange={onChange} />
+        ))}
+      </ul>
       <form
-        className="word-form"
+        className="word-form admin-add"
         onSubmit={(e) => {
           e.preventDefault();
-          void run(() => addStaff(username)).then((ok) => ok && setUsername(""));
+          void action.run(async () => {
+            await addStaff(username, type);
+            setUsername("");
+            onChange();
+          });
         }}
       >
         <label className="form-field">
@@ -114,84 +97,120 @@ function Members({ members, onChange }: { members: StaffMember[]; onChange: () =
             onChange={(e) => setUsername(e.target.value)}
             required
           />
-          <span className="form-hint">
-            They start with adding photos, creating categories and seeing the analytics, at{" "}
-            {window.location.host}/admin.
-          </span>
         </label>
-        <button className="btn btn-small btn-primary" disabled={busy || !username.trim()}>
-          Add to staff
+        <label className="form-field">
+          <span className="form-label">Type</span>
+          <select value={type} onChange={(e) => setType(e.target.value as AdminType)}>
+            <option value="game-master">{TYPES["game-master"]}</option>
+            <option value="admin">{TYPES.admin}</option>
+          </select>
+        </label>
+        <button className="btn btn-small btn-primary" disabled={action.busy || !username.trim()}>
+          Add
         </button>
       </form>
-      {problem && (
+      {action.error && (
         <p className="error small" role="alert">
-          {problem}
+          {action.error}
         </p>
       )}
     </section>
   );
 }
 
-/** The permissions as an admin reads them, under the part of Whizard they're for. */
-const PERMISSIONS: { part: string; choices: Partial<Record<StaffPermission, string>> }[] = [
-  {
-    part: "Whose Eyes?",
-    choices: {
-      "whose-eyes:photos": "Add photos and people",
-      "whose-eyes:categories": "Create categories",
-      "whose-eyes:rename": "Rename categories",
-      "whose-eyes:difficulty": "Set how hard people are",
-      "whose-eyes:country": "Set which countries people are for",
-      "whose-eyes:move": "Move people to another category",
-      "whose-eyes:names": "Change people’s names",
-      "whose-eyes:remove": "Remove photos, people and empty categories",
-    },
-  },
-  { part: "Whizard", choices: { analytics: "See the analytics" } },
-];
-
-/** What one person may do, ticked on or off; each tick is saved as it's made. */
-function Permissions({ member, onChange }: { member: StaffMember; onChange: () => void }) {
-  // Shown at once; the server's answer comes back with the next load.
-  const [can, setCan] = useState(member.can);
+function MemberRow({
+  member: m,
+  me,
+  onChange,
+}: {
+  member: StaffMember;
+  me: boolean;
+  onChange: () => void;
+}) {
+  /** What was asked for and needs a second press: everything for them, or nothing. */
+  const [asking, setAsking] = useState<"admin" | "remove" | null>(null);
   const action = useAction();
-  const toggle = (permission: StaffPermission, on: boolean) => {
-    const before = can;
-    const next = STAFF_PERMISSIONS.filter((p) => (p === permission ? on : can.includes(p)));
-    setCan(next);
+  const run = (task: () => Promise<unknown>) =>
     void action.run(async () => {
-      try {
-        await setStaffPermissions(member.id, next);
-      } catch (cause) {
-        setCan(before);
-        throw cause;
-      }
+      await task();
+      setAsking(null);
       onChange();
     });
-  };
   return (
-    <div className="staff-can">
-      {PERMISSIONS.map(({ part, choices }) => (
-        <fieldset key={part} disabled={action.busy}>
-          <legend>{part}</legend>
-          {STAFF_PERMISSIONS.filter((p) => p in choices).map((p) => (
-            <label key={p} className="check">
-              <input
-                type="checkbox"
-                checked={can.includes(p)}
-                onChange={(e) => toggle(p, e.target.checked)}
-              />
-              <span>{choices[p]}</span>
-            </label>
-          ))}
-        </fieldset>
-      ))}
+    <li className="admin-row admin-member">
+      <Avatar id={m.avatar} name={m.username} size={32} />
+      <span className="user-name">
+        <strong>{m.displayName}</strong>
+        <span>
+          @{m.username}
+          {m.suspended && " · suspended"}
+        </span>
+      </span>
+      {me ? (
+        <span className="admin-member-do">
+          <span className="status-pill status-admin">You · Full admin</span>
+        </span>
+      ) : asking ? (
+        <span className="admin-member-do">
+          <span>
+            {asking === "admin" ? "Let them do everything?" : "Close the admin pages to them?"}
+          </span>
+          <button
+            className={
+              asking === "admin" ? "btn btn-small btn-primary" : "btn btn-small btn-danger"
+            }
+            disabled={action.busy}
+            onClick={() =>
+              run(() => (asking === "admin" ? setStaffType(m.id, "admin") : removeStaff(m.id)))
+            }
+          >
+            {asking === "admin" ? "Make full admin" : "Yes, remove"}
+          </button>
+          <button className="btn btn-small" disabled={action.busy} onClick={() => setAsking(null)}>
+            Cancel
+          </button>
+        </span>
+      ) : (
+        <span className="admin-member-do">
+          <select
+            aria-label={`Type of admin for @${m.username}`}
+            value={m.type ?? ""}
+            disabled={action.busy}
+            onChange={(e) =>
+              e.target.value === "admin"
+                ? setAsking("admin")
+                : run(() => setStaffType(m.id, "game-master"))
+            }
+          >
+            {m.type === "limited" && (
+              <option value="limited" disabled>
+                Pick a type
+              </option>
+            )}
+            <option value="game-master">{TYPES["game-master"]}</option>
+            <option value="admin">{TYPES.admin}</option>
+          </select>
+          <button
+            className="btn btn-small"
+            disabled={action.busy}
+            aria-label={`Remove @${m.username}`}
+            onClick={() => setAsking("remove")}
+          >
+            Remove
+          </button>
+        </span>
+      )}
+      {m.type === "limited" && !asking && (
+        <p className="admin-note admin-member-note">
+          Still has only what was ticked for them before. Pick a type to change that.
+        </p>
+      )}
       {action.error && (
-        <p className="error small" role="alert">
+        <p className="error small admin-member-note" role="alert">
           {action.error}
         </p>
       )}
-    </div>
+    </li>
   );
 }
 
@@ -210,7 +229,7 @@ function Invites({ invites, onChange }: { invites: StaffInvite[]; onChange: () =
     <section className="admin-panel span-12" aria-labelledby="invites-title">
       <PanelHead
         id="invites-title"
-        title="Invite by email"
+        title="Invite a game master by email"
         subtitle="They open the link, sign in or create an account, and activate their access. It works once, for 7 days."
       />
       <form
@@ -305,9 +324,25 @@ function Invites({ invites, onChange }: { invites: StaffInvite[]; onChange: () =
   );
 }
 
+/** The ones that say it all without a name. */
+const DONE: Partial<Record<StaffAction["what"], string>> = {
+  joined: "Joined the team",
+  left: "Left the team",
+  admin: "Became a full admin",
+  "game-master": "Became a game master",
+  "question-add": "Wrote a question",
+  "question-edit": "Edited a question",
+  "question-import": "Imported questions",
+  "question-delete": "Deleted a question",
+  "topic-add": "Added a topic",
+  "topic-edit": "Edited a topic",
+  "topic-delete": "Deleted a topic",
+  report: "Checked a reported question",
+  games: "Changed the games settings",
+};
+
 function inWords({ what, name, level, to }: StaffAction): string {
-  if (what === "joined") return "Joined the staff";
-  if (what === "left") return "Left the staff";
+  if (what in DONE) return DONE[what]!;
   if (what === "category") return `Created the category ${name}`;
   if (what === "rename") return `Renamed the category ${name}`;
   if (what === "remove-category") return `Deleted the category ${name}`;
@@ -341,8 +376,9 @@ function Activity({ member }: { member: StaffMember }) {
           <h2 id={title}>{member.displayName}</h2>
           <p>
             @{member.username}
-            {member.admin && " · admin"}
-            {!member.admin && !member.active && " · no longer on the staff"}
+            {member.type === null
+              ? " · no longer an admin"
+              : member.type !== "limited" && ` · ${TYPES[member.type].toLowerCase()}`}
             {latest[0] && ` · last added a photo ${timeAgo(latest[0].at)}`}
           </p>
         </div>

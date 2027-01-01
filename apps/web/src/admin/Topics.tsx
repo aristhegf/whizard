@@ -29,7 +29,7 @@ const draftOf = (topic: AdminTopicInfo): Draft => ({
 });
 
 /** `/admin/topics`: the catalogue itself — add a topic, rename it, dress it, take it out. */
-export function Topics() {
+export function Topics({ admin }: { admin: boolean }) {
   const { topics, error, reload } = useTopics("admin");
   const [editing, setEditing] = useState<AdminTopicInfo | null>(null);
   const [draft, setDraft] = useState<Draft>(emptyDraft);
@@ -163,7 +163,7 @@ export function Topics() {
         <PanelHead
           id="topics-list-title"
           title="Quiz topics"
-          subtitle={`${formatNumber(topics.length)} topics, including any turned off. Only a topic with no questions can be deleted.`}
+          subtitle={`${formatNumber(topics.length)} topics, including any turned off.${admin ? " Only a topic with no questions can be deleted." : ""}`}
         />
         {error && (
           <p className="error" role="alert">
@@ -175,6 +175,7 @@ export function Topics() {
             <TopicLine
               key={row.topic.id}
               row={row}
+              canDelete={admin && row.canDelete}
               onEdit={start}
               onReload={reload}
               onGone={gone}
@@ -189,11 +190,13 @@ export function Topics() {
 /** One topic: its picture, what it is, and the three things an admin can do to it. */
 function TopicLine({
   row,
+  canDelete,
   onEdit,
   onReload,
   onGone,
 }: {
   row: TopicRow;
+  canDelete: boolean;
   onEdit: (topic: AdminTopicInfo, colors?: readonly [string, string], note?: string) => void;
   onReload: () => void;
   onGone: (id: string) => void;
@@ -273,7 +276,7 @@ function TopicLine({
         >
           Change picture
         </button>
-        {row.canDelete &&
+        {canDelete &&
           (confirming ? (
             <>
               <button

@@ -1,7 +1,7 @@
 import { questionCounts } from "@whizard/content";
 import { GAME_IDS } from "@whizard/game-core";
 import type { AdminGames } from "@whizard/protocol";
-import { requireAdmin } from "./admin";
+import { requireStaff } from "./admin";
 import { dayOf } from "./analytics";
 import { loadBank } from "./bank";
 import type { RequestContext } from "./http";
@@ -13,7 +13,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** `GET /api/admin/games`: the switches, and how much each game and topic is played. */
 export async function getAdminGames(context: RequestContext): Promise<Response> {
-  await requireAdmin(context);
+  await requireStaff(context, "games");
   const { env } = context;
   const now = Date.now();
   forgetSettings();

@@ -255,7 +255,7 @@ test("blocked words keep names out, and a flagged player can be removed", async 
   await expect(page.locator(".word-list").getByText(`ok${tag}`, { exact: true })).toHaveCount(0);
 });
 
-test("admins can put up an announcement and add another admin", async ({ browser }) => {
+test("admins can put up an announcement and add another full admin", async ({ browser }) => {
   const admin = await signedUp(browser);
   grantAdmin(admin.username);
   const other = await signedUp(browser);
@@ -276,14 +276,18 @@ test("admins can put up an announcement and add another admin", async ({ browser
   await page.getByRole("button", { name: "Save announcement" }).click();
   await expect(page.getByText("Announcement taken down.")).toBeVisible();
 
-  await page.getByLabel("Make someone an admin").fill(other.username);
-  await page.getByRole("button", { name: "Add admin" }).click();
+  await page.goto("/admin/admins");
+  await page.getByLabel("Add someone who has an account").fill(other.username);
+  await page.getByRole("combobox", { name: "Type", exact: true }).selectOption("Full admin");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
   const row = page.locator(".admin-row", { hasText: `@${other.username}` });
   await expect(row).toBeVisible();
   await other.page.goto("/admin");
   await expect(other.page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
-  await row.getByRole("button", { name: "Remove admin" }).click();
+  await row.getByRole("button", { name: `Remove @${other.username}` }).click();
+  await row.getByRole("button", { name: "Yes, remove" }).click();
   await expect(row).toHaveCount(0);
+  await page.goto("/admin/settings");
   await expect(page.locator(".log-list")).toContainText(`took admin away from @${other.username}`);
 });
 

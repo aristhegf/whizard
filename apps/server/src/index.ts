@@ -169,8 +169,8 @@ import {
 import { getPhoto, uploadPhoto } from "./photos";
 import { getSite, siteSettings } from "./settings";
 import { closeRoom, getAdminRooms } from "./adminRooms";
-import { getAdminSettings, grantAdmin, revokeAdmin, updateSettings } from "./adminSettings";
-import { addStaff, getAdminStaff, removeStaff, setStaffPermissions } from "./adminStaff";
+import { getAdminSettings, updateSettings } from "./adminSettings";
+import { addStaff, getAdminStaff, removeStaff, setStaffType } from "./adminStaff";
 import { getAdminUsers, manageUser } from "./adminUsers";
 import {
   acceptStaffInvite,
@@ -493,14 +493,12 @@ const ROUTES: [Method, RegExp, Handler][] = [
   ["PATCH", /^\/api\/admin\/settings$/, updateSettings],
   ["GET", /^\/api\/admin\/staff$/, getAdminStaff],
   ["POST", /^\/api\/admin\/staff$/, addStaff],
-  ["PATCH", /^\/api\/admin\/staff\/([^/]+)$/, setStaffPermissions],
+  ["PATCH", /^\/api\/admin\/staff\/([^/]+)$/, setStaffType],
   ["DELETE", /^\/api\/admin\/staff\/([^/]+)$/, removeStaff],
   ["POST", /^\/api\/admin\/staff\/invites$/, inviteStaff],
   ["DELETE", /^\/api\/admin\/staff\/invites\/([^/]+)$/, cancelStaffInvite],
   ["POST", /^\/api\/staff-invite\/check$/, checkStaffInvite],
   ["POST", /^\/api\/staff-invite$/, acceptStaffInvite],
-  ["POST", /^\/api\/admin\/admins$/, grantAdmin],
-  ["DELETE", /^\/api\/admin\/admins\/([^/]+)$/, revokeAdmin],
 
   ["POST", /^\/api\/auth\/signup\/options$/, signUpOptions],
   ["POST", /^\/api\/auth\/signup\/verify$/, signUpVerify],

@@ -1,6 +1,6 @@
 import { normalizeRoomCode, ROOM_IDLE_TTL_MS } from "@whizard/game-core";
 import type { AdminRooms, LiveRoom } from "@whizard/protocol";
-import { logAdmin, requireAdmin } from "./admin";
+import { logAdmin, requireAdmin, requireStaff } from "./admin";
 import { HttpError, requireSameOrigin, type RequestContext } from "./http";
 import { removeLiveRoom } from "./liveRooms";
 
@@ -14,7 +14,7 @@ interface Row extends Omit<LiveRoom, "nicknames" | "createdAt" | "updatedAt"> {
 
 /** `GET /api/admin/rooms`: rooms open right now, games in progress first. */
 export async function getAdminRooms(context: RequestContext): Promise<Response> {
-  await requireAdmin(context);
+  await requireStaff(context, "rooms");
   const db = context.env.DB;
   // An empty room closes after it's been idle this long; one past it is on its way out.
   const stale = Date.now() - ROOM_IDLE_TTL_MS;

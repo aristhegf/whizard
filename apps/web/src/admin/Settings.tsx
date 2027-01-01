@@ -6,10 +6,9 @@ import {
   type SiteSettings,
 } from "@whizard/protocol";
 import { useState } from "react";
-import { fetchAdminSettings, grantAdmin, revokeAdmin, updateSettings } from "../api";
+import { fetchAdminSettings, updateSettings } from "../api";
 import { timeAgo } from "../format";
 import { invalidateSite } from "../site";
-import { Avatar } from "../ui/Avatar";
 import { useLoaded } from "../ui/common";
 import { PanelHead } from "./parts";
 
@@ -46,11 +45,16 @@ const ACTIONS: Record<string, string> = {
   "pro:payment": "recorded a payment from",
   "pro:give": "gave Pro to",
   "pro:end": "ended Pro for",
+  "topic:create": "added the topic",
+  "topic:edit": "edited the topic",
+  "topic:art": "changed the picture of the topic",
+  "topic:delete": "deleted the topic",
+  "staff:game-master": "made a game master:",
   "staff:grant": "put on the staff:",
-  "staff:revoke": "took off the staff:",
-  "staff:invite": "invited someone to the staff",
+  "staff:revoke": "took admin away from",
+  "staff:invite": "invited a game master",
   "staff:permissions": "changed what this member of staff can do:",
-  "staff:join": "joined the staff from an invite",
+  "staff:join": "became an admin from an invite",
   "whose-eyes:add": "added someone to Whose Eyes?",
   "whose-eyes:photo-add": "added a photo to Whose Eyes?",
   "whose-eyes:category-add": "made the Whose Eyes? category",
@@ -58,9 +62,12 @@ const ACTIONS: Record<string, string> = {
   "whose-eyes:category-delete": "deleted the Whose Eyes? category",
   "whose-eyes:names": "changed someone’s names in Whose Eyes?",
   "whose-eyes:country": "changed which countries someone in Whose Eyes? is for",
+  "whose-eyes:difficulty": "set how hard someone in Whose Eyes? is",
+  "whose-eyes:move": "moved someone in Whose Eyes? to another category",
+  "whose-eyes:photo-crop": "resized a photo in Whose Eyes?",
   "whose-eyes:photo-delete": "removed a photo from Whose Eyes?",
   "whose-eyes:delete": "removed someone from Whose Eyes?",
-  "admin:grant": "made an admin:",
+  "admin:grant": "made a full admin:",
   "admin:revoke": "took admin away from",
 };
 
@@ -99,8 +106,8 @@ function describe(entry: AdminLogEntry): string {
   return `${what} ${target}`;
 }
 
-/** `/admin/settings`: site switches, admins and a record of what admins did. */
-export function Settings({ me }: { me: string }) {
+/** `/admin/settings`: site switches and a record of what admins did. */
+export function Settings() {
   const { data, error, reload } = useLoaded(fetchAdminSettings);
   if (error && !data) {
     return (
@@ -112,7 +119,6 @@ export function Settings({ me }: { me: string }) {
   return (
     <div className={data ? "admin-grid" : "admin-grid loading"}>
       {data && <Site settings={data.settings} onSaved={reload} />}
-      {data && <Admins admins={data.admins} me={me} onChange={reload} />}
       <section className="admin-panel span-12" aria-labelledby="log-title">
         <PanelHead
           id="log-title"
@@ -161,7 +167,7 @@ function Site({ settings, onSaved }: { settings: SiteSettings; onSaved: () => vo
         : "No seasonal theme is showing right now.";
 
   return (
-    <section className="admin-panel span-6" aria-labelledby="site-title">
+    <section className="admin-panel span-12" aria-labelledby="site-title">
       <PanelHead id="site-title" title="Site" subtitle="Changes show within a minute." />
       <form
         className="question-form"
@@ -284,89 +290,5 @@ function Switch({
         <span />
       </button>
     </li>
-  );
-}
-
-function Admins({
-  admins,
-  me,
-  onChange,
-}: {
-  admins: { id: string; username: string; displayName: string; avatar: string | null }[];
-  me: string;
-  onChange: () => void;
-}) {
-  const [username, setUsername] = useState("");
-  const [problem, setProblem] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const run = async (task: () => Promise<unknown>) => {
-    setBusy(true);
-    setProblem(null);
-    try {
-      await task();
-      onChange();
-      return true;
-    } catch (e) {
-      setProblem(e instanceof Error ? e.message : "Couldn’t do that.");
-      return false;
-    } finally {
-      setBusy(false);
-    }
-  };
-  return (
-    <section className="admin-panel span-6" aria-labelledby="admins-title">
-      <PanelHead
-        id="admins-title"
-        title="Admins"
-        subtitle="Admins can see and change everything on these pages."
-      />
-      <ul className="user-list admins-list">
-        {admins.map((a) => (
-          <li key={a.id} className="admin-row">
-            <Avatar id={a.avatar} name={a.username} size={32} />
-            <span className="user-name">
-              <strong>{a.displayName}</strong>
-              <span>@{a.username}</span>
-            </span>
-            {a.id === me ? (
-              <span className="status-pill status-admin">You</span>
-            ) : (
-              <button
-                className="btn btn-small btn-danger"
-                disabled={busy}
-                onClick={() => void run(() => revokeAdmin(a.id))}
-              >
-                Remove admin
-              </button>
-            )}
-          </li>
-        ))}
-      </ul>
-      <form
-        className="word-form"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void run(() => grantAdmin(username)).then((ok) => ok && setUsername(""));
-        }}
-      >
-        <label className="form-field">
-          <span className="form-label">Make someone an admin</span>
-          <input
-            value={username}
-            placeholder="their username"
-            onChange={(e) => setUsername(e.target.value)}
-            required
-          />
-        </label>
-        <button className="btn btn-small btn-primary" disabled={busy || !username.trim()}>
-          Add admin
-        </button>
-      </form>
-      {problem && (
-        <p className="error small" role="alert">
-          {problem}
-        </p>
-      )}
-    </section>
   );
 }
