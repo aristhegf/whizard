@@ -1,7 +1,7 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { chooseSetting, closeSheet, openSettings } from "./lobby";
 import { createRoomFromMenu } from "./menu";
-import { signUpPro, uniqueUsername, withPasskeys } from "./passkeys";
+import { signUp, signUpPro, uniqueUsername, withPasskeys } from "./passkeys";
 
 test.describe.configure({ timeout: 120_000 });
 
@@ -53,7 +53,7 @@ test("after one game, a player on their own signs in to play again", async ({ br
   await expect(prompt).toHaveCount(0);
   await again.click();
   await expect(prompt).toBeVisible();
-  await prompt.getByRole("button", { name: "Use your face, fingerprint or PIN" }).click();
+  await prompt.getByRole("button", { name: "I’m new, make my account" }).click();
   await expect(prompt).toHaveCount(0);
   await expect(page.getByText("Sign in to play the next game")).toHaveCount(0);
   expect(page.url()).toBe(room);
@@ -77,7 +77,10 @@ test("a new room doesn't give another free game", async ({ browser }) => {
   await page.goto(`/r/${code}`);
   const prompt = page.getByRole("dialog", { name: "Sign in to keep playing" });
   await expect(prompt).toBeVisible();
-  await expect(prompt.getByRole("button", { name: "I already have a passkey" })).toBeVisible();
+  // Having an account leads to signing in only, never to another new one.
+  await prompt.getByRole("button", { name: "I have an account" }).click();
+  await expect(prompt.getByRole("button", { name: "Sign in with your passkey" })).toBeVisible();
+  await expect(prompt.getByRole("button", { name: /make my account/ })).toHaveCount(0);
 
   // Someone who has had an account on this device is offered that first.
   await page.evaluate(() =>
@@ -87,9 +90,10 @@ test("a new room doesn't give another free game", async ({ browser }) => {
     ),
   );
   await page.reload();
-  await expect(prompt.getByText("@ada_l")).toBeVisible();
-  await expect(prompt.getByRole("button", { name: "Sign in with your passkey" })).toBeVisible();
-  await prompt.getByRole("button", { name: "Close" }).click();
+  const back = page.getByRole("dialog", { name: "Welcome back" });
+  await expect(back.getByText("@ada_l")).toBeVisible();
+  await expect(back.getByRole("button", { name: "Sign in with your passkey" })).toBeVisible();
+  await back.getByRole("button", { name: "Close" }).click();
   await expect(page.getByRole("button", { name: /slide to play/i })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Sign in to play" })).toBeVisible();
 });
@@ -109,7 +113,7 @@ test("the host starts without someone signing in, who then joins the game", asyn
 
   const again = host.getByRole("button", { name: "Play Again" });
   await again.click({ timeout: 10_000 });
-  await host.getByRole("button", { name: "Use your face, fingerprint or PIN" }).click();
+  await host.getByRole("button", { name: "I’m new, make my account" }).click();
   await expect(host.getByRole("dialog")).toHaveCount(0);
   await again.click();
   await expect(host.locator(".progress")).toContainText("1 of 5", { timeout: 10_000 });
@@ -118,7 +122,7 @@ test("the host starts without someone signing in, who then joins the game", asyn
   const prompt = guest.getByRole("dialog", { name: "Sign in to keep playing" });
   await expect(prompt).toBeVisible();
   await expect(guest.getByText("The next game has started.")).toBeVisible();
-  await prompt.getByRole("button", { name: "Use your face, fingerprint or PIN" }).click();
+  await prompt.getByRole("button", { name: "I’m new, make my account" }).click();
   await expect(guest.locator(".progress")).toContainText("1 of 5", { timeout: 10_000 });
   await playQuiz(host, guest);
   await expect(again).toBeVisible({ timeout: 10_000 });
@@ -141,4 +145,26 @@ test("nobody in a Pro host's room is asked to sign in", async ({ browser }) => {
   await playQuiz(host, guest);
   await host.getByRole("button", { name: "Play Again" }).click({ timeout: 10_000 });
   await expect(guest.locator(".progress")).toContainText("1 of 5", { timeout: 10_000 });
+});
+
+test("someone who signed in in another tab isn't asked again", async ({ browser }) => {
+  const page = await newPlayer(browser);
+  await page.goto("/");
+  await createRoomFromMenu(page);
+  await joinAs(page, "Ada");
+  await shortQuiz(page);
+  // The room's tab is still a guest's as far as it knows.
+  const other = await page.context().newPage();
+  await withPasskeys(other);
+  await signUp(other, uniqueUsername());
+  await other.close();
+  await start(page);
+  await playQuiz(page);
+
+  const again = page.getByRole("button", { name: "Play Again" });
+  await expect(again).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText("Sign in to play the next game")).toHaveCount(0);
+  await again.click();
+  await expect(page.locator(".progress")).toContainText("1 of 5", { timeout: 10_000 });
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });

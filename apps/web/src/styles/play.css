@@ -1542,3 +1542,13 @@ button.play-tile:active:not(:disabled) {
   margin: 16px 0 0;
   font-size: 0.8rem;
 }
+
+.sign-in-terms .link-btn {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

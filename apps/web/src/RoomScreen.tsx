@@ -318,8 +318,35 @@ export function RoomScreen({ code }: { code: string }) {
     cameInAs.current = user.id;
     client.refreshAccount();
   }, [mustSignIn, user, client]);
+  // They may have signed in since this page opened, in another tab say. Look before asking, and
+  // again whenever they come back to this page, so nobody signed in is told to do it twice.
+  const signedOut = mustSignIn && !user && account.status === "ready";
+  const [checked, setChecked] = useState(false);
+  useEffect(() => {
+    if (!signedOut) return;
+    let live = true;
+    const check = () => {
+      if (!document.hidden) void loadAccount().then(() => live && setChecked(true));
+    };
+    check();
+    document.addEventListener("visibilitychange", check);
+    window.addEventListener("focus", check);
+    return () => {
+      live = false;
+      setChecked(false);
+      document.removeEventListener("visibilitychange", check);
+      window.removeEventListener("focus", check);
+    };
+  }, [signedOut]);
+  // Signed in, but the room hasn't heard: pressing for the next game tells it again.
+  const roomMissedIt = mustSignIn && !!user && state.askingSignIn;
+  useEffect(() => {
+    if (!roomMissedIt) return;
+    client.askSignIn(false);
+    client.refreshAccount();
+  }, [roomMissedIt, client]);
   // It's asked for as the next game comes round, not over the results.
-  const nextIsDue = mustSignIn && !user && account.status === "ready" && roomPhase !== "finished";
+  const nextIsDue = signedOut && checked && roomPhase !== "finished";
   useEffect(() => {
     if (nextIsDue) client.askSignIn(true);
   }, [nextIsDue, client]);
@@ -574,7 +601,7 @@ export function RoomScreen({ code }: { code: string }) {
             {mustSignIn && inGame && room!.phase === "finished" && (
               <SignInBar onSignIn={() => client.askSignIn(true)} />
             )}
-            {mustSignIn && state.askingSignIn && (
+            {signedOut && checked && state.askingSignIn && (
               <SignInDialog
                 code={code}
                 nickname={me!.nickname}

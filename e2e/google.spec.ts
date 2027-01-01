@@ -25,15 +25,15 @@ test("the Google button is hidden until Google sign-in is set up", async ({ page
   await googleEnabled(page, false);
   await page.goto("/account");
   await expect(page.getByRole("button", { name: "Sign in with a passkey" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Continue with Google" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Sign in with Google" })).toHaveCount(0);
 });
 
 test("Continue with Google goes to Google and shows what came back", async ({ page }) => {
   await googleEnabled(page, true);
   const starts = await fakeGoogle(page, () => "/account?google_error=cancelled&next=%2Fdashboard");
   await page.goto("/account?next=/dashboard");
-  await expect(page.getByText(/We’ll ask before creating an account/)).toBeVisible();
-  await page.getByRole("button", { name: "Continue with Google" }).click();
+  await expect(page.getByText(/Use Google if it’s linked to your account/)).toBeVisible();
+  await page.getByRole("button", { name: "Sign in with Google" }).click();
 
   await expect(page.getByText("Google sign-in was cancelled.")).toBeVisible();
   expect(starts).toHaveLength(1);
@@ -126,7 +126,7 @@ test("a Google account nobody uses asks first, and joins the account they had", 
     return route.fulfill({ json: { linked: true } });
   });
   await fakeGoogle(page, () => "/account?google_new=1&next=%2Faccount");
-  await page.getByRole("button", { name: "Continue with Google" }).click();
+  await page.getByRole("button", { name: "Sign in with Google" }).click();
 
   await expect(page.getByRole("heading", { name: "Have you used Whizard before?" })).toBeVisible();
   await expect(page.getByText("other@example.com")).toBeVisible();
@@ -143,5 +143,34 @@ test("a Google account nobody uses asks first, and joins the account they had", 
   await page.getByRole("button", { name: "Sign in with my passkey" }).click();
   await expect(page.getByText("Next time, this Google account works too.")).toBeVisible();
   await expect(page.locator(".profile-card")).toContainText(username);
+  expect(linked).toBe(1);
+});
+
+test("someone new from Google gets a passkey too, or Google alone if that fails", async ({
+  page,
+}) => {
+  await withPasskeys(page);
+  await googleEnabled(page, true);
+  const name = `Ada ${Math.random().toString(36).slice(2, 7)}`;
+  await page.route("**/api/auth/google/new", (route) =>
+    route.fulfill({ json: { google: { email: "new@example.com", name } } }),
+  );
+  let linked = 0;
+  await page.route("**/api/auth/google/new/link", (route) => {
+    linked++;
+    return route.fulfill({ json: { linked: true } });
+  });
+  // The first try at a passkey fails.
+  await page.route("**/api/auth/signup/verify", (route) => route.abort(), { times: 1 });
+  await page.goto("/account?google_new=1");
+  await page.getByRole("button", { name: "Create my account" }).click();
+  await expect(
+    page.getByRole("button", { name: "Create my account with Google only" }),
+  ).toBeVisible();
+
+  await page.reload();
+  await page.getByRole("button", { name: "Create my account" }).click();
+  await expect(page.getByText("Welcome to Whizard!")).toBeVisible();
+  await expect(page.locator(".profile-card")).toContainText(name);
   expect(linked).toBe(1);
 });

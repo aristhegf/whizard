@@ -327,7 +327,7 @@ test("Classic has no clock, and Next Jigsaw moves straight on to the next pictur
   await solve(page);
   await page.getByRole("button", { name: "Next Jigsaw" }).click();
   // That was their free game, so they sign in, and the next picture is waiting in the room.
-  await page.getByRole("button", { name: "Use your face, fingerprint or PIN" }).click();
+  await page.getByRole("button", { name: "I’m new, make my account" }).click();
   await page.getByRole("button", { name: /play solo/i }).press("Enter");
   await expect(page.getByText(/Get ready/)).toBeVisible();
   await expect(page.locator(".jigsaw-preview")).toHaveAttribute("alt", "Quiz cards");

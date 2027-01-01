@@ -1,6 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { continueWithGoogle, passkeysSupported, quickSignUp, signIn } from "../account";
+import {
+  continueWithGoogle,
+  passkeysSupported,
+  quickSignUp,
+  setGoogleNudge,
+  signIn,
+} from "../account";
 import { useGoogleEnabled } from "../accountFields";
+import { oldPasskeyLink } from "../moving";
 import { linkTo, roomPath } from "../router";
 import { loadLastSignIn } from "../storage";
 import { GoogleButton } from "./GoogleButton";
@@ -27,7 +34,8 @@ export function SignInBar({ onSignIn }: { onSignIn: () => void }) {
 
 /**
  * Signing in without leaving the room, for someone who has had the one game anyone can play
- * without an account. A passkey does it here; Google goes away and comes back to this room.
+ * without an account. It asks whether they have an account before anything else, because "use your
+ * fingerprint" alone reads as signing in even when it would make a second account.
  */
 export function SignInDialog({
   code,
@@ -43,8 +51,11 @@ export function SignInDialog({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const passkeys = passkeysSupported();
-  // Someone who has had an account here goes back to it first, rather than into a new one.
-  const [returning] = useState(() => loadLastSignIn() !== null);
+  const [last] = useState(loadLastSignIn);
+  // Someone who has had an account on this device goes straight to signing in to it.
+  const [hasAccount, setHasAccount] = useState(last !== null || !passkeys);
+  const here = roomPath(code);
+  const oldLink = oldPasskeyLink(here);
   useEffect(() => {
     dialog.current?.showModal();
   }, []);
@@ -60,6 +71,32 @@ export function SignInDialog({
     }
     setBusy(false);
   };
+  const create = async () => {
+    await quickSignUp(nickname);
+    // Their profile then suggests adding Google, as a second way in.
+    if (google) setGoogleNudge(true);
+  };
+  const choose = (account: boolean) => {
+    setError(null);
+    setHasAccount(account);
+  };
+
+  const withPasskey = passkeys && (
+    <button
+      key="passkey"
+      type="button"
+      className={last?.how === "google" ? "btn btn-block" : "btn btn-gold btn-block"}
+      disabled={busy}
+      onClick={() => void run(signIn)}
+    >
+      {busy ? "Waiting for your passkey…" : "Sign in with your passkey"}
+    </button>
+  );
+  const withGoogle = google && (
+    <GoogleButton key="google" disabled={busy} onClick={() => continueWithGoogle("signin", here)}>
+      Sign in with Google
+    </GoogleButton>
+  );
 
   return (
     <dialog
@@ -78,47 +115,46 @@ export function SignInDialog({
         <Icon name="close" size={18} />
       </button>
       <img src="/art/mascot/wave.webp" alt="" width={104} height={104} />
-      <h2 id="sign-in-title">Sign in to keep playing</h2>
-      <p>
-        Your first game was on us. Sign in, it’s free, and you’ll be right back in this room with
-        your name, avatar and scores.
-      </p>
-      <LastSignIn />
+      <h2 id="sign-in-title">{last ? "Welcome back" : "Sign in to keep playing"}</h2>
+      {last ? (
+        <LastSignIn />
+      ) : (
+        <p>
+          {hasAccount
+            ? "Sign in the way you did before, and you’ll be right back in this room."
+            : "Your first game was on us. Do you have a Whizard account? Either way, it’s free and you’ll be right back in this room."}
+        </p>
+      )}
       {insideAnotherApp() && (
         <p className="sign-in-note">
-          Signing in may not work inside this app. Open this page in Chrome or Safari first.
+          You’re inside another app, which can’t see if you’re already signed in. Open this page in
+          Chrome or Safari.
         </p>
       )}
       <div className="s-actions">
-        {google && (
-          <GoogleButton
-            disabled={busy}
-            onClick={() => continueWithGoogle("signin", roomPath(code))}
-          >
-            Continue with Google
-          </GoogleButton>
-        )}
-        {passkeys && (
+        {hasAccount ? (
+          last?.how === "google" ? (
+            [withGoogle, withPasskey]
+          ) : (
+            [withPasskey, withGoogle]
+          )
+        ) : (
           <>
             <button
               type="button"
               className="btn btn-gold btn-block"
               disabled={busy}
-              onClick={() => void run(returning ? signIn : () => quickSignUp(nickname))}
+              onClick={() => void run(create)}
             >
-              {busy
-                ? "Waiting for your passkey…"
-                : returning
-                  ? "Sign in with your passkey"
-                  : "Use your face, fingerprint or PIN"}
+              {busy ? "Waiting for your passkey…" : "I’m new, make my account"}
             </button>
             <button
               type="button"
               className="btn btn-block"
               disabled={busy}
-              onClick={() => void run(returning ? () => quickSignUp(nickname) : signIn)}
+              onClick={() => choose(true)}
             >
-              {returning ? "Make a new account" : "I already have a passkey"}
+              I have an account
             </button>
           </>
         )}
@@ -128,16 +164,34 @@ export function SignInDialog({
           {error}
         </p>
       )}
-      <p className="sign-in-terms">
-        New here? Making an account confirms you’re 13 or older and agree to the{" "}
-        <a {...linkTo("/privacy")} target="_blank" rel="noreferrer">
-          privacy policy
-        </a>
-        .{" "}
-        <a {...linkTo(`/account?next=${encodeURIComponent(roomPath(code))}`)}>
-          More ways to sign in
-        </a>
-      </p>
+      {hasAccount ? (
+        <p className="sign-in-terms">
+          {oldLink && passkeys && (
+            <>
+              Joined before 27 December? <a href={oldLink}>Use your old passkey</a>.{" "}
+            </>
+          )}
+          {passkeys && (
+            <button
+              type="button"
+              className="link-btn"
+              disabled={busy}
+              onClick={() => choose(false)}
+            >
+              I don’t have an account
+            </button>
+          )}
+        </p>
+      ) : (
+        <p className="sign-in-terms">
+          A new account uses your face, fingerprint or PIN, with no password. Making one confirms
+          you’re 13 or older and agree to the{" "}
+          <a {...linkTo("/privacy")} target="_blank" rel="noreferrer">
+            privacy policy
+          </a>
+          .
+        </p>
+      )}
     </dialog>
   );
 }

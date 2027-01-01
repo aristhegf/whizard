@@ -336,7 +336,7 @@ test("playing again doesn't repeat questions", async ({ browser }) => {
   const first = await play(true);
   // What they were asked before signing in counts too.
   await page.getByRole("button", { name: "Play again" }).click();
-  await page.getByRole("button", { name: "Use your face, fingerprint or PIN" }).click();
+  await page.getByRole("button", { name: "I’m new, make my account" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.getByRole("button", { name: "Play again" }).click();
   // A new account goes straight on, without the guest's pause.

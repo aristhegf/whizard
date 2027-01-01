@@ -85,9 +85,24 @@ export async function loadAccount(): Promise<void> {
     const { user } = await api<{ user: AccountUser | null }>("/api/me");
     setUser(user, backFromGoogle() ? "google" : undefined);
   } catch {
-    // Offline or the API is down: carry on as a guest.
-    setUser(null);
+    // Offline or the API is down. Whoever was signed in still is; otherwise carry on as a guest,
+    // and ask again shortly, so a bad moment doesn't look like being signed out.
+    if (state.status === "loading") setUser(null);
+    if (state.status === "ready" && !state.user) askAgain();
   }
+}
+
+const ASK_AGAIN_MS = [2000, 6000, 15_000];
+let asked = 0;
+let askTimer: ReturnType<typeof setTimeout> | undefined;
+function askAgain() {
+  const wait = ASK_AGAIN_MS[asked];
+  if (wait === undefined || askTimer !== undefined) return;
+  asked++;
+  askTimer = setTimeout(() => {
+    askTimer = undefined;
+    void loadAccount();
+  }, wait);
 }
 
 // Passkeys ------------------------------------------------------------------------------------
@@ -196,7 +211,7 @@ function backFromGoogle(): boolean {
 
 /** The Google account this browser just came back with that no Whizard account uses yet. */
 export const fetchNewGoogle = () =>
-  api<{ google: { email: string | null } | null }>("/api/auth/google/new");
+  api<{ google: { email: string | null; name: string } | null }>("/api/auth/google/new");
 
 export async function createFromGoogle(): Promise<AccountUser> {
   const { user } = await api<{ user: AccountUser }>("/api/auth/google/new", {

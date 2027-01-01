@@ -426,7 +426,11 @@ async function takeNewGoogle(context: RequestContext): Promise<NewGoogle> {
 export async function getNewGoogle(context: RequestContext): Promise<Response> {
   const waiting = await newGoogle(context, false);
   return Response.json(
-    { google: waiting ? { email: waiting.identity.email } : null },
+    {
+      google: waiting
+        ? { email: waiting.identity.email, name: displayNameFrom(waiting.identity) }
+        : null,
+    },
     { headers: { "Cache-Control": "no-store" } },
   );
 }

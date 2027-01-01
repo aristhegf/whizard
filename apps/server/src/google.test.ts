@@ -206,7 +206,9 @@ describe("Google sign-in: callback", () => {
     expect(await users(env)).toHaveLength(0);
     const waiting = cookieOf(first.response, "__Host-whizard_google_new")!;
     const asked = await call(env, "/api/auth/google/new", { Cookie: waiting });
-    expect(await asked.json()).toEqual({ google: { email: "ada@example.com" } });
+    expect(await asked.json()).toEqual({
+      google: { email: "ada@example.com", name: "Ada Lovelace" },
+    });
     // Without this browser's cookie there's nothing to see or answer.
     expect(await (await call(env, "/api/auth/google/new")).json()).toEqual({ google: null });
     // The state cookie is cleared.

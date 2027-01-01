@@ -8,8 +8,8 @@ export function LastSignIn() {
   if (!last) return null;
   return (
     <p className="last-sign-in">
-      Last time here, you were <strong>@{last.username}</strong>, signed in
-      {last.how ? WITH[last.how] : ""}. Use the same way to get back to it.
+      Last time here, you were <strong>@{last.username}</strong>
+      {last.how ? `, signed in${WITH[last.how]}` : ""}. Use the same way to get back to it.
     </p>
   );
 }

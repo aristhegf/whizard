@@ -15,6 +15,7 @@ import {
   googleNudgeDue,
   linkNewGoogle,
   passkeysSupported,
+  quickSignUp,
   setGoogleNudge,
   signIn,
   signUp,
@@ -94,20 +95,17 @@ function afterSignIn() {
   else history.replaceState(null, "", "/account");
 }
 
-/** "Continue with Google", and what it means for someone new. */
-function GoogleSignIn() {
+/** Google, for an account it's linked to. Without passkeys, it's also the way to join. */
+function GoogleSignIn({ canJoin }: { canJoin: boolean }) {
   return (
     <>
       <GoogleButton onClick={() => continueWithGoogle("signin", nextPath() ?? undefined)}>
-        Continue with Google
+        Sign in with Google
       </GoogleButton>
       <p className="muted small">
-        New here? We’ll ask before creating an account. Signing up means you’re 13 or older and
-        agree to the{" "}
-        <a {...linkTo("/privacy")} target="_blank" rel="noreferrer">
-          privacy policy
-        </a>
-        .
+        {canJoin
+          ? "New here? Use this too. We’ll ask before making an account."
+          : "Use Google if it’s linked to your account."}
       </p>
     </>
   );
@@ -121,6 +119,8 @@ function NewGoogle() {
   const { data, error } = useLoaded(fetchNewGoogle);
   const toast = useToast();
   const working = useToastAction();
+  // Saving a passkey didn't work here, so Google alone will do.
+  const [withoutPasskey, setWithoutPasskey] = useState(!passkeysSupported());
   const next = nextPath() ?? undefined;
   const email = data?.google?.email ?? "This Google account";
 
@@ -176,7 +176,17 @@ function NewGoogle() {
           disabled={working.busy}
           onClick={() =>
             void working.run(async () => {
-              await createFromGoogle();
+              if (withoutPasskey) await createFromGoogle();
+              else {
+                // A passkey and this Google account both, so either gets them back in.
+                try {
+                  await quickSignUp(data.google!.name);
+                } catch (error) {
+                  setWithoutPasskey(true);
+                  throw error;
+                }
+                await linkNewGoogle();
+              }
               afterSignIn();
               toast.show({
                 title: "Welcome to Whizard! Your account is ready.",
@@ -185,9 +195,11 @@ function NewGoogle() {
             })
           }
         >
-          Create my account
+          {withoutPasskey ? "Create my account with Google only" : "Create my account"}
         </button>
         <p className="muted small">
+          {!withoutPasskey &&
+            "You’ll save a passkey with your face, fingerprint or PIN. Then that or Google gets you back in. "}
           This confirms you’re 13 or older and agree to the{" "}
           <a {...linkTo("/privacy")} target="_blank" rel="noreferrer">
             privacy policy
@@ -254,7 +266,7 @@ function SignedOut() {
         </p>
         {google && (
           <div className="stack">
-            <GoogleSignIn />
+            <GoogleSignIn canJoin />
           </div>
         )}
       </div>
@@ -310,7 +322,7 @@ function SignedOut() {
               <a href={oldLink}>Use your old passkey</a>
             </p>
           )}
-          {google && <GoogleSignIn />}
+          {google && <GoogleSignIn canJoin={false} />}
         </div>
       </section>
 
