@@ -1822,7 +1822,11 @@
 .goals {
   display: grid;
   gap: 12px;
-  max-width: 1000px;
+}
+
+/* The tiles fill whatever width there is. */
+.admin-main:has(> .goals) {
+  max-width: none;
 }
 
 .goals-top {
@@ -1993,14 +1997,74 @@
   padding: 0;
 }
 
+@media (min-width: 1800px) {
+  .goal-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 800px) {
+  .goals,
+  .goal-list {
+    gap: 8px;
+  }
+
+  .admin .goal-fields input {
+    min-height: 38px;
+    padding-block: 6px;
+  }
+
   .goal-list {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .goal {
-    min-height: 112px;
-    padding: 18px;
+    grid-template-columns: 38px minmax(0, 1fr);
+    gap: 10px 12px;
+    min-height: 0;
+    padding: 14px;
+    border-radius: 18px;
+  }
+
+  .goal-badge {
+    width: 38px;
+    height: 38px;
+  }
+
+  .goal-badge svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .goal-body {
+    gap: 4px;
+  }
+
+  .goal-body h2 {
+    font-size: 0.85rem;
+  }
+
+  .goal-line {
+    gap: 6px;
+    font-size: 0.85rem;
+  }
+
+  .goal-line strong {
+    font-size: 1.35rem;
+  }
+
+  .goal-share svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .goal-bar {
+    height: 5px;
+  }
+
+  .goal-step {
+    margin-top: 5px;
+    font-size: 0.75rem;
   }
 }
 
