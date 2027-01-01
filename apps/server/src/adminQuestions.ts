@@ -22,7 +22,7 @@ import {
   type QuestionStats,
 } from "@whizard/protocol";
 import { z } from "zod";
-import { logAdmin, requireAdmin } from "./admin";
+import { logAdmin, requireStaff } from "./admin";
 import { forgetBank, loadBank, shippedQuestion, type Bank } from "./bank";
 import { forgettingCountries, savingCountries } from "./countries";
 import type { Env } from "./env";
@@ -126,7 +126,7 @@ export function suggestedLevel(level: string, share: number): string | null {
 
 /** `GET /api/admin/questions/summary`: the bank by topic and level, and how questions play. */
 export async function getQuestionsSummary(context: RequestContext): Promise<Response> {
-  await requireAdmin(context);
+  await requireStaff(context, "questions");
   const all = await loadEverything(context.env);
   const questions = all.bank.questions.map((q) => toAdmin(q, all));
   const inPlay = questions.filter((q) => q.play === "in_play");
@@ -173,7 +173,7 @@ const pick = <T extends string>(options: readonly T[], value: string | null, fal
 
 /** `GET /api/admin/questions?category=&difficulty=&country=&q=&filter=&sort=&offset=` */
 export async function listQuestions(context: RequestContext): Promise<Response> {
-  await requireAdmin(context);
+  await requireStaff(context, "content");
   const { url } = context;
   const category = url.searchParams.get("category") ?? "";
   const difficulty = url.searchParams.get("difficulty") ?? "";
@@ -232,7 +232,7 @@ function inputOf(q: StoredQuestion): QuestionInput {
 
 /** `GET /api/admin/questions/:id` */
 export async function getQuestion(context: RequestContext): Promise<Response> {
-  await requireAdmin(context);
+  await requireStaff(context, "content");
   const all = await loadEverything(context.env);
   const question = all.bank.find(decodeURIComponent(context.params[0] ?? ""));
   if (!question) throw new HttpError(404, "not_found", "That question doesn’t exist.");
@@ -424,7 +424,7 @@ async function save(
 /** `PATCH /api/admin/questions/:id`: new wording for a question. Its category stays. */
 export async function updateQuestion(context: RequestContext): Promise<Response> {
   requireSameOrigin(context);
-  const { user } = await requireAdmin(context);
+  const { user } = await requireStaff(context, "content");
   const existing = (await loadBank(context.env)).find(decodeURIComponent(context.params[0] ?? ""));
   if (!existing) throw new HttpError(404, "not_found", "That question doesn’t exist.");
   const { reference, countries, ...input } = await readInput(context.request, inputSchema);
@@ -440,7 +440,7 @@ export async function updateQuestion(context: RequestContext): Promise<Response>
 /** `POST /api/admin/questions`: a new question. */
 export async function addQuestion(context: RequestContext): Promise<Response> {
   requireSameOrigin(context);
-  const { user } = await requireAdmin(context);
+  const { user } = await requireStaff(context, "content");
   const input = await readInput(context.request, newSchema);
   // Membership is a catalogue check, not a shape one: any live id passes, whatever else
   // the shipped constant holds.
@@ -465,12 +465,15 @@ export async function addQuestion(context: RequestContext): Promise<Response> {
  */
 export async function revertQuestion(context: RequestContext): Promise<Response> {
   requireSameOrigin(context);
-  const { user } = await requireAdmin(context);
+  const { user } = await requireStaff(context, "content");
   const { env, params } = context;
   const id = decodeURIComponent(params[0] ?? "");
   const origin = (await loadBank(env)).origin(id);
   if (origin === "bank")
     throw new HttpError(400, "not_custom", "That question hasn’t been edited.");
+  if (origin === "added" && user.is_admin !== 1) {
+    throw new HttpError(403, "not_admin", "Only a full admin can delete a question.");
+  }
   await env.DB.batch([
     env.DB.prepare("DELETE FROM custom_questions WHERE id = ?").bind(id),
     ...(origin === "added" ? [forgettingCountries(env.DB, id)] : []),

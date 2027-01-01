@@ -1,8 +1,9 @@
 import { WHOSE_EYES_PEOPLE } from "@whizard/content";
 import {
-  STAFF_PERMISSIONS,
+  ADMIN_TYPES,
   normalizeUsername,
   type AdminStaff,
+  type AdminType,
   type StaffAction,
   type StaffInvite,
   type StaffMember,
@@ -13,20 +14,21 @@ import { z } from "zod";
 import { logAdmin, requireAdmin, requireStaff } from "./admin";
 import { dayOf } from "./analytics";
 import { HttpError, readJson, requireSameOrigin, type RequestContext } from "./http";
-import { asAvatar, permissionsOf, type UserRow } from "./sessions";
+import { asAvatar, type UserRow } from "./sessions";
 import { PICTURE_PATH, allCategories } from "./whoseEyes";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** Days on the chart. */
 const CHART_DAYS = 30;
-/** The latest photos shown for each member of staff. */
+/** The latest photos shown for each admin. */
 const LATEST = 24;
-/** The latest things listed for each member of staff, photos included. */
+/** The latest things listed for each admin, photos included. */
 const ACTIONS = 20;
 /** Adding a new person brings their first photo, so it counts as one too. */
 const ADDED = "('whose-eyes:add', 'whose-eyes:photo-add')";
-/** Every Whose Eyes? permission, any of which lets staff view the team tracker. */
+/** What lets someone see the team's activity: working on Whose Eyes? is enough. */
 const TRACKER_PERMISSIONS = [
+  "team",
   "whose-eyes:photos",
   "whose-eyes:categories",
   "whose-eyes:rename",
@@ -36,7 +38,7 @@ const TRACKER_PERMISSIONS = [
   "whose-eyes:remove",
 ] as const satisfies StaffPermission[];
 
-/** The log's actions that show as something a member of staff did. */
+/** The log's actions that show as something an admin did. */
 const WHAT: Record<string, StaffAction["what"]> = {
   "whose-eyes:add": "person",
   "whose-eyes:photo-add": "photo",
@@ -49,6 +51,24 @@ const WHAT: Record<string, StaffAction["what"]> = {
   "whose-eyes:names": "names",
   "whose-eyes:photo-delete": "remove-photo",
   "whose-eyes:delete": "remove-person",
+  "question:add": "question-add",
+  "question:edit": "question-edit",
+  "question:revert": "question-edit",
+  "question:import": "question-import",
+  "question:delete": "question-delete",
+  "topic:create": "topic-add",
+  "topic:edit": "topic-edit",
+  "topic:art": "topic-edit",
+  "topic:delete": "topic-delete",
+  "report:keep": "report",
+  "report:retire": "report",
+  "report:reopen": "report",
+  "setting:games_off": "games",
+  "setting:topics_off": "games",
+  "setting:quiz_defaults": "games",
+  "admin:grant": "admin",
+  "admin:revoke": "left",
+  "staff:game-master": "game-master",
   "staff:grant": "joined",
   "staff:join": "joined",
   "staff:revoke": "left",
@@ -101,10 +121,10 @@ export function photoCounts(added: readonly string[], today: string) {
 }
 
 /**
- * `GET /api/admin/staff?tz=Africa/Lagos`: the team (admins and staff), how many Whose Eyes? people
+ * `GET /api/admin/staff?tz=Africa/Lagos`: the admins of every type, how many Whose Eyes? people
  * and photos each added, and the latest ones. Counted from the admin log, so a photo taken out
- * later still counts. Someone no longer on the staff stays listed while they have photos to show
- * for it. Staff with Whose Eyes? access can read the trackers too, without invites or permissions.
+ * later still counts. Someone who isn't an admin any more stays listed while they have photos to show
+ * for it. Those who aren't full admins read it too, without the invites.
  */
 export async function getAdminStaff(context: RequestContext): Promise<Response> {
   const { user } = await requireStaff(context, ...TRACKER_PERMISSIONS);
@@ -151,12 +171,12 @@ export async function getAdminStaff(context: RequestContext): Promise<Response> 
         WHERE l.place <= ${LATEST}
         ORDER BY l.id DESC`,
     ),
-    // Being put on the staff is logged by the admin who did it, with the member as its target.
+    // Being made an admin is logged by the admin who did it, with the member as its target.
     db.prepare(
       `SELECT l.member, l.at, l.action, l.target, p.name, owner.name AS owner
          FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY member ORDER BY id DESC) AS place
                  FROM (SELECT id, at, action, target,
-                              CASE WHEN action LIKE 'staff:%' THEN target ELSE user_id END AS member
+                              CASE WHEN action LIKE 'staff:%' OR action LIKE 'admin:%' THEN target ELSE user_id END AS member
                          FROM admin_log
                         WHERE action IN (${Object.keys(WHAT)
                           .map((a) => `'${a}'`)
@@ -265,9 +285,14 @@ export async function getAdminStaff(context: RequestContext): Promise<Response> 
     username: u.username,
     displayName: u.display_name,
     avatar: asAvatar(u.avatar),
-    admin: u.is_admin === 1,
-    active: u.is_staff === 1,
-    can: isAdmin ? permissionsOf(u) : [],
+    type:
+      u.is_admin === 1
+        ? "admin"
+        : u.is_staff !== 1
+          ? null
+          : u.staff_type === "game-master"
+            ? "game-master"
+            : "limited",
     suspended: isAdmin && u.suspended_at !== null,
     people: {
       ...photoCounts(personDaysBy.get(u.id) ?? [], today),
@@ -289,57 +314,88 @@ export async function getAdminStaff(context: RequestContext): Promise<Response> 
   return Response.json(body, { headers: { "Cache-Control": "no-store" } });
 }
 
-/** `POST /api/admin/staff` with `{ username }`: puts an account on the staff. */
+const typeSchema = z.enum(ADMIN_TYPES);
+
+/** Makes an account this type of admin, from its next request on. */
+const giveType = (db: D1Database, by: string, id: string, type: AdminType) =>
+  db.batch([
+    db
+      .prepare(
+        "UPDATE users SET is_admin = ?, is_staff = ?, staff_type = ?, staff_can = NULL WHERE id = ?",
+      )
+      .bind(...(type === "admin" ? [1, 0, null] : [0, 1, type]), id),
+    logAdmin(db, by, type === "admin" ? "admin:grant" : `staff:${type}`, id),
+  ]);
+
+interface Target {
+  id: string;
+  is_admin: number;
+  is_staff: number;
+  suspended_at: number | null;
+}
+
+const notSuspended = (target: Target) => {
+  if (target.suspended_at !== null) {
+    throw new HttpError(400, "suspended", "That account is suspended. Let it back in first.");
+  }
+};
+
+/** `POST /api/admin/staff` with `{ username, type }`: makes an account an admin of that type. */
 export async function addStaff(context: RequestContext): Promise<Response> {
   requireSameOrigin(context);
   const { user } = await requireAdmin(context);
-  const { username } = await readJson(context.request, z.object({ username: z.string() }));
+  const { username, type } = await readJson(
+    context.request,
+    z.object({ username: z.string(), type: typeSchema }),
+  );
   const db = context.env.DB;
   const target = await db
     .prepare("SELECT id, is_admin, is_staff, suspended_at FROM users WHERE username = ?")
     .bind(normalizeUsername(username))
-    .first<{ id: string; is_admin: number; is_staff: number; suspended_at: number | null }>();
+    .first<Target>();
   if (!target) throw new HttpError(404, "user_not_found", "Nobody has that username.");
-  if (target.suspended_at !== null) {
-    throw new HttpError(400, "suspended", "That account is suspended. Let it back in first.");
+  notSuspended(target);
+  if (target.is_admin === 1 || target.is_staff === 1) {
+    throw new HttpError(400, "already_admin", "They’re already in the list above.");
   }
-  if (target.is_admin === 1) {
-    throw new HttpError(400, "already_admin", "They’re an admin, who can already do everything.");
-  }
-  if (target.is_staff === 1) throw new HttpError(400, "already_staff", "They’re already on staff.");
-  await db.batch([
-    db.prepare("UPDATE users SET is_staff = 1, staff_can = NULL WHERE id = ?").bind(target.id),
-    logAdmin(db, user.id, "staff:grant", target.id),
-  ]);
+  await giveType(db, user.id, target.id, type);
   return Response.json({ ok: true });
 }
 
-const permissionsSchema = z.object({ can: z.array(z.enum(STAFF_PERMISSIONS)) });
-
-/** `PATCH /api/admin/staff/:id` with `{ can }`: what they may do, from their next request on. */
-export async function setStaffPermissions(context: RequestContext): Promise<Response> {
+/** `PATCH /api/admin/staff/:id` with `{ type }`. Not your own, so there's always a full admin. */
+export async function setStaffType(context: RequestContext): Promise<Response> {
   requireSameOrigin(context);
   const { user } = await requireAdmin(context);
-  const { can } = await readJson(context.request, permissionsSchema);
+  const { type } = await readJson(context.request, z.object({ type: typeSchema }));
   const id = decodeURIComponent(context.params[0] ?? "");
+  if (id === user.id) throw new HttpError(400, "self", "You can’t change your own type.");
   const db = context.env.DB;
-  const { meta } = await db
-    .prepare("UPDATE users SET staff_can = ? WHERE id = ? AND is_staff = 1")
-    .bind(JSON.stringify([...new Set(can)]), id)
-    .run();
-  if (!meta.changes) throw new HttpError(404, "not_staff", "They’re not on the staff any more.");
-  await logAdmin(db, user.id, "staff:permissions", id).run();
+  const target = await db
+    .prepare(
+      `SELECT id, is_admin, is_staff, suspended_at FROM users
+        WHERE id = ? AND (is_admin = 1 OR is_staff = 1)`,
+    )
+    .bind(id)
+    .first<Target>();
+  if (!target) throw new HttpError(404, "not_staff", "They’re not an admin any more.");
+  notSuspended(target);
+  await giveType(db, user.id, id, type);
   return Response.json({ ok: true });
 }
 
-/** `DELETE /api/admin/staff/:id`: takes someone off the staff, from their next request on. */
+/** `DELETE /api/admin/staff/:id`: closes the admin pages to them, from their next request on. */
 export async function removeStaff(context: RequestContext): Promise<Response> {
   requireSameOrigin(context);
   const { user } = await requireAdmin(context);
   const id = decodeURIComponent(context.params[0] ?? "");
+  if (id === user.id) throw new HttpError(400, "self", "You can’t remove yourself.");
   const db = context.env.DB;
   await db.batch([
-    db.prepare("UPDATE users SET is_staff = 0 WHERE id = ?").bind(id),
+    db
+      .prepare(
+        "UPDATE users SET is_admin = 0, is_staff = 0, staff_type = NULL, staff_can = NULL WHERE id = ?",
+      )
+      .bind(id),
     logAdmin(db, user.id, "staff:revoke", id),
   ]);
   return Response.json({ ok: true });

@@ -73,12 +73,12 @@ describe("countries", () => {
     expect((await set(["NG", "NG"])).status).toBe(400);
   });
 
-  it("lets staff do that only once it's ticked for them", async () => {
-    const { boss, helper } = await setUp();
-    expect((await boss("POST", "admin/staff", { username: "helper" })).status).toBe(200);
+  it("lets a game master do that, but not staff it was never ticked for", async () => {
+    const { env, boss, helper } = await setUp();
+    await env.DB.prepare("UPDATE users SET is_staff = 1 WHERE id = 'helper'").run();
     const set = () => helper("PATCH", `admin/whose-eyes/${TIWA}/countries`, { countries: ["GH"] });
     expect((await set()).status).toBe(403);
-    await boss("PATCH", "admin/staff/helper", { can: ["whose-eyes:country"] });
+    await boss("PATCH", "admin/staff/helper", { type: "game-master" });
     expect((await set()).status).toBe(200);
   });
 

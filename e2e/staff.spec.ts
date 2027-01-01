@@ -12,7 +12,7 @@ async function signedUp(browser: Browser): Promise<{ page: Page; username: strin
   return { page, username };
 }
 
-test("staff can add Whose Eyes? photos and read analytics, and an admin sees what they added", async ({
+test("a game master runs the games without deleting, and a full admin sees what they did", async ({
   browser,
 }) => {
   const admin = await signedUp(browser);
@@ -23,25 +23,46 @@ test("staff can add Whose Eyes? photos and read analytics, and an admin sees wha
   });
   const staff = await signedUp(browser);
 
-  await admin.page.goto("/admin/staff");
+  await admin.page.goto("/admin/admins");
   await admin.page.getByLabel("Add someone who has an account").fill(staff.username);
-  await admin.page.getByRole("button", { name: "Add to staff" }).click();
+  await admin.page.getByRole("button", { name: "Add", exact: true }).click();
   const activity = admin.page.locator(".staff-activity", { hasText: `@${staff.username}` });
   await expect(activity.getByText("No photos added yet.")).toBeVisible();
 
-  // Two pages and no more, whatever address they type.
+  // These pages and no more, whatever address they type.
   const page = staff.page;
   await page.goto("/admin/users");
-  await expect(page.getByRole("heading", { name: "Add a person" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Dashboard", level: 1 })).toBeVisible();
   await page.getByRole("button", { name: "Menu" }).click();
   await expect(page.getByRole("navigation", { name: "Admin" }).getByRole("link")).toHaveText([
+    "Dashboard",
     "Analytics",
+    "Rooms",
+    "Goals",
+    "Games",
+    "Topics",
+    "Question bank",
+    "Question stats",
     "Whose Eyes?",
-    "Tracker",
+    /^Reports/,
+    "Team activity",
   ]);
   expect((await page.request.get("/api/admin/users")).status()).toBe(403);
 
-  await page.getByRole("button", { name: "Menu" }).click();
+  // Each page opens for them, without an error or a way to delete.
+  for (const path of ["rooms", "goals", "games", "topics", "content", "questions", "reports"]) {
+    await page.goto(`/admin/${path}`);
+    await expect(page.locator(".admin-main section, .goals").first()).toBeVisible();
+    await expect(page.locator(".admin-grid.loading")).toHaveCount(0);
+    await expect(page.locator(".admin-main").getByRole("alert")).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: /^(Delete|Close room|Edit goals|Remove)/ }),
+    ).toHaveCount(0);
+  }
+  await page.goto("/admin/admins");
+  await expect(page.getByRole("heading", { name: "Team activity" })).toBeVisible();
+  await expect(page.getByLabel("Add someone who has an account")).toHaveCount(0);
+  await page.goto("/admin/whose-eyes");
 
   // They can add a photo, but not take one out.
   await page.getByRole("button", { name: "Football ·" }).click();
@@ -74,23 +95,19 @@ test("staff can add Whose Eyes? photos and read analytics, and an admin sees wha
   await admin.page.getByRole("button", { name: "Delete category" }).click();
   await expect(admin.page.getByRole("button", { name: `${category} · 0` })).toHaveCount(0);
 
-  // Moving, renaming and difficulty come with their tick boxes.
-  await expect(page.getByRole("group", { name: /^Difficulty of/ })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: /^Rename/ })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Move", exact: true })).toHaveCount(0);
-  await admin.page.goto("/admin/staff");
-  const row = admin.page.locator(".staff-member", { hasText: `@${staff.username}` });
-  await row.getByLabel("Rename categories").check();
-  await expect(row.getByLabel("Rename categories")).toBeEnabled();
-  await row.getByLabel("Set how hard people are").check();
-  await expect(row.getByLabel("Set how hard people are")).toBeEnabled();
   await page.reload();
   await page.getByRole("button", { name: "Football ·" }).click();
   const salah = page.getByRole("group", { name: "Difficulty of Mohamed Salah" });
-  await Promise.all([
-    page.waitForResponse((r) => r.url().includes("/difficulty") && r.ok()),
-    salah.getByRole("button", { name: "Insane" }).click(),
-  ]);
+  // Pressing the level they're on clears it, so start from another in case an earlier run set it.
+  for (const level of ["Easy", "Insane"]) {
+    const button = salah.getByRole("button", { name: level });
+    if ((await button.getAttribute("aria-pressed")) === "true") continue;
+    await Promise.all([
+      page.waitForResponse((r) => r.url().includes("/difficulty") && r.ok()),
+      button.click(),
+    ]);
+    await expect(button).toHaveAttribute("aria-pressed", "true");
+  }
   await page.reload();
   await page.getByRole("button", { name: "Football ·" }).click();
   await expect(salah.getByRole("button", { name: "Insane" })).toHaveAttribute(
@@ -105,18 +122,16 @@ test("staff can add Whose Eyes? photos and read analytics, and an admin sees wha
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.getByRole("button", { name: `${category} B · 0` })).toBeVisible();
   await expect(page.getByRole("button", { name: "Delete category" })).toHaveCount(0);
-  await row.getByLabel("Remove photos, people and empty categories").check();
-  await expect(row.getByLabel("Rename categories")).toBeEnabled();
-  await page.reload();
-  await page.getByRole("button", { name: `${category} B · 0` }).click();
-  await page.getByRole("button", { name: "Delete category" }).click();
-  await expect(page.getByRole("button", { name: `${category} B · 0` })).toHaveCount(0);
+  await admin.page.goto("/admin/whose-eyes");
+  await admin.page.getByRole("button", { name: `${category} B · 0` }).click();
+  await admin.page.getByRole("button", { name: "Delete category" }).click();
+  await expect(admin.page.getByRole("button", { name: `${category} B · 0` })).toHaveCount(0);
 
   await page.getByRole("button", { name: "Menu" }).click();
   await page.getByRole("link", { name: "Analytics", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Visitors over time" })).toBeVisible();
 
-  await admin.page.goto("/admin/staff");
+  await admin.page.goto("/admin/admins");
   await expect(
     activity
       .locator(".staff-counts", { hasText: "Photos" })
@@ -138,13 +153,21 @@ test("staff can add Whose Eyes? photos and read analytics, and an admin sees wha
   await expect(activity.getByText("Set Mohamed Salah to insane")).toBeVisible();
   await expect(activity.getByText(`Created the category ${category}`).first()).toBeVisible();
 
-  await admin.page.getByRole("button", { name: `Remove @${staff.username} from staff` }).click();
-  await expect(activity.getByText("no longer on the staff")).toBeVisible();
+  // A full admin only after a second press; and then back out altogether.
+  const row = admin.page.locator(".admin-member", { hasText: `@${staff.username}` });
+  await row.getByLabel(`Type of admin for @${staff.username}`).selectOption("Full admin");
+  expect((await page.request.get("/api/admin/users")).status()).toBe(403);
+  await row.getByRole("button", { name: "Make full admin" }).click();
+  await expect(activity.getByText("· full admin")).toBeVisible();
+  expect((await page.request.get("/api/admin/users")).status()).toBe(200);
+  await row.getByRole("button", { name: `Remove @${staff.username}` }).click();
+  await row.getByRole("button", { name: "Yes, remove" }).click();
+  await expect(activity.getByText("no longer an admin")).toBeVisible();
   await page.goto("/admin");
   await expect(page.getByText("This page is for Whizard admins.")).toBeVisible();
 });
 
-test("someone invited by link signs up, activates their access and lands in the staff pages", async ({
+test("someone invited by link signs up, activates their access and lands in the admin pages", async ({
   browser,
 }) => {
   const admin = await signedUp(browser);
@@ -154,7 +177,7 @@ test("someone invited by link signs up, activates their access and lands in the 
     stdio: "ignore",
   });
   const email = `${admin.username}@example.com`;
-  await admin.page.goto("/admin/staff");
+  await admin.page.goto("/admin/admins");
   await admin.page.getByLabel("Their email address").fill(email);
   await admin.page.getByRole("button", { name: "Invite", exact: true }).click();
   // No email key here, so the page hands the link over instead.
@@ -172,12 +195,12 @@ test("someone invited by link signs up, activates their access and lands in the 
   await page.getByLabel(/13 or older/).check();
   await page.getByRole("button", { name: "Create account" }).click();
   await page.getByRole("button", { name: "Activate my access" }).click();
-  await expect(page.getByRole("heading", { name: "Add a person" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Dashboard", level: 1 })).toBeVisible();
 
   await admin.page.reload();
   const activity = admin.page.locator(".staff-activity", { hasText: `@${username}` });
   await activity.getByText("What they did").click();
-  await expect(activity.getByText("Joined the staff")).toBeVisible();
+  await expect(activity.getByText("Joined the team")).toBeVisible();
   await expect(admin.page.getByText(email, { exact: true })).toHaveCount(0);
 
   // The link is spent.

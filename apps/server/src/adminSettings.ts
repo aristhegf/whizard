@@ -1,6 +1,5 @@
 import {
   ANNOUNCEMENT_MAX,
-  normalizeUsername,
   SEASON_MODES,
   type AdminLogEntry,
   type AdminSettings,
@@ -12,26 +11,22 @@ import {
   topicIdSchema,
 } from "@whizard/game-core";
 import { z } from "zod";
-import { logAdmin, requireAdmin } from "./admin";
+import { logAdmin, requireAdmin, requireStaff } from "./admin";
 import { TOPIC_UNAVAILABLE_MESSAGE } from "./gameRules";
 import { HttpError, readJson, requireSameOrigin, type RequestContext } from "./http";
-import { asAvatar } from "./sessions";
 import { forgetSettings, siteSettings } from "./settings";
 import { getTopics, isKnown, settingsTopicProblems } from "./topics";
 
 const LOG_SIZE = 50;
 
-/** `GET /api/admin/settings`: the site switches, the admins and what admins did lately. */
+/** `GET /api/admin/settings`: the site switches and what admins did lately. */
 export async function getAdminSettings(context: RequestContext): Promise<Response> {
   await requireAdmin(context);
   const { env } = context;
   forgetSettings();
   const db = env.DB;
-  const [admins, log] = await db.batch<Record<string, unknown>>([
-    db.prepare(
-      "SELECT id, username, display_name, avatar FROM users WHERE is_admin = 1 ORDER BY username",
-    ),
-    // Photos staff added are on the Staff page; here they'd push everything else out.
+  const [log] = await db.batch<Record<string, unknown>>([
+    // Photos staff added are on the Admins page; here they'd push everything else out.
     db.prepare(
       `SELECT l.at, l.action, l.target, a.username AS admin, t.username AS target_name
          FROM admin_log l
@@ -43,19 +38,6 @@ export async function getAdminSettings(context: RequestContext): Promise<Respons
   ]);
   const body: AdminSettings = {
     settings: await siteSettings(env),
-    admins: (
-      (admins?.results ?? []) as {
-        id: string;
-        username: string;
-        display_name: string;
-        avatar: string | null;
-      }[]
-    ).map((a) => ({
-      id: a.id,
-      username: a.username,
-      displayName: a.display_name,
-      avatar: asAvatar(a.avatar),
-    })),
     log: (
       (log?.results ?? []) as {
         at: number;
@@ -91,11 +73,18 @@ const settingsSchema = z.object({
   gamesOff: z.array(z.enum(GAME_IDS as unknown as [string, ...string[]])).optional(),
 });
 
+/** The settings on the Games page. */
+const GAMES_PAGE: ReadonlySet<string> = new Set(["quizDefaults", "topicsOff", "gamesOff"]);
+
 /** `PATCH /api/admin/settings` with any of `{ announcement, seasonMode, roomsPaused, signupsPaused }`. */
 export async function updateSettings(context: RequestContext): Promise<Response> {
   requireSameOrigin(context);
-  const { user } = await requireAdmin(context);
+  const { user } = await requireStaff(context, "games");
   const update = await readJson(context.request, settingsSchema);
+  // The Games page saves here too; the rest of the switches are for full admins.
+  if (user.is_admin !== 1 && Object.keys(update).some((key) => !GAMES_PAGE.has(key))) {
+    throw new HttpError(403, "not_admin", "Only a full admin can change that.");
+  }
   const current = await siteSettings(context.env);
   const topics = await getTopics(context.env);
   const topicsOff = update.topicsOff ?? current.topicsOff;
@@ -151,43 +140,5 @@ export async function updateSettings(context: RequestContext): Promise<Response>
     ]),
   );
   forgetSettings();
-  return Response.json({ ok: true });
-}
-
-/** `POST /api/admin/admins` with `{ username }`: makes an account an admin. */
-export async function grantAdmin(context: RequestContext): Promise<Response> {
-  requireSameOrigin(context);
-  const { user } = await requireAdmin(context);
-  const { username } = await readJson(context.request, z.object({ username: z.string() }));
-  const db = context.env.DB;
-  const target = await db
-    .prepare("SELECT id, is_admin, suspended_at FROM users WHERE username = ?")
-    .bind(normalizeUsername(username))
-    .first<{ id: string; is_admin: number; suspended_at: number | null }>();
-  if (!target) throw new HttpError(404, "user_not_found", "Nobody has that username.");
-  if (target.suspended_at !== null) {
-    throw new HttpError(400, "suspended", "That account is suspended. Let it back in first.");
-  }
-  if (target.is_admin === 1) throw new HttpError(400, "already_admin", "They’re already an admin.");
-  await db.batch([
-    db.prepare("UPDATE users SET is_admin = 1, is_staff = 0 WHERE id = ?").bind(target.id),
-    logAdmin(db, user.id, "admin:grant", target.id),
-  ]);
-  return Response.json({ ok: true });
-}
-
-/** `DELETE /api/admin/admins/:id`: takes an admin's role away. Not your own, and never the last. */
-export async function revokeAdmin(context: RequestContext): Promise<Response> {
-  requireSameOrigin(context);
-  const { user } = await requireAdmin(context);
-  const id = decodeURIComponent(context.params[0] ?? "");
-  if (id === user.id) {
-    throw new HttpError(400, "self", "You can’t take away your own admin role here.");
-  }
-  const db = context.env.DB;
-  await db.batch([
-    db.prepare("UPDATE users SET is_admin = 0, is_staff = 0 WHERE id = ?").bind(id),
-    logAdmin(db, user.id, "admin:revoke", id),
-  ]);
   return Response.json({ ok: true });
 }

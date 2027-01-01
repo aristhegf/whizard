@@ -5,7 +5,7 @@ import { TopLayout } from "./ui/Chrome";
 import { useAction, useLoaded } from "./ui/common";
 import { Loading } from "./ui/Loading";
 
-/** `/staff-invite?code=…`: from an invite to the staff, sign in or sign up and turn the access on. */
+/** `/staff-invite?code=…`: from an admin invite, sign in or sign up and turn the access on. */
 export function StaffInviteScreen() {
   const code = useSearchParam("code") ?? "";
   const account = useAccount();
@@ -21,11 +21,9 @@ export function StaffInviteScreen() {
     <TopLayout active={null} className="account-page" column>
       <div className="screen">
         <header className="stack">
-          <h1 className="page-title">Join the Whizard staff</h1>
+          <h1 className="page-title">Help run Whizard</h1>
           {invite.data && (
-            <p>
-              Activate your access to help run Whizard. You’ll only see the parts you’ve been given.
-            </p>
+            <p>Activate your access to open the admin pages. You’ll only see the parts you need.</p>
           )}
         </header>
         {invite.error ? (

@@ -10,7 +10,15 @@ import { GoalBadge, METRICS } from "./goalParts";
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** The team's list: what to do today and this week, and who has done it. */
-export function GoalTasks({ tasks, onChanged }: { tasks: GoalTask[]; onChanged: () => void }) {
+export function GoalTasks({
+  tasks,
+  canEdit,
+  onChanged,
+}: {
+  tasks: GoalTask[];
+  canEdit: boolean;
+  onChanged: () => void;
+}) {
   return (
     <section className="goal-tasks" aria-label="Tasks">
       {(["day", "week"] as const).map((every) => {
@@ -34,7 +42,9 @@ export function GoalTasks({ tasks, onChanged }: { tasks: GoalTask[]; onChanged: 
           </div>
         );
       })}
-      {tasks.length === 0 && <p className="admin-empty">No tasks yet. Press a goal to add one.</p>}
+      {tasks.length === 0 && (
+        <p className="admin-empty">No tasks yet.{canEdit && " Press a goal to add one."}</p>
+      )}
     </section>
   );
 }
@@ -100,6 +110,7 @@ function TaskRow({
 /** The goal as a SMART one, and the tasks that get us there. */
 export function GoalSheet({
   goal,
+  canEdit,
   target,
   ends,
   tasks,
@@ -107,6 +118,8 @@ export function GoalSheet({
   onClose,
 }: {
   goal: Goal;
+  /** Full admins add and remove tasks; everyone else only ticks them. */
+  canEdit: boolean;
   /** This quarter's. */
   target: number;
   ends: string;
@@ -147,15 +160,17 @@ export function GoalSheet({
         <header>
           <GoalBadge metric={metric} />
           <h2 id="goal-sheet-title">{name}</h2>
-          <button
-            type="button"
-            className="btn goal-icon-button"
-            aria-label="Edit tasks"
-            aria-pressed={editing}
-            onClick={() => setEditing(!editing)}
-          >
-            <Icon name="pencil" size={18} />
-          </button>
+          {canEdit && (
+            <button
+              type="button"
+              className="btn goal-icon-button"
+              aria-label="Edit tasks"
+              aria-pressed={editing}
+              onClick={() => setEditing(!editing)}
+            >
+              <Icon name="pencil" size={18} />
+            </button>
+          )}
           <button
             type="button"
             className="btn goal-icon-button"
@@ -218,7 +233,9 @@ export function GoalSheet({
             {problem}
           </p>
         )}
-        {(editing || tasks.length === 0) && <AddTask metric={metric} onAdded={onChanged} />}
+        {canEdit && (editing || tasks.length === 0) && (
+          <AddTask metric={metric} onAdded={onChanged} />
+        )}
       </div>
     </dialog>
   );

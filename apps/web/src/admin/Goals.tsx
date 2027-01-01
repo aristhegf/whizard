@@ -24,7 +24,7 @@ const short = new Intl.NumberFormat("en", { notation: "compact", maximumSignific
  * `/admin/goals`: how many of each thing we have, out of how many we want, and what the team does
  * about it today and this week.
  */
-export function Goals() {
+export function Goals({ admin }: { admin: boolean }) {
   const [year, setYear] = useState<number | null>(null);
   const load = useCallback(() => fetchAdminGoals(year), [year]);
   const { data, error, reload } = useRefreshing(load, REFRESH_MS);
@@ -72,13 +72,15 @@ export function Goals() {
             Tasks {done}/{data.tasks.length}
           </button>
         </div>
-        <button
-          className="btn goal-icon-button"
-          aria-label="Edit goals"
-          onClick={() => setEditing(true)}
-        >
-          <Icon name="pencil" size={18} />
-        </button>
+        {admin && (
+          <button
+            className="btn goal-icon-button"
+            aria-label="Edit goals"
+            onClick={() => setEditing(true)}
+          >
+            <Icon name="pencil" size={18} />
+          </button>
+        )}
       </div>
       {tiktok === "failed" && (
         <p className="error" role="alert">
@@ -100,12 +102,13 @@ export function Goals() {
             ))}
           </ul>
         )}
-        <GoalTasks tasks={data.tasks} onChanged={reload} />
+        <GoalTasks tasks={data.tasks} canEdit={admin} onChanged={reload} />
       </div>
       {opened && (
         <GoalSheet
           key={opened.metric}
           goal={opened}
+          canEdit={admin}
           target={opened.targets[data.quarter - 1]!}
           ends={data.ends}
           tasks={data.tasks.filter((t) => t.metric === opened.metric)}

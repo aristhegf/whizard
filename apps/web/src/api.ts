@@ -14,7 +14,7 @@ import type {
   AdminSettings,
   AdminStaff,
   StaffInviteSent,
-  StaffPermission,
+  AdminType,
   NameAction,
   SiteSettings,
   AdminOverview,
@@ -281,25 +281,22 @@ export const endPro = (userId: string) =>
   adminPost(`pro/${encodeURIComponent(userId)}`, undefined, "DELETE");
 export const updateSettings = (update: Partial<SiteSettings>) =>
   adminPost("settings", update, "PATCH");
-/** The staff and the photos they added, counted by this device's days. */
+/** The admins and the photos they added, counted by this device's days. */
 export const fetchAdminStaff = () =>
   adminGet<AdminStaff>(
     `staff?tz=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}`,
   );
-export const addStaff = (username: string) => adminPost("staff", { username });
-/** Makes a link that puts whoever opens it on the staff, and emails it if Whizard can. */
+export const addStaff = (username: string, type: AdminType) =>
+  adminPost("staff", { username, type });
+/** Makes a link that turns whoever opens it into a game master, and emails it if Whizard can. */
 export const inviteStaff = (email: string) =>
   adminPost<StaffInviteSent>("staff/invites", { email });
-/** Sets what a member of staff may do, replacing what they could before. */
-export const setStaffPermissions = (id: string, can: StaffPermission[]) =>
-  adminPost(`staff/${encodeURIComponent(id)}`, { can }, "PATCH");
+export const setStaffType = (id: string, type: AdminType) =>
+  adminPost(`staff/${encodeURIComponent(id)}`, { type }, "PATCH");
 export const cancelStaffInvite = (id: string) =>
   adminPost(`staff/invites/${encodeURIComponent(id)}`, undefined, "DELETE");
 export const removeStaff = (id: string) =>
   adminPost(`staff/${encodeURIComponent(id)}`, undefined, "DELETE");
-export const grantAdmin = (username: string) => adminPost("admins", { username });
-export const revokeAdmin = (id: string) =>
-  adminPost(`admins/${encodeURIComponent(id)}`, undefined, "DELETE");
 
 /** What every page needs to know, such as an announcement. */
 export async function fetchSite(): Promise<SiteSettings> {

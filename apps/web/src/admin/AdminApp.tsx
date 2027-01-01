@@ -20,7 +20,7 @@ import { Questions } from "./Questions";
 import { Reports } from "./Reports";
 import { Rooms } from "./Rooms";
 import { Settings } from "./Settings";
-import { Staff } from "./Staff";
+import { Admins } from "./Admins";
 import { Topics } from "./Topics";
 import { WhoseEyes } from "./WhoseEyes";
 import { Users } from "./Users";
@@ -59,30 +59,31 @@ const GROUPS: { name: string; sections: Section[] }[] = [
       { id: "payments", label: "Payments", icon: "wallet" },
       { id: "reports", label: "Reports", icon: "flag" },
       { id: "moderation", label: "Moderation", icon: "shield" },
-      { id: "staff", label: "Staff", icon: "userPlus" },
+      { id: "admins", label: "Admins", icon: "userPlus" },
       { id: "settings", label: "Settings", icon: "settings" },
     ],
   },
 ];
 
 /**
- * The pages a member of staff sees: the ones they have a permission for, plus the team tracker
- * whenever they work on Whose Eyes?. The server refuses them everything else, whatever this list
- * says.
+ * The pages for someone who isn't a full admin: the ones they have a permission for. Where full
+ * admins choose the admins, they only see the team's activity, as does anyone who works on Whose
+ * Eyes?. The server refuses them everything else, whatever this list says.
  */
-const staffGroups = (can: readonly StaffPermission[]) => {
-  const hasWhoseEyes = can.some((p) => p.startsWith("whose-eyes:"));
+const groupsFor = (can: readonly StaffPermission[]) => {
+  const sees = new Set(can.map((p) => p.split(":")[0]));
+  const seesTeam = sees.has("team") || sees.has("whose-eyes");
   return GROUPS.map((g) => ({
     ...g,
     sections: g.sections
-      .filter(
-        (s) => can.some((p) => p.split(":")[0] === s.id) || (hasWhoseEyes && s.id === "staff"),
-      )
-      .map((s) => (s.id === "staff" ? { ...s, label: "Tracker", icon: "chart" as const } : s)),
+      .filter((s) => sees.has(s.id) || (s.id === "admins" && seesTeam))
+      .map((s) =>
+        s.id === "admins" ? { ...s, label: "Team activity", icon: "users" as const } : s,
+      ),
   })).filter((g) => g.sections.length > 0);
 };
 
-/** `/admin`: only admins and staff get in; the server checks every request too. */
+/** `/admin`: only admins, of any type, get in; the server checks every request too. */
 export function AdminApp({ section, item }: { section: string; item: string | null }) {
   const account = useAccount();
   if (account.status === "loading") {
@@ -94,7 +95,7 @@ export function AdminApp({ section, item }: { section: string; item: string | nu
     return <Notice message="This page is for Whizard admins." />;
   }
   if (!account.user.admin && account.user.can.length === 0) {
-    return <Notice message="You’re on the staff, but haven’t been given anything to do yet." />;
+    return <Notice message="You haven’t been given anything to do here yet." />;
   }
   return <AdminShell section={section} item={item} user={account.user} />;
 }
@@ -112,20 +113,23 @@ function AdminShell({
   const [openReports, setOpenReports] = useState(0);
   // On a phone the menu is folded away under the top bar until it's asked for.
   const [menuOpen, setMenuOpen] = useState(false);
-  const groups = user.admin ? GROUPS : staffGroups(user.can);
+  const groups = user.admin ? GROUPS : groupsFor(user.can);
+  const seesReports = user.can.includes("reports");
   const sections = groups.flatMap((g) => g.sections);
   const current =
-    sections.find((s) => s.id === section) ??
-    sections.find((s) => s.id === (user.admin ? "dashboard" : "whose-eyes")) ??
+    // The Admins page was at /admin/staff before.
+    sections.find((s) => s.id === (section === "staff" ? "admins" : section)) ??
+    sections.find((s) => s.id === "dashboard") ??
+    sections.find((s) => s.id === "whose-eyes") ??
     sections[0]!;
   // How many reports wait, for the menu; the pages that load them keep it up to date.
   useEffect(() => {
-    if (!user.admin) return;
+    if (!seesReports) return;
     fetchAdminReports().then(
       (all) => setOpenReports(all.filter((q) => q.status === "open" || q.status === "out").length),
       () => undefined,
     );
-  }, [user.admin]);
+  }, [seesReports]);
 
   return (
     <div className="admin">
@@ -133,7 +137,7 @@ function AdminShell({
         <div className="admin-side-top">
           <a className="admin-brand" aria-label="Whizard home" {...linkTo("/")}>
             <LogoMark />
-            <span>{user.admin ? "Admin" : "Staff"}</span>
+            <span>Admin</span>
           </a>
           <button
             type="button"
@@ -200,27 +204,27 @@ function AdminShell({
         ) : current.id === "analytics" ? (
           <Analytics range={range} />
         ) : current.id === "rooms" ? (
-          <Rooms />
+          <Rooms admin={user.admin} />
         ) : current.id === "goals" ? (
-          <Goals />
+          <Goals admin={user.admin} />
         ) : current.id === "users" ? (
           <Users />
         ) : current.id === "questions" ? (
           <Questions />
         ) : current.id === "content" ? (
-          <Content item={item} />
+          <Content item={item} admin={user.admin} />
         ) : current.id === "moderation" ? (
           <Moderation />
         ) : current.id === "settings" ? (
-          <Settings me={user.id} />
+          <Settings />
         ) : current.id === "games" ? (
           <Games />
         ) : current.id === "topics" ? (
-          <Topics />
+          <Topics admin={user.admin} />
         ) : current.id === "whose-eyes" ? (
           <WhoseEyes can={user.can} />
-        ) : current.id === "staff" ? (
-          <Staff admin={user.admin} />
+        ) : current.id === "admins" ? (
+          <Admins me={user} />
         ) : (
           <Payments />
         )}

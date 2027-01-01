@@ -34,8 +34,8 @@ export async function requireAdmin(context: RequestContext): Promise<SignedIn> {
 }
 
 /**
- * Admins, and staff who were given any one of these permissions. Anything that asks for
- * `requireAdmin` instead turns all staff away.
+ * Full admins, and any other admin whose type comes with one of these permissions. Anything that
+ * asks for `requireAdmin` instead is for full admins only.
  */
 export async function requireStaff(
   context: RequestContext,
@@ -43,7 +43,7 @@ export async function requireStaff(
 ): Promise<SignedIn> {
   const session = await requireUser(context);
   if (session.user.is_admin !== 1 && session.user.is_staff !== 1) {
-    throw new HttpError(403, "not_staff", "Whizard staff only.");
+    throw new HttpError(403, "not_staff", "Admins only.");
   }
   const can = permissionsOf(session.user);
   if (!anyOf.some((p) => can.includes(p))) {
@@ -81,7 +81,7 @@ function totals(rows: { day: string; metric: string; count: number }[], from: st
 
 /** `GET /api/admin/overview?range=7|30|90`: everything on the dashboard. */
 export async function getAdminOverview(context: RequestContext): Promise<Response> {
-  await requireAdmin(context);
+  await requireStaff(context, "dashboard");
   const { env, url } = context;
   const db = env.DB;
   const now = Date.now();
@@ -216,7 +216,7 @@ export async function getAdminOverview(context: RequestContext): Promise<Respons
 
 /** `GET /api/admin/activity`: the latest things that happened, newest first. */
 export async function getAdminActivity(context: RequestContext): Promise<Response> {
-  await requireAdmin(context);
+  await requireStaff(context, "dashboard");
   const { results } = await context.env.DB.prepare(
     "SELECT at, kind, detail FROM activity ORDER BY id DESC LIMIT 20",
   ).all<{ at: number; kind: ActivityItem["kind"]; detail: string }>();
@@ -290,7 +290,7 @@ export async function reportedQuestions(env: Env): Promise<ReportedQuestion[]> {
 
 /** `GET /api/admin/reports` */
 export async function getAdminReports(context: RequestContext): Promise<Response> {
-  await requireAdmin(context);
+  await requireStaff(context, "reports");
   return Response.json(
     { questions: await reportedQuestions(context.env) },
     { headers: { "Cache-Control": "no-store" } },
@@ -307,7 +307,7 @@ const reportActionSchema = z.object({
  */
 export async function decideReport(context: RequestContext): Promise<Response> {
   requireSameOrigin(context);
-  const { user } = await requireAdmin(context);
+  const { user } = await requireStaff(context, "reports");
   const { env, params, request } = context;
   const question = (await loadBank(env)).find(decodeURIComponent(params[0] ?? ""));
   if (!question) throw new HttpError(404, "not_found", "That question doesn’t exist.");

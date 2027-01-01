@@ -56,13 +56,17 @@ const SORT_LABELS: Record<QuestionSort, string> = {
 };
 
 /** `/admin/content`, and `/admin/content/:id` or `/admin/content/new` for the editor. */
-export function Content({ item }: { item: string | null }) {
-  return item ? <Editor key={item} id={item === "new" ? null : item} /> : <Browser />;
+export function Content({ item, admin }: { item: string | null; admin: boolean }) {
+  return item ? (
+    <Editor key={item} id={item === "new" ? null : item} canDelete={admin} />
+  ) : (
+    <Browser canDelete={admin} />
+  );
 }
 
 // Browsing --------------------------------------------------------------------------------------
 
-function Browser() {
+function Browser({ canDelete }: { canDelete: boolean }) {
   const initial = new URLSearchParams(location.search);
   const { topics: catalogue } = useTopics("admin");
   /** A row's topic: the admin catalogue first — it knows uploaded art and off topics. */
@@ -157,7 +161,7 @@ function Browser() {
 
   /** Only admin-added questions can go; shipped ones are permanent and only ever revert. */
   const selectableIds = (data?.questions ?? [])
-    .filter((q) => q.origin === "added")
+    .filter((q) => canDelete && q.origin === "added")
     .map((q) => q.id);
 
   const togglePick = (id: string) => {
@@ -481,7 +485,7 @@ const REQUIRED_REFERENCE: Record<string, { label: string; hint: string }> = {
   },
 };
 
-function Editor({ id }: { id: string | null }) {
+function Editor({ id, canDelete }: { id: string | null; canDelete: boolean }) {
   const { topics: catalogue } = useTopics("admin");
   const [detail, setDetail] = useState<AdminQuestionDetail | null>(null);
   // Nothing chosen yet: the form falls back to the catalogue's first topic.
@@ -797,7 +801,7 @@ function Editor({ id }: { id: string | null }) {
                     Undo my edits
                   </button>
                 )}
-                {detail.origin === "added" && (
+                {canDelete && detail.origin === "added" && (
                   <button
                     className="btn btn-small btn-danger"
                     onClick={() =>

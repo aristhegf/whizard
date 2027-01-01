@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { StaffPermission } from "./accounts";
+import type { AdminType } from "./accounts";
 import { PEOPLE_SIZES, PEOPLE_STEP } from "./plans";
 import type { SiteStats, StatsEntry, StatsRange } from "./stats";
 
@@ -119,7 +119,7 @@ export type UserAction = (typeof USER_ACTIONS)[number];
 
 // Staff ---------------------------------------------------------------------------------------
 
-/** A Whose Eyes? photo a member of staff added. */
+/** A Whose Eyes? photo an admin added. */
 export interface StaffPhoto {
   at: number;
   /** Who it's of, or null once they've been taken out of the game. */
@@ -145,6 +145,17 @@ export interface StaffAction {
     | "remove-photo"
     | "remove-person"
     | "remove-category"
+    | "question-add"
+    | "question-edit"
+    | "question-import"
+    | "question-delete"
+    | "topic-add"
+    | "topic-edit"
+    | "topic-delete"
+    | "report"
+    | "games"
+    | "admin"
+    | "game-master"
     | "joined"
     | "left";
   /** The person or category it was about; null when there’s none, or once they’re gone. */
@@ -170,11 +181,11 @@ export interface StaffMember {
   username: string;
   displayName: string;
   avatar: string | null;
-  /** True for full admins, who appear in the activity tracker alongside staff. */
-  admin: boolean;
-  /** False once they're off the staff; what they added is still shown. */
-  active: boolean;
-  can: StaffPermission[];
+  /**
+   * Their type; "limited" is someone from before there were types, and null someone who isn't an
+   * admin any more, whose photos are still shown.
+   */
+  type: AdminType | "limited" | null;
   suspended: boolean;
   /** People added, on the days of the person looking. Weeks start on Sunday. */
   people: ActivityCounts;

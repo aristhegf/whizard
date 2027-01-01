@@ -167,6 +167,5 @@ export interface AdminGames {
 
 export interface AdminSettings {
   settings: SiteSettings;
-  admins: { id: string; username: string; displayName: string; avatar: string | null }[];
   log: AdminLogEntry[];
 }

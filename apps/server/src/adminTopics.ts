@@ -1,6 +1,6 @@
 import { DEFAULT_QUIZ_SETTINGS, DEFAULT_TOPIC_COLORS } from "@whizard/game-core";
 import { z } from "zod";
-import { logAdmin, requireAdmin } from "./admin";
+import { logAdmin, requireAdmin, requireStaff } from "./admin";
 import { loadBank, type Bank } from "./bank";
 import type { Env } from "./env";
 import { HttpError, requireSameOrigin, type RequestContext } from "./http";
@@ -118,7 +118,7 @@ async function listed(env: Env, id: string): Promise<AdminTopic | null> {
 
 /** `GET /api/admin/topics`: every topic, the ones turned off included. */
 export async function listTopics(context: RequestContext): Promise<Response> {
-  await requireAdmin(context);
+  await requireStaff(context, "topics");
   return Response.json({ topics: await listing(context.env) }, { headers: NO_STORE });
 }
 
@@ -128,7 +128,7 @@ export async function listTopics(context: RequestContext): Promise<Response> {
  */
 export async function createTopic(context: RequestContext): Promise<Response> {
   requireSameOrigin(context);
-  const { user } = await requireAdmin(context);
+  const { user } = await requireStaff(context, "topics");
   const { env } = context;
   const input = await readBody(context.request, createSchema);
   if (await nameTaken(env, input.name, null)) {
@@ -153,7 +153,7 @@ export async function createTopic(context: RequestContext): Promise<Response> {
 /** `PATCH /api/admin/topics/:id`: rename, re-tagline or recolour. The id never changes. */
 export async function updateTopic(context: RequestContext): Promise<Response> {
   requireSameOrigin(context);
-  const { user } = await requireAdmin(context);
+  const { user } = await requireStaff(context, "topics");
   const { env } = context;
   const id = decodeURIComponent(context.params[0] ?? "");
   const input = await readBody(context.request, patchSchema);
@@ -247,7 +247,7 @@ export async function deleteTopic(context: RequestContext): Promise<Response> {
 /** `PUT /api/admin/topics/:id/art`: a raw WebP body that replaces the topic's picture. */
 export async function uploadTopicArt(context: RequestContext): Promise<Response> {
   requireSameOrigin(context);
-  const { user } = await requireAdmin(context);
+  const { user } = await requireStaff(context, "topics");
   const { env } = context;
   const id = decodeURIComponent(context.params[0] ?? "");
   const current = (await getTopics(env)).find((topic) => topic.id === id);

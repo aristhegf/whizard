@@ -9,7 +9,7 @@ import {
 } from "@whizard/content";
 import { COUNTRY_CODES, QUIZ_DIFFICULTIES, isCountryList } from "@whizard/game-core";
 import type { ImportNote, QuestionImportResult } from "@whizard/protocol";
-import { logAdmin, requireAdmin } from "./admin";
+import { logAdmin, requireStaff } from "./admin";
 import { idAllocator, insertQuestion, plainProblems } from "./adminQuestions";
 import { forgetBank, loadBank } from "./bank";
 import { savingCountries } from "./countries";
@@ -395,7 +395,7 @@ export function planImport(
 /** `POST /api/admin/questions/import`: questions from a JSON or CSV file, checked row by row. */
 export async function importQuestions(context: RequestContext): Promise<Response> {
   requireSameOrigin(context);
-  const { user } = await requireAdmin(context);
+  const { user } = await requireStaff(context, "content");
   const { request, env } = context;
   let payload: { filename?: unknown; text?: unknown };
   try {

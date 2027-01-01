@@ -7,7 +7,10 @@ export const USERNAME_MAX_LENGTH = 20;
 /** How long after changing a username before it can change again. */
 export const USERNAME_CHANGE_INTERVAL_MS = 7 * 24 * 60 * 60 * 1000;
 
-/** What an admin can let a member of staff do. Everything else in the admin pages is closed. */
+/**
+ * What can be opened in the admin pages to people who aren't full admins, each named after its
+ * page. Everything else there is for full admins only.
+ */
 export const STAFF_PERMISSIONS = [
   "whose-eyes:photos",
   "whose-eyes:categories",
@@ -18,10 +21,28 @@ export const STAFF_PERMISSIONS = [
   "whose-eyes:names",
   "whose-eyes:remove",
   "analytics",
+  "dashboard",
+  "rooms",
+  "goals",
+  "games",
+  "topics",
+  "content",
+  "questions",
+  "reports",
+  "team",
 ] as const;
 export type StaffPermission = (typeof STAFF_PERMISSIONS)[number];
 
-/** What someone new to the staff can do until an admin changes it. */
+/** The types a full admin picks from. */
+export const ADMIN_TYPES = ["admin", "game-master"] as const;
+export type AdminType = (typeof ADMIN_TYPES)[number];
+
+/** A game master runs every game. Only a full admin deletes, which is the one thing missing. */
+export const GAME_MASTER_CAN: readonly StaffPermission[] = STAFF_PERMISSIONS.filter(
+  (p) => p !== "whose-eyes:remove",
+);
+
+/** What someone put on the staff before there were types can do, if nothing else was ticked. */
 export const NEW_STAFF_CAN: readonly StaffPermission[] = [
   "whose-eyes:photos",
   "whose-eyes:categories",
