@@ -1815,6 +1815,137 @@
   text-align: right;
 }
 
+/* Goals ---------------------------------------------------------------------------------------- */
+
+.admin-panel.goal-panel {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.goal-quarters {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.goal-list {
+  display: grid;
+  gap: 4px;
+}
+
+.goal-row,
+.goal-panel > .goal-form {
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: var(--a-panel);
+}
+
+.goal-row {
+  display: grid;
+  gap: 10px;
+}
+
+.goal-row :is(h3, p) {
+  margin: 0;
+}
+
+.goal-row h3 {
+  font-family: var(--display);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.goal-top,
+.goal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.goal-top {
+  align-items: start;
+}
+
+.goal-top p,
+.goal-count,
+.goal-next,
+.goal-foot {
+  color: var(--a-muted);
+  font-size: 0.85rem;
+}
+
+.goal-count {
+  font-variant-numeric: tabular-nums;
+}
+
+.goal-count strong {
+  color: var(--a-text);
+  font-family: var(--display);
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.goal-bar {
+  position: relative;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--a-tile);
+}
+
+.goal-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--a-bar);
+}
+
+/* Where a steady climb would be today. */
+.goal-bar i {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 3px;
+  margin-left: -1px;
+  border-radius: 2px;
+  background: var(--gold);
+}
+
+.goal-plan {
+  max-width: 68ch;
+  white-space: pre-line;
+}
+
+.follower-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.follower-list > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.follower-list dd {
+  display: grid;
+  margin: 0;
+  text-align: right;
+}
+
+.follower-list strong {
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.follower-list span {
+  color: var(--a-muted);
+  font-size: 0.8rem;
+}
+
 /* Whose Eyes? ---------------------------------------------------------------------------------- */
 
 /* The people on the left, and on the right the form, which stays in sight as the list scrolls. */

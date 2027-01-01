@@ -97,6 +97,7 @@ import { COUNTRY_HEADER, NETWORK_HEADER } from "./presence";
 import { ACCOUNT_HEADER } from "./room";
 import { decideReport, getAdminActivity, getAdminOverview, getAdminReports } from "./admin";
 import { getAdminAnalytics } from "./adminAnalytics";
+import { getAdminGoals, keepTotals, recordFollowers, removeGoal, saveGoal } from "./adminGoals";
 import { getAdminGames } from "./adminGames";
 import { importQuestions } from "./adminImport";
 import { endPro, getAdminPayments, giveProFree, recordPayment } from "./adminPayments";
@@ -466,6 +467,10 @@ const ROUTES: [Method, RegExp, Handler][] = [
   ["POST", /^\/api\/admin\/whose-eyes\/([^/]+)\/photos$/, addWhoseEyesPhoto],
   ["PATCH", /^\/api\/admin\/whose-eyes\/photos\/([^/]+)$/, updateWhoseEyesExtraPhoto],
   ["DELETE", /^\/api\/admin\/whose-eyes\/photos\/([^/]+)$/, deleteWhoseEyesPhoto],
+  ["GET", /^\/api\/admin\/goals$/, getAdminGoals],
+  ["POST", /^\/api\/admin\/goals\/followers$/, recordFollowers],
+  ["PUT", /^\/api\/admin\/goals\/([^/]+)\/([^/]+)$/, saveGoal],
+  ["DELETE", /^\/api\/admin\/goals\/([^/]+)\/([^/]+)$/, removeGoal],
   ["GET", /^\/api\/admin\/payments$/, getAdminPayments],
   ["POST", /^\/api\/admin\/payments$/, recordPayment],
   ["POST", /^\/api\/admin\/pro$/, giveProFree],
@@ -610,6 +615,11 @@ export default {
   },
 
   async scheduled(_controller, env): Promise<void> {
-    await cleanUp(env, Date.now());
+    const now = Date.now();
+    // Apart, so neither stops the other.
+    await keepTotals(env, now).catch((error: unknown) =>
+      console.error("Couldn’t keep the day’s totals", error),
+    );
+    await cleanUp(env, now);
   },
 } satisfies ExportedHandler<Env>;

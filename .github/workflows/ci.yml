@@ -238,6 +238,20 @@ jobs:
             exit 0
           fi
           printf '%s' "$RESEND_API_KEY" | pnpm exec wrangler secret put RESEND_API_KEY --name whizard
+      - name: Give the worker its follower count keys
+        if: steps.credentials.outputs.ready
+        working-directory: apps/web
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
+        run: |
+          for name in YOUTUBE_API_KEY X_BEARER_TOKEN; do
+            if [ -z "${!name}" ]; then
+              echo "::notice::No $name repository secret, so that follower count is typed in by hand."
+              continue
+            fi
+            printf '%s' "${!name}" | pnpm exec wrangler secret put "$name" --name whizard
+          done
       - name: Smoke test the live site
         if: steps.credentials.outputs.ready
         env:

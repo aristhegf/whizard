@@ -346,3 +346,30 @@ test("an admin can record a payment, give Pro and end it", async ({ browser }) =
   // The payment stays on record.
   await expect(page.locator(".payment-row", { hasText: `@${buyer.username}` })).toBeVisible();
 });
+
+test("an admin sets a goal and types in a follower count", async ({ browser }) => {
+  const { page, username } = await signedUp(browser);
+  grantAdmin(username);
+  await page.goto("/admin/goals");
+
+  const row = page.locator(".goal-row", { hasText: "TikTok followers" });
+  await page.getByRole("button", { name: "Add a goal" }).click();
+  await page.locator(".goal-form select").selectOption("tiktok");
+  await page.getByRole("textbox", { name: "Target" }).fill("1,000");
+  await page.getByLabel("Led by").fill("Ada");
+  await page.getByLabel("What we do each week").fill("Post every day");
+  await page.getByRole("button", { name: "Save goal" }).click();
+  await expect(row.getByText("of 1,000")).toBeVisible();
+  await expect(row.getByText("Led by Ada")).toBeVisible();
+
+  await page.getByLabel("Platform").selectOption("tiktok");
+  await page.getByLabel("Followers today").fill("250");
+  await page.getByRole("button", { name: "Save count" }).click();
+  await expect(page.getByText("TikTok is at 250.")).toBeVisible();
+  await expect(row.locator(".goal-count strong")).toHaveText("250");
+
+  page.on("dialog", (dialog) => void dialog.accept());
+  await row.getByRole("button", { name: "Edit TikTok followers" }).click();
+  await page.getByRole("button", { name: "Remove" }).click();
+  await expect(row).toHaveCount(0);
+});

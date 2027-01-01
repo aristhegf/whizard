@@ -305,3 +305,4 @@ export * from "./favourites";
 export * from "./address";
 export * from "./plans";
 export * from "./tests";
+export * from "./goals";

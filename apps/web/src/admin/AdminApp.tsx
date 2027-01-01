@@ -13,6 +13,7 @@ import { Analytics } from "./Analytics";
 import { Content } from "./Content";
 import { Dashboard } from "./Dashboard";
 import { Games } from "./Games";
+import { Goals } from "./Goals";
 import { Moderation } from "./Moderation";
 import { Payments } from "./Payments";
 import { Questions } from "./Questions";
@@ -38,6 +39,7 @@ const GROUPS: { name: string; sections: Section[] }[] = [
       { id: "dashboard", label: "Dashboard", icon: "chart" },
       { id: "analytics", label: "Analytics", icon: "globe" },
       { id: "rooms", label: "Rooms", icon: "door" },
+      { id: "goals", label: "Goals", icon: "target" },
     ],
   },
   {
@@ -199,6 +201,8 @@ function AdminShell({
           <Analytics range={range} />
         ) : current.id === "rooms" ? (
           <Rooms />
+        ) : current.id === "goals" ? (
+          <Goals />
         ) : current.id === "users" ? (
           <Users />
         ) : current.id === "questions" ? (

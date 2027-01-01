@@ -4,6 +4,9 @@ import type {
   AdminAnalytics,
   AdminGames,
   AdminModeration,
+  AdminGoals,
+  FollowerPlatform,
+  GoalMetric,
   AdminPayments,
   PaymentMethod,
   AdminSettings,
@@ -248,6 +251,17 @@ export const actOnName = (id: number, action: NameAction) =>
 
 export const fetchAdminSettings = () => adminGet<AdminSettings>("settings");
 export const fetchAdminGames = () => adminGet<AdminGames>("games");
+export const fetchAdminGoals = (quarter: string | null) =>
+  adminGet<AdminGoals>(quarter ? `goals?quarter=${quarter}` : "goals");
+export const saveGoal = (
+  quarter: string,
+  metric: GoalMetric,
+  goal: { target: number; owner: string; plan: string },
+) => adminPost(`goals/${quarter}/${metric}`, goal, "PUT");
+export const removeGoal = (quarter: string, metric: GoalMetric) =>
+  adminPost(`goals/${quarter}/${metric}`, undefined, "DELETE");
+export const recordFollowers = (platform: FollowerPlatform, count: number) =>
+  adminPost("goals/followers", { platform, count });
 export const fetchAdminPayments = () => adminGet<AdminPayments>("payments");
 export const recordPayment = (payment: {
   username: string;
