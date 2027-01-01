@@ -1,4 +1,4 @@
-/** What a quarterly goal can count. The first two add up over the quarter; the rest are totals. */
+/** What a goal can count. The first two add up from 1 January; the rest are totals. */
 export const GOAL_METRICS = [
   "visitors",
   "games",
@@ -15,14 +15,18 @@ export const FOLLOWER_PLATFORMS = ["instagram", "tiktok", "youtube", "x"] as con
 export type FollowerPlatform = (typeof FOLLOWER_PLATFORMS)[number];
 
 /**
- * `hit`: the target is reached. `on-track`, `slipping` and `off-track`: against an even climb to
- * it. `missed`: the quarter ended short. `waiting`: not started yet, or nothing counted yet.
+ * How a goal is doing against the current quarter's target. `hit`: it's reached. `on-track`,
+ * `slipping` and `off-track`: against an even climb to it. `missed`: the year ended short.
+ * `waiting`: not started yet, or nothing counted yet.
  */
 export type GoalStatus = "hit" | "on-track" | "slipping" | "off-track" | "missed" | "waiting";
 
+export type GoalTargets = [number, number, number, number];
+
 export interface Goal {
   metric: GoalMetric;
-  target: number;
+  /** Where to be by the end of each quarter. The last is the goal for the year. */
+  targets: GoalTargets;
   /** null: nobody has entered a count yet. */
   value: number | null;
   status: GoalStatus;
@@ -41,10 +45,11 @@ export interface FollowerCount {
 }
 
 export interface AdminGoals {
-  /** e.g. "2027-Q1". */
-  quarter: string;
-  /** The ones with goals, this one and the next, oldest first. */
-  quarters: string[];
+  year: number;
+  /** The quarter to look at, 1 to 4: today's, or the nearest one in another year. */
+  quarter: number;
+  /** The ones with goals and this one, and from October the next, oldest first. */
+  years: number[];
   goals: Goal[];
   followers: FollowerCount[];
 }

@@ -2,7 +2,7 @@ import type { AdminGoals, GoalMetric } from "@whizard/protocol";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { keepTotals } from "./adminGoals";
 import type { Env } from "./env";
-import { goalStatus, nextQuarter, quarterDays, quarterOf } from "./goalMaths";
+import { goalStatus, quarterDays, quarterIn } from "./goalMaths";
 import { createSession } from "./sessions";
 import { addGame, addUser, testDb } from "./testDb";
 
@@ -43,13 +43,17 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+/** A year's goal with the same target all year, for when only one quarter matters. */
+const flat = (target: number) => ({ targets: [target, target, target, target] });
+
 describe("quarters", () => {
-  it("knows each quarter's days", () => {
-    expect(quarterOf("2027-03-31")).toBe("2027-Q1");
-    expect(quarterOf("2027-04-01")).toBe("2027-Q2");
-    expect(nextQuarter("2027-Q4")).toBe("2028-Q1");
-    expect(quarterDays("2028-Q1")).toEqual({ firstDay: "2028-01-01", lastDay: "2028-03-31" });
-    expect(quarterDays("2027-Q5")).toBeNull();
+  it("knows each quarter's days, and which one to look at", () => {
+    expect(quarterIn(2027, "2027-03-31")).toBe(1);
+    expect(quarterIn(2027, "2027-04-01")).toBe(2);
+    expect(quarterIn(2027, "2026-12-31")).toBe(1);
+    expect(quarterIn(2027, "2028-01-01")).toBe(4);
+    expect(quarterDays(2028, 1)).toEqual({ firstDay: "2028-01-01", lastDay: "2028-03-31" });
+    expect(quarterDays(2027, 4)).toEqual({ firstDay: "2027-10-01", lastDay: "2027-12-31" });
   });
 });
 
@@ -84,7 +88,7 @@ describe("how a goal is doing", () => {
 });
 
 describe("the goals page", () => {
-  it("counts only what happened in the quarter", async () => {
+  it("counts only what happened in the year", async () => {
     const { env, call, goal } = await setUp();
     for (const [day, metric, count] of [
       ["2026-12-31", "visitors_new", 500],
@@ -96,8 +100,8 @@ describe("the goals page", () => {
         .bind(day, metric, count)
         .run();
     }
-    await call("PUT", "goals/2027-Q1/visitors", { target: 100 });
-    await call("PUT", "goals/2027-Q1/games", { target: 3 });
+    await call("PUT", "goals/2027/visitors", flat(100));
+    await call("PUT", "goals/2027/games", flat(3));
     expect(await goal("visitors")).toMatchObject({ value: 15, status: "off-track" });
     expect(await goal("games")).toMatchObject({ value: 3, status: "hit" });
   });
@@ -120,8 +124,8 @@ describe("the goals page", () => {
         .bind(id, until, source)
         .run();
     }
-    await call("PUT", "goals/2027-Q1/accounts", { target: 50 });
-    await call("PUT", "goals/2027-Q1/pro", { target: 10 });
+    await call("PUT", "goals/2027/accounts", flat(50));
+    await call("PUT", "goals/2027/pro", flat(10));
     // The admin and the three with Pro; not the account nobody used.
     expect((await goal("accounts"))?.value).toBe(4);
     expect((await goal("pro"))?.value).toBe(1);
@@ -129,7 +133,7 @@ describe("the goals page", () => {
 
   it("starts a follower goal once the first count is typed in, and lets it be corrected", async () => {
     const { call, goal, read } = await setUp();
-    await call("PUT", "goals/2027-Q1/tiktok", { target: 1000 });
+    await call("PUT", "goals/2027/tiktok", flat(1000));
     expect(await goal("tiktok")).toMatchObject({ value: null, status: "waiting" });
     await call("POST", "goals/followers", { platform: "tiktok", count: 20 });
     await call("POST", "goals/followers", { platform: "tiktok", count: 200 });
@@ -143,36 +147,62 @@ describe("the goals page", () => {
     });
   });
 
-  it("keeps how a quarter ended", async () => {
-    const { env, call, goal } = await setUp();
-    await call("PUT", "goals/2027-Q1/accounts", { target: 5 });
+  it("climbs to each quarter's target in turn, from where the last one ended", async () => {
+    const { env, call, read, goal } = await setUp();
+    const targets = [100, 300, 600, 1000];
+    await call("PUT", "goals/2027/visitors", { targets });
+    const count = (day: string, n: number) =>
+      env.DB.prepare("INSERT INTO daily_counts (day, metric, count) VALUES (?, 'visitors_new', ?)")
+        .bind(day, n)
+        .run();
+    await count("2027-02-01", 100);
+    expect(await goal("visitors")).toMatchObject({ targets, value: 100, status: "hit" });
+
+    await env.DB.prepare("UPDATE sessions SET expires_at = ?")
+      .bind(NOW * 2)
+      .run();
+    // 45 of the 91 days gone, so 98 of the next 200 are due on top of the first 100.
+    vi.setSystemTime(Date.parse("2027-05-16T00:00:00Z"));
+    await count("2027-05-01", 97);
+    expect((await read()).quarter).toBe(2);
+    expect(await goal("visitors")).toMatchObject({ value: 197, status: "slipping" });
+    await count("2027-05-02", 1);
+    expect(await goal("visitors")).toMatchObject({ value: 198, status: "on-track" });
+  });
+
+  it("keeps how a year ended, and offers the next one from October", async () => {
+    const { env, call, goal, read } = await setUp();
+    await call("PUT", "goals/2027/accounts", flat(5));
+    expect((await read()).years).toEqual([2027]);
     for (const [day, value] of [
-      ["2027-03-31", 4],
-      ["2027-04-20", 9],
+      ["2027-12-31", 4],
+      ["2028-01-20", 9],
     ]) {
       await env.DB.prepare("INSERT INTO metric_days (metric, day, value) VALUES ('accounts', ?, ?)")
         .bind(day, value)
         .run();
     }
-    vi.setSystemTime(Date.parse("2027-05-01T00:00:00Z"));
     await env.DB.prepare("UPDATE sessions SET expires_at = ?")
-      .bind(Date.now() * 2)
+      .bind(NOW * 2)
       .run();
-    expect(await goal("accounts", "?quarter=2027-Q1")).toMatchObject({
-      value: 4,
-      status: "missed",
-    });
+    vi.setSystemTime(Date.parse("2027-10-01T00:00:00Z"));
+    expect((await read()).years).toEqual([2027, 2028]);
+    expect(await read("?year=2028")).toMatchObject({ quarter: 1, goals: [] });
+    vi.setSystemTime(Date.parse("2028-02-01T00:00:00Z"));
+    expect(await goal("accounts", "?year=2027")).toMatchObject({ value: 4, status: "missed" });
   });
 
   it("removes a goal, and refuses what isn't one", async () => {
     const { call, read } = await setUp();
-    await call("PUT", "goals/2027-Q1/games", { target: 3 });
-    expect((await call("DELETE", "goals/2027-Q1/games")).status).toBe(200);
+    await call("PUT", "goals/2027/games", flat(3));
+    expect((await call("DELETE", "goals/2027/games")).status).toBe(200);
     expect((await read()).goals).toEqual([]);
-    expect((await call("PUT", "goals/2027-Q1/likes", { target: 3 })).status).toBe(404);
-    expect((await call("PUT", "goals/2027-Q9/games", { target: 3 })).status).toBe(404);
-    expect((await call("PUT", "goals/2027-Q1/games", { target: 0 })).status).toBe(400);
-    expect((await call("GET", "goals?quarter=soon")).status).toBe(400);
+    expect((await call("PUT", "goals/2027/likes", flat(3))).status).toBe(404);
+    expect((await call("PUT", "goals/soon/games", flat(3))).status).toBe(404);
+    expect((await call("PUT", "goals/2027/games", flat(0))).status).toBe(400);
+    const down = { targets: [5, 4, 6, 7] };
+    expect((await call("PUT", "goals/2027/games", down)).status).toBe(400);
+    expect((await call("GET", "goals?year=soon")).status).toBe(400);
   });
 });
 

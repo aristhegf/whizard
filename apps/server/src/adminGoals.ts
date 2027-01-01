@@ -4,6 +4,7 @@ import {
   type AdminGoals,
   type FollowerPlatform,
   type GoalMetric,
+  type GoalTargets,
 } from "@whizard/protocol";
 import { z } from "zod";
 import { logAdmin, requireAdmin } from "./admin";
@@ -11,13 +12,13 @@ import { UNUSED } from "./adminUsers";
 import { dayOf } from "./analytics";
 import type { Env } from "./env";
 import { isAutomatic, readFollowers } from "./followers";
-import { goalStatus, nextQuarter, quarterDays, quarterOf } from "./goalMaths";
+import { goalStatus, quarterDays, quarterIn } from "./goalMaths";
 import { tiktokConnected, tiktokReady } from "./tiktok";
 import { HttpError, readJson, requireSameOrigin, type RequestContext } from "./http";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** What adds up over the quarter, by its name in `daily_counts`. */
+/** What adds up from 1 January, by its name in `daily_counts`. */
 const SUMMED: Partial<Record<GoalMetric, string>> = {
   visitors: "visitors_new",
   games: "games_started",
@@ -51,51 +52,56 @@ const saveTotal = (
     )
     .bind(metric, day, value);
 
-/** `GET /api/admin/goals?quarter=2027-Q1`: the quarter's goals and how each is doing. */
+/** A year in an address, or null for anything else. */
+const yearOf = (text: string | undefined) => (/^20\d{2}$/.test(text ?? "") ? Number(text) : null);
+
+/** `GET /api/admin/goals?year=2027`: the year's goals and how each is doing. */
 export async function getAdminGoals(context: RequestContext): Promise<Response> {
   await requireAdmin(context);
   const { env, url } = context;
   const db = env.DB;
   const now = Date.now();
   const today = dayOf(now);
-  const current = quarterOf(today);
-  const asked = url.searchParams.get("quarter") ?? current;
-  const days = quarterDays(asked);
-  if (!days) throw new HttpError(400, "bad_quarter", "That isn’t a quarter.");
-  const { firstDay, lastDay } = days;
+  const thisYear = Number(today.slice(0, 4));
+  const year = yearOf(url.searchParams.get("year") ?? String(thisYear));
+  if (!year) throw new HttpError(400, "bad_year", "That isn’t a year.");
+  const quarter = quarterIn(year, today);
+  const { firstDay, lastDay } = quarterDays(year, quarter);
 
-  const [goals, quarters, sums, before, first, last, latest] = await db.batch<
-    Record<string, unknown>
-  >([
-    db.prepare("SELECT metric, target FROM goals WHERE quarter = ?").bind(asked),
-    db.prepare("SELECT DISTINCT quarter FROM goals"),
-    db
-      .prepare(
-        `SELECT metric, SUM(count) AS value FROM daily_counts
+  const [goals, years, sums, before, first, last, latest] = await db.batch<Record<string, unknown>>(
+    [
+      db.prepare("SELECT metric, q1, q2, q3, q4 FROM goals WHERE year = ?").bind(year),
+      db.prepare("SELECT DISTINCT year FROM goals"),
+      db
+        .prepare(
+          `SELECT metric, SUM(count) AS value,
+                SUM(CASE WHEN day < ? THEN count ELSE 0 END) AS earlier
+           FROM daily_counts
           WHERE day >= ? AND day <= ? AND metric IN ('visitors_new', 'games_started')
           GROUP BY metric`,
-      )
-      .bind(firstDay, lastDay),
-    // The last total before the quarter is where it starts from; failing that, the first in it.
-    // SQLite fills `value` from the row that has the MAX or MIN.
-    db
-      .prepare(
-        "SELECT metric, MAX(day) AS day, value FROM metric_days WHERE day < ? GROUP BY metric",
-      )
-      .bind(firstDay),
-    db
-      .prepare(
-        `SELECT metric, MIN(day) AS day, value FROM metric_days
+        )
+        .bind(firstDay, `${year}-01-01`, lastDay),
+      // The last total before the quarter is where it starts from; failing that, the first in it.
+      // SQLite fills `value` from the row that has the MAX or MIN.
+      db
+        .prepare(
+          "SELECT metric, MAX(day) AS day, value FROM metric_days WHERE day < ? GROUP BY metric",
+        )
+        .bind(firstDay),
+      db
+        .prepare(
+          `SELECT metric, MIN(day) AS day, value FROM metric_days
           WHERE day >= ? AND day <= ? GROUP BY metric`,
-      )
-      .bind(firstDay, lastDay),
-    db
-      .prepare(
-        "SELECT metric, MAX(day) AS day, value FROM metric_days WHERE day <= ? GROUP BY metric",
-      )
-      .bind(lastDay),
-    db.prepare("SELECT metric, MAX(day) AS day, value FROM metric_days GROUP BY metric"),
-  ]);
+        )
+        .bind(firstDay, lastDay),
+      db
+        .prepare(
+          "SELECT metric, MAX(day) AS day, value FROM metric_days WHERE day <= ? GROUP BY metric",
+        )
+        .bind(lastDay),
+      db.prepare("SELECT metric, MAX(day) AS day, value FROM metric_days GROUP BY metric"),
+    ],
+  );
   const byMetric = (result: typeof goals) =>
     new Map(
       ((result?.results ?? []) as { metric: string; day: string; value: number }[]).map((r) => [
@@ -103,7 +109,12 @@ export async function getAdminGoals(context: RequestContext): Promise<Response> 
         r,
       ]),
     );
-  const summed = byMetric(sums);
+  const summed = new Map(
+    ((sums?.results ?? []) as { metric: string; value: number; earlier: number }[]).map((r) => [
+      r.metric,
+      r,
+    ]),
+  );
   const earlier = byMetric(before);
   const opening = byMetric(first);
   const closing = byMetric(last);
@@ -115,7 +126,8 @@ export async function getAdminGoals(context: RequestContext): Promise<Response> 
   const standing = (metric: GoalMetric) => {
     const name = SUMMED[metric];
     if (name) {
-      return { value: Number(summed.get(name)?.value ?? 0), start: 0, startDay: firstDay };
+      const sum = summed.get(name);
+      return { value: sum?.value ?? 0, start: sum?.earlier ?? 0, startDay: firstDay };
     }
     const from = earlier.get(metric) ?? opening.get(metric);
     const value =
@@ -127,25 +139,31 @@ export async function getAdminGoals(context: RequestContext): Promise<Response> 
 
   const rows = (goals?.results ?? []) as {
     metric: GoalMetric;
-    target: number;
+    q1: number;
+    q2: number;
+    q3: number;
+    q4: number;
   }[];
   const body: AdminGoals = {
-    quarter: asked,
-    quarters: [
+    year,
+    quarter,
+    years: [
       ...new Set([
-        ...((quarters?.results ?? []) as { quarter: string }[]).map((q) => q.quarter),
-        current,
-        nextQuarter(current),
-        asked,
+        ...((years?.results ?? []) as { year: number }[]).map((y) => y.year),
+        thisYear,
+        ...(quarterIn(thisYear, today) === 4 ? [thisYear + 1] : []),
+        year,
       ]),
-    ].sort(),
+    ].sort((a, b) => a - b),
     goals: rows
       .filter((r) => GOAL_METRICS.includes(r.metric))
       .sort((a, b) => GOAL_METRICS.indexOf(a.metric) - GOAL_METRICS.indexOf(b.metric))
-      .map(({ metric, target }) => {
+      .map(({ metric, q1, q2, q3, q4 }) => {
+        const targets: GoalTargets = [q1, q2, q3, q4];
+        const target = targets[quarter - 1]!;
         const { value, start, startDay } = standing(metric);
         const status = goalStatus({ value, start, startDay, target, firstDay, lastDay, today });
-        return { metric, target, value, status };
+        return { metric, targets, value, status };
       }),
     followers: FOLLOWER_PLATFORMS.map((platform) => ({
       platform,
@@ -158,54 +176,59 @@ export async function getAdminGoals(context: RequestContext): Promise<Response> 
   return Response.json(body, { headers: { "Cache-Control": "no-store" } });
 }
 
+const targetSchema = z.number().int().min(1, "Set a target above 0.").max(1_000_000_000);
 const goalSchema = z.object({
-  target: z.number().int().min(1, "Set a target above 0.").max(1_000_000_000),
+  targets: z
+    .tuple([targetSchema, targetSchema, targetSchema, targetSchema])
+    .refine((t) => t.every((target, i) => i === 0 || target >= t[i - 1]!), {
+      message: "Each quarter’s target has to be at least the one before.",
+    }),
 });
 
-/** The quarter and metric in a goal's address. */
-function goalOf(params: string[]): { quarter: string; metric: GoalMetric } {
-  const quarter = params[0] ?? "";
+/** The year and metric in a goal's address. */
+function goalOf(params: string[]): { year: number; metric: GoalMetric } {
+  const year = yearOf(params[0]);
   const metric = params[1] as GoalMetric;
-  if (!quarterDays(quarter) || !GOAL_METRICS.includes(metric)) {
+  if (!year || !GOAL_METRICS.includes(metric)) {
     throw new HttpError(404, "not_found", "There’s no such goal.");
   }
-  return { quarter, metric };
+  return { year, metric };
 }
 
-/** `PUT /api/admin/goals/:quarter/:metric` with `{ target }`: sets or changes it. */
+/** `PUT /api/admin/goals/:year/:metric` with `{ targets }`: sets or changes it. */
 export async function saveGoal(context: RequestContext): Promise<Response> {
   requireSameOrigin(context);
   const { user } = await requireAdmin(context);
-  const { quarter, metric } = goalOf(context.params);
-  const { target } = await readJson(context.request, goalSchema);
+  const { year, metric } = goalOf(context.params);
+  const { targets } = await readJson(context.request, goalSchema);
   const db = context.env.DB;
   const now = Date.now();
   const totals = await liveTotals(db, now);
   await db.batch([
     db
       .prepare(
-        `INSERT INTO goals (quarter, metric, target, updated_at) VALUES (?, ?, ?, ?)
-         ON CONFLICT (quarter, metric) DO UPDATE SET target = excluded.target,
-           updated_at = excluded.updated_at`,
+        `INSERT INTO goals (year, metric, q1, q2, q3, q4, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT (year, metric) DO UPDATE SET q1 = excluded.q1, q2 = excluded.q2,
+           q3 = excluded.q3, q4 = excluded.q4, updated_at = excluded.updated_at`,
       )
-      .bind(quarter, metric, target, now),
+      .bind(year, metric, ...targets, now),
     // Where things stand when the first goal is set is where the climb starts.
     saveTotal(db, "accounts", dayOf(now), totals.accounts),
     saveTotal(db, "pro", dayOf(now), totals.pro),
-    logAdmin(db, user.id, "goal:set", `${quarter} ${metric}`),
+    logAdmin(db, user.id, "goal:set", `${year} ${metric}`),
   ]);
   return Response.json({ ok: true });
 }
 
-/** `DELETE /api/admin/goals/:quarter/:metric` */
+/** `DELETE /api/admin/goals/:year/:metric` */
 export async function removeGoal(context: RequestContext): Promise<Response> {
   requireSameOrigin(context);
   const { user } = await requireAdmin(context);
-  const { quarter, metric } = goalOf(context.params);
+  const { year, metric } = goalOf(context.params);
   const db = context.env.DB;
   await db.batch([
-    db.prepare("DELETE FROM goals WHERE quarter = ? AND metric = ?").bind(quarter, metric),
-    logAdmin(db, user.id, "goal:remove", `${quarter} ${metric}`),
+    db.prepare("DELETE FROM goals WHERE year = ? AND metric = ?").bind(year, metric),
+    logAdmin(db, user.id, "goal:remove", `${year} ${metric}`),
   ]);
   return Response.json({ ok: true });
 }

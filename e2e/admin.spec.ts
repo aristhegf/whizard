@@ -347,23 +347,25 @@ test("an admin can record a payment, give Pro and end it", async ({ browser }) =
   await expect(page.locator(".payment-row", { hasText: `@${buyer.username}` })).toBeVisible();
 });
 
-test("an admin sets a goal and types in a follower count", async ({ browser }) => {
+test("an admin sets a goal for the year and types in a follower count", async ({ browser }) => {
   const { page, username } = await signedUp(browser);
   grantAdmin(username);
   await page.goto("/admin/goals");
 
   const tile = page.locator(".goal", { hasText: "TikTok" });
   await page.getByRole("button", { name: "Edit goals" }).click();
-  await tile.getByLabel("Target").fill("1,000");
+  await tile.getByLabel(/^20\d\d$/).fill("10,000");
+  // The quarters fill themselves in, and can be changed.
+  await expect(tile.getByLabel("Q2")).toHaveValue("3,000");
+  for (const quarter of ["Q1", "Q2", "Q3"]) await tile.getByLabel(quarter).fill("1,000");
   await tile.getByLabel("Now").fill("250");
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(tile.getByText("250")).toBeVisible();
-  await expect(tile.getByText("/ 1,000")).toBeVisible();
-  await expect(tile.getByText("25%")).toBeVisible();
+  await expect(tile.getByText("10K")).toBeVisible();
 
   // An empty target takes the goal away.
   await page.getByRole("button", { name: "Edit goals" }).click();
-  await tile.getByLabel("Target").fill("");
+  await tile.getByLabel(/^20\d\d$/).fill("");
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(tile).toHaveCount(0);
 });

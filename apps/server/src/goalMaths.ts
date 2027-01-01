@@ -6,27 +6,19 @@ const at = (day: string) => Date.parse(`${day}T00:00:00Z`);
 /** Whole days from one UTC day to another. */
 export const daysBetween = (from: string, to: string) => Math.round((at(to) - at(from)) / DAY_MS);
 
-/** The quarter a UTC day falls in, e.g. "2027-Q1". */
-export function quarterOf(day: string): string {
-  return `${day.slice(0, 4)}-Q${Math.ceil(Number(day.slice(5, 7)) / 3)}`;
+/** The quarter of `year` to look at on a UTC day: the one it's in, or the nearest. */
+export function quarterIn(year: number, day: string): number {
+  const now = Number(day.slice(0, 4));
+  if (now !== year) return now < year ? 1 : 4;
+  return Math.ceil(Number(day.slice(5, 7)) / 3);
 }
 
-export function nextQuarter(quarter: string): string {
-  const year = Number(quarter.slice(0, 4));
-  const n = Number(quarter.slice(6));
-  return n === 4 ? `${year + 1}-Q1` : `${year}-Q${n + 1}`;
-}
-
-/** Its first and last days, or null for anything that isn't a quarter. */
-export function quarterDays(quarter: string): { firstDay: string; lastDay: string } | null {
-  const match = /^(20\d{2})-Q([1-4])$/.exec(quarter);
-  if (!match) return null;
-  const year = Number(match[1]);
-  const month = (Number(match[2]) - 1) * 3;
+/** A quarter's first and last days. */
+export function quarterDays(year: number, quarter: number): { firstDay: string; lastDay: string } {
   const day = (ms: number) => new Date(ms).toISOString().slice(0, 10);
   return {
-    firstDay: day(Date.UTC(year, month, 1)),
-    lastDay: day(Date.UTC(year, month + 3, 0)),
+    firstDay: day(Date.UTC(year, (quarter - 1) * 3, 1)),
+    lastDay: day(Date.UTC(year, quarter * 3, 0)),
   };
 }
 

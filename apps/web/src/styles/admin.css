@@ -1816,8 +1816,8 @@
 }
 
 /* Goals ----------------------------------------------------------------------------------------
-   One tile a goal: its badge, how many out of how many, and a bar. The number, the bar and the
-   percentage share one colour, which says how it's going. */
+   One tile a goal: its badge, how many out of how many this quarter, and the year as a bar in four
+   steps. The number, the bar and the percentage share one colour, which says how it's going. */
 
 .goals {
   display: grid;
@@ -1921,14 +1921,45 @@
   font-weight: 700;
 }
 
+.goal-year {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.goal-step {
+  display: block;
+  margin-top: 8px;
+  color: var(--a-muted);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  text-align: right;
+}
+
+.goal-year [aria-current] .goal-step {
+  color: var(--tone);
+  font-weight: 700;
+}
+
+.goal-year li:last-child .goal-step {
+  color: #fff;
+  font-weight: 700;
+}
+
 .goal-bar {
+  display: block;
   height: 8px;
   border-radius: 4px;
   background: var(--a-tile);
   overflow: hidden;
 }
 
-.goal-bar span {
+.goal-bar > span {
   display: block;
   height: 100%;
   border-radius: inherit;
@@ -1949,6 +1980,10 @@
   min-width: 0;
   color: var(--a-muted);
   font-size: 0.85rem;
+}
+
+.goal-quarters {
+  grid-column: 1 / -1;
 }
 
 .admin .goal-icon-button {
