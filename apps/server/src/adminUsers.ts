@@ -27,7 +27,7 @@ const ORDER: Record<UserSort, string> = {
  * An account nothing was ever done with: no games, friends, groups, question banks, tests or Pro.
  * Most come from signing in the wrong way once, so they aren't counted as people.
  */
-const UNUSED = `(u.is_admin = 0 AND u.is_staff = 0
+export const UNUSED = `(u.is_admin = 0 AND u.is_staff = 0
   AND NOT EXISTS (SELECT 1 FROM match_players x WHERE x.user_id = u.id)
   AND NOT EXISTS (SELECT 1 FROM player_days x WHERE x.viewer = 'u:' || u.id)
   AND NOT EXISTS (SELECT 1 FROM friends x WHERE x.user_id = u.id)

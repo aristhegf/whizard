@@ -29,6 +29,12 @@ export interface Env {
   GEMINI_MODEL?: string;
   /** Resend, for sending emails. A Worker secret; without it Whizard sends none. */
   RESEND_API_KEY?: string;
+  /** YouTube's and X's keys, for reading our follower counts. Without one, admins type it in. */
+  YOUTUBE_API_KEY?: string;
+  X_BEARER_TOKEN?: string;
+  /** The TikTok app an admin connects our account to, for the same. */
+  TIKTOK_CLIENT_KEY?: string;
+  TIKTOK_CLIENT_SECRET?: string;
   /** Bachs API key (sk_live_... or sk_sandbox_...) for checkout sessions. */
   BACHS_API_KEY?: string;
   /** Bachs webhook secret for verifying incoming webhook signatures. */

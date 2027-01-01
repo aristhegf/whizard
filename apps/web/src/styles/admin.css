@@ -15,6 +15,9 @@
   --a-good: #4fe0a4;
   --a-bad: #ff8494;
   --a-gap: 16px;
+  /* What's said about a thing, and the smallest print. */
+  --a-small: 0.85rem;
+  --a-tiny: 0.8rem;
 
   display: grid;
   grid-template-columns: 216px minmax(0, 1fr);
@@ -47,7 +50,7 @@
 .admin .btn-small {
   min-height: 34px;
   padding: 0 12px;
-  font-size: 0.85rem;
+  font-size: var(--a-small);
 }
 
 .admin .btn-primary {
@@ -275,7 +278,7 @@
   margin-top: auto;
   padding: 4px 8px;
   color: var(--a-muted);
-  font-size: 0.85rem;
+  font-size: var(--a-small);
   text-decoration: none;
 }
 
@@ -482,7 +485,7 @@
 
 .admin-panel-head p {
   margin-top: 2px;
-  font-size: 0.85rem;
+  font-size: var(--a-small);
 }
 
 /* The headline numbers, each on its own tile of the tray, as on the profile. */
@@ -506,7 +509,7 @@
 .admin-kpi dt,
 .stat-box-label {
   color: var(--a-muted);
-  font-size: 0.85rem;
+  font-size: var(--a-small);
 }
 
 .admin-kpi dd {
@@ -521,7 +524,7 @@
 .admin-vs {
   margin: 2px 0 0;
   color: var(--a-muted);
-  font-size: 0.8rem;
+  font-size: var(--a-tiny);
 }
 
 .admin-change {
@@ -551,7 +554,7 @@
   background: none;
   color: var(--a-muted);
   font: inherit;
-  font-size: 0.85rem;
+  font-size: var(--a-small);
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -671,7 +674,7 @@
   padding: 6px 10px;
   border-radius: 12px;
   background: var(--a-lift);
-  font-size: 0.8rem;
+  font-size: var(--a-tiny);
   white-space: nowrap;
   transform: translate(-50%, calc(-100% - 12px));
   pointer-events: none;
@@ -804,7 +807,7 @@
 .activity-text span,
 .activity-list time {
   color: var(--a-muted);
-  font-size: 0.85rem;
+  font-size: var(--a-small);
   overflow-wrap: anywhere;
 }
 
@@ -866,7 +869,7 @@
   align-items: center;
   gap: 6px;
   color: var(--a-muted);
-  font-size: 0.85rem;
+  font-size: var(--a-small);
   font-weight: 500;
   white-space: nowrap;
 }
@@ -931,7 +934,7 @@
 .report-count,
 .report-meta {
   color: var(--a-muted);
-  font-size: 0.85rem;
+  font-size: var(--a-small);
 }
 
 .user-actions {
@@ -1010,7 +1013,7 @@
 .user-head {
   padding: 0 16px;
   color: var(--a-muted);
-  font-size: 0.8rem;
+  font-size: var(--a-tiny);
 }
 
 .user-head span:first-child {
@@ -1139,7 +1142,7 @@
 
 .coverage thead th {
   color: var(--a-muted);
-  font-size: 0.8rem;
+  font-size: var(--a-tiny);
   font-weight: 500;
 }
 
@@ -1211,7 +1214,7 @@
   display: grid;
   gap: 4px;
   color: var(--a-muted);
-  font-size: 0.85rem;
+  font-size: var(--a-small);
   text-align: right;
 }
 
@@ -1241,7 +1244,7 @@
 
 .content-share span {
   color: var(--a-muted);
-  font-size: 0.8rem;
+  font-size: var(--a-tiny);
 }
 
 .content-status {
@@ -1352,7 +1355,7 @@
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  font-size: 0.85rem;
+  font-size: var(--a-small);
   font-weight: 600;
 }
 
@@ -1363,7 +1366,7 @@
 .form-count,
 .form-hint {
   color: var(--a-muted);
-  font-size: 0.8rem;
+  font-size: var(--a-tiny);
   font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
@@ -1487,7 +1490,7 @@
   flex: none;
   margin-left: auto;
   padding-left: 12px;
-  font-size: 0.85rem;
+  font-size: var(--a-small);
 }
 
 /* Under the person, the full width of their tile. */
@@ -1512,7 +1515,7 @@
 .staff-can legend {
   padding: 0 0 8px;
   color: var(--a-muted);
-  font-size: 0.85rem;
+  font-size: var(--a-small);
   font-weight: 600;
 }
 
@@ -1636,7 +1639,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 14px;
-  font-size: 0.85rem;
+  font-size: var(--a-small);
 }
 
 .staff-legend-item {
@@ -1685,7 +1688,7 @@
   gap: 8px;
   color: var(--a-muted);
   font-family: inherit;
-  font-size: 0.85rem;
+  font-size: var(--a-small);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -1813,6 +1816,504 @@
 
 :is(.payment-row, .member-row) .room-age {
   text-align: right;
+}
+
+/* Goals ----------------------------------------------------------------------------------------
+   One tile a goal: its badge, how many out of how many this quarter, and the year as a bar in four
+   steps. The number, the bar and the percentage share one colour, which says how it's going. */
+
+.goals {
+  display: grid;
+  gap: 12px;
+}
+
+/* The tiles fill whatever width there is. */
+.admin-main:has(> .goals) {
+  max-width: none;
+}
+
+.goals-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 40px;
+}
+
+.goals-quarter {
+  color: var(--a-muted);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+/* The goals, and beside them what the team does about it. */
+.goals-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  align-items: start;
+  gap: 12px;
+}
+
+.admin .goals-view {
+  display: none;
+}
+
+.goal-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.goal {
+  --tone: #9c97cf;
+
+  position: relative;
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  min-height: 128px;
+  padding: 20px;
+  border-radius: 24px;
+  background: var(--a-panel);
+}
+
+.goal:is([data-status="on-track"], [data-status="hit"]) {
+  --tone: #3ddc97;
+}
+
+.goal[data-status="slipping"] {
+  --tone: #ffb02e;
+}
+
+.goal:is([data-status="off-track"], [data-status="missed"]) {
+  --tone: #ff6b7d;
+}
+
+.goal-badge {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--badge);
+  color: #fff;
+}
+
+.goal-body {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.goal-body h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.goal-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--a-muted);
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.goal-line strong {
+  color: var(--tone);
+  font-family: var(--display);
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.goal-share {
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+  color: var(--tone);
+  font-weight: 700;
+}
+
+.goal-year {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.goal-step {
+  display: block;
+  margin-top: 8px;
+  color: var(--a-muted);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  text-align: right;
+}
+
+.goal-year [aria-current] .goal-step {
+  color: var(--tone);
+  font-weight: 700;
+}
+
+.goal-year li:last-child .goal-step {
+  color: #fff;
+  font-weight: 700;
+}
+
+.goal-bar {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--a-tile);
+  overflow: hidden;
+}
+
+.goal-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--tone);
+  transition: width 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.goal-fields {
+  display: flex;
+  align-items: end;
+  gap: 8px;
+}
+
+.goal-fields label {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+  color: var(--a-muted);
+  font-size: 0.85rem;
+}
+
+.goal-quarters {
+  grid-column: 1 / -1;
+}
+
+.admin .goal-icon-button {
+  flex: none;
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+}
+
+.goal-tasks {
+  display: grid;
+  gap: 18px;
+  padding: 20px;
+  border-radius: 24px;
+  background: var(--a-panel);
+}
+
+.goal-tasks-part {
+  display: grid;
+  gap: 6px;
+}
+
+.goal-tasks-part :is(h2, h3) {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.goal-tasks-part :is(h2 span, h3) {
+  color: var(--a-muted);
+  font-size: var(--a-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.goal-tasks-part ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.goal-task {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.goal-task .goal-badge {
+  width: 24px;
+  height: 24px;
+}
+
+.goal-task .goal-badge svg {
+  width: 13px;
+  height: 13px;
+}
+
+.goal-task-press {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 42px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.goal-task-press:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.goal-tick {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--a-tile);
+  color: #07061d;
+  transition: background 160ms ease;
+}
+
+.goal-task-press:hover:not(:disabled) .goal-tick {
+  background: var(--a-lift);
+}
+
+.goal-task[data-done="true"] .goal-tick {
+  background: #3ddc97;
+}
+
+.goal-task-title {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.goal-task[data-done="true"] .goal-task-title {
+  color: var(--a-muted);
+}
+
+.goal-task-who {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  color: var(--a-muted);
+  font-size: var(--a-small);
+}
+
+.goal-task-name {
+  max-width: 72px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.goal-open {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.goal-open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+}
+
+.goal-open:hover::after {
+  background: rgb(255 255 255 / 4%);
+}
+
+/* One goal, opened. */
+.goal-sheet {
+  width: min(460px, calc(100vw - 2 * var(--gutter)));
+  border: 0;
+  border-radius: 24px;
+  background: var(--a-panel);
+  color: var(--a-text);
+}
+
+.goal-sheet-body {
+  display: grid;
+  gap: 18px;
+}
+
+.goal-sheet header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.goal-sheet header .goal-badge {
+  width: 40px;
+  height: 40px;
+}
+
+.goal-sheet header .goal-badge svg {
+  width: 20px;
+  height: 20px;
+}
+
+.goal-sheet header h2 {
+  flex: 1;
+  margin: 0 0 0 4px;
+  font-family: var(--display);
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.goal-sheet header [aria-pressed="true"] {
+  background: var(--a-pick);
+}
+
+.goal-smart {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+}
+
+.goal-smart > div {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 10px;
+}
+
+.goal-smart dt {
+  color: var(--a-muted);
+}
+
+.goal-smart dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.goal-add {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Too narrow for two columns of goals beside the tasks. */
+@media (max-width: 1320px) {
+  .goal-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 800px) {
+  .goals,
+  .goal-list {
+    gap: 8px;
+  }
+
+  .goals-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin .goals-view {
+    display: inline-flex;
+  }
+
+  .goals-columns[data-view="goals"] > .goal-tasks,
+  .goals-columns[data-view="tasks"] > .goal-list {
+    display: none;
+  }
+
+  .goal-tasks {
+    padding: 14px;
+    border-radius: 18px;
+  }
+
+  .goal-sheet {
+    padding: 16px;
+    border-radius: 20px;
+  }
+
+  .goal-sheet-body {
+    gap: 14px;
+  }
+
+  .goal {
+    grid-template-columns: 38px minmax(0, 1fr);
+    gap: 10px 12px;
+    min-height: 0;
+    padding: 14px;
+    border-radius: 18px;
+  }
+
+  .goal-badge {
+    width: 38px;
+    height: 38px;
+  }
+
+  .goal-badge svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .goal-body {
+    gap: 4px;
+  }
+
+  .goal-body h2 {
+    font-size: 0.85rem;
+  }
+
+  .goal-line {
+    gap: 6px;
+    font-size: 0.85rem;
+  }
+
+  .goal-line strong {
+    font-size: 1.35rem;
+  }
+
+  .goal-share svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .goal-bar {
+    height: 5px;
+  }
+
+  .goal-step {
+    margin-top: 5px;
+    font-size: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .goal-bar span {
+    transition: none;
+  }
 }
 
 /* Whose Eyes? ---------------------------------------------------------------------------------- */
@@ -1955,7 +2456,7 @@
 
 .eyes-photo-count {
   color: var(--a-muted);
-  font-size: 0.85rem;
+  font-size: var(--a-small);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1984,7 +2485,7 @@
   display: grid;
   gap: 2px;
   color: var(--a-muted);
-  font-size: 0.85rem;
+  font-size: var(--a-small);
 }
 
 .eyes-photo-list li > span {
@@ -2063,7 +2564,7 @@
 .eyes-crop-dialog-head p {
   margin: 2px 0 0;
   color: var(--a-muted);
-  font-size: 0.85rem;
+  font-size: var(--a-small);
 }
 
 .eyes-crop-dialog-actions {
@@ -2107,7 +2608,7 @@
 
 .eyes-picker span span {
   color: var(--a-muted);
-  font-size: 0.85rem;
+  font-size: var(--a-small);
 }
 
 /* The photo, and the slider that sizes the eyes box, as tall as it. */
@@ -2370,7 +2871,7 @@
     height: auto;
     clip-path: none;
     color: var(--a-muted);
-    font-size: 0.8rem;
+    font-size: var(--a-tiny);
   }
 
   :is(.user-row, .member-row) > :is(.user-actions, .btn) {
@@ -2449,22 +2950,132 @@
 }
 
 @media (max-width: 700px) {
+  /* Everything a size down, so more of a page fits on the screen. */
   .admin {
-    font-size: 0.95rem;
+    --a-gap: 10px;
+    --a-small: 0.78rem;
+    --a-tiny: 0.75rem;
+
+    font-size: 0.85rem;
   }
 
-  /* Big enough for a thumb, and for iPhones not to zoom in on a field. */
-  .admin .btn,
-  .admin-tabs button,
-  .admin-switch button {
+  .admin-brand {
+    font-size: 1.05rem;
+  }
+
+  .admin-brand .logo-mark {
+    width: 28px;
+    height: 28px;
+  }
+
+  .admin-nav-link {
     min-height: 40px;
+  }
+
+  .admin-main {
+    gap: 12px;
+    padding-top: 12px;
+  }
+
+  .admin-head {
+    min-height: 34px;
+  }
+
+  .admin-head h1 {
+    font-size: 1.5rem;
+  }
+
+  .admin-panel :is(h2, h3),
+  .eyes-crop-dialog-head h2 {
+    font-size: 1rem;
+  }
+
+  .admin-panel h3 {
+    font-size: 0.9rem;
+  }
+
+  /* Small to look at; the press reaches a little past the edge, so a thumb still finds it. */
+  .admin :is(.btn, .admin-tabs button, .admin-switch button, .eyes-difficulty button) {
+    position: relative;
+    min-height: 34px;
+    font-size: 0.8rem;
+  }
+
+  .admin :is(.btn, .admin-tabs button, .admin-switch button, .eyes-difficulty button)::after {
+    content: "";
+    position: absolute;
+    inset: -4px 0;
+  }
+
+  .admin .btn {
+    padding: 0 13px;
+    gap: 6px;
+  }
+
+  .admin .btn svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .admin .goal-icon-button {
+    width: 34px;
+    padding: 0;
+  }
+
+  .admin-switch {
+    padding: 3px;
+  }
+
+  .admin-switch button {
+    padding: 0 11px;
+  }
+
+  .reason-chip,
+  .staff-photos li {
+    font-size: var(--a-tiny);
+  }
+
+  .admin-tabs button {
+    padding: 0 11px;
   }
 
   .admin input:not([type="checkbox"], .sr-only),
   .admin select,
   .admin textarea {
-    min-height: 44px;
+    min-height: 38px;
+    padding-block: 6px;
+    /* Any smaller and iPhones zoom in on the field. */
     font-size: 1rem;
+  }
+
+  .admin .check {
+    gap: 8px;
+    font-size: inherit;
+  }
+
+  .admin .check input {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+  }
+
+  .admin .check input::after {
+    width: 5px;
+    height: 9px;
+  }
+
+  .toggle {
+    width: 34px;
+    height: 20px;
+  }
+
+  .toggle span {
+    width: 14px;
+    height: 14px;
+  }
+
+  .toggle.on span {
+    transform: translateX(14px);
   }
 
   .admin-nav,
@@ -2473,7 +3084,94 @@
   }
 
   .admin-panel {
-    padding: 16px;
+    gap: 10px;
+    padding: 14px;
+    border-radius: 18px;
+  }
+
+  .admin-panel
+    :is(
+      .user-list,
+      .room-list,
+      .topic-list,
+      .payment-list,
+      .eyes-admin-list,
+      .content-list,
+      .report-list,
+      .name-list,
+      .game-admin-list,
+      .topic-admin-grid
+    )
+    > li {
+    padding: 9px 12px;
+    border-radius: 14px;
+  }
+
+  :is(
+    .user-row,
+    .room-row,
+    .name-row,
+    .content-row,
+    .question-line,
+    .payment-row,
+    .member-row,
+    .game-admin-row,
+    .topic-row,
+    .topic-admin,
+    .eyes-admin-row,
+    .admin-row,
+    .report-item
+  ) {
+    gap: 8px 10px;
+  }
+
+  .games-chart {
+    grid-template-columns: 30px minmax(0, 1fr);
+    grid-template-rows: 160px 24px;
+  }
+
+  :is(.chart-y, .chart-x) {
+    font-size: 0.72rem;
+  }
+
+  .stat-box-value {
+    font-size: 1.15rem;
+  }
+
+  .admin-bar {
+    height: 5px;
+  }
+
+  :is(.rank-list, .share-list) li {
+    min-height: 26px;
+  }
+
+  .coverage-cell {
+    padding: 4px 0;
+  }
+
+  :is(.question-form, .word-form) {
+    gap: 10px;
+  }
+
+  .form-row {
+    gap: 10px;
+  }
+
+  .staff-can {
+    gap: 12px 32px;
+  }
+
+  .staff-can fieldset {
+    gap: 7px;
+  }
+
+  .staff-can legend {
+    padding-bottom: 5px;
+  }
+
+  .switch-row {
+    padding: 9px 0;
   }
 
   .admin-head,
@@ -2491,7 +3189,7 @@
   }
 
   .staff-activity > .admin-panel-head .admin-switch button {
-    padding: 0 14px;
+    padding: 0 11px;
   }
 
   .admin-panel-head > div:not([role]) {
@@ -2511,12 +3209,22 @@
   }
 
   .admin-kpis {
-    padding: 12px;
-    border-radius: 24px;
+    padding: 8px;
+    border-radius: 20px;
   }
 
   .admin-kpi {
-    padding: 11px 13px;
+    padding: 8px 11px;
+    border-radius: 12px;
+  }
+
+  .admin-kpi dd {
+    margin: 0;
+    font-size: 1.35rem;
+  }
+
+  .admin-vs {
+    margin: 0;
   }
 
   .admin-kpi:last-child:nth-child(odd),
@@ -2550,15 +3258,20 @@
   }
 
   .game-admin-row {
-    grid-template-columns: 36px minmax(0, 1fr) auto;
+    grid-template-columns: 30px minmax(0, 1fr) auto;
   }
 
   .topic-row {
-    grid-template-columns: 36px minmax(0, 1fr);
+    grid-template-columns: 30px minmax(0, 1fr);
   }
 
   .topic-row .user-actions {
     grid-column: 2;
+  }
+
+  :is(.game-admin-row, .topic-admin, .topic-row) > img {
+    width: 30px;
+    height: 30px;
   }
 
   .payment-row {
@@ -2589,9 +3302,5 @@
 
   .eyes-difficulty {
     max-width: none;
-  }
-
-  .eyes-difficulty button {
-    min-height: 40px;
   }
 }
