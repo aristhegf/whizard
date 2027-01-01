@@ -35,7 +35,7 @@ async function setUp() {
     (await (await call("GET", `goals${query}`)).json()) as AdminGoals;
   const goal = async (metric: GoalMetric, query = "") =>
     (await read(query)).goals.find((g) => g.metric === metric);
-  return { env, call, read, goal };
+  return { env, cookie, call, read, goal };
 }
 
 afterEach(() => {
@@ -152,6 +152,7 @@ describe("the goals page", () => {
       count: 200,
       day: "2027-02-10",
       automatic: false,
+      connectable: false,
     });
   });
 
@@ -212,5 +213,74 @@ describe("the nightly count", () => {
       "SELECT value FROM metric_days WHERE metric = 'accounts' AND day = '2027-02-09'",
     ).first<{ value: number }>();
     expect(kept?.value).toBe(1);
+  });
+});
+
+describe("connecting TikTok", () => {
+  const followers = async (read: () => Promise<AdminGoals>) =>
+    (await read()).followers.find((f) => f.platform === "tiktok");
+
+  async function connected(answers: Record<string, unknown>[]) {
+    const it = await setUp();
+    Object.assign(it.env, { TIKTOK_CLIENT_KEY: "key", TIKTOK_CLIENT_SECRET: "secret" });
+    const sent: string[] = [];
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+      if (url.includes("/user/info/")) {
+        return Response.json({ data: { user: { follower_count: 640 } }, error: { code: "ok" } });
+      }
+      sent.push(String(init.body));
+      return Response.json(answers.shift());
+    });
+    const start = await it.call("GET", "tiktok/start");
+    const state = new URL(start.headers.get("Location")!).searchParams.get("state")!;
+    const back = (cookieState: string) =>
+      app.fetch(
+        new Request(`http://localhost/api/admin/tiktok/callback?code=abc&state=${state}`, {
+          headers: { Cookie: `${it.cookie}; __Host-whizard_tiktok=${cookieState}` },
+        }),
+        it.env,
+        ctx,
+      );
+    return { ...it, sent, state, back };
+  }
+
+  it("connects once, then reads the count every night with the newest token", async () => {
+    const { env, read, sent, state, back } = await connected([
+      { access_token: "a1", refresh_token: "r1" },
+      { access_token: "a2", refresh_token: "r2" },
+      { access_token: "a3", refresh_token: "r3" },
+    ]);
+    expect(await followers(read)).toMatchObject({ automatic: false, connectable: true });
+    expect((await back(state)).headers.get("Location")).toBe("/admin/goals?tiktok=connected");
+    expect(await followers(read)).toMatchObject({
+      count: 640,
+      automatic: true,
+      connectable: false,
+    });
+    await keepTotals(env, NOW);
+    await keepTotals(env, NOW);
+    expect(sent[1]).toContain("refresh_token=r1");
+    expect(sent[2]).toContain("refresh_token=r2");
+  });
+
+  it("refuses an answer nobody here asked for", async () => {
+    const { sent, back } = await connected([]);
+    expect((await back("someone-else")).headers.get("Location")).toBe("/admin/goals?tiktok=failed");
+    expect(sent).toEqual([]);
+  });
+
+  it("offers to connect again once TikTok stops letting it in", async () => {
+    const { env, read, state, back } = await connected([
+      { access_token: "a1", refresh_token: "r1" },
+      { error: "invalid_grant" },
+    ]);
+    await back(state);
+    await keepTotals(env, NOW);
+    expect(await followers(read)).toMatchObject({
+      count: 640,
+      automatic: false,
+      connectable: true,
+    });
   });
 });

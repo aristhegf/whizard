@@ -322,6 +322,8 @@ function Followers({ counts, onDone }: { counts: FollowerCount[]; onDone: () => 
   const typed = FOLLOWER_PLATFORMS.filter((p) => !counts.find((c) => c.platform === p)?.automatic);
   const [platform, setPlatform] = useState<FollowerPlatform>(typed[0] ?? "instagram");
   const [count, setCount] = useState("");
+  /** How connecting TikTok went, when this page is where TikTok sent us back to. */
+  const [result] = useState(() => new URLSearchParams(location.search).get("tiktok"));
   const [problem, setProblem] = useState<string | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -359,7 +361,9 @@ function Followers({ counts, onDone }: { counts: FollowerCount[]; onDone: () => 
               <strong>{c.count === null ? "–" : formatNumber(c.count)}</strong>
               <span>
                 {c.automatic
-                  ? "updates itself every night"
+                  ? c.day
+                    ? `read ${shortDate(c.day)}, updates every night`
+                    : "updates itself from tonight"
                   : c.day
                     ? `typed in ${shortDate(c.day)}`
                     : "not entered yet"}
@@ -368,6 +372,23 @@ function Followers({ counts, onDone }: { counts: FollowerCount[]; onDone: () => 
           </div>
         ))}
       </dl>
+      {result && (
+        <p
+          className={result === "connected" ? "form-saved small" : "error small"}
+          role={result === "connected" ? "status" : "alert"}
+        >
+          {result === "connected"
+            ? "TikTok is connected."
+            : "Couldn’t connect TikTok. Try again, and allow everything it asks for."}
+        </p>
+      )}
+      {counts.some((c) => c.platform === "tiktok" && c.connectable) && (
+        <div className="form-actions">
+          <a className="btn btn-small" href="/api/admin/tiktok/start">
+            Connect TikTok
+          </a>
+        </div>
+      )}
       {typed.length > 0 && (
         <form className="question-form" onSubmit={(e) => void submit(e)}>
           <div className="form-row two">

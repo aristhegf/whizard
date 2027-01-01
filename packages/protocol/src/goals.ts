@@ -46,6 +46,8 @@ export interface FollowerCount {
   day: string | null;
   /** Read from the platform every night, so nobody has to type it. */
   automatic: boolean;
+  /** It could be read for us once an admin connects the account. */
+  connectable: boolean;
 }
 
 export interface AdminGoals {

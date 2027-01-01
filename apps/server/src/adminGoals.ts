@@ -12,6 +12,7 @@ import { dayOf } from "./analytics";
 import type { Env } from "./env";
 import { isAutomatic, readFollowers } from "./followers";
 import { daysBetween, nextQuarter, progress, quarterDays, quarterOf } from "./goalMaths";
+import { tiktokConnected, tiktokReady } from "./tiktok";
 import { HttpError, readJson, requireSameOrigin, type RequestContext } from "./http";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -109,6 +110,8 @@ export async function getAdminGoals(context: RequestContext): Promise<Response> 
   const newest = byMetric(latest);
   const live = today <= lastDay ? await liveTotals(db, now) : null;
 
+  const connected = await tiktokConnected(env);
+
   const standing = (metric: GoalMetric) => {
     const name = SUMMED[metric];
     if (name) {
@@ -160,7 +163,8 @@ export async function getAdminGoals(context: RequestContext): Promise<Response> 
       platform,
       count: newest.get(platform)?.value ?? null,
       day: newest.get(platform)?.day ?? null,
-      automatic: isAutomatic(env, platform),
+      automatic: platform === "tiktok" ? connected : isAutomatic(env, platform),
+      connectable: platform === "tiktok" && !connected && tiktokReady(env),
     })),
   };
   return Response.json(body, { headers: { "Cache-Control": "no-store" } });

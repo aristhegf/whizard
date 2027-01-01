@@ -1,10 +1,11 @@
 import type { FollowerPlatform } from "@whizard/protocol";
 import type { Env } from "./env";
+import { readTiktok } from "./tiktok";
 
 /** Whizard's name on YouTube and X. */
 const HANDLE = "playwhizard";
 
-/** The platforms whose count is read for us, which needs that platform's key. */
+/** Whether a platform's key is set, so its count is read for us. TikTok is connected instead. */
 export const isAutomatic = (env: Env, platform: FollowerPlatform): boolean =>
   (platform === "youtube" && Boolean(env.YOUTUBE_API_KEY)) ||
   (platform === "x" && Boolean(env.X_BEARER_TOKEN));
@@ -24,6 +25,7 @@ const whole = (value: unknown): number | null => {
 /** The follower count on one platform now, or null if it can't be read. */
 export async function readFollowers(env: Env, platform: FollowerPlatform): Promise<number | null> {
   try {
+    if (platform === "tiktok") return await readTiktok(env);
     if (platform === "youtube" && env.YOUTUBE_API_KEY) {
       const body = (await readJson(
         `https://www.googleapis.com/youtube/v3/channels?part=statistics&forHandle=${HANDLE}`,
