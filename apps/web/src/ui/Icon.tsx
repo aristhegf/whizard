@@ -64,6 +64,7 @@ import {
   SmilePlus,
   Sparkles,
   Target,
+  Trash2,
   Star,
   Timer,
   Trophy,
@@ -164,6 +165,7 @@ const ICONS = {
   landmark: Landmark,
   sparkles: Sparkles,
   target: Target,
+  trash: Trash2,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;

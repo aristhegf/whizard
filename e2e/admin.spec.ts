@@ -363,6 +363,26 @@ test("an admin sets a goal for the year and types in a follower count", async ({
   await expect(tile.getByText("250")).toBeVisible();
   await expect(tile.getByText("10K")).toBeVisible();
 
+  // Pressing the goal opens it, with what the team does for it; a tick shows who did it.
+  const task = `Duet a player ${username}`;
+  await tile.getByRole("button", { name: "TikTok" }).click();
+  const sheet = page.getByRole("dialog", { name: "TikTok" });
+  await expect(sheet.getByText("1,000 followers on TikTok")).toBeVisible();
+  await sheet.getByRole("button", { name: "Edit tasks" }).click();
+  await sheet.getByLabel("New task").fill(task);
+  await sheet.getByRole("button", { name: "Add", exact: true }).click();
+  await sheet.getByRole("checkbox", { name: task }).click();
+  await expect(sheet.getByRole("checkbox", { name: `${task} Done by You` })).toBeChecked();
+  await sheet.getByRole("button", { name: "Close" }).click();
+  await page.getByRole("button", { name: /^Tasks/ }).click();
+  await expect(page.getByRole("checkbox", { name: task })).toBeChecked();
+  await page.getByRole("button", { name: "Goals", exact: true }).click();
+  await tile.getByRole("button", { name: "TikTok" }).click();
+  await sheet.getByRole("button", { name: "Edit tasks" }).click();
+  await sheet.getByRole("button", { name: `Remove ${task}` }).click();
+  await expect(sheet.getByRole("checkbox", { name: task })).toHaveCount(0);
+  await sheet.getByRole("button", { name: "Close" }).click();
+
   // An empty target takes the goal away.
   await page.getByRole("button", { name: "Edit goals" }).click();
   await tile.getByLabel(/^20\d\d$/).fill("");

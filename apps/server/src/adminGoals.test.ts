@@ -2,7 +2,7 @@ import type { AdminGoals, GoalMetric } from "@whizard/protocol";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { keepTotals } from "./adminGoals";
 import type { Env } from "./env";
-import { goalStatus, quarterDays, quarterIn } from "./goalMaths";
+import { goalStatus, quarterDays, quarterIn, weekOf } from "./goalMaths";
 import { createSession } from "./sessions";
 import { addGame, addUser, testDb } from "./testDb";
 
@@ -203,6 +203,69 @@ describe("the goals page", () => {
     const down = { targets: [5, 4, 6, 7] };
     expect((await call("PUT", "goals/2027/games", down)).status).toBe(400);
     expect((await call("GET", "goals?year=soon")).status).toBe(400);
+  });
+});
+
+describe("the team's tasks", () => {
+  it("starts with some for every goal", async () => {
+    const { tasks, ends } = await (await setUp()).read();
+    expect(new Set(tasks.map((t) => t.metric))).toEqual(
+      new Set(["visitors", "games", "accounts", "pro", "instagram", "tiktok", "youtube", "x"]),
+    );
+    expect(tasks.every((t) => t.done === null)).toBe(true);
+    expect(ends).toBe("2027-03-31");
+  });
+
+  it("shows everyone who did it, until the next day or the next Monday", async () => {
+    const { env, call, read } = await setUp();
+    await addUser(env.DB, "ada");
+    await env.DB.prepare("UPDATE users SET is_admin = 1 WHERE id = 'ada'").run();
+    const ada = (await createSession(env, "ada", NOW)).split(";")[0]!;
+    const asAda = (id: number, done: boolean) =>
+      app.fetch(
+        new Request(`http://localhost/api/admin/goals/tasks/${id}/done`, {
+          method: "PUT",
+          headers: { Cookie: ada, Origin: "http://localhost", "Content-Type": "application/json" },
+          body: JSON.stringify({ done }),
+        }),
+        env,
+        ctx,
+      );
+    const { tasks } = await read();
+    const daily = tasks.find((t) => t.every === "day")!.id;
+    const weekly = tasks.find((t) => t.every === "week")!.id;
+    const doer = async (id: number) => (await read()).tasks.find((t) => t.id === id)?.done;
+
+    await asAda(daily, true);
+    await asAda(weekly, true);
+    expect(await doer(daily)).toMatchObject({ username: "ada", you: false });
+    // The first to do it stands, and nobody else can undo it.
+    await call("PUT", `goals/tasks/${daily}/done`, { done: true });
+    await call("PUT", `goals/tasks/${daily}/done`, { done: false });
+    expect(await doer(daily)).toMatchObject({ username: "ada" });
+    await asAda(daily, false);
+    expect(await doer(daily)).toBeNull();
+    await call("PUT", `goals/tasks/${daily}/done`, { done: true });
+    expect(await doer(daily)).toMatchObject({ username: "boss", you: true });
+
+    // 10 February 2027 is a Wednesday, so the week ends on Sunday the 14th.
+    vi.setSystemTime(Date.parse("2027-02-14T23:00:00Z"));
+    expect([await doer(daily), (await doer(weekly))?.username]).toEqual([null, "ada"]);
+    vi.setSystemTime(Date.parse("2027-02-15T01:00:00Z"));
+    expect(await doer(weekly)).toBeNull();
+    expect(weekOf("2027-02-15")).toBe("2027-02-15");
+  });
+
+  it("adds and removes them", async () => {
+    const { call, read } = await setUp();
+    const task = { metric: "x", title: " Thank new followers ", every: "week" };
+    expect((await call("POST", "goals/tasks", task)).status).toBe(200);
+    const added = (await read()).tasks.find((t) => t.title === "Thank new followers")!;
+    await call("PUT", `goals/tasks/${added.id}/done`, { done: true });
+    expect((await call("DELETE", `goals/tasks/${added.id}`)).status).toBe(200);
+    expect((await read()).tasks.some((t) => t.id === added.id)).toBe(false);
+    expect((await call("DELETE", `goals/tasks/${added.id}`)).status).toBe(404);
+    expect((await call("POST", "goals/tasks", { ...task, title: " " })).status).toBe(400);
   });
 });
 

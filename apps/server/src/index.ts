@@ -98,7 +98,16 @@ import { COUNTRY_HEADER, NETWORK_HEADER } from "./presence";
 import { ACCOUNT_HEADER } from "./room";
 import { decideReport, getAdminActivity, getAdminOverview, getAdminReports } from "./admin";
 import { getAdminAnalytics } from "./adminAnalytics";
-import { getAdminGoals, keepTotals, recordFollowers, removeGoal, saveGoal } from "./adminGoals";
+import {
+  addGoalTask,
+  getAdminGoals,
+  keepTotals,
+  markGoalTask,
+  recordFollowers,
+  removeGoal,
+  removeGoalTask,
+  saveGoal,
+} from "./adminGoals";
 import { getAdminGames } from "./adminGames";
 import { importQuestions } from "./adminImport";
 import { endPro, getAdminPayments, giveProFree, recordPayment } from "./adminPayments";
@@ -470,6 +479,9 @@ const ROUTES: [Method, RegExp, Handler][] = [
   ["DELETE", /^\/api\/admin\/whose-eyes\/photos\/([^/]+)$/, deleteWhoseEyesPhoto],
   ["GET", /^\/api\/admin\/goals$/, getAdminGoals],
   ["POST", /^\/api\/admin\/goals\/followers$/, recordFollowers],
+  ["POST", /^\/api\/admin\/goals\/tasks$/, addGoalTask],
+  ["DELETE", /^\/api\/admin\/goals\/tasks\/(\d+)$/, removeGoalTask],
+  ["PUT", /^\/api\/admin\/goals\/tasks\/(\d+)\/done$/, markGoalTask],
   ["PUT", /^\/api\/admin\/goals\/([^/]+)\/([^/]+)$/, saveGoal],
   ["DELETE", /^\/api\/admin\/goals\/([^/]+)\/([^/]+)$/, removeGoal],
   ["GET", /^\/api\/admin\/tiktok\/start$/, startTiktok],

@@ -18,3 +18,33 @@ CREATE TABLE metric_days (
   value  INTEGER NOT NULL,
   PRIMARY KEY (metric, day)
 );
+
+-- What the team does to get there, every day or every week, and who did it each time.
+CREATE TABLE goal_tasks (
+  id         INTEGER PRIMARY KEY,
+  metric     TEXT NOT NULL,      -- the goal it's for
+  title      TEXT NOT NULL,
+  every      TEXT NOT NULL CHECK (every IN ('day', 'week')),
+  created_at INTEGER NOT NULL
+);
+
+CREATE TABLE goal_task_done (
+  task_id INTEGER NOT NULL REFERENCES goal_tasks (id) ON DELETE CASCADE,
+  period  TEXT NOT NULL,         -- the UTC day, or the week's Monday
+  user_id TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  done_at INTEGER NOT NULL,
+  PRIMARY KEY (task_id, period)
+);
+
+-- A list to start from; admins change it on the page.
+INSERT INTO goal_tasks (metric, title, every, created_at) VALUES
+  ('visitors', 'Share a room link in one group chat', 'day', 0),
+  ('instagram', 'Post on Instagram', 'day', 0),
+  ('instagram', 'Reply to comments and messages', 'day', 0),
+  ('tiktok', 'Post on TikTok', 'day', 0),
+  ('youtube', 'Post a YouTube Short', 'day', 0),
+  ('x', 'Post on X and reply to five people', 'day', 0),
+  ('games', 'Host a game night anyone can join', 'week', 0),
+  ('accounts', 'Ask five players to bring a friend', 'week', 0),
+  ('pro', 'Message four churches, schools or groups about Pro', 'week', 0),
+  ('instagram', 'Type in the follower counts', 'week', 0);

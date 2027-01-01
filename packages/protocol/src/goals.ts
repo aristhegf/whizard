@@ -44,12 +44,26 @@ export interface FollowerCount {
   connectable: boolean;
 }
 
+/** Something the team does for a goal, again every day or every week. */
+export interface GoalTask {
+  id: number;
+  metric: GoalMetric;
+  title: string;
+  every: "day" | "week";
+  /** Who did it today or this week. null: nobody yet. */
+  done: { username: string; name: string; avatar: string | null; you: boolean } | null;
+}
+
 export interface AdminGoals {
   year: number;
   /** The quarter to look at, 1 to 4: today's, or the nearest one in another year. */
   quarter: number;
   /** The ones with goals and this one, and from October the next, oldest first. */
   years: number[];
+  /** The quarter's last day. */
+  ends: string;
   goals: Goal[];
+  /** The daily ones first. */
+  tasks: GoalTask[];
   followers: FollowerCount[];
 }

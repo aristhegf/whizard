@@ -4,6 +4,7 @@ import {
   type AdminGoals,
   type FollowerPlatform,
   type GoalMetric,
+  type GoalTask,
   type GoalTargets,
 } from "@whizard/protocol";
 import { z } from "zod";
@@ -12,7 +13,7 @@ import { UNUSED } from "./adminUsers";
 import { dayOf } from "./analytics";
 import type { Env } from "./env";
 import { isAutomatic, readFollowers } from "./followers";
-import { goalStatus, quarterDays, quarterIn } from "./goalMaths";
+import { goalStatus, quarterDays, quarterIn, weekOf } from "./goalMaths";
 import { tiktokConnected, tiktokReady } from "./tiktok";
 import { HttpError, readJson, requireSameOrigin, type RequestContext } from "./http";
 
@@ -57,7 +58,7 @@ const yearOf = (text: string | undefined) => (/^20\d{2}$/.test(text ?? "") ? Num
 
 /** `GET /api/admin/goals?year=2027`: the year's goals and how each is doing. */
 export async function getAdminGoals(context: RequestContext): Promise<Response> {
-  await requireAdmin(context);
+  const { user } = await requireAdmin(context);
   const { env, url } = context;
   const db = env.DB;
   const now = Date.now();
@@ -68,40 +69,51 @@ export async function getAdminGoals(context: RequestContext): Promise<Response> 
   const quarter = quarterIn(year, today);
   const { firstDay, lastDay } = quarterDays(year, quarter);
 
-  const [goals, years, sums, before, first, last, latest] = await db.batch<Record<string, unknown>>(
-    [
-      db.prepare("SELECT metric, q1, q2, q3, q4 FROM goals WHERE year = ?").bind(year),
-      db.prepare("SELECT DISTINCT year FROM goals"),
-      db
-        .prepare(
-          `SELECT metric, SUM(count) AS value,
+  const [goals, years, sums, before, first, last, latest, tasks] = await db.batch<
+    Record<string, unknown>
+  >([
+    db.prepare("SELECT metric, q1, q2, q3, q4 FROM goals WHERE year = ?").bind(year),
+    db.prepare("SELECT DISTINCT year FROM goals"),
+    db
+      .prepare(
+        `SELECT metric, SUM(count) AS value,
                 SUM(CASE WHEN day < ? THEN count ELSE 0 END) AS earlier
            FROM daily_counts
           WHERE day >= ? AND day <= ? AND metric IN ('visitors_new', 'games_started')
           GROUP BY metric`,
-        )
-        .bind(firstDay, `${year}-01-01`, lastDay),
-      // The last total before the quarter is where it starts from; failing that, the first in it.
-      // SQLite fills `value` from the row that has the MAX or MIN.
-      db
-        .prepare(
-          "SELECT metric, MAX(day) AS day, value FROM metric_days WHERE day < ? GROUP BY metric",
-        )
-        .bind(firstDay),
-      db
-        .prepare(
-          `SELECT metric, MIN(day) AS day, value FROM metric_days
+      )
+      .bind(firstDay, `${year}-01-01`, lastDay),
+    // The last total before the quarter is where it starts from; failing that, the first in it.
+    // SQLite fills `value` from the row that has the MAX or MIN.
+    db
+      .prepare(
+        "SELECT metric, MAX(day) AS day, value FROM metric_days WHERE day < ? GROUP BY metric",
+      )
+      .bind(firstDay),
+    db
+      .prepare(
+        `SELECT metric, MIN(day) AS day, value FROM metric_days
           WHERE day >= ? AND day <= ? GROUP BY metric`,
-        )
-        .bind(firstDay, lastDay),
-      db
-        .prepare(
-          "SELECT metric, MAX(day) AS day, value FROM metric_days WHERE day <= ? GROUP BY metric",
-        )
-        .bind(lastDay),
-      db.prepare("SELECT metric, MAX(day) AS day, value FROM metric_days GROUP BY metric"),
-    ],
-  );
+      )
+      .bind(firstDay, lastDay),
+    db
+      .prepare(
+        "SELECT metric, MAX(day) AS day, value FROM metric_days WHERE day <= ? GROUP BY metric",
+      )
+      .bind(lastDay),
+    db.prepare("SELECT metric, MAX(day) AS day, value FROM metric_days GROUP BY metric"),
+    db
+      .prepare(
+        `SELECT t.id, t.metric, t.title, t.every, u.id AS user, u.username, u.display_name AS name,
+                u.avatar
+           FROM goal_tasks t
+           LEFT JOIN goal_task_done d
+             ON d.task_id = t.id AND d.period = CASE t.every WHEN 'day' THEN ? ELSE ? END
+           LEFT JOIN users u ON u.id = d.user_id
+          ORDER BY t.every, t.id`,
+      )
+      .bind(today, weekOf(today)),
+  ]);
   const byMetric = (result: typeof goals) =>
     new Map(
       ((result?.results ?? []) as { metric: string; day: string; value: number }[]).map((r) => [
@@ -165,6 +177,18 @@ export async function getAdminGoals(context: RequestContext): Promise<Response> 
         const status = goalStatus({ value, start, startDay, target, firstDay, lastDay, today });
         return { metric, targets, value, status };
       }),
+    ends: lastDay,
+    tasks: (
+      (tasks?.results ?? []) as (Omit<GoalTask, "done"> & {
+        user: string | null;
+        username: string;
+        name: string;
+        avatar: string | null;
+      })[]
+    ).map(({ user: doer, username, name, avatar, ...task }) => ({
+      ...task,
+      done: doer === null ? null : { username, name, avatar, you: doer === user.id },
+    })),
     followers: FOLLOWER_PLATFORMS.map((platform) => ({
       platform,
       count: newest.get(platform)?.value ?? null,
@@ -248,6 +272,76 @@ export async function recordFollowers(context: RequestContext): Promise<Response
     saveTotal(db, platform, dayOf(Date.now()), count, true),
     logAdmin(db, user.id, "goal:followers", platform),
   ]);
+  return Response.json({ ok: true });
+}
+
+const taskSchema = z.object({
+  metric: z.enum(GOAL_METRICS),
+  title: z.string().trim().min(1, "Say what to do.").max(80, "Keep it under 80 letters."),
+  every: z.enum(["day", "week"]),
+});
+
+/** `POST /api/admin/goals/tasks` with `{ metric, title, every }` */
+export async function addGoalTask(context: RequestContext): Promise<Response> {
+  requireSameOrigin(context);
+  const { user } = await requireAdmin(context);
+  const { metric, title, every } = await readJson(context.request, taskSchema);
+  const db = context.env.DB;
+  await db.batch([
+    db
+      .prepare("INSERT INTO goal_tasks (metric, title, every, created_at) VALUES (?, ?, ?, ?)")
+      .bind(metric, title, every, Date.now()),
+    logAdmin(db, user.id, "goal:task-add", title),
+  ]);
+  return Response.json({ ok: true });
+}
+
+async function findTask(context: RequestContext) {
+  const task = await context.env.DB.prepare("SELECT id, title, every FROM goal_tasks WHERE id = ?")
+    .bind(Number(context.params[0]))
+    .first<Pick<GoalTask, "id" | "title" | "every">>();
+  if (!task) throw new HttpError(404, "not_found", "That task has been removed.");
+  return task;
+}
+
+/** `DELETE /api/admin/goals/tasks/:id` */
+export async function removeGoalTask(context: RequestContext): Promise<Response> {
+  requireSameOrigin(context);
+  const { user } = await requireAdmin(context);
+  const { id, title } = await findTask(context);
+  const db = context.env.DB;
+  await db.batch([
+    db.prepare("DELETE FROM goal_task_done WHERE task_id = ?").bind(id),
+    db.prepare("DELETE FROM goal_tasks WHERE id = ?").bind(id),
+    logAdmin(db, user.id, "goal:task-remove", title),
+  ]);
+  return Response.json({ ok: true });
+}
+
+/**
+ * `PUT /api/admin/goals/tasks/:id/done` with `{ done }`: marks it for today or this week. The
+ * first to do so stands, and only they can take it back.
+ */
+export async function markGoalTask(context: RequestContext): Promise<Response> {
+  requireSameOrigin(context);
+  const { user } = await requireAdmin(context);
+  const { done } = await readJson(context.request, z.object({ done: z.boolean() }));
+  const { id, every } = await findTask(context);
+  const db = context.env.DB;
+  const now = Date.now();
+  const period = every === "day" ? dayOf(now) : weekOf(dayOf(now));
+  await (
+    done
+      ? db
+          .prepare(
+            `INSERT INTO goal_task_done (task_id, period, user_id, done_at) VALUES (?, ?, ?, ?)
+             ON CONFLICT (task_id, period) DO NOTHING`,
+          )
+          .bind(id, period, user.id, now)
+      : db
+          .prepare("DELETE FROM goal_task_done WHERE task_id = ? AND period = ? AND user_id = ?")
+          .bind(id, period, user.id)
+  ).run();
   return Response.json({ ok: true });
 }
 

@@ -1846,6 +1846,18 @@
   font-weight: 600;
 }
 
+/* The goals, and beside them what the team does about it. */
+.goals-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  align-items: start;
+  gap: 12px;
+}
+
+.admin .goals-view {
+  display: none;
+}
+
 .goal-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1858,6 +1870,7 @@
 .goal {
   --tone: #9c97cf;
 
+  position: relative;
   display: grid;
   grid-template-columns: 56px minmax(0, 1fr);
   align-items: center;
@@ -2000,9 +2013,217 @@
   padding: 0;
 }
 
-@media (min-width: 1800px) {
+.goal-tasks {
+  display: grid;
+  gap: 18px;
+  padding: 20px;
+  border-radius: 24px;
+  background: var(--a-panel);
+}
+
+.goal-tasks-part {
+  display: grid;
+  gap: 6px;
+}
+
+.goal-tasks-part :is(h2, h3) {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.goal-tasks-part :is(h2 span, h3) {
+  color: var(--a-muted);
+  font-size: var(--a-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.goal-tasks-part ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.goal-task {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.goal-task .goal-badge {
+  width: 24px;
+  height: 24px;
+}
+
+.goal-task .goal-badge svg {
+  width: 13px;
+  height: 13px;
+}
+
+.goal-task-press {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 42px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.goal-task-press:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.goal-tick {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--a-tile);
+  color: #07061d;
+  transition: background 160ms ease;
+}
+
+.goal-task-press:hover:not(:disabled) .goal-tick {
+  background: var(--a-lift);
+}
+
+.goal-task[data-done="true"] .goal-tick {
+  background: #3ddc97;
+}
+
+.goal-task-title {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.goal-task[data-done="true"] .goal-task-title {
+  color: var(--a-muted);
+}
+
+.goal-task-who {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  color: var(--a-muted);
+  font-size: var(--a-small);
+}
+
+.goal-task-name {
+  max-width: 72px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.goal-open {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.goal-open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+}
+
+.goal-open:hover::after {
+  background: rgb(255 255 255 / 4%);
+}
+
+/* One goal, opened. */
+.goal-sheet {
+  width: min(460px, calc(100vw - 2 * var(--gutter)));
+  border: 0;
+  border-radius: 24px;
+  background: var(--a-panel);
+  color: var(--a-text);
+}
+
+.goal-sheet-body {
+  display: grid;
+  gap: 18px;
+}
+
+.goal-sheet header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.goal-sheet header .goal-badge {
+  width: 40px;
+  height: 40px;
+}
+
+.goal-sheet header .goal-badge svg {
+  width: 20px;
+  height: 20px;
+}
+
+.goal-sheet header h2 {
+  flex: 1;
+  margin: 0 0 0 4px;
+  font-family: var(--display);
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.goal-sheet header [aria-pressed="true"] {
+  background: var(--a-pick);
+}
+
+.goal-smart {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+}
+
+.goal-smart > div {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 10px;
+}
+
+.goal-smart dt {
+  color: var(--a-muted);
+}
+
+.goal-smart dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.goal-add {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Too narrow for two columns of goals beside the tasks. */
+@media (max-width: 1320px) {
   .goal-list {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -2012,8 +2233,31 @@
     gap: 8px;
   }
 
-  .goal-list {
+  .goals-columns {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin .goals-view {
+    display: inline-flex;
+  }
+
+  .goals-columns[data-view="goals"] > .goal-tasks,
+  .goals-columns[data-view="tasks"] > .goal-list {
+    display: none;
+  }
+
+  .goal-tasks {
+    padding: 14px;
+    border-radius: 18px;
+  }
+
+  .goal-sheet {
+    padding: 16px;
+    border-radius: 20px;
+  }
+
+  .goal-sheet-body {
+    gap: 14px;
   }
 
   .goal {

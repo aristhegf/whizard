@@ -6,6 +6,12 @@ const at = (day: string) => Date.parse(`${day}T00:00:00Z`);
 /** Whole days from one UTC day to another. */
 export const daysBetween = (from: string, to: string) => Math.round((at(to) - at(from)) / DAY_MS);
 
+/** The Monday of a UTC day's week. */
+export function weekOf(day: string): string {
+  const since = (new Date(at(day)).getUTCDay() + 6) % 7;
+  return new Date(at(day) - since * DAY_MS).toISOString().slice(0, 10);
+}
+
 /** The quarter of `year` to look at on a UTC day: the one it's in, or the nearest. */
 export function quarterIn(year: number, day: string): number {
   const now = Number(day.slice(0, 4));

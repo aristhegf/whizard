@@ -41,6 +41,8 @@ const ACTIONS: Record<string, string> = {
   "goal:set": "set the goal",
   "goal:remove": "removed the goal",
   "goal:followers": "entered followers on",
+  "goal:task-add": "added the goal task",
+  "goal:task-remove": "removed the goal task",
   "pro:payment": "recorded a payment from",
   "pro:give": "gave Pro to",
   "pro:end": "ended Pro for",

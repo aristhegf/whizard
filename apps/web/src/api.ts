@@ -8,6 +8,7 @@ import type {
   FollowerPlatform,
   GoalMetric,
   GoalTargets,
+  GoalTask,
   AdminPayments,
   PaymentMethod,
   AdminSettings,
@@ -258,6 +259,11 @@ export const saveGoal = (year: number, metric: GoalMetric, targets: GoalTargets)
   adminPost(`goals/${year}/${metric}`, { targets }, "PUT");
 export const removeGoal = (year: number, metric: GoalMetric) =>
   adminPost(`goals/${year}/${metric}`, undefined, "DELETE");
+export const addGoalTask = (task: Pick<GoalTask, "metric" | "title" | "every">) =>
+  adminPost("goals/tasks", task);
+export const removeGoalTask = (id: number) => adminPost(`goals/tasks/${id}`, undefined, "DELETE");
+export const markGoalTask = (id: number, done: boolean) =>
+  adminPost(`goals/tasks/${id}/done`, { done }, "PUT");
 export const recordFollowers = (platform: FollowerPlatform, count: number) =>
   adminPost("goals/followers", { platform, count });
 export const fetchAdminPayments = () => adminGet<AdminPayments>("payments");
