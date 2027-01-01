@@ -3,7 +3,6 @@ import { takeGoogleResult } from "../account";
 import { useToast } from "./toast";
 
 const DONE: Record<string, string> = {
-  new: "Welcome to Whizard! Your account is ready.",
   linked: "Google account linked. You can sign in with it now.",
 };
 

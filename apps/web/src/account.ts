@@ -18,7 +18,7 @@ import type {
   UsernameCheck,
 } from "@whizard/protocol";
 import { useSyncExternalStore } from "react";
-import { guestId } from "./storage";
+import { guestId, loadLastSignIn, saveLastSignIn } from "./storage";
 
 export class ApiError extends Error {
   constructor(
@@ -60,7 +60,12 @@ export type AccountState = { status: "loading" } | { status: "ready"; user: Acco
 let state: AccountState = { status: "loading" };
 const listeners = new Set<() => void>();
 
-function setUser(user: AccountUser | null) {
+function setUser(user: AccountUser | null, how?: "passkey" | "google") {
+  if (user) {
+    const last = loadLastSignIn();
+    const before = last?.username === user.username ? last.how : null;
+    saveLastSignIn({ username: user.username, how: how ?? before });
+  }
   state = { status: "ready", user };
   for (const listener of listeners) listener();
 }
@@ -78,7 +83,7 @@ export function useAccount(): AccountState {
 export async function loadAccount(): Promise<void> {
   try {
     const { user } = await api<{ user: AccountUser | null }>("/api/me");
-    setUser(user);
+    setUser(user, backFromGoogle() ? "google" : undefined);
   } catch {
     // Offline or the API is down: carry on as a guest.
     setUser(null);
@@ -122,7 +127,7 @@ export async function signUp(username: string, displayName: string): Promise<Acc
       method: "POST",
       body: { challengeId, response, guestId: guestId() },
     });
-    setUser(user);
+    setUser(user, "passkey");
     return user;
   } catch (error) {
     throw passkeyError(error);
@@ -155,7 +160,7 @@ export async function signIn(): Promise<AccountUser> {
       method: "POST",
       body: { challengeId, response, guestId: guestId() },
     });
-    setUser(user);
+    setUser(user, "passkey");
     return user;
   } catch (error) {
     throw passkeyError(error);
@@ -176,6 +181,36 @@ export async function addPasskey(): Promise<void> {
 
 // Google ----------------------------------------------------------------------------------------
 
+const TO_GOOGLE_KEY = "whizard:to-google";
+
+/** Whether this page load is the way back from signing in with Google. True once. */
+function backFromGoogle(): boolean {
+  try {
+    const back = sessionStorage.getItem(TO_GOOGLE_KEY) !== null;
+    sessionStorage.removeItem(TO_GOOGLE_KEY);
+    return back;
+  } catch {
+    return false;
+  }
+}
+
+/** The Google account this browser just came back with that no Whizard account uses yet. */
+export const fetchNewGoogle = () =>
+  api<{ google: { email: string | null } | null }>("/api/auth/google/new");
+
+export async function createFromGoogle(): Promise<AccountUser> {
+  const { user } = await api<{ user: AccountUser }>("/api/auth/google/new", {
+    method: "POST",
+    body: {},
+  });
+  setUser(user, "google");
+  return user;
+}
+
+/** Adds that Google account to the account just signed in to. False if it has another one. */
+export const linkNewGoogle = () =>
+  api<{ linked: boolean }>("/api/auth/google/new/link", { method: "POST", body: {} });
+
 /** Whether Sign in with Google is set up on this server. Asked once per page load. */
 let googleEnabled: Promise<boolean> | null = null;
 export function fetchGoogleEnabled(): Promise<boolean> {
@@ -193,7 +228,14 @@ export function fetchGoogleEnabled(): Promise<boolean> {
 export function continueWithGoogle(mode: "signin" | "link", next?: string): void {
   const query = new URLSearchParams({ mode });
   if (next) query.set("next", next);
-  if (mode === "signin") query.set("guest", guestId());
+  if (mode === "signin") {
+    query.set("guest", guestId());
+    try {
+      sessionStorage.setItem(TO_GOOGLE_KEY, "1");
+    } catch {
+      // Storage blocked: the next sign-in just won't say it was Google.
+    }
+  }
   location.assign(`/api/auth/google/start?${query}`);
 }
 
@@ -272,7 +314,7 @@ export async function changeUsername(username: string): Promise<AccountUser> {
     method: "POST",
     body: { username },
   });
-  setUser(user);
+  setUser(user, loadLastSignIn()?.how ?? undefined);
   refreshSavedPasskeys(user);
   return user;
 }
@@ -313,6 +355,7 @@ function refreshSavedPasskeys(user: AccountUser) {
 
 export async function deleteAccount(): Promise<void> {
   await api("/api/me", { method: "DELETE", body: {} });
+  saveLastSignIn(null);
   setUser(null);
 }
 

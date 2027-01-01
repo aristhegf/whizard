@@ -20,7 +20,24 @@ const ORDER: Record<UserSort, string> = {
   newest: "u.created_at DESC",
   games: "games DESC, u.created_at DESC",
   active: "last_day IS NULL, last_day DESC, u.created_at DESC",
+  unused: "u.created_at DESC",
 };
+
+/**
+ * An account nothing was ever done with: no games, friends, groups, question banks, tests or Pro.
+ * Most come from signing in the wrong way once, so they aren't counted as people.
+ */
+const UNUSED = `(u.is_admin = 0 AND u.is_staff = 0
+  AND NOT EXISTS (SELECT 1 FROM match_players x WHERE x.user_id = u.id)
+  AND NOT EXISTS (SELECT 1 FROM player_days x WHERE x.viewer = 'u:' || u.id)
+  AND NOT EXISTS (SELECT 1 FROM friends x WHERE x.user_id = u.id)
+  AND NOT EXISTS (SELECT 1 FROM friend_requests x WHERE x.from_id = u.id)
+  AND NOT EXISTS (SELECT 1 FROM friend_groups x WHERE x.owner_id = u.id)
+  AND NOT EXISTS (SELECT 1 FROM friend_group_members x WHERE x.user_id = u.id)
+  AND NOT EXISTS (SELECT 1 FROM user_banks x WHERE x.owner_id = u.id)
+  AND NOT EXISTS (SELECT 1 FROM tests x WHERE x.owner_id = u.id)
+  AND NOT EXISTS (SELECT 1 FROM pro_memberships x WHERE x.user_id = u.id)
+  AND NOT EXISTS (SELECT 1 FROM payments x WHERE x.user_id = u.id))`;
 
 interface Row {
   id: string;
@@ -64,19 +81,21 @@ export async function getAdminUsers(context: RequestContext): Promise<Response> 
                 (SELECT MAX(day) FROM player_days p WHERE p.viewer = 'u:' || u.id) AS last_day
            FROM users u
            LEFT JOIN pro_memberships pm ON pm.user_id = u.id
-          WHERE ?1 = '' OR instr(u.username, ?1) > 0 OR instr(lower(u.display_name), ?1) > 0
+          WHERE (?1 = '' OR instr(u.username, ?1) > 0 OR instr(lower(u.display_name), ?1) > 0)
+                ${sort === "unused" ? `AND ${UNUSED}` : ""}
           ORDER BY ${ORDER[sort]}
           LIMIT ?2 OFFSET ?3`,
       )
       .bind(q, PAGE + 1, offset, now),
     db
       .prepare(
-        `SELECT COUNT(*) AS accounts,
-                SUM(created_at >= ?1) AS new_this_week,
+        `SELECT SUM(NOT unused) AS accounts,
+                SUM(unused) AS unused,
+                SUM(NOT unused AND created_at >= ?1) AS new_this_week,
                 SUM(suspended_at IS NOT NULL) AS suspended,
                 (SELECT COUNT(DISTINCT viewer) FROM player_days
                   WHERE viewer LIKE 'u:%' AND day >= ?2) AS active_this_week
-           FROM users`,
+           FROM (SELECT u.created_at, u.suspended_at, ${UNUSED} AS unused FROM users u)`,
       )
       .bind(now - WEEK_MS, dayOf(now - 6 * 24 * 60 * 60 * 1000)),
   ]);
@@ -101,6 +120,7 @@ export async function getAdminUsers(context: RequestContext): Promise<Response> 
   const body: AdminUsers = {
     totals: {
       accounts: Number(t.accounts ?? 0),
+      unused: Number(t.unused ?? 0),
       newThisWeek: Number(t.new_this_week ?? 0),
       activeThisWeek: Number(t.active_this_week ?? 0),
       suspended: Number(t.suspended ?? 0),

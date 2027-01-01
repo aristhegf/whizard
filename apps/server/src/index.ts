@@ -62,7 +62,16 @@ import {
   updateGroup,
 } from "./friends";
 import { addFavourite, getFavourites, removeFavourite } from "./favourites";
-import { getGoogleStatus, getMyGoogle, googleCallback, googleStart, unlinkGoogle } from "./google";
+import {
+  createFromGoogle,
+  getGoogleStatus,
+  getMyGoogle,
+  getNewGoogle,
+  googleCallback,
+  googleStart,
+  linkNewGoogle,
+  unlinkGoogle,
+} from "./google";
 import {
   HttpError,
   isSameOrigin,
@@ -480,6 +489,9 @@ const ROUTES: [Method, RegExp, Handler][] = [
   ["POST", /^\/api\/auth\/signout$/, signOut],
   ["GET", /^\/api\/auth\/google$/, getGoogleStatus],
   ["GET", /^\/api\/auth\/google\/start$/, googleStart],
+  ["GET", /^\/api\/auth\/google\/new$/, getNewGoogle],
+  ["POST", /^\/api\/auth\/google\/new$/, createFromGoogle],
+  ["POST", /^\/api\/auth\/google\/new\/link$/, linkNewGoogle],
   ["GET", /^\/api\/auth\/google\/callback$/, googleCallback],
 
   ["POST", /^\/api\/move$/, moveIn],

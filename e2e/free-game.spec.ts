@@ -77,6 +77,18 @@ test("a new room doesn't give another free game", async ({ browser }) => {
   await page.goto(`/r/${code}`);
   const prompt = page.getByRole("dialog", { name: "Sign in to keep playing" });
   await expect(prompt).toBeVisible();
+  await expect(prompt.getByRole("button", { name: "I already have a passkey" })).toBeVisible();
+
+  // Someone who has had an account on this device is offered that first.
+  await page.evaluate(() =>
+    localStorage.setItem(
+      "whizard:last-sign-in",
+      JSON.stringify({ username: "ada_l", how: "passkey" }),
+    ),
+  );
+  await page.reload();
+  await expect(prompt.getByText("@ada_l")).toBeVisible();
+  await expect(prompt.getByRole("button", { name: "Sign in with your passkey" })).toBeVisible();
   await prompt.getByRole("button", { name: "Close" }).click();
   await expect(page.getByRole("button", { name: /slide to play/i })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Sign in to play" })).toBeVisible();

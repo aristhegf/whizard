@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { continueWithGoogle, passkeysSupported, quickSignUp, signIn } from "../account";
 import { useGoogleEnabled } from "../accountFields";
 import { linkTo, roomPath } from "../router";
+import { loadLastSignIn } from "../storage";
 import { GoogleButton } from "./GoogleButton";
 import { Icon } from "./Icon";
+import { LastSignIn } from "./LastSignIn";
 
 /** The browsers inside social apps, where neither Google nor passkeys work. */
 const insideAnotherApp = () =>
@@ -41,6 +43,8 @@ export function SignInDialog({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const passkeys = passkeysSupported();
+  // Someone who has had an account here goes back to it first, rather than into a new one.
+  const [returning] = useState(() => loadLastSignIn() !== null);
   useEffect(() => {
     dialog.current?.showModal();
   }, []);
@@ -79,6 +83,7 @@ export function SignInDialog({
         Your first game was on us. Sign in, it’s free, and you’ll be right back in this room with
         your name, avatar and scores.
       </p>
+      <LastSignIn />
       {insideAnotherApp() && (
         <p className="sign-in-note">
           Signing in may not work inside this app. Open this page in Chrome or Safari first.
@@ -99,17 +104,21 @@ export function SignInDialog({
               type="button"
               className="btn btn-gold btn-block"
               disabled={busy}
-              onClick={() => void run(() => quickSignUp(nickname))}
+              onClick={() => void run(returning ? signIn : () => quickSignUp(nickname))}
             >
-              {busy ? "Waiting for your passkey…" : "Use your face, fingerprint or PIN"}
+              {busy
+                ? "Waiting for your passkey…"
+                : returning
+                  ? "Sign in with your passkey"
+                  : "Use your face, fingerprint or PIN"}
             </button>
             <button
               type="button"
               className="btn btn-block"
               disabled={busy}
-              onClick={() => void run(signIn)}
+              onClick={() => void run(returning ? () => quickSignUp(nickname) : signIn)}
             >
-              I already have a passkey
+              {returning ? "Make a new account" : "I already have a passkey"}
             </button>
           </>
         )}
@@ -120,7 +129,7 @@ export function SignInDialog({
         </p>
       )}
       <p className="sign-in-terms">
-        New here? Continuing creates your account, and confirms you’re 13 or older and agree to the{" "}
+        New here? Making an account confirms you’re 13 or older and agree to the{" "}
         <a {...linkTo("/privacy")} target="_blank" rel="noreferrer">
           privacy policy
         </a>
