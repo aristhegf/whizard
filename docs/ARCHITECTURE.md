@@ -8,7 +8,7 @@ This document covers the system design, the key decisions behind it, and the ord
 
 ## Goals
 
-- **Instant to play.** No sign-up needed. Open the link, pick a nickname, play. Next time, the same name and avatar take you straight into the lobby, where tapping your own name changes them. Accounts are optional and add stats, friends and pings.
+- **Instant to play.** The first game needs no sign-up. Open the link, pick a nickname, play. Next time, the same name and avatar take you straight into the lobby, where tapping your own name changes them. After that game, [an account](#the-free-game) is needed to play more; it's free, and adds stats, friends and pings.
 - **Fair.** Everyone gets the same content in the same order. The server owns rules, scoring and timing, so a slow connection doesn't cost points and nobody can cheat from the browser.
 - **Fast.** Moving between questions should feel instant. The first page load should be quick on a phone over 4G.
 - **Cheap to run with unpredictable traffic.** Usage will come in bursts (evenings, weekends, game nights). Idle time should cost close to nothing, and a sudden spike shouldn't need manual scaling.
@@ -407,9 +407,9 @@ The bank then grew to 1,980: 180 in every category, 60 per level. The new questi
 
 Quran was added later as a twelfth category with 180 of its own, 60 per level, every question carrying a reference: an ayah where the answer comes from the Quran itself, or a named source such as Ibn Ishaq for the Sira. That took the bank to 2,160 across twelve categories. The Bible category has since been expanded from 180 questions to 510 (170 per level), taking the bank to 2,490.
 
-## Accounts (optional)
+## Accounts
 
-Anyone can play as a guest with just a nickname. An account is optional and adds the features that need a lasting identity:
+Anyone can play their first game as a guest with just a nickname. After that they need an account, which also adds the features that need a lasting identity:
 
 - **Friends:** add friends by username or with an invite link.
 - **Pings:** tell a friend you're free to play. They get a notification with a link to your room ("Tolu wants to play. Join K7QX2M").
@@ -417,6 +417,17 @@ Anyone can play as a guest with just a nickname. An account is optional and adds
 - **Group leaderboards:** save a friend group ("Game night crew") and see who tops each category across the games you've played together.
 
 Guests appear in results like everyone else, but nothing is saved for them.
+
+### The free game
+
+Each browser gets one game without an account, ever, in any room, alone or with others. After it, the player signs in before they play another (`mustSignIn` in `game-core`'s `room.ts`).
+
+- **What uses it up:** a game played to its end. Quitting one, or a host ending it for everyone, doesn't. When a game finishes, the room marks its guests (`freeGameUsed`) and adds their browsers to `free_games`, as a one-way code of the guest ID. Every new join and every start checks that table, so another room doesn't give another game. A cleared browser or a private window does; nothing on the server can tell those apart from a new visitor.
+- **The room decides, not the page.** `startGame` leaves out anyone who must sign in, and refuses (`sign_in_required`) if that's the host. `mustSignIn` in the room snapshot is what the page shows it from: a bar on the results, a prompt when the next game comes round (`ui/SignInDialog.tsx`), and a "Signing in" badge on their seat.
+- **Nobody waits for them.** The host can start without them. They stay in the room with their place and scores, and someone who signs in while that game runs goes into it if the room allows late joins, or else into the next one.
+- **Signing in** with a passkey happens in the room: one press makes an account named after their nickname. The page then opens a new connection (`refreshAccount`), since the server reads the sign-in when a socket opens, and the same player comes back with the account on them. Google leaves the site and comes back to the room through `next`.
+- **Who it doesn't apply to:** everyone in a room whose host has Pro (`proHost`, set as the host comes in or a game starts, and kept for the life of the room, like its size), so a class or a church needs no accounts; everyone, while admins have paused sign-ups; and tests by link and the daily puzzles, which aren't rooms.
+- If the database can't be reached, a guest plays on: an extra free game is better than a room that won't start.
 
 ### Identity
 
@@ -480,6 +491,7 @@ auth_challenges (id, kind, challenge, data, expires_at)
 google_identities (user_id, sub UNIQUE, email, linked_at)
 matches         (id, game, category, difficulty, mode, rounds, player_count, started_at, finished_at)
 match_players   (match_id, placing, user_id, guest_id, nickname, score, correct)
+free_games      (browser /* hash of a guest ID */, played_at)
 friend_requests      (from_id, to_id, created_at)
 friends              (user_id, friend_id, muted, last_pinged_at, last_ping_room, created_at)  -- one row each way
 friend_groups        (id, owner_id, name, created_at)
@@ -662,7 +674,7 @@ Jigsaw and Draw & Guess use **Phaser**, loaded only when one of those games star
 - **Rate limiting** per address with the Workers rate-limiting binding, each minute: 30 new rooms, 120 room connections (joins and reconnects), 100 presence connections and 20 question reports. The limits are generous because mobile networks put many people behind one address.
 - **Validation** of every incoming message with a size cap. Unknown or malformed messages are dropped.
 - **Nickname and text filtering** for length, characters and a basic profanity list. This matters more once social games let players type answers.
-- **Guests leave nothing behind.** Nicknames, typed answers and uploaded images live only as long as the room. Account data is covered in [Privacy](#privacy).
+- **Guests leave almost nothing behind.** Nicknames, typed answers and uploaded images live only as long as the room, and a one-way code remembers that the browser has had its [free game](#the-free-game). Account data is covered in [Privacy](#privacy).
 - **Account sessions** are checked by the Worker. The room only ever receives a verified user ID, never a password or token it has to trust.
 - **Hidden information stays on the server** until a player is allowed to see it.
 - **Stats resist faking.** Presence only accepts sockets from the site's own pages, one `hello` per socket, and at most 100 connections a minute from one address. Made-up visitor IDs from one connection are matched by network code, so only someone rotating through many addresses could inflate the counts.
@@ -677,18 +689,18 @@ Jigsaw and Draw & Guess use **Phaser**, loaded only when one of those games star
 
 ## Key decisions
 
-| Decision          | Chosen                                                                                                          | Alternatives considered                                           | Why                                                                                                                                    |
-| ----------------- | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Real-time backend | Cloudflare Workers + Durable Objects                                                                            | Node.js + `ws`/Socket.IO on a VM, with Redis for multiple servers | Rooms map directly to Durable Objects. No routing layer, no always-on server bill, handles spikes on its own                           |
-| Game rules        | Pure game modules behind one interface                                                                          | Separate server code per game                                     | New games reuse rooms, reconnection and timing. Rules are testable and replayable without a network                                    |
-| Frontend          | React + Vite, TypeScript                                                                                        | Next.js                                                           | The app is interactive and client-side. A single-page app is simpler and faster to load                                                |
-| Transport         | Raw WebSocket + zod-validated JSON                                                                              | Socket.IO, Colyseus                                               | Small, explicit, typed protocol with no extra runtime dependency                                                                       |
-| Content           | Pre-built, verified content bank                                                                                | Generating content live per game                                  | Instant starts, fixed cost, everything checked, easy to avoid repeats                                                                  |
-| 2D games          | Phaser (lazy-loaded)                                                                                            | Plain canvas                                                      | Mature 2D engine, good fit for jigsaws, drawing and reaction games                                                                     |
-| 3D                | Not now                                                                                                         | PlayCanvas                                                        | No 3D game is planned yet. Revisit if one is designed                                                                                  |
-| Accounts          | Optional: guests play, accounts add stats, friends and pings                                                    | Required sign-up; no accounts at all                              | Required sign-up loses people before their first game. With no accounts, there's no way to reach a friend or keep head-to-head records |
-| Sign-in           | Passkeys, verified with SimpleWebAuthn, plus Sign in with Google (hand-written OAuth with PKCE); sessions in D1 | Passwords; email links; hosted auth (Clerk, Auth0)                | Nothing to remember or reset and nothing phishable stored. Needs no email service or third-party client, and costs nothing per user    |
-| Language          | TypeScript everywhere                                                                                           | Java                                                              | One language across client, server and tools, with shared types. The Workers runtime runs JavaScript/TypeScript                        |
+| Decision          | Chosen                                                                                                          | Alternatives considered                                           | Why                                                                                                                                                                                         |
+| ----------------- | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Real-time backend | Cloudflare Workers + Durable Objects                                                                            | Node.js + `ws`/Socket.IO on a VM, with Redis for multiple servers | Rooms map directly to Durable Objects. No routing layer, no always-on server bill, handles spikes on its own                                                                                |
+| Game rules        | Pure game modules behind one interface                                                                          | Separate server code per game                                     | New games reuse rooms, reconnection and timing. Rules are testable and replayable without a network                                                                                         |
+| Frontend          | React + Vite, TypeScript                                                                                        | Next.js                                                           | The app is interactive and client-side. A single-page app is simpler and faster to load                                                                                                     |
+| Transport         | Raw WebSocket + zod-validated JSON                                                                              | Socket.IO, Colyseus                                               | Small, explicit, typed protocol with no extra runtime dependency                                                                                                                            |
+| Content           | Pre-built, verified content bank                                                                                | Generating content live per game                                  | Instant starts, fixed cost, everything checked, easy to avoid repeats                                                                                                                       |
+| 2D games          | Phaser (lazy-loaded)                                                                                            | Plain canvas                                                      | Mature 2D engine, good fit for jigsaws, drawing and reaction games                                                                                                                          |
+| 3D                | Not now                                                                                                         | PlayCanvas                                                        | No 3D game is planned yet. Revisit if one is designed                                                                                                                                       |
+| Accounts          | Needed after one free game; they add stats, friends and pings                                                   | Required sign-up; no accounts at all                              | Required sign-up loses people before their first game; never asking left most visitors playing without one. With no accounts, there's no way to reach a friend or keep head-to-head records |
+| Sign-in           | Passkeys, verified with SimpleWebAuthn, plus Sign in with Google (hand-written OAuth with PKCE); sessions in D1 | Passwords; email links; hosted auth (Clerk, Auth0)                | Nothing to remember or reset and nothing phishable stored. Needs no email service or third-party client, and costs nothing per user                                                         |
+| Language          | TypeScript everywhere                                                                                           | Java                                                              | One language across client, server and tools, with shared types. The Workers runtime runs JavaScript/TypeScript                                                                             |
 
 ## Build plan
 

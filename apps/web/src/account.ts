@@ -6,6 +6,7 @@ import {
   type PublicKeyCredentialCreationOptionsJSON,
   type PublicKeyCredentialRequestOptionsJSON,
 } from "@simplewebauthn/browser";
+import { usernameBase, usernameCandidates, usernameProblem } from "@whizard/protocol";
 import type {
   AccountPasskey,
   GoogleLink,
@@ -128,6 +129,22 @@ export async function signUp(username: string, displayName: string): Promise<Acc
   }
 }
 
+/**
+ * An account with a passkey in one press: the username comes from the name they're playing under
+ * (with a number on the end if it's taken), and can be changed later in Settings.
+ */
+export async function quickSignUp(nickname: string): Promise<AccountUser> {
+  let free: string | null = null;
+  for (const candidate of usernameCandidates(usernameBase(nickname))) {
+    if (usernameProblem(candidate)) continue;
+    if (!(await checkUsername(candidate)).available) continue;
+    free = candidate;
+    break;
+  }
+  if (!free) throw new Error("Couldn’t make an account just now. Please try again.");
+  return signUp(free, nickname);
+}
+
 export async function signIn(): Promise<AccountUser> {
   try {
     const { challengeId, options } = await api<
@@ -196,7 +213,7 @@ const GOOGLE_ERRORS: Record<string, string> = {
   other_google: "A different Google account is already linked. Unlink it first.",
   signed_out: "Sign in first, then link your Google account.",
   suspended: "This account has been suspended.",
-  signups_paused: "New accounts are paused for now. You can still play as a guest.",
+  signups_paused: "New accounts are paused for now. You can play without one until they’re back.",
 };
 
 /**

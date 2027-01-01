@@ -1,6 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { chooseSetting, closeSheet, expectSetting, openSettings } from "./lobby";
+import { chooseSetting, closeSheet, expectSetting, openSettings, notSigningIn } from "./lobby";
+import { withPasskeys } from "./passkeys";
 
 test.describe.configure({ timeout: 90_000 });
 
@@ -102,6 +103,7 @@ test("plays a solo jigsaw from the picture page", async ({ browser }) => {
 
   // Change Picture goes back to the lobby with the same settings.
   await page.getByRole("button", { name: "Change Picture" }).click();
+  await notSigningIn(page);
   await openSettings(page);
   await expectSetting(page, "Picture", "crew");
 });
@@ -308,6 +310,7 @@ test("Classic has no clock, and Next Jigsaw moves straight on to the next pictur
   browser,
 }) => {
   const page = await newPlayer(browser);
+  await withPasskeys(page);
   await page.goto("/games/jigsaw");
   await page.getByRole("button", { name: /Easy · 16 pieces/ }).click();
   await page.getByRole("button", { name: "The crew" }).click();
@@ -323,6 +326,9 @@ test("Classic has no clock, and Next Jigsaw moves straight on to the next pictur
 
   await solve(page);
   await page.getByRole("button", { name: "Next Jigsaw" }).click();
+  // That was their free game, so they sign in, and the next picture is waiting in the room.
+  await page.getByRole("button", { name: "Use your face, fingerprint or PIN" }).click();
+  await page.getByRole("button", { name: /play solo/i }).press("Enter");
   await expect(page.getByText(/Get ready/)).toBeVisible();
   await expect(page.locator(".jigsaw-preview")).toHaveAttribute("alt", "Quiz cards");
 });

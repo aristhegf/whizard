@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Env } from "./env";
-import { TOKEN_URL, displayNameFrom, safeNext, usernameBase } from "./google";
+import { usernameBase } from "@whizard/protocol";
+import { TOKEN_URL, displayNameFrom, safeNext } from "./google";
 import { createSession } from "./sessions";
 import { addUser, testDb } from "./testDb";
 

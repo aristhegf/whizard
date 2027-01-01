@@ -73,6 +73,8 @@ export const ErrorCode = {
   NotHost: "not_host",
   BadSettings: "bad_settings",
   NotEnoughPlayers: "not_enough_players",
+  /** The host has had their free game, and signs in before starting another. */
+  SignInRequired: "sign_in_required",
   GameInProgress: "game_in_progress",
   NoGame: "no_game",
   NoContent: "no_content",
@@ -89,6 +91,8 @@ const playerSnapshotSchema = z.object({
   connected: z.boolean(),
   username: z.string().nullable(),
   avatar: z.string().nullable(),
+  /** They've had their free game: they sign in before they play another. */
+  mustSignIn: z.boolean().default(false),
 });
 
 export const nightScoreSchema = z.object({

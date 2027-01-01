@@ -5,7 +5,12 @@
 // only to show which Google account is linked. There are no passwords anywhere.
 
 import { normalizeNickname, randomToken } from "@whizard/game-core";
-import { USERNAME_MAX_LENGTH, usernameProblem, type GoogleLink } from "@whizard/protocol";
+import {
+  usernameBase,
+  usernameCandidates,
+  usernameProblem,
+  type GoogleLink,
+} from "@whizard/protocol";
 import { requireUser } from "./account";
 import { count, countryCode, logActivity } from "./analytics";
 import type { Env } from "./env";
@@ -381,26 +386,6 @@ async function signInWithGoogle(
     ]),
   );
   return { userId: user.id, created: true };
-}
-
-/** A username from someone's name: lowercase letters, digits and underscores, from a letter. */
-export function usernameBase(name: string | null): string {
-  const base = (name ?? "")
-    .normalize("NFKD")
-    .replace(/\p{M}/gu, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "_")
-    .replace(/^[^a-z]+/, "")
-    .slice(0, USERNAME_MAX_LENGTH - 5)
-    .replace(/_+$/, "");
-  return usernameProblem(base) === "length" || base.length === 0 ? "player" : base;
-}
-
-/** Candidates for a username: the name itself, then with a number on the end. */
-export function* usernameCandidates(base: string): Generator<string> {
-  yield base;
-  for (let n = 2; n <= 9; n++) yield `${base}${n}`;
-  for (let i = 0; i < 20; i++) yield `${base}${10 + Math.floor(Math.random() * 99_990)}`;
 }
 
 async function freeUsername(context: RequestContext, base: string): Promise<string> {

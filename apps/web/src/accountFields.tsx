@@ -1,7 +1,7 @@
 import { normalizeNickname } from "@whizard/game-core";
 import { USERNAME_MIN_LENGTH, normalizeUsername, usernameProblem } from "@whizard/protocol";
 import { useEffect, useState } from "react";
-import { checkUsername } from "./account";
+import { checkUsername, fetchGoogleEnabled } from "./account";
 
 // The username and display name checks, shared by sign-up and the settings page.
 
@@ -111,4 +111,17 @@ export function DisplayNameHint({
       {error ?? about}
     </p>
   );
+}
+
+/** Whether Sign in with Google is set up; null while asking. */
+export function useGoogleEnabled(): boolean | null {
+  const [enabled, setEnabled] = useState<boolean | null>(null);
+  useEffect(() => {
+    let live = true;
+    void fetchGoogleEnabled().then((on) => live && setEnabled(on));
+    return () => {
+      live = false;
+    };
+  }, []);
+  return enabled;
 }

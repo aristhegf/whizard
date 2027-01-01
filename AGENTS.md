@@ -1,6 +1,6 @@
 # AGENTS.md — Whizard
 
-Whizard is a live multiplayer party-games site: friends join a room by link, code or QR and play the same challenge together, with live scores. Free to play, no sign-up required; optional accounts (passkey or Sign in with Google — never passwords) keep stats and friend lists. This file is the working context for AI agents (Antigravity CLI, OpenCode and others) — read it before changing code. Current as of 2026-10-14.
+Whizard is a live multiplayer party-games site: friends join a room by link, code or QR and play the same challenge together, with live scores. Free to play: the first game needs no sign-up, and after it a free account (passkey or Sign in with Google — never passwords) does, unless the room's host has Pro (see "The free game" in `docs/ARCHITECTURE.md`). Accounts also keep stats and friend lists. This file is the working context for AI agents (Antigravity CLI, OpenCode and others) — read it before changing code. Current as of 2026-10-14.
 
 ## Stack and layout
 

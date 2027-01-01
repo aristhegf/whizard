@@ -5,10 +5,9 @@ import {
   type MatchRecord,
   type PlayerStats,
 } from "@whizard/protocol";
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import {
   continueWithGoogle,
-  fetchGoogleEnabled,
   fetchMatches,
   fetchStats,
   googleNudgeDue,
@@ -25,6 +24,7 @@ import {
   UsernameHint,
   displayNameProblem,
   useUsernameCheck,
+  useGoogleEnabled,
 } from "./accountFields";
 import {
   bestOf,
@@ -86,19 +86,6 @@ function afterSignIn() {
   const next = nextPath();
   if (next) navigate(next);
   else history.replaceState(null, "", "/account");
-}
-
-/** Whether Sign in with Google is set up; null while asking. */
-function useGoogleEnabled(): boolean | null {
-  const [enabled, setEnabled] = useState<boolean | null>(null);
-  useEffect(() => {
-    let live = true;
-    void fetchGoogleEnabled().then((on) => live && setEnabled(on));
-    return () => {
-      live = false;
-    };
-  }, []);
-  return enabled;
 }
 
 /** "Continue with Google", and what it means for someone new. */
@@ -170,8 +157,8 @@ function SignedOut() {
         <h1 className="page-title">Your account</h1>
         <p>
           {google
-            ? "This browser can’t use passkeys, but you can sign in with your Google account. Or keep playing as a guest."
-            : "This browser can’t use passkeys, which Whizard uses instead of passwords. You can still play as a guest, or sign up from a recent phone or computer."}
+            ? "This browser can’t use passkeys, but you can sign in with your Google account."
+            : "This browser can’t use passkeys, which Whizard uses instead of passwords. Sign up from a recent phone or computer."}
         </p>
         {google && (
           <div className="stack">
@@ -208,7 +195,7 @@ function SignedOut() {
       <section className="tray signin-tray" aria-label="Sign in">
         <div className="tray-words">
           <h1>Sign in</h1>
-          <p>Keep your scores and play with friends. You can always play as a guest.</p>
+          <p>It’s free. Play as many games as you like, keep your scores and add friends.</p>
         </div>
         <img className="tray-art" src="/art/mascot/wave.webp" alt="" width={120} height={120} />
         <div className="tray-wide">

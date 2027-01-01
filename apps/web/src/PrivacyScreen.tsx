@@ -7,7 +7,7 @@ export function PrivacyScreen() {
       <div className="screen">
         <header>
           <h1 className="page-title">Privacy</h1>
-          <p className="muted">Last updated 26 December 2026</p>
+          <p className="muted">Last updated 1 January 2027</p>
         </header>
         <article className="panel prose">
           <p>
@@ -27,6 +27,11 @@ export function PrivacyScreen() {
             game can move to your account if you sign up. After 7 days the ID is removed. Games
             where nobody had an account are then deleted; otherwise only your nickname stays, so the
             other players’ history still makes sense.
+          </p>
+          <p>
+            You can play one game without an account. To remember that you’ve had it, Whizard keeps
+            a one-way code made from that random ID, and the date. The code can’t be turned back
+            into the ID or matched to you, and it isn’t deleted.
           </p>
           <p>
             So you don’t get the same questions again, the ID of each question you’re asked (and

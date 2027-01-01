@@ -8,6 +8,7 @@ import {
   joinRoom,
   DISCONNECTED_PLAYER_TTL_MS,
   leaveRoom,
+  markFreeGames,
   MAX_PLAYERS,
   MAX_ROOM_PEOPLE,
   nextDeadline,
@@ -503,5 +504,90 @@ describe("big rooms", () => {
     const answered = ok(applyGameAction(started, "p7", answer, now));
     expect(screensChanged(started, answered)).toEqual(["p7"]);
     expect(screensChanged(answered, ok(returnToLobby(answered, "p1")))).toBeNull();
+  });
+});
+
+describe("the free game", () => {
+  const ADA = { userId: "u1", username: "ada" };
+  const flags = (state: RoomState, connected: Set<string>) =>
+    toSnapshot(state, connected).players.map((p) => p.mustSignIn);
+  const signIn = (state: RoomState, connected: Set<string>, token: string) => {
+    const result = joinRoom(
+      state,
+      { nickname: "x", sessionToken: token, account: { userId: token, username: token } },
+      connected,
+      T0,
+      () => ({ id: "new", sessionToken: "new" }),
+    );
+    if (!result.ok) throw new Error(result.error);
+    return result;
+  };
+  const start = (state: RoomState, connected: Set<string>) =>
+    startGame(state, "p1", connected, T0, 1, bank);
+
+  it("leaves out whoever still has to sign in, and lets the rest play", () => {
+    const { state, connected } = room("Ada", "Tolu");
+    const after = markFreeGames(state, ["p2"]);
+    expect(flags(after, connected)).toEqual([false, true]);
+    const playing = ok(start(after, connected));
+    expect(playing.session!.roster.map((r) => r.playerId)).toEqual(["p1"]);
+  });
+
+  it("stops a host who has had theirs, until they sign in", () => {
+    const { state, connected } = room("Ada");
+    const after = markFreeGames(state, ["p1"]);
+    expect(start(after, connected)).toMatchObject({ ok: false, error: "sign_in_required" });
+    const back = signIn(after, connected, "t1");
+    expect(back.player.nickname).toBe("Ada");
+    expect(ok(start(back.state, connected)).session!.roster).toHaveLength(1);
+  });
+
+  it("never stops someone signed in", () => {
+    const { state, connected } = room("Ada");
+    const signed = { ...state, players: state.players.map((p) => ({ ...p, account: ADA })) };
+    expect(markFreeGames(signed, ["p1"])).toBe(signed);
+    expect(flags(signed, connected)).toEqual([false]);
+  });
+
+  it("brings someone into the running game once they sign in, if late joining is on", () => {
+    const { state, connected } = room("Ada", "Tolu");
+    const playing = ok(start(markFreeGames(state, ["p2"]), connected));
+    const roster = (s: RoomState) => s.session!.roster.map((r) => r.playerId);
+    expect(roster(signIn(playing, connected, "t2").state)).toEqual(["p1", "p2"]);
+    const closed = { ...playing, settings: { ...playing.settings!, lateJoin: false } };
+    expect(roster(signIn(closed, connected, "t2").state)).toEqual(["p1"]);
+  });
+
+  it("keeps a new arrival who has had theirs out of the running game", () => {
+    const { state, connected } = room("Ada");
+    const playing = ok(start(state, connected));
+    const late = joinRoom(playing, { nickname: "Bola", freeGameUsed: true }, connected, T0, () => ({
+      id: "p2",
+      sessionToken: "t2",
+    }));
+    if (!late.ok) throw new Error(late.error);
+    expect(late.state.session!.roster).toHaveLength(1);
+    expect(flags(late.state, connected)).toEqual([false, true]);
+  });
+
+  it("doesn't ask anyone mid-game, in a Pro host's room, or while sign-ups are paused", () => {
+    const { state, connected } = room("Ada");
+    const playing = markFreeGames(ok(start(state, connected)), ["p1"]);
+    expect(flags(playing, connected)).toEqual([false]);
+    const after = markFreeGames(state, ["p1"]);
+    expect(flags(after, connected)).toEqual([true]);
+    for (const open of [{ proHost: true }, { signupsPaused: true }]) {
+      expect(flags({ ...after, ...open }, connected)).toEqual([false]);
+      expect(start({ ...after, ...open }, connected).ok).toBe(true);
+    }
+  });
+
+  it("says when a game is only short of people still signing in", () => {
+    const { state, connected } = room("Ada", "Tolu");
+    const voting = ok(chooseGame(markFreeGames(state, ["p2"]), "p1", "how-well"));
+    expect(start(voting, connected)).toMatchObject({
+      error: "not_enough_players",
+      message: "Not enough players yet: someone still has to sign in.",
+    });
   });
 });

@@ -14,7 +14,7 @@ const TEST_STEPS = [
 
 const LIVE_STEPS = [
   "Create a room and pick a quiz, one of your own question banks, or any game.",
-  "Everyone joins on their phone with the room code. Nobody needs an account.",
+  "Everyone joins on their phone with the room code. With Pro, nobody needs an account; without it, people sign in free after their first game.",
   "Put the scores on a TV or projector and play together.",
 ];
 

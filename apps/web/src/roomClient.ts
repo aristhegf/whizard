@@ -104,6 +104,8 @@ export interface RoomClientState {
   sending: boolean;
   /** This player's chat messages that the room doesn't have yet, oldest first. */
   sendingChat: SendingChat[];
+  /** They tried to start another game without an account: the page asks them to sign in. */
+  askingSignIn: boolean;
   /** Set when the room can’t be used any more; the UI shows it instead of the room. */
   fatal: string | null;
 }
@@ -173,6 +175,7 @@ export class RoomClient {
       notice: null,
       sending: false,
       sendingChat: [],
+      askingSignIn: false,
       fatal: null,
     };
   }
@@ -286,8 +289,25 @@ export class RoomClient {
   }
 
   startGame(): void {
+    const { room, playerId } = this.state;
+    if (room?.players.some((p) => p.id === playerId && p.mustSignIn)) return this.askSignIn(true);
     this.update({ notice: null });
     this.deliver({ type: "start" });
+  }
+
+  /** Opens the sign-in prompt, or puts it away. */
+  askSignIn(on: boolean): void {
+    this.update({ askingSignIn: on });
+  }
+
+  /**
+   * Comes back into the room as the account just signed in to. The server reads the sign-in when
+   * a connection opens, so it takes a new one; the player, their name and scores stay the same.
+   */
+  refreshAccount(): void {
+    if (this.stopped) return;
+    this.dropSocket();
+    this.connect();
   }
 
   act(action: unknown): void {
@@ -621,6 +641,7 @@ export class RoomClient {
           return;
         }
         if (QUIET_ERRORS.has(message.code)) return;
+        if (message.code === ErrorCode.SignInRequired) return this.askSignIn(true);
         // Turned away from showing the room: nothing to retry.
         if (this.screen) {
           this.stop();
