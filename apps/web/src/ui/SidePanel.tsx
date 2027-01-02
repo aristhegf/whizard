@@ -111,6 +111,7 @@ export type PanelSection =
   | "pricing"
   | "about"
   | "privacy"
+  | "photo-credits"
   | "settings"
   | "banks"
   | "tests"

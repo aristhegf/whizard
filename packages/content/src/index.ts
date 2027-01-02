@@ -298,6 +298,7 @@ export const WHOSE_EYES_PEOPLE: readonly WhoseEyesPerson[] = WHOSE_EYES_STORED.m
   id: `whose-eyes-${p.id}`,
   eyes: WHOSE_EYES_ART_PATH + p.eyes,
   photo: WHOSE_EYES_ART_PATH + p.photo,
+  credit: p.credit ?? { author: "", license: "", licenseUrl: "", source: "" },
 }));
 
 /** Emoji Decoder's puzzles, one file per category. */

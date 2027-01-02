@@ -46,6 +46,9 @@ const TopicsPage = lazy(() =>
 const PrivacyScreen = lazy(() =>
   import("./PrivacyScreen").then((m) => ({ default: m.PrivacyScreen })),
 );
+const PhotoCreditsPage = lazy(() =>
+  import("./pages/PhotoCreditsPage").then((m) => ({ default: m.PhotoCreditsPage })),
+);
 const TvScreen = lazy(() => import("./TvScreen").then((m) => ({ default: m.TvScreen })));
 const RoomScreen = lazy(() => import("./RoomScreen").then((m) => ({ default: m.RoomScreen })));
 const AddFriendScreen = lazy(() =>
@@ -147,6 +150,8 @@ export function App() {
             <GroupScreen key={route.id} id={route.id} />
           ) : route.name === "privacy" ? (
             <PrivacyScreen />
+          ) : route.name === "photo-credits" ? (
+            <PhotoCreditsPage />
           ) : route.name === "stats" ? (
             <StatsPage />
           ) : route.name === "leaderboard" ? (

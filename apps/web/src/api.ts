@@ -416,6 +416,21 @@ export async function fetchWhoseEyesCategories(): Promise<WhoseEyesCategoryInfo[
   return ((await response.json()) as { categories: WhoseEyesCategoryInfo[] }).categories;
 }
 
+/** Whose photo is whose, for the ones whose licence asks for it. */
+export interface WhoseEyesPhotoCredit {
+  name: string;
+  author: string;
+  license: string;
+  licenseUrl: string;
+  source: string;
+}
+
+export async function fetchWhoseEyesCredits(): Promise<WhoseEyesPhotoCredit[]> {
+  const response = await fetch("/api/whose-eyes/credits");
+  if (!response.ok) throw new Error(`Couldn’t load the credits (${response.status})`);
+  return ((await response.json()) as { credits: WhoseEyesPhotoCredit[] }).credits;
+}
+
 export const addWhoseEyesCategory = (name: string) =>
   adminPost<WhoseEyesCategory>("whose-eyes/categories", { name });
 export const renameWhoseEyesCategory = (id: string, name: string) =>

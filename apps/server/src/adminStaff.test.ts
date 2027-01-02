@@ -244,11 +244,17 @@ describe("staff", () => {
       const { people } = (await (await helper("GET", "whose-eyes")).json()) as {
         people: { id: string; name: string; difficulty?: string }[];
       };
+      // Starter people come with a level of their own, so only these three are followed.
+      const followed = ["Tiwa Savage", "Ada Star", "Bisi Moon"];
       return Object.fromEntries(
-        people.filter((p) => p.difficulty).map((p) => [p.name, p.difficulty]),
+        people
+          .filter((p) => p.difficulty && followed.includes(p.name))
+          .map((p) => [p.name, p.difficulty]),
       );
     };
-    expect(await levels()).toEqual({});
+    const builtIn = await levels();
+    expect(Object.keys(builtIn)).toEqual(["Tiwa Savage"]);
+    expect(builtIn["Tiwa Savage"]).not.toBe("insane");
     expect((await grade(helper, STARTER, "easy")).status).toBe(200);
     expect((await grade(helper, STARTER, "insane")).status).toBe(200);
     expect((await grade(boss, added.person.id, "hard")).status).toBe(200);
@@ -269,7 +275,7 @@ describe("staff", () => {
 
     expect((await grade(helper, STARTER, null)).status).toBe(200);
     expect((await boss("DELETE", `whose-eyes/${added.person.id}`)).status).toBe(204);
-    expect(await levels()).toEqual({ "Bisi Moon": "easy" });
+    expect(await levels()).toEqual({ ...builtIn, "Bisi Moon": "easy" });
     const left = await env.DB.prepare("SELECT person_id FROM whose_eyes_difficulty").all();
     expect(left.results).toHaveLength(1);
   });

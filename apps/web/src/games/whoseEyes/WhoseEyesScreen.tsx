@@ -537,11 +537,6 @@ function Recap({ recap }: { recap: NonNullable<WhoseEyesView["recap"]> }) {
                 {face.mine.correct ? `+${formatPoints(face.mine.points)}` : "Missed"}
               </span>
             )}
-            {face.credit.author && (
-              <span className="eyes-recap-credit">
-                {face.credit.author}, {face.credit.license}
-              </span>
-            )}
           </li>
         ))}
       </ol>
@@ -550,7 +545,7 @@ function Recap({ recap }: { recap: NonNullable<WhoseEyesView["recap"]> }) {
 }
 
 /**
- * The whole photo and the name, with the photo's credit, and how the round went for you. Players
+ * The whole photo and the name, and how the round went for you. Players
  * who keep the answers for the end only see how it went.
  */
 function Reveal(props: Props & { stage: RevealStage }) {
@@ -567,7 +562,6 @@ function Reveal(props: Props & { stage: RevealStage }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the verdict is judged once, on entry
   }, []);
 
-  const { credit } = stage;
   return (
     <PlayScreen
       label={roundLabel(stage.round, view.rounds)}
@@ -600,26 +594,6 @@ function Reveal(props: Props & { stage: RevealStage }) {
               />
               <figcaption>
                 <span className="eyes-name display">{stage.name}</span>
-                {credit.author && (
-                  <span className="eyes-credit">
-                    Photo:{" "}
-                    {credit.source ? (
-                      <a href={credit.source} target="_blank" rel="noopener noreferrer">
-                        {credit.author}
-                      </a>
-                    ) : (
-                      credit.author
-                    )}
-                    ,{" "}
-                    {credit.licenseUrl ? (
-                      <a href={credit.licenseUrl} target="_blank" rel="noopener noreferrer license">
-                        {credit.license}
-                      </a>
-                    ) : (
-                      credit.license
-                    )}
-                  </span>
-                )}
               </figcaption>
             </figure>
           )}

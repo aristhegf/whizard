@@ -121,8 +121,22 @@ export async function uploadedPeople(
   }
 }
 
-/** The starter set as it stands: with the categories and first photos admins have changed since. */
+/**
+ * The starter set as it stands: with the categories and first photos admins have changed since,
+ * and without anyone an admin had already added to the same category, whose own entry stays.
+ */
 export async function starterPeople(env: Env): Promise<WhoseEyesPerson[]> {
+  const [starters, uploads] = await Promise.all([changedStarters(env), uploadedPeople(env, [])]);
+  return starters.filter(
+    (p) =>
+      !samePerson(
+        p.name,
+        uploads.filter((u) => u.topic === p.topic),
+      ),
+  );
+}
+
+async function changedStarters(env: Env): Promise<WhoseEyesPerson[]> {
   try {
     const { results } = await env.DB.prepare(
       "SELECT person_id, topic, eyes_key, photo_key FROM whose_eyes_starters",
@@ -353,6 +367,14 @@ export async function getWhoseEyesCategories({ env }: RequestContext): Promise<R
     },
     { headers: NO_STORE },
   );
+}
+
+/** `GET /api/whose-eyes/credits`: whose each photo is, for the licences that ask for it. */
+export async function getWhoseEyesCredits(): Promise<Response> {
+  const credits = WHOSE_EYES_PEOPLE.filter((p) => p.credit.author)
+    .map(({ name, credit }) => ({ name, ...credit }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  return Response.json({ credits }, { headers: { "Cache-Control": "public, max-age=3600" } });
 }
 
 const CATEGORY_NAME_MAX = 30;

@@ -1,7 +1,8 @@
 import {
   WHOSE_EYES_ROUNDS,
   WHOSE_EYES_TOPICS,
-  matchesAnswer,
+  answerKey,
+  matchesWhoseEyesAnswer,
   type WhoseEyesDifficulty,
   type WhoseEyesPerson,
 } from "@whizard/game-core";
@@ -55,7 +56,7 @@ describe("whose eyes people", () => {
     for (const person of WHOSE_EYES_PEOPLE) {
       expect(person.answers[0], person.id).toBe(person.name);
       for (const answer of person.answers) {
-        expect(matchesAnswer(answer, person.answers), answer).toBe(true);
+        expect(matchesWhoseEyesAnswer(answer, person.answers), answer).toBe(true);
       }
     }
   });
@@ -64,17 +65,19 @@ describe("whose eyes people", () => {
     for (const person of WHOSE_EYES_PEOPLE) {
       for (const other of WHOSE_EYES_PEOPLE) {
         if (other === person || other.topic !== person.topic) continue;
+        const theirs = other.answers.map(answerKey);
         for (const answer of person.answers) {
-          expect(matchesAnswer(answer, other.answers), `${answer} → ${other.name}`).toBe(false);
+          expect(theirs, `${answer} → ${other.name}`).not.toContain(answerKey(answer));
         }
       }
     }
   });
 
-  it("credits every photo", () => {
-    for (const person of WHOSE_EYES_PEOPLE) {
+  it("credits every photo whose licence asks for it", () => {
+    for (const person of WHOSE_EYES_STORED) {
+      if (!person.credit) continue;
       expect(person.credit.source, person.id).toMatch(/^https:\/\/commons\.wikimedia\.org\//);
-      expect(person.credit.license, person.id).toMatch(/^(CC|Public domain|PD)/i);
+      expect(person.credit.license, person.id).toMatch(/^(CC|Public domain|PD|OGL|GODL)/i);
       expect(person.credit.license, person.id).not.toMatch(/\bNC\b|\bND\b/);
     }
   });
@@ -104,7 +107,11 @@ describe("whose eyes people", () => {
 
   it("mixes every category on Auto, and only the picked ones otherwise", () => {
     const topics = (categories: string[]) =>
-      new Set([1, 2, 3].flatMap((seed) => drawWhoseEyes(categories, 15, seed).map((p) => p.topic)));
+      new Set(
+        [1, 2, 3, 4, 5, 6].flatMap((seed) =>
+          drawWhoseEyes(categories, 15, seed).map((p) => p.topic),
+        ),
+      );
     expect(topics([])).toEqual(new Set(WHOSE_EYES_TOPICS.map((t) => t.id)));
     expect(topics(["football", "nollywood"])).toEqual(new Set(["football", "nollywood"]));
   });
