@@ -40223,5 +40223,1059 @@
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
       "source": "https://commons.wikimedia.org/wiki/File:Agbani_Darego.jpg"
     }
+  },
+  {
+    "id": "music-ayra-starr",
+    "topic": "nigerian-music",
+    "name": "Ayra Starr",
+    "answers": ["Ayra Starr"],
+    "countries": ["NG", "general"],
+    "difficulty": "easy",
+    "eyes": "fdb3c2ca2f2786a8.webp",
+    "photo": "79ef3d981e327a46.webp",
+    "credit": {
+      "author": "Ultima Studios Nigeria",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Ayra_Starr_during_a_radio_interview_at_Ultima_Studios_in_Lekki,_Lagos_where_she_spoke_about_her_song_%22Commas%22._She_is_wearing_a_Honda%E2%80%93Supreme_top_(cropped).jpg"
+    }
+  },
+  {
+    "id": "music-seyi-shay",
+    "topic": "nigerian-music",
+    "name": "Seyi Shay",
+    "answers": ["Seyi Shay"],
+    "countries": ["NG"],
+    "difficulty": "hard",
+    "eyes": "a65fa19ab7b4ddd4.webp",
+    "photo": "ee76f9822cb4f6d4.webp",
+    "credit": {
+      "author": "NdaniTV",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Seyi_Shay.png"
+    }
+  },
+  {
+    "id": "politics-charles-soludo",
+    "topic": "nigerian-politics",
+    "name": "Charles Soludo",
+    "answers": ["Charles Soludo"],
+    "countries": ["NG"],
+    "difficulty": "medium",
+    "eyes": "db46708c66c6e6a3.webp",
+    "photo": "dc9d0a01adbadf85.webp",
+    "credit": {
+      "author": "Chinedueri",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Charles_Soludo_portrait.jpg"
+    }
+  },
+  {
+    "id": "comedy-gbenga-adeyinka",
+    "topic": "comedy",
+    "name": "Gbenga Adeyinka",
+    "answers": ["Gbenga Adeyinka"],
+    "countries": ["NG"],
+    "difficulty": "hard",
+    "eyes": "7089a19fcfde4a20.webp",
+    "photo": "627ea4d9c98cc412.webp",
+    "credit": {
+      "author": "Tomiwa Bamgboye",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Gbenga_adeyinka1.jpg"
+    }
+  },
+  {
+    "id": "history-herbert-macaulay",
+    "topic": "history",
+    "name": "Herbert Macaulay",
+    "answers": ["Herbert Macaulay"],
+    "countries": ["NG"],
+    "difficulty": "medium",
+    "eyes": "2312f99505d3b249.webp",
+    "photo": "4599f6f1408d1466.webp"
+  },
+  {
+    "id": "history-anthony-enahoro",
+    "topic": "history",
+    "name": "Anthony Enahoro",
+    "answers": ["Anthony Enahoro"],
+    "countries": ["NG"],
+    "difficulty": "hard",
+    "eyes": "ed29f4bad4d4169e.webp",
+    "photo": "e8c661c68c9368a2.webp"
+  },
+  {
+    "id": "history-frederick-lugard",
+    "topic": "history",
+    "name": "Frederick Lugard",
+    "answers": ["Frederick Lugard", "Lord Lugard"],
+    "countries": ["GB", "NG"],
+    "difficulty": "hard",
+    "eyes": "576df83dde626533.webp",
+    "photo": "d336af41923d1d52.webp"
+  },
+  {
+    "id": "screen-toke-makinwa",
+    "topic": "nollywood",
+    "name": "Toke Makinwa",
+    "answers": ["Toke Makinwa"],
+    "countries": ["NG"],
+    "difficulty": "medium",
+    "eyes": "18569ff29ffb86f4.webp",
+    "photo": "1576c75c23fdbcd6.webp",
+    "credit": {
+      "author": "Ndanitv",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:NdaniTV_Toke_Makinwa_OAP_Nov_2018.png"
+    }
+  },
+  {
+    "id": "politics-aminu-kano",
+    "topic": "nigerian-politics",
+    "name": "Aminu Kano",
+    "answers": ["Aminu Kano"],
+    "countries": ["NG"],
+    "difficulty": "insane",
+    "eyes": "52dddf43eb99235c.webp",
+    "photo": "2d3e0d532c6e2baa.webp"
+  },
+  {
+    "id": "screen-shaffy-bello",
+    "topic": "nollywood",
+    "name": "Shaffy Bello",
+    "answers": ["Shaffy Bello"],
+    "countries": ["NG"],
+    "difficulty": "medium",
+    "eyes": "0d5aa57c9f7e7d08.webp",
+    "photo": "44a4a99a33d1404d.webp",
+    "credit": {
+      "author": "Anakle Films",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Shaffy_Bello_in_Fishbone_cropped.png"
+    }
+  },
+  {
+    "id": "music-seyi-vibez",
+    "topic": "nigerian-music",
+    "name": "Seyi Vibez",
+    "answers": ["Seyi Vibez"],
+    "countries": ["NG"],
+    "difficulty": "medium",
+    "eyes": "b12899898d502e68.webp",
+    "photo": "7ce87af1d40f9204.webp",
+    "credit": {
+      "author": "Seyi vibez",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Seyi_Vibez.jpg"
+    }
+  },
+  {
+    "id": "music-tope-alabi",
+    "topic": "nigerian-music",
+    "name": "Tope Alabi",
+    "answers": ["Tope Alabi"],
+    "countries": ["NG"],
+    "difficulty": "medium",
+    "eyes": "81f48b381b8f21f0.webp",
+    "photo": "17cd58edf163538d.webp",
+    "credit": {
+      "author": "Abiding TV",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Tope_Alabi.png"
+    }
+  },
+  {
+    "id": "music-timi-dakolo",
+    "topic": "nigerian-music",
+    "name": "Timi Dakolo",
+    "answers": ["Timi Dakolo"],
+    "countries": ["NG"],
+    "difficulty": "medium",
+    "eyes": "3327e4c45bb48664.webp",
+    "photo": "6cd9c67aa91e02e8.webp",
+    "credit": {
+      "author": "Plus TV Africa",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Timi_Dakolo_(cropped).png"
+    }
+  },
+  {
+    "id": "music-frank-edwards",
+    "topic": "nigerian-music",
+    "name": "Frank Edwards",
+    "answers": ["Frank Edwards"],
+    "countries": ["NG"],
+    "difficulty": "hard",
+    "eyes": "5c6946928872a767.webp",
+    "photo": "59197b36a418b854.webp",
+    "credit": {
+      "author": "FRANK EDWARDS",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Frank_Edwards_Frank_Edwards.jpg"
+    }
+  },
+  {
+    "id": "music-k1-de-ultimate",
+    "topic": "nigerian-music",
+    "name": "K1 De Ultimate",
+    "answers": ["K1 De Ultimate", "KWAM 1", "Wasiu Ayinde"],
+    "countries": ["NG"],
+    "difficulty": "medium",
+    "eyes": "50ec58583b4755d4.webp",
+    "photo": "e0df5823d39dd85c.webp",
+    "credit": {
+      "author": "JohnsonSharon",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:K1_De_Ultimate.jpg"
+    }
+  },
+  {
+    "id": "music-victor-ad",
+    "topic": "nigerian-music",
+    "name": "Victor AD",
+    "answers": ["Victor AD"],
+    "countries": ["NG"],
+    "difficulty": "hard",
+    "eyes": "cae6023f2a4e3f55.webp",
+    "photo": "c505d28cd7f12a62.webp",
+    "credit": {
+      "author": "Wazobia Max TV",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Victor_AD.jpg"
+    }
+  },
+  {
+    "id": "screen-ini-dima-okojie",
+    "topic": "nollywood",
+    "name": "Ini Dima-Okojie",
+    "answers": ["Ini Dima-Okojie"],
+    "countries": ["NG"],
+    "difficulty": "hard",
+    "eyes": "e3545f0a9aadf32e.webp",
+    "photo": "6da9f02c47a8e14d.webp",
+    "credit": {
+      "author": "NdaniTV",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Ini-Dima_Okojie_November_2017.png"
+    }
+  },
+  {
+    "id": "music-ada-ehi",
+    "topic": "nigerian-music",
+    "name": "Ada Ehi",
+    "answers": ["Ada Ehi"],
+    "countries": ["NG"],
+    "difficulty": "medium",
+    "eyes": "22b544da3bb15dd3.webp",
+    "photo": "b4607230cdeeb91c.webp",
+    "credit": {
+      "author": "Pshegs",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Ada_Ehi_Cameroon.jpg"
+    }
+  },
+  {
+    "id": "music-dunsin-oyekan",
+    "topic": "nigerian-music",
+    "name": "Dunsin Oyekan",
+    "answers": ["Dunsin Oyekan"],
+    "countries": ["NG"],
+    "difficulty": "medium",
+    "eyes": "11ca6dabcf6fa34c.webp",
+    "photo": "4c8712bd505a434a.webp",
+    "credit": {
+      "author": "Queente",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Dunsin-oyekan.png"
+    }
+  },
+  {
+    "id": "music-christy-essien-igbokwe",
+    "topic": "nigerian-music",
+    "name": "Christy Essien-Igbokwe",
+    "answers": ["Christy Essien-Igbokwe"],
+    "countries": ["NG"],
+    "difficulty": "insane",
+    "eyes": "0c17e9795b85b5eb.webp",
+    "photo": "7dbb00a4e915d203.webp",
+    "credit": {
+      "author": "Naija kaka",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Christy_Essien_Igbokwe.jpg"
+    }
+  },
+  {
+    "id": "screen-uche-jombo",
+    "topic": "nollywood",
+    "name": "Uche Jombo",
+    "answers": ["Uche Jombo"],
+    "countries": ["NG"],
+    "difficulty": "medium",
+    "eyes": "ecc4039e9e3dbce0.webp",
+    "photo": "1e954d5ab2198748.webp"
+  },
+  {
+    "id": "screen-ik-ogbonna",
+    "topic": "nollywood",
+    "name": "IK Ogbonna",
+    "answers": ["IK Ogbonna"],
+    "countries": ["NG"],
+    "difficulty": "medium",
+    "eyes": "a153d585f57b9d77.webp",
+    "photo": "bac96de500059b02.webp",
+    "credit": {
+      "author": "IrokoTV",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:IK_Ogbonna_cropped.png"
+    }
+  },
+  {
+    "id": "screen-linda-ejiofor",
+    "topic": "nollywood",
+    "name": "Linda Ejiofor",
+    "answers": ["Linda Ejiofor"],
+    "countries": ["NG"],
+    "difficulty": "hard",
+    "eyes": "6d03fc1effb7dedc.webp",
+    "photo": "71925eb8484ee7f8.webp",
+    "credit": {
+      "author": "Mildred Okwo, Rita Dominic for The Audrey Silva Company (TASC)",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Linda_Ejiofor_(The_Meeting).jpg"
+    }
+  },
+  {
+    "id": "screen-beverly-naya",
+    "topic": "nollywood",
+    "name": "Beverly Naya",
+    "answers": ["Beverly Naya"],
+    "countries": ["NG"],
+    "difficulty": "hard",
+    "eyes": "b6675175ccd0ec14.webp",
+    "photo": "114dd88fce56a243.webp",
+    "credit": {
+      "author": "NdaniTV",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Beverly_Naya_on_NdaniTV_2018_(cropped).png"
+    }
+  },
+  {
+    "id": "screen-emeka-ike",
+    "topic": "nollywood",
+    "name": "Emeka Ike",
+    "answers": ["Emeka Ike"],
+    "countries": ["NG"],
+    "difficulty": "medium",
+    "eyes": "2fa87062ef02851c.webp",
+    "photo": "7a3890cdeead2d90.webp",
+    "credit": {
+      "author": "Ebubechukwu1",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Emeka_Ike.jpg"
+    }
+  },
+  {
+    "id": "screen-zack-orji",
+    "topic": "nollywood",
+    "name": "Zack Orji",
+    "answers": ["Zack Orji"],
+    "countries": ["NG"],
+    "difficulty": "medium",
+    "eyes": "8ad7a71b1f7c7155.webp",
+    "photo": "cec763f978e7bc5a.webp",
+    "credit": {
+      "author": "Danidamiobi",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Zack_Orji.jpg"
+    }
+  },
+  {
+    "id": "screen-queen-nwokoye",
+    "topic": "nollywood",
+    "name": "Queen Nwokoye",
+    "answers": ["Queen Nwokoye"],
+    "countries": ["NG"],
+    "difficulty": "medium",
+    "eyes": "44bf2b85ca336eb5.webp",
+    "photo": "8f095082976f012b.webp",
+    "credit": {
+      "author": "irokotv",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Queen_Nwokoye_in_Agararcha.png"
+    }
+  },
+  {
+    "id": "screen-chika-ike",
+    "topic": "nollywood",
+    "name": "Chika Ike",
+    "answers": ["Chika Ike"],
+    "countries": ["NG"],
+    "difficulty": "medium",
+    "eyes": "43d9317f8af3ab93.webp",
+    "photo": "3c14c3b595636b6d.webp",
+    "credit": {
+      "author": "Ike chika",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Chika_Ike%27s_Picture.jpg"
+    }
+  },
+  {
+    "id": "screen-yinka-quadri",
+    "topic": "nollywood",
+    "name": "Yinka Quadri",
+    "answers": ["Yinka Quadri"],
+    "countries": ["NG"],
+    "difficulty": "hard",
+    "eyes": "d85ad84998acec32.webp",
+    "photo": "464b7f7391be27fd.webp"
+  },
+  {
+    "id": "screen-dele-odule",
+    "topic": "nollywood",
+    "name": "Dele Odule",
+    "answers": ["Dele Odule"],
+    "countries": ["NG"],
+    "difficulty": "hard",
+    "eyes": "f8290e0c3408b1df.webp",
+    "photo": "bc67818b3cde8043.webp",
+    "credit": {
+      "author": "Olaniyan Olushola",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Chief_Dele_Odule.jpg"
+    }
+  },
+  {
+    "id": "screen-lere-paimo",
+    "topic": "nollywood",
+    "name": "Lere Paimo",
+    "answers": ["Lere Paimo"],
+    "countries": ["NG"],
+    "difficulty": "hard",
+    "eyes": "e94d0e02ff904336.webp",
+    "photo": "9bcabb3ac515638f.webp",
+    "credit": {
+      "author": "Quadrex24",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Lere-Paimo.jpg"
+    }
+  },
+  {
+    "id": "screen-hilda-dokubo",
+    "topic": "nollywood",
+    "name": "Hilda Dokubo",
+    "answers": ["Hilda Dokubo"],
+    "countries": ["NG"],
+    "difficulty": "medium",
+    "eyes": "3c5c3d701451bec9.webp",
+    "photo": "3758dae2ce57668e.webp",
+    "credit": {
+      "author": "Ralph Mfon Obot",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:20201207_211634_Hilda_Dokubo_at_a_product_bid_photoshoot_in_Lagos.jpg"
+    }
+  },
+  {
+    "id": "screen-hadiza-gabon",
+    "topic": "nollywood",
+    "name": "Hadiza Gabon",
+    "answers": ["Hadiza Gabon"],
+    "countries": ["NG"],
+    "difficulty": "hard",
+    "eyes": "2b42883ffbbc592e.webp",
+    "photo": "dd453d8fd29168f3.webp",
+    "credit": {
+      "author": "Uncle Bash007",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Hadiza_Gabon_Kannywood_actress.jpg"
+    }
+  },
+  {
+    "id": "screen-adam-a-zango",
+    "topic": "nollywood",
+    "name": "Adam A. Zango",
+    "answers": ["Adam A. Zango"],
+    "countries": ["NG"],
+    "difficulty": "hard",
+    "eyes": "56ddb31af07fc72a.webp",
+    "photo": "54d894b281b7d2fd.webp",
+    "credit": {
+      "author": "Anasskoko",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Adam_A_Zango_10.jpg"
+    }
+  },
+  {
+    "id": "screen-sani-danja",
+    "topic": "nollywood",
+    "name": "Sani Danja",
+    "answers": ["Sani Danja"],
+    "countries": ["NG"],
+    "difficulty": "hard",
+    "eyes": "5e30c6b8af4b7e51.webp",
+    "photo": "f5e8f4bd292ac70c.webp",
+    "credit": {
+      "author": "De-Invincible",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Sani_Danja_in_2026.jpg"
+    }
+  },
+  {
+    "id": "influencers-brain-jotter",
+    "topic": "influencers",
+    "name": "Brain Jotter",
+    "answers": ["Brain Jotter"],
+    "countries": ["NG"],
+    "difficulty": "easy",
+    "eyes": "a26036dd2b9d0699.webp",
+    "photo": "7908ad7daef41953.webp",
+    "credit": {
+      "author": "Ei'eke",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Brain_Jotter_2023_(cropped).jpg"
+    }
+  },
+  {
+    "id": "influencers-laycon",
+    "topic": "influencers",
+    "name": "Laycon",
+    "answers": ["Laycon"],
+    "countries": ["NG"],
+    "difficulty": "medium",
+    "eyes": "0242435364dedd79.webp",
+    "photo": "a884b54fb861e523.webp",
+    "credit": {
+      "author": "TOKS AND TITI MEDIA",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Laycon_(cropped).png"
+    }
+  },
+  {
+    "id": "influencers-egungun-of-lagos",
+    "topic": "influencers",
+    "name": "Egungun of Lagos",
+    "answers": ["Egungun of Lagos", "Egungun"],
+    "countries": ["NG"],
+    "difficulty": "medium",
+    "eyes": "3f45a24411e2b6ac.webp",
+    "photo": "ec26325773a25e83.webp"
+  },
+  {
+    "id": "influencers-bobrisky",
+    "topic": "influencers",
+    "name": "Bobrisky",
+    "answers": ["Bobrisky"],
+    "countries": ["NG"],
+    "difficulty": "easy",
+    "eyes": "84f31cb8def9ae17.webp",
+    "photo": "1348b24f45d1aaf8.webp",
+    "credit": {
+      "author": "SuperNaija LiveTv",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Bobrisky_cropped.png"
+    }
+  },
+  {
+    "id": "influencers-cee-c",
+    "topic": "influencers",
+    "name": "Cee-C",
+    "answers": ["Cee-C"],
+    "countries": ["NG"],
+    "difficulty": "hard",
+    "eyes": "e533e49182a13d59.webp",
+    "photo": "46e0c8878aeb852e.webp",
+    "credit": {
+      "author": "NdaniTV",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Cee_C_NdaniTV_TGIF_Feb_2019.png"
+    }
+  },
+  {
+    "id": "influencers-lasisi-elenu",
+    "topic": "influencers",
+    "name": "Lasisi Elenu",
+    "answers": ["Lasisi Elenu", "Nosa Afolabi"],
+    "countries": ["NG"],
+    "difficulty": "medium",
+    "eyes": "319c365d3ce611d0.webp",
+    "photo": "2038a37cb1244649.webp",
+    "credit": {
+      "author": "NdaniTV",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Lasisi_Elenu_in_NdaniTGIF_show_-_cropped.png"
+    }
+  },
+  {
+    "id": "influencers-kaylah-oniwo",
+    "topic": "influencers",
+    "name": "Kaylah Oniwo",
+    "answers": ["Kaylah Oniwo"],
+    "countries": ["NG"],
+    "difficulty": "hard",
+    "eyes": "8171d317e651f9b0.webp",
+    "photo": "2f933b8867ba39b7.webp",
+    "credit": {
+      "author": "NDaniTV",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Kaylah_Oniwo_in_2017.png"
+    }
+  },
+  {
+    "id": "influencers-officer-woos",
+    "topic": "influencers",
+    "name": "Officer Woos",
+    "answers": ["Officer Woos"],
+    "countries": ["NG"],
+    "difficulty": "medium",
+    "eyes": "f31166620d19d6cc.webp",
+    "photo": "ad458fa60ab0895e.webp",
+    "credit": {
+      "author": "Ei'eke",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Officer_Woos.jpg"
+    }
+  },
+  {
+    "id": "influencers-reno-omokri",
+    "topic": "influencers",
+    "name": "Reno Omokri",
+    "answers": ["Reno Omokri"],
+    "countries": ["NG"],
+    "difficulty": "medium",
+    "eyes": "57a6f1015ecd7473.webp",
+    "photo": "dfb8729ed851ffb3.webp",
+    "credit": {
+      "author": "Etauso",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Reno_Omokri.jpg"
+    }
+  },
+  {
+    "id": "comedy-real-warri-pikin",
+    "topic": "comedy",
+    "name": "Real Warri Pikin",
+    "answers": ["Real Warri Pikin", "Warri Pikin"],
+    "countries": ["NG"],
+    "difficulty": "medium",
+    "eyes": "d0ec745a71216d3a.webp",
+    "photo": "d8ae69a34b466fab.webp",
+    "credit": {
+      "author": "Tobiladun",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Anita_Alaire_Afoke_Asuoha.jpg"
+    }
+  },
+  {
+    "id": "comedy-teju-babyface",
+    "topic": "comedy",
+    "name": "Teju Babyface",
+    "answers": ["Teju Babyface"],
+    "countries": ["NG"],
+    "difficulty": "hard",
+    "eyes": "cc15c75aa8c4929d.webp",
+    "photo": "ed4a8ab5fec598dc.webp",
+    "credit": {
+      "author": "Tundealuko",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Teju_Babyface_Portrait.jpg"
+    }
+  },
+  {
+    "id": "politics-godwin-obaseki",
+    "topic": "nigerian-politics",
+    "name": "Godwin Obaseki",
+    "answers": ["Godwin Obaseki"],
+    "countries": ["NG"],
+    "difficulty": "medium",
+    "eyes": "10f98a3429db408f.webp",
+    "photo": "e0e73aab1dd825db.webp",
+    "credit": {
+      "author": "Business Day",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Godwin_Obaseki_(3x4_crop).jpg"
+    }
+  },
+  {
+    "id": "politics-sanusi-lamido-sanusi",
+    "topic": "nigerian-politics",
+    "name": "Sanusi Lamido Sanusi",
+    "answers": ["Sanusi Lamido Sanusi", "Emir Sanusi"],
+    "countries": ["NG"],
+    "difficulty": "medium",
+    "eyes": "314b7273c331c930.webp",
+    "photo": "803d6f1e94872f4a.webp",
+    "credit": {
+      "author": "World Economic Forum from Cologny, Switzerland",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Sanusi_Lamido_Sanusi_World_Economic_Forum_2013.jpg"
+    }
+  },
+  {
+    "id": "politics-gbenga-daniel",
+    "topic": "nigerian-politics",
+    "name": "Gbenga Daniel",
+    "answers": ["Gbenga Daniel"],
+    "countries": ["NG"],
+    "difficulty": "hard",
+    "eyes": "20ca7e7757cef465.webp",
+    "photo": "cbd2840cb2d69931.webp",
+    "credit": {
+      "author": "Opelogbon",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Gbenga_Daniel_new.jpg"
+    }
+  },
+  {
+    "id": "politics-ike-ekweremadu",
+    "topic": "nigerian-politics",
+    "name": "Ike Ekweremadu",
+    "answers": ["Ike Ekweremadu"],
+    "countries": ["NG"],
+    "difficulty": "hard",
+    "eyes": "8209a8bda485854c.webp",
+    "photo": "4818c74bedc0b9b5.webp",
+    "credit": {
+      "author": "Unknown",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Ike-Ekweremadu.jpg"
+    }
+  },
+  {
+    "id": "football-terem-moffi",
+    "topic": "football",
+    "name": "Terem Moffi",
+    "answers": ["Terem Moffi"],
+    "countries": ["NG"],
+    "difficulty": "hard",
+    "eyes": "1e1861d2e1346629.webp",
+    "photo": "a57a2efb8dbdd00f.webp",
+    "credit": {
+      "author": "Sese le Merlu",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Terem_Moffi.jpg"
+    }
+  },
+  {
+    "id": "football-nathan-tella",
+    "topic": "football",
+    "name": "Nathan Tella",
+    "answers": ["Nathan Tella"],
+    "countries": ["NG"],
+    "difficulty": "hard",
+    "eyes": "1022e879c7486671.webp",
+    "photo": "fe0bfb3090de422d.webp",
+    "credit": {
+      "author": "Fuguito",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Nathan-Tella-2025.jpg"
+    }
+  },
+  {
+    "id": "football-ifeoma-onumonu",
+    "topic": "football",
+    "name": "Ifeoma Onumonu",
+    "answers": ["Ifeoma Onumonu"],
+    "countries": ["NG"],
+    "difficulty": "hard",
+    "eyes": "f11b1f1f29ab5ac5.webp",
+    "photo": "a4891057dab8d352.webp",
+    "credit": {
+      "author": "Hameltion",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Ifeoma_Onumonu_(NC_Courage_vs_Gotham_FC_2023-05-03)_01.jpg"
+    }
+  },
+  {
+    "id": "football-ikechukwu-uche",
+    "topic": "football",
+    "name": "Ikechukwu Uche",
+    "answers": ["Ikechukwu Uche"],
+    "countries": ["NG"],
+    "difficulty": "hard",
+    "eyes": "8d0d70bfa34bfc3a.webp",
+    "photo": "1bb2d21f890c8731.webp",
+    "credit": {
+      "author": "Madeones",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Ikechukwu_Uche.jpg"
+    }
+  },
+  {
+    "id": "business-ned-nwoko",
+    "topic": "business-tech",
+    "name": "Ned Nwoko",
+    "answers": ["Ned Nwoko"],
+    "countries": ["NG"],
+    "difficulty": "medium",
+    "eyes": "d1ac3b2380818184.webp",
+    "photo": "25c58b442f74a9d4.webp"
+  },
+  {
+    "id": "business-tara-fela-durotoye",
+    "topic": "business-tech",
+    "name": "Tara Fela-Durotoye",
+    "answers": ["Tara Fela-Durotoye"],
+    "countries": ["NG"],
+    "difficulty": "hard",
+    "eyes": "3a661796c9756a93.webp",
+    "photo": "5aa61e2392cb16fd.webp",
+    "credit": {
+      "author": "Aaoe",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Tara_Fela-Durotoye.jpg"
+    }
+  },
+  {
+    "id": "history-funmilayo-ransome-kuti",
+    "topic": "history",
+    "name": "Funmilayo Ransome-Kuti",
+    "answers": ["Funmilayo Ransome-Kuti"],
+    "countries": ["NG"],
+    "difficulty": "hard",
+    "eyes": "6cc343ac03fe3a87.webp",
+    "photo": "0115988b3522bfea.webp"
+  },
+  {
+    "id": "influencers-t-b-joshua",
+    "topic": "influencers",
+    "name": "T. B. Joshua",
+    "answers": ["T. B. Joshua", "TB Joshua", "Prophet TB Joshua"],
+    "countries": ["NG"],
+    "difficulty": "easy",
+    "eyes": "5c0bd0370930a1ad.webp",
+    "photo": "c0d386a842edab44.webp"
+  },
+  {
+    "id": "influencers-paul-enenche",
+    "topic": "influencers",
+    "name": "Paul Enenche",
+    "answers": ["Paul Enenche"],
+    "countries": ["NG"],
+    "difficulty": "medium",
+    "eyes": "cd547f1b219a3b20.webp",
+    "photo": "f2aa5a3a610715d5.webp",
+    "credit": {
+      "author": "Ssani3",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Paul_Enenche.jpg"
+    }
+  },
+  {
+    "id": "influencers-jerry-eze",
+    "topic": "influencers",
+    "name": "Jerry Eze",
+    "answers": ["Jerry Eze"],
+    "countries": ["NG"],
+    "difficulty": "medium",
+    "eyes": "90c1865061eea037.webp",
+    "photo": "d5c4cf0b3a26dc23.webp",
+    "credit": {
+      "author": "Nominaetch",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Jerry_Eze.jpg"
+    }
+  },
+  {
+    "id": "comedy-chigul",
+    "topic": "comedy",
+    "name": "Chigul",
+    "answers": ["Chigul", "Chioma Omeruah"],
+    "countries": ["NG"],
+    "difficulty": "medium",
+    "eyes": "8ad29c1ab3391d6e.webp",
+    "photo": "cab5a9d446486c08.webp",
+    "credit": {
+      "author": "NdaniTV",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Chigul_2019.jpg"
+    }
+  },
+  {
+    "id": "politics-chris-okotie",
+    "topic": "nigerian-politics",
+    "name": "Chris Okotie",
+    "answers": ["Chris Okotie"],
+    "countries": ["NG"],
+    "difficulty": "medium",
+    "eyes": "eb30e30ac1ba1b0c.webp",
+    "photo": "163ccbd3b050d485.webp",
+    "credit": {
+      "author": "Kingpowerunited",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Chris_Okotie_2011.jpg"
+    }
+  },
+  {
+    "id": "politics-tunde-bakare",
+    "topic": "nigerian-politics",
+    "name": "Tunde Bakare",
+    "answers": ["Tunde Bakare"],
+    "countries": ["NG"],
+    "difficulty": "medium",
+    "eyes": "d2be186c55c045ec.webp",
+    "photo": "c7f40ae611e11712.webp",
+    "credit": {
+      "author": "Davidjohnson80",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Pastor_Tunde_Bakare.jpg"
+    }
+  },
+  {
+    "id": "influencers-erica-nlewedim",
+    "topic": "influencers",
+    "name": "Erica Nlewedim",
+    "answers": ["Erica Nlewedim"],
+    "countries": ["NG"],
+    "difficulty": "hard",
+    "eyes": "b1395949acf74d68.webp",
+    "photo": "467c7222f6a34c7d.webp",
+    "credit": {
+      "author": "ENIOLA BADMUS TV",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Erica_Nlewedim_(cropped).png"
+    }
+  },
+  {
+    "id": "influencers-nedu-wazobia",
+    "topic": "influencers",
+    "name": "Nedu Wazobia",
+    "answers": ["Nedu Wazobia", "Nedu"],
+    "countries": ["NG"],
+    "difficulty": "medium",
+    "eyes": "1d347f6bec874483.webp",
+    "photo": "7d7bb445a6349820.webp",
+    "credit": {
+      "author": "Flytime Promotions",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Need_Wazobia_(cropped).png"
+    }
+  },
+  {
+    "id": "politics-yusuf-datti-baba-ahmed",
+    "topic": "nigerian-politics",
+    "name": "Yusuf Datti Baba-Ahmed",
+    "answers": ["Yusuf Datti Baba-Ahmed", "Datti Baba-Ahmed"],
+    "countries": ["NG"],
+    "difficulty": "hard",
+    "eyes": "e77bdd15693a4d03.webp",
+    "photo": "2c8371f845219b9e.webp"
+  },
+  {
+    "id": "politics-peter-mbah",
+    "topic": "nigerian-politics",
+    "name": "Peter Mbah",
+    "answers": ["Peter Mbah"],
+    "countries": ["NG"],
+    "difficulty": "hard",
+    "eyes": "2194d36f5ed96fea.webp",
+    "photo": "a6df865e7ebfebc2.webp",
+    "credit": {
+      "author": "Mba Joshua Chidiebere",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Peter_Mbah.jpg"
+    }
+  },
+  {
+    "id": "politics-dele-alake",
+    "topic": "nigerian-politics",
+    "name": "Dele Alake",
+    "answers": ["Dele Alake"],
+    "countries": ["NG"],
+    "difficulty": "hard",
+    "eyes": "c332a51a13a7f6c8.webp",
+    "photo": "c60e532f8d69c7d4.webp",
+    "credit": {
+      "author": "Kensingtondude",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Henry_Dele_Alake.png"
+    }
+  },
+  {
+    "id": "football-celestine-babayaro",
+    "topic": "football",
+    "name": "Celestine Babayaro",
+    "answers": ["Celestine Babayaro"],
+    "countries": ["NG"],
+    "difficulty": "medium",
+    "eyes": "7781972e7e1f5029.webp",
+    "photo": "5475ed14dfb89a37.webp",
+    "credit": {
+      "author": "@cfcunofficial (Chelsea Debs) London from London, UK",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Celestine_Babayaro_(cropped).jpg"
+    }
+  },
+  {
+    "id": "football-michelle-alozie",
+    "topic": "football",
+    "name": "Michelle Alozie",
+    "answers": ["Michelle Alozie"],
+    "countries": ["NG"],
+    "difficulty": "medium",
+    "eyes": "145ee016ce3c6ba4.webp",
+    "photo": "9e32e3ddd00aff8b.webp",
+    "credit": {
+      "author": "Bryan Berlin",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Michelle_Alozie_Gotham_v_Chicago_25_September_2026-022.jpg"
+    }
   }
 ]
