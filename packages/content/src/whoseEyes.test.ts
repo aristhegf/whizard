@@ -62,13 +62,12 @@ describe("whose eyes people", () => {
   });
 
   it("never takes one person's name for another's in the same topic", () => {
+    const whose = new Map<string, string>();
     for (const person of WHOSE_EYES_PEOPLE) {
-      for (const other of WHOSE_EYES_PEOPLE) {
-        if (other === person || other.topic !== person.topic) continue;
-        const theirs = other.answers.map(answerKey);
-        for (const answer of person.answers) {
-          expect(theirs, `${answer} → ${other.name}`).not.toContain(answerKey(answer));
-        }
+      for (const key of new Set(person.answers.map(answerKey))) {
+        const named = `${person.topic}/${key}`;
+        expect(whose.get(named), `${key} → ${person.name}`).toBeUndefined();
+        whose.set(named, person.name);
       }
     }
   });
@@ -77,7 +76,9 @@ describe("whose eyes people", () => {
     for (const person of WHOSE_EYES_STORED) {
       if (!person.credit) continue;
       expect(person.credit.source, person.id).toMatch(/^https:\/\/commons\.wikimedia\.org\//);
-      expect(person.credit.license, person.id).toMatch(/^(CC|Public domain|PD|OGL|GODL)/i);
+      expect(person.credit.license, person.id).toMatch(
+        /^(CC|Public domain|PD|OGL|GODL|KOGL|Attribution)/i,
+      );
       expect(person.credit.license, person.id).not.toMatch(/\bNC\b|\bND\b/);
     }
   });
@@ -108,9 +109,9 @@ describe("whose eyes people", () => {
   it("mixes every category on Auto, and only the picked ones otherwise", () => {
     const topics = (categories: string[]) =>
       new Set(
-        [1, 2, 3, 4, 5, 6].flatMap((seed) =>
+        Array.from({ length: 20 }, (_, seed) =>
           drawWhoseEyes(categories, 15, seed).map((p) => p.topic),
-        ),
+        ).flat(),
       );
     expect(topics([])).toEqual(new Set(WHOSE_EYES_TOPICS.map((t) => t.id)));
     expect(topics(["football", "nollywood"])).toEqual(new Set(["football", "nollywood"]));

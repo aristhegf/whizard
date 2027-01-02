@@ -48,6 +48,12 @@ export const WHOSE_EYES_TOPICS = [
   { id: "tennis", name: "Tennis" },
   { id: "business-tech", name: "Business & Tech" },
   { id: "history", name: "History" },
+  { id: "athletics", name: "Athletics & Olympics" },
+  { id: "motorsport", name: "Racing" },
+  { id: "wrestling", name: "Wrestling" },
+  { id: "k-pop", name: "K-Pop" },
+  { id: "bollywood", name: "Bollywood" },
+  { id: "fashion", name: "Fashion & Models" },
 ] as const;
 
 /** One of {@link WHOSE_EYES_TOPICS}, or the id of a category added since. */
