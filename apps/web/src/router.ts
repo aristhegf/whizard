@@ -21,6 +21,8 @@ export type Route =
   | { name: "player"; username: string }
   | { name: "group"; id: string }
   | { name: "privacy" }
+  /** Who took the Whose Eyes? photos. */
+  | { name: "photo-credits" }
   | { name: "stats" }
   | { name: "leaderboard" }
   | { name: "pricing" }
@@ -79,6 +81,7 @@ export function useRoute(): Route {
   const group = /^\/groups\/([^/]+)\/?$/.exec(path);
   if (group) return { name: "group", id: decodeURIComponent(group[1] ?? "") };
   if (/^\/privacy\/?$/.test(path)) return { name: "privacy" };
+  if (/^\/photo-credits\/?$/.test(path)) return { name: "photo-credits" };
   if (/^\/stats\/?$/.test(path)) return { name: "stats" };
   if (/^\/leaderboard\/?$/.test(path)) return { name: "leaderboard" };
   if (/^\/pricing\/?$/.test(path)) return { name: "pricing" };

@@ -169,6 +169,12 @@ export function PrivacyScreen() {
             request logs are kept by Cloudflare for a few days to keep the service running.
           </p>
 
+          <h2>Photos</h2>
+          <p>
+            Credits for photos in Whose Eyes? are on the{" "}
+            <a {...linkTo("/photo-credits")}>photo credits page</a>.
+          </p>
+
           <h2>Questions</h2>
           <p>
             Open an issue on{" "}

@@ -53,6 +53,14 @@ async function guess(page: Page, text: string) {
   await page.getByLabel("Who is it?").press("Enter");
 }
 
+test("the photographers are credited on a page of their own", async ({ page }) => {
+  await page.goto("/privacy");
+  await page.getByRole("link", { name: "photo credits page" }).click();
+  await expect(page.getByRole("heading", { name: "Photo credits" })).toBeVisible();
+  const asake = page.getByRole("listitem").filter({ hasText: "Asake" });
+  await expect(asake).toContainText("by Mensah Memories, CC BY 3.0");
+});
+
 test("solo Classic: wrong names are struck off, the right one scores, and the reveal names them", async ({
   page,
 }) => {
@@ -80,12 +88,12 @@ test("solo Classic: wrong names are struck off, the right one scores, and the re
 
   // Typed in lower case without spaces, it still counts.
   await guess(page, first.answers.at(-1)!.toLowerCase().replace(/\s+/g, ""));
-  // Alone, the round ends as soon as you have it: the whole photo, the name and its credit.
+  // Alone, the round ends as soon as you have it: the whole photo and the name, no credit.
   const card = page.locator(".eyes-photo-card");
   await expect(card).toBeVisible({ timeout: 8_000 });
   await expect(card.locator(".eyes-name")).toHaveText(first.name);
   await expect(card.locator(`img[src$="${first.photo}"]`)).toBeVisible();
-  await expect(card.locator(".eyes-credit")).toContainText("Photo:");
+  await expect(card).not.toContainText("Photo:");
   await expect(page.locator(".play-verdict.good")).toBeVisible();
   // It counts down to the next round by itself, or goes straight on when skipped.
   const skip = page.getByRole("button", { name: /^Skip/ });
@@ -342,6 +350,24 @@ test("an admin adds a famous person from a photo, and takes them out again", asy
   const picture = await page.request.get(src);
   expect(picture.ok()).toBe(true);
   expect(picture.headers()["content-type"]).toMatch(/^image\/(webp|jpeg)$/);
+
+  // General and a country can both be ticked, for someone known everywhere; the last one left
+  // ticked can go too, which leaves them General.
+  const place = row.getByRole("button", { name: `Countries of ${name}` });
+  await expect(place).toHaveText("General");
+  const tickPlaces = async (...places: string[]) => {
+    await place.click();
+    const popUp = page.getByRole("dialog");
+    for (const at of places) await popUp.getByRole("checkbox", { name: at, exact: true }).click();
+    await popUp.getByRole("button", { name: "Done" }).click();
+    await expect(popUp).toHaveCount(0);
+  };
+  await tickPlaces("United States");
+  await expect(place).toHaveText("United States + General");
+  await tickPlaces("General");
+  await expect(place).toHaveText("United States");
+  await tickPlaces("United States");
+  await expect(place).toHaveText("General");
 
   // The list runs A to Z, starter set and uploads together.
   const names = await page.locator(".eyes-admin-row .eyes-person-name strong").allTextContents();

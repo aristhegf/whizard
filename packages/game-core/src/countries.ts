@@ -1,7 +1,11 @@
 /**
  * Countries, for questions and people that are better known in some places than others. An item
- * with no countries is General: known everywhere, and played everywhere.
+ * with no countries is General: known everywhere, and played everywhere. Someone can be both: known
+ * everywhere, and one of their country's own (Barack Obama is General and the USA's).
  */
+
+/** In a list with countries: General as well. A list with nothing in it is General only. */
+export const GENERAL = "general";
 
 /** Every ISO 3166-1 alpha-2 code. Names come from the browser (`Intl.DisplayNames`). */
 export const COUNTRY_CODES: readonly string[] = (
@@ -30,8 +34,19 @@ export const isCountryList = (value: unknown): value is string[] =>
   value.every(isCountry) &&
   new Set(value).size === value.length;
 
+/** Whether this is a list of countries for an item, which may have General in it beside them. */
+export const isPlaceList = (value: unknown): value is string[] =>
+  Array.isArray(value) &&
+  isCountryList(value.filter((v) => v !== GENERAL)) &&
+  !(value.length === 1 && value[0] === GENERAL) &&
+  new Set(value).size === value.length;
+
+/** Whether an item is known everywhere, whether or not it's also for some countries. */
+export const isGeneral = (item: { countries?: readonly string[] | undefined }): boolean =>
+  !item.countries?.length || item.countries.includes(GENERAL);
+
 /** Whether an item can be played in a room of these countries: it's General, or shares one. */
 export const playsIn = (
   item: { countries?: readonly string[] | undefined },
   countries: readonly string[],
-): boolean => !item.countries?.length || item.countries.some((c) => countries.includes(c));
+): boolean => isGeneral(item) || !!item.countries?.some((c) => countries.includes(c));

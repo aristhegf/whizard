@@ -382,7 +382,7 @@ export interface AdminWhoseEyesPerson {
   topic: string;
   /** Left out until someone sets it. */
   difficulty?: WhoseEyesDifficulty;
-  /** Where they're known; left out for General. */
+  /** Where they're known; left out for General. "general" beside some is both. */
   countries?: string[];
   name: string;
   answers: string[];
@@ -414,6 +414,21 @@ export async function fetchWhoseEyesCategories(): Promise<WhoseEyesCategoryInfo[
   const response = await fetch("/api/whose-eyes/categories");
   if (!response.ok) throw new Error(`Couldn’t load the categories (${response.status})`);
   return ((await response.json()) as { categories: WhoseEyesCategoryInfo[] }).categories;
+}
+
+/** Whose photo is whose, for the ones whose licence asks for it. */
+export interface WhoseEyesPhotoCredit {
+  name: string;
+  author: string;
+  license: string;
+  licenseUrl: string;
+  source: string;
+}
+
+export async function fetchWhoseEyesCredits(): Promise<WhoseEyesPhotoCredit[]> {
+  const response = await fetch("/api/whose-eyes/credits");
+  if (!response.ok) throw new Error(`Couldn’t load the credits (${response.status})`);
+  return ((await response.json()) as { credits: WhoseEyesPhotoCredit[] }).credits;
 }
 
 export const addWhoseEyesCategory = (name: string) =>

@@ -1,5 +1,6 @@
 import {
   isCountryList,
+  isPlaceList,
   BLUFF_TOPIC_IDS,
   CONNECTIONS_GROUP_SIZE,
   HIGHER_LOWER_CATEGORY_IDS,
@@ -14,6 +15,7 @@ import {
   WOULD_YOU_RATHER_PACK_IDS,
   PREDICT_ME_PACK_IDS,
   QUIZ_DIFFICULTIES,
+  WHOSE_EYES_DIFFICULTIES,
   WHOSE_EYES_TOPIC_IDS,
   WORD_LEVELS,
   topicIdSchema,
@@ -255,15 +257,21 @@ export const storedWhoseEyesSchema = z.object({
   topic: z.enum(WHOSE_EYES_TOPIC_IDS),
   name: z.string().min(1).max(60),
   answers: z.array(z.string().min(1).max(60)).min(1),
-  countries: countriesSchema,
+  /** As for questions, with "general" beside them for someone known everywhere too. */
+  countries: z.array(z.string()).min(1).refine(isPlaceList).optional(),
+  /** How hard they are to name; what admins set since wins over it. */
+  difficulty: z.enum(WHOSE_EYES_DIFFICULTIES),
   eyes: z.string().regex(/^[0-9a-f]{16}\.webp$/),
   photo: z.string().regex(/^[0-9a-f]{16}\.webp$/),
-  credit: z.object({
-    author: z.string().min(1).max(200),
-    license: z.string().min(1).max(60),
-    licenseUrl: z.union([z.literal(""), z.url()]),
-    source: z.url(),
-  }),
+  /** Only for a photo whose licence asks for it; one free of any (public domain, CC0) has none. */
+  credit: z
+    .object({
+      author: z.string().min(1).max(200),
+      license: z.string().min(1).max(60),
+      licenseUrl: z.union([z.literal(""), z.url()]),
+      source: z.url(),
+    })
+    .optional(),
 });
 
 export type StoredWhoseEyes = z.infer<typeof storedWhoseEyesSchema>;

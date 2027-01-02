@@ -47,27 +47,36 @@ async function setUp() {
   return { env, create, boss: await as("boss"), helper: await as("helper") };
 }
 
-const TIWA = "whose-eyes-music-tiwa-savage";
+const WAJE = "whose-eyes-music-waje";
 
 describe("countries", () => {
   it("gives a person countries, which decides who is offered their category", async () => {
     const { boss } = await setUp();
-    const music = async () => {
+    // She has a category to herself, and ships as Nigeria's.
+    const made = await boss("POST", "admin/whose-eyes/categories", { name: "Legends" });
+    const { id } = (await made.json()) as { id: string };
+    const moved = await boss("PATCH", `admin/whose-eyes/${WAJE}/category`, { topic: id });
+    expect(moved.status).toBe(200);
+    const legends = async () => {
       const response = await boss("GET", "whose-eyes/categories");
       const { categories } = (await response.json()) as {
         categories: { id: string; countries?: string[] }[];
       };
-      return categories.find((c) => c.id === "nigerian-music");
+      return categories.find((c) => c.id === id);
     };
-    // Everyone it ships with is for Nigeria.
-    expect(await music()).toEqual({ id: "nigerian-music", name: "Music", countries: ["NG"] });
+    expect(await legends()).toEqual({ id, name: "Legends", countries: ["NG"] });
 
     const set = (countries: unknown) =>
-      boss("PATCH", `admin/whose-eyes/${TIWA}/countries`, { countries });
+      boss("PATCH", `admin/whose-eyes/${WAJE}/countries`, { countries });
     expect((await set(["NG", "GB"])).status).toBe(200);
-    expect((await music())?.countries?.sort()).toEqual(["GB", "NG"]);
+    expect((await legends())?.countries?.sort()).toEqual(["GB", "NG"]);
     expect((await set([])).status).toBe(200);
-    expect(await music()).toEqual({ id: "nigerian-music", name: "Music" });
+    expect(await legends()).toEqual({ id, name: "Legends" });
+
+    // Known everywhere and one of Nigeria's own: offered to everyone.
+    expect((await set(["NG", "general"])).status).toBe(200);
+    expect(await legends()).toEqual({ id, name: "Legends" });
+    expect((await set(["general"])).status).toBe(400);
 
     expect((await set(["Nigeria"])).status).toBe(400);
     expect((await set(["NG", "NG"])).status).toBe(400);
@@ -76,7 +85,7 @@ describe("countries", () => {
   it("lets a game master do that, but not staff it was never ticked for", async () => {
     const { env, boss, helper } = await setUp();
     await env.DB.prepare("UPDATE users SET is_staff = 1 WHERE id = 'helper'").run();
-    const set = () => helper("PATCH", `admin/whose-eyes/${TIWA}/countries`, { countries: ["GH"] });
+    const set = () => helper("PATCH", `admin/whose-eyes/${WAJE}/countries`, { countries: ["GH"] });
     expect((await set()).status).toBe(403);
     await boss("PATCH", "admin/staff/helper", { type: "game-master" });
     expect((await set()).status).toBe(200);

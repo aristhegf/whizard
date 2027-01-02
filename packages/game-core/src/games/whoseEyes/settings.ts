@@ -22,7 +22,7 @@ export const WHOSE_EYES_MODES = [
 
 export type WhoseEyesMode = (typeof WHOSE_EYES_MODES)[number]["id"];
 
-/** How hard someone is to name from their eyes, easiest first. Admins and staff set it, in D1. */
+/** How hard someone is to name from their eyes, easiest first. Admins can change it, in D1. */
 export const WHOSE_EYES_DIFFICULTIES = ["easy", "medium", "hard", "insane"] as const;
 export type WhoseEyesDifficulty = (typeof WHOSE_EYES_DIFFICULTIES)[number];
 /** What someone plays as until their difficulty has been set. */
@@ -40,6 +40,20 @@ export const WHOSE_EYES_TOPICS = [
   { id: "nigerian-politics", name: "Politics" },
   { id: "nollywood", name: "Movies & TV" },
   { id: "football", name: "Football" },
+  // Made on the photo page first, so their ids are the ones they got there.
+  { id: "influencers", name: "Influencers" },
+  { id: "basketball", name: "Basketball" },
+  { id: "comedy", name: "Comedy" },
+  { id: "boxing-ufc", name: "Boxing & UFC" },
+  { id: "tennis", name: "Tennis" },
+  { id: "business-tech", name: "Business & Tech" },
+  { id: "history", name: "History" },
+  { id: "athletics", name: "Athletics & Olympics" },
+  { id: "motorsport", name: "Racing" },
+  { id: "wrestling", name: "Wrestling" },
+  { id: "k-pop", name: "K-Pop" },
+  { id: "bollywood", name: "Bollywood" },
+  { id: "fashion", name: "Fashion & Models" },
 ] as const;
 
 /** One of {@link WHOSE_EYES_TOPICS}, or the id of a category added since. */

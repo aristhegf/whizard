@@ -359,6 +359,35 @@ describe("whose eyes uploads", () => {
     expect((await patch("whose-eyes-up-nobody", "football")).status).toBe(404);
   });
 
+  it("says whose the photos are, on a page of their own", async () => {
+    const { env } = await adminEnv();
+    const response = await call(env, "/api/whose-eyes/credits");
+    const { credits } = (await response.json()) as { credits: Record<string, string>[] };
+    const asked = WHOSE_EYES_PEOPLE.filter((p) => p.credit.author);
+    expect(credits).toHaveLength(asked.length);
+    expect(credits).toContainEqual({ name: asked[0]!.name, ...asked[0]!.credit });
+  });
+
+  it("leaves a starter person out while an admin's own entry for them is in the category", async () => {
+    const { env } = await adminEnv();
+    const shipped = WHOSE_EYES_PEOPLE.find((p) => p.id === "whose-eyes-music-tiwa-savage")!;
+    const add = (id: string, topic: string) =>
+      env.DB.prepare(
+        `INSERT INTO whose_eyes_people
+          (id, topic, name, answers, author, license, license_url, source, eyes_key, eyes, eyes_type,
+           photo_key, photo, photo_type, created_at, created_by)
+         VALUES (?1, ?2, 'Tiwa', '["Tiwa","tiwa savage"]', '', '', '', '', ?1 || 'e', x'00',
+           'image/webp', ?1 || 'p', x'00', 'image/webp', 1, 'boss')`,
+      )
+        .bind(id, topic)
+        .run();
+    const isIn = async () => (await starterPeople(env)).some((p) => p.id === shipped.id);
+    await add("a", "football");
+    expect(await isIn()).toBe(true);
+    await add("b", shipped.topic);
+    expect(await isIn()).toBe(false);
+  });
+
   it("moves a starter person and resizes their first photo, for games too", async () => {
     const { env, headers } = await adminEnv();
     const tiwa = "whose-eyes-music-tiwa-savage";

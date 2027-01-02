@@ -33,6 +33,16 @@ async function tick(page: Page, ...names: string[]) {
 test("a room starts in the country picked in Settings, and its host can add more", async ({
   page,
 }) => {
+  await page.route("**/api/whose-eyes/categories", (route) =>
+    route.fulfill({
+      json: {
+        categories: [
+          { id: "football", name: "Football" },
+          { id: "nigerian-politics", name: "Politics", countries: ["NG"] },
+        ],
+      },
+    }),
+  );
   await page.goto("/settings");
   await page.getByLabel("Country").selectOption({ label: "Canada" });
 
@@ -40,7 +50,7 @@ test("a room starts in the country picked in Settings, and its host can add more
   await openSettings(page);
   await expect(countries(page)).toHaveText("Canada");
 
-  // Nobody Canadian or General is in Politics, so it isn't offered until Nigeria is added.
+  // Here Politics only has Nigerians, so it isn't offered until Nigeria is added.
   const politics = page
     .getByRole("dialog", { name: "Pick Categories" })
     .getByRole("checkbox", { name: "Politics" });
@@ -73,5 +83,5 @@ test("a General room plays without anyone from one country", async ({ page }) =>
   const src = (await eyes.getAttribute("src"))!;
   const person = PEOPLE.find((p) => src.endsWith(`/${p.eyes}`));
   expect(person, `no starter person has the eyes ${src}`).toBeTruthy();
-  expect(person!.countries).toBeUndefined();
+  expect(person!.countries ?? ["general"]).toContain("general");
 });

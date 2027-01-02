@@ -1,4 +1,4 @@
-import { isCountryList } from "@whizard/game-core";
+import { isPlaceList } from "@whizard/game-core";
 import type { Env } from "./env";
 
 /**
@@ -24,7 +24,7 @@ export async function countriesSet(env: Env, scope?: string): Promise<Map<string
     const set = new Map<string, string[]>();
     for (const row of results) {
       const countries: unknown = JSON.parse(row.countries);
-      if (isCountryList(countries)) set.set(row.item_id, countries);
+      if (isPlaceList(countries)) set.set(row.item_id, countries);
     }
     return set;
   } catch (error) {

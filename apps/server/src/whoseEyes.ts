@@ -3,7 +3,9 @@ import {
   WHOSE_EYES_DIFFICULTIES,
   WHOSE_EYES_TOPICS,
   answerKey,
-  isCountryList,
+  GENERAL,
+  isGeneral,
+  isPlaceList,
   seededRng,
   type WhoseEyesDifficulty,
   type WhoseEyesPerson,
@@ -121,8 +123,22 @@ export async function uploadedPeople(
   }
 }
 
-/** The starter set as it stands: with the categories and first photos admins have changed since. */
+/**
+ * The starter set as it stands: with the categories and first photos admins have changed since,
+ * and without anyone an admin had already added to the same category, whose own entry stays.
+ */
 export async function starterPeople(env: Env): Promise<WhoseEyesPerson[]> {
+  const [starters, uploads] = await Promise.all([changedStarters(env), uploadedPeople(env, [])]);
+  return starters.filter(
+    (p) =>
+      !samePerson(
+        p.name,
+        uploads.filter((u) => u.topic === p.topic),
+      ),
+  );
+}
+
+async function changedStarters(env: Env): Promise<WhoseEyesPerson[]> {
   try {
     const { results } = await env.DB.prepare(
       "SELECT person_id, topic, eyes_key, photo_key FROM whose_eyes_starters",
@@ -340,8 +356,8 @@ export async function getWhoseEyesCategories({ env }: RequestContext): Promise<R
   const filled = new Map<string, { general: boolean; countries: Set<string> }>();
   for (const p of await withPersonCountries(env, [...starters, ...uploads])) {
     const so = filled.get(p.topic) ?? { general: false, countries: new Set() };
-    if (!p.countries?.length) so.general = true;
-    p.countries?.forEach((c) => so.countries.add(c));
+    if (isGeneral(p)) so.general = true;
+    p.countries?.forEach((c) => c !== GENERAL && so.countries.add(c));
     filled.set(p.topic, so);
   }
   return Response.json(
@@ -353,6 +369,14 @@ export async function getWhoseEyesCategories({ env }: RequestContext): Promise<R
     },
     { headers: NO_STORE },
   );
+}
+
+/** `GET /api/whose-eyes/credits`: whose each photo is, for the licences that ask for it. */
+export async function getWhoseEyesCredits(): Promise<Response> {
+  const credits = WHOSE_EYES_PEOPLE.filter((p) => p.credit.author)
+    .map(({ name, credit }) => ({ name, ...credit }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  return Response.json({ credits }, { headers: { "Cache-Control": "public, max-age=3600" } });
 }
 
 const CATEGORY_NAME_MAX = 30;
@@ -484,7 +508,7 @@ export async function listWhoseEyes(context: RequestContext): Promise<Response> 
   );
 }
 
-const countriesSchema = z.array(z.string()).refine(isCountryList, "Pick countries from the list.");
+const countriesSchema = z.array(z.string()).refine(isPlaceList, "Pick countries from the list.");
 
 const text = (max: number, message: string) => z.string().trim().min(1, message).max(max, message);
 
@@ -772,7 +796,8 @@ export async function setWhoseEyesDifficulty(context: RequestContext): Promise<R
 const savingPersonCountries = (env: Env, userId: string, id: string, countries: string[]) =>
   savingCountries(env.DB, { id, scope: WHOSE_EYES_SCOPE, countries }, userId);
 
-/** `PATCH /api/admin/whose-eyes/:id/countries` with `{ countries }`: anyone's; none is General. */
+/** `PATCH /api/admin/whose-eyes/:id/countries` with `{ countries }`: anyone's. None
+ * is General; "general" beside some is both. */
 export async function setWhoseEyesCountries(context: RequestContext): Promise<Response> {
   requireSameOrigin(context);
   const { user } = await requireStaff(context, "whose-eyes:country");

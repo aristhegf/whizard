@@ -37,6 +37,7 @@ export type Section =
   | "daily"
   | "rooms"
   | "privacy"
+  | "photo-credits"
   | "settings"
   | "banks"
   | "tests"

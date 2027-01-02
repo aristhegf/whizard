@@ -1,4 +1,4 @@
-import { COUNTRIES_MAX, COUNTRY_CODES } from "@whizard/game-core";
+import { COUNTRIES_MAX, COUNTRY_CODES, GENERAL } from "@whizard/game-core";
 import { useState } from "react";
 import { countryFlag, countryName } from "../format";
 import { BottomSheet } from "./BottomSheet";
@@ -10,45 +10,53 @@ export const COUNTRIES: readonly { code: string; name: string }[] = COUNTRY_CODE
   name: countryName(code),
 })).sort((a, b) => a.name.localeCompare(b.name));
 
-/** "General", "Nigeria", "Nigeria + United States", "3 countries". */
+/** "General", "Nigeria", "Nigeria + United States", "3 countries", "United States + General". */
 export function countriesLabel(countries: readonly string[]): string {
-  if (countries.length === 0) return "General";
-  return countries.length <= 2
-    ? countries.map(countryName).join(" + ")
-    : `${countries.length} countries`;
+  const real = countries.filter((c) => c !== GENERAL);
+  if (real.length === 0) return "General";
+  const label = real.length <= 2 ? real.map(countryName).join(" + ") : `${real.length} countries`;
+  return real.length < countries.length ? `${label} + General` : label;
 }
 
 /**
  * The pop-up to tick countries in, or none for General. What's on when it opens is at the top,
- * so it's quick to take off; nothing changes until Done.
+ * so it's quick to take off; nothing changes until Done. With `both`, General is a tick like
+ * any other, so someone can be a country's and known everywhere too.
  */
 export function CountryPicker({
   title,
   picked,
+  both,
   onPick,
   onClose,
 }: {
   title: string;
   picked: readonly string[];
+  both: boolean;
   onPick: (countries: string[]) => void;
   onClose: () => void;
 }) {
-  const [chosen, setChosen] = useState<readonly string[]>(picked);
+  const [chosen, setChosen] = useState<readonly string[]>(
+    both && picked.length === 0 ? [GENERAL] : picked,
+  );
+  const real = chosen.filter((c) => c !== GENERAL);
+  const toggle = (code: string) =>
+    setChosen((now) => (now.includes(code) ? now.filter((c) => c !== code) : [...now, code]));
   const [query, setQuery] = useState("");
   const needle = query.trim().toLowerCase();
   const shown = [
     ...COUNTRIES.filter((c) => picked.includes(c.code)),
     ...COUNTRIES.filter((c) => !picked.includes(c.code)),
   ].filter((c) => c.name.toLowerCase().includes(needle) || c.code.toLowerCase() === needle);
-  const full = chosen.length >= COUNTRIES_MAX;
-  const row = (key: string, on: boolean, name: string, flag: string, toggle: () => void) => (
+  const full = real.length >= COUNTRIES_MAX;
+  const row = (key: string, on: boolean, name: string, flag: string, press: () => void) => (
     <li key={key}>
       <button
         type="button"
         role="checkbox"
         aria-checked={on}
-        disabled={!on && full && key !== "general"}
-        onClick={toggle}
+        disabled={!on && full && key !== GENERAL}
+        onClick={press}
       >
         <span className="country-tick" aria-hidden="true">
           {on && <Icon name="check" size={16} stroke={3} />}
@@ -83,13 +91,16 @@ export function CountryPicker({
             onChange={(event) => setQuery(event.target.value)}
           />
           <ul className="country-options">
-            {!needle && row("general", chosen.length === 0, "General", "🌍", () => setChosen([]))}
+            {!needle &&
+              row(
+                GENERAL,
+                both ? chosen.includes(GENERAL) : chosen.length === 0,
+                "General",
+                "🌍",
+                () => (both ? toggle(GENERAL) : setChosen([])),
+              )}
             {shown.map(({ code, name }) =>
-              row(code, chosen.includes(code), name, countryFlag(code), () =>
-                setChosen((now) =>
-                  now.includes(code) ? now.filter((c) => c !== code) : [...now, code],
-                ),
-              ),
+              row(code, chosen.includes(code), name, countryFlag(code), () => toggle(code)),
             )}
             {shown.length === 0 && <li className="muted">No country by that name.</li>}
           </ul>
@@ -97,7 +108,8 @@ export function CountryPicker({
             type="button"
             className="btn btn-primary country-done"
             onClick={() => {
-              onPick([...chosen]);
+              // With no country, it's General whichever way it was left.
+              onPick(real.length > 0 ? [...chosen] : []);
               close();
             }}
           >
@@ -116,6 +128,7 @@ export function CountryButton({
   label,
   countries,
   text = countriesLabel(countries),
+  both = false,
   disabled = false,
   className,
   onPick,
@@ -126,6 +139,8 @@ export function CountryButton({
   label: string;
   countries: readonly string[];
   text?: string;
+  /** Whether General can be ticked beside countries. */
+  both?: boolean;
   disabled?: boolean;
   className: string;
   onPick: (countries: string[]) => void;
@@ -148,6 +163,7 @@ export function CountryButton({
         <CountryPicker
           title={title}
           picked={countries}
+          both={both}
           onPick={(next) => {
             if (next.join() !== countries.join()) onPick(next);
           }}
