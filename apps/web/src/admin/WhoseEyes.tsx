@@ -1,4 +1,9 @@
-import { WHOSE_EYES_DIFFICULTIES, type WhoseEyesDifficulty } from "@whizard/game-core";
+import {
+  GENERAL,
+  WHOSE_EYES_DIFFICULTIES,
+  isGeneral,
+  type WhoseEyesDifficulty,
+} from "@whizard/game-core";
 import type { StaffPermission } from "@whizard/protocol";
 import {
   useEffect,
@@ -288,7 +293,7 @@ export function WhoseEyes({ can }: { can: readonly StaffPermission[] }) {
   };
   // A to Z, starter set and uploads together, so anyone is easy to find.
   const fits = (p: AdminWhoseEyesPerson) =>
-    !country || (country === "general" ? !p.countries?.length : !!p.countries?.includes(country));
+    !country || (country === GENERAL ? isGeneral(p) : !!p.countries?.includes(country));
   const listed = people.filter(fits);
   const inTopic = listed
     .filter((p) => p.topic === showing)
@@ -402,6 +407,7 @@ export function WhoseEyes({ can }: { can: readonly StaffPermission[] }) {
                   title="Where are they known?"
                   label="Countries of the new person"
                   countries={draft.countries}
+                  both
                   onPick={(countries) => setDraft((d) => ({ ...d, countries }))}
                 />
               </div>
@@ -447,7 +453,9 @@ export function WhoseEyes({ can }: { can: readonly StaffPermission[] }) {
         >
           <CountryFilter
             value={country}
-            countries={[...new Set(people.flatMap((p) => p.countries ?? []))].sort()}
+            countries={[...new Set(people.flatMap((p) => p.countries ?? []))]
+              .filter((c) => c !== GENERAL)
+              .sort()}
             onChange={setCountry}
           />
         </PanelHead>
@@ -1576,6 +1584,7 @@ function PersonLine({
         title={`Where is ${person.name} known?`}
         label={`Countries of ${person.name}`}
         countries={person.countries ?? []}
+        both
         disabled={!canPlace}
         onPick={(countries) => void place(countries)}
       />

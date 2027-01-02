@@ -351,6 +351,24 @@ test("an admin adds a famous person from a photo, and takes them out again", asy
   expect(picture.ok()).toBe(true);
   expect(picture.headers()["content-type"]).toMatch(/^image\/(webp|jpeg)$/);
 
+  // General and a country can both be ticked, for someone known everywhere; the last one left
+  // ticked can go too, which leaves them General.
+  const place = row.getByRole("button", { name: `Countries of ${name}` });
+  await expect(place).toHaveText("General");
+  const tickPlaces = async (...places: string[]) => {
+    await place.click();
+    const popUp = page.getByRole("dialog");
+    for (const at of places) await popUp.getByRole("checkbox", { name: at, exact: true }).click();
+    await popUp.getByRole("button", { name: "Done" }).click();
+    await expect(popUp).toHaveCount(0);
+  };
+  await tickPlaces("United States");
+  await expect(place).toHaveText("United States + General");
+  await tickPlaces("General");
+  await expect(place).toHaveText("United States");
+  await tickPlaces("United States");
+  await expect(place).toHaveText("General");
+
   // The list runs A to Z, starter set and uploads together.
   const names = await page.locator(".eyes-admin-row .eyes-person-name strong").allTextContents();
   expect(names).toEqual(

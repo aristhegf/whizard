@@ -83,5 +83,5 @@ test("a General room plays without anyone from one country", async ({ page }) =>
   const src = (await eyes.getAttribute("src"))!;
   const person = PEOPLE.find((p) => src.endsWith(`/${p.eyes}`));
   expect(person, `no starter person has the eyes ${src}`).toBeTruthy();
-  expect(person!.countries).toBeUndefined();
+  expect(person!.countries ?? ["general"]).toContain("general");
 });

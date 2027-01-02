@@ -7,6 +7,7 @@ import {
   EMOJI_DECODER_CHOICES,
   SAY_WHAT_CHOICES,
   matchesAnswer,
+  isGeneral,
   playsIn,
   type EmojiDecoderCategory,
   type EmojiPuzzle,
@@ -565,10 +566,9 @@ function mixer(count: number, rng: () => number, options: DrawOptions) {
   let turn = 0;
   return <T extends ForCountries>(queue: T[]): T | undefined => {
     const country = turns[turn++ % turns.length] ?? null;
-    const general = (item: T) => !item.countries?.length;
     const kinds: ((item: T) => boolean)[] = country
-      ? [(item) => !!item.countries?.includes(country), (item) => !general(item)]
-      : [general];
+      ? [(item) => !!item.countries?.includes(country), (item) => !isGeneral(item)]
+      : [isGeneral];
     let at = -1;
     for (const kind of [
       ...kinds.map((kind) => (item: T) => fresh(item) && kind(item)),

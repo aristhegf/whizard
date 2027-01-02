@@ -171,7 +171,7 @@ export function PrivacyScreen() {
 
           <h2>Photos</h2>
           <p>
-            The photographers behind the faces in Whose Eyes? are on the{" "}
+            Credits for photos in Whose Eyes? are on the{" "}
             <a {...linkTo("/photo-credits")}>photo credits page</a>.
           </p>
 

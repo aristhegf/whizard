@@ -382,7 +382,7 @@ export interface AdminWhoseEyesPerson {
   topic: string;
   /** Left out until someone sets it. */
   difficulty?: WhoseEyesDifficulty;
-  /** Where they're known; left out for General. */
+  /** Where they're known; left out for General. "general" beside some is both. */
   countries?: string[];
   name: string;
   answers: string[];

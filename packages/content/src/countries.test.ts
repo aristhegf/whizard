@@ -110,6 +110,22 @@ describe("Whose Eyes? for the room's countries", () => {
     }
   });
 
+  it("plays someone who is General as well as one country's in both", () => {
+    const both = [
+      ...people("both", "music", 10, ["US", "general"]),
+      ...people("general", "music", 20),
+      ...people("us", "music", 1, ["US"]),
+    ];
+    const played = (countries: string[]) =>
+      SEEDS.flatMap((seed) => drawWhoseEyes(["music"], 10, seed, { countries }, both));
+    // Elsewhere they come up like anyone General; at home they are its own, so more often.
+    const shareOf = (countries: string[]) =>
+      played(countries).filter((p) => p.name.includes("both")).length / (10 * SEEDS.length);
+    expect(shareOf(["NG"])).toBeGreaterThan(0.1);
+    expect(shareOf(["US"])).toBeGreaterThanOrEqual(0.4);
+    expect(tally(played(["NG"])).us).toBeUndefined();
+  });
+
   it("borrows from the other categories before it runs short or turns to another country", () => {
     for (const seed of SEEDS) {
       const game = draw(["politics"], ["US"], seed);

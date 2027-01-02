@@ -122,12 +122,12 @@ People come from two places, drawn together with `drawWhoseEyes` and tracked as 
 
 ## Countries
 
-The quiz and Whose Eyes? lean to the room's countries. A question or person has `countries` (two-letter codes); none means **General**, for everyone.
+The quiz and Whose Eyes? lean to the room's countries. A question or person has `countries` (two-letter codes); none means **General**, for everyone. A person can be both: `general` in the list beside the countries (`["US", "general"]`, Barack Obama) plays them everywhere, and as one of the room's own where it's one of theirs (`isGeneral`, `playsIn`).
 
 - **The room.** `RoomSettings.countries` starts as the host's country: the one picked in Settings (`whizard:country` on the device, so guests have it too, sent when the room is made), or else Cloudflare's. The host changes it under Countries in the room's settings, up to 12; an empty list is General only. Rooms from before this have none set and draw from everything.
 - **The draw.** `mixer` in `packages/content/src/index.ts` gives half of a game to the room's countries, shared between them, and half to General, each filling in for the other when it runs short. Nothing is for a country the room hasn't picked. Whose Eyes? borrows from other categories before that, since a small category may have hardly anyone General.
 - **What's offered.** A quiz topic or Whose Eyes? category with nothing General in it carries `countries` in its public list, and is offered only in rooms with one of them.
-- **Where they're kept.** What ships says so in its JSON file. What admins set is in `content_countries` (migration `0043`), by question or person id, over what ships; `[]` there is General picked on purpose. Everything in Nigerian culture is Nigeria's unless marked otherwise. `apps/server/src/countries.ts` puts the two together, and a room that can't read the table still starts, with everything as it ships.
+- **Where they're kept.** What ships says so in its JSON file. What admins set is in `content_countries` (migration `0043`), by question or person id, over what ships; `[]` there is General picked on purpose. Everything in Nigerian culture is Nigeria's unless marked otherwise. `apps/server/src/countries.ts` puts the two together, and a room that can't read the table still starts, with everything as it ships. Migration `0047` set the level and countries of everyone admins had added by then whose name was known, keeping what they had in `whose_eyes_marks_before`.
 
 ## Quiz (launch game)
 

@@ -1,5 +1,6 @@
 import {
   isCountryList,
+  isPlaceList,
   BLUFF_TOPIC_IDS,
   CONNECTIONS_GROUP_SIZE,
   HIGHER_LOWER_CATEGORY_IDS,
@@ -256,7 +257,8 @@ export const storedWhoseEyesSchema = z.object({
   topic: z.enum(WHOSE_EYES_TOPIC_IDS),
   name: z.string().min(1).max(60),
   answers: z.array(z.string().min(1).max(60)).min(1),
-  countries: countriesSchema,
+  /** As for questions, with "general" beside them for someone known everywhere too. */
+  countries: z.array(z.string()).min(1).refine(isPlaceList).optional(),
   /** How hard they are to name; what admins set since wins over it. */
   difficulty: z.enum(WHOSE_EYES_DIFFICULTIES),
   eyes: z.string().regex(/^[0-9a-f]{16}\.webp$/),
